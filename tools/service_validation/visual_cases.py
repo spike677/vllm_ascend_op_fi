@@ -195,6 +195,9 @@ def saturation_request(doc, index):
 
 def direct_targets(task, names, exercise):
     if exercise == SATURATION_SOAK:
+        if task == 'q4-combined':
+            require(list(names)==['b3.row9.quant_saturation'], 'COMBINED_TARGET')
+            return list(names)
         require(task in ('q4-dp-queries','q4-ep-stack') and len(names)==len(set(names))
                 and set(names)==INDIVIDUAL_NAMES | {'b3.row10.batch_scale_crowding'},'SOAK_TARGET')
         return ['b3.row9.quant_saturation']

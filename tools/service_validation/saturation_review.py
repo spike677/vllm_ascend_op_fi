@@ -7,7 +7,7 @@ from .dedicated_review import require
 
 
 def plan(profile,images,record):
-    require(profile['protocol'] in ('q4-dp-queries','q4-ep-stack')
+    require(profile['protocol'] in ('q4-dp-queries','q4-ep-stack','q4-combined')
             and profile['model']=='q4' and profile['api_count']==1
             and profile['exercise']==cases.SATURATION_SOAK,'CONTINUITY_PROFILE')
     # The precheck digests the input AFTER ChatCompletionRequest.model_validate.

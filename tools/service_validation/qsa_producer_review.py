@@ -1124,7 +1124,8 @@ def review(folder, *, interrupted=False):
         if numeric:
             from . import projection_numeric
             require(not focus and not interrupted,'NUMERIC_ONLY')
-        require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
+        combined=task=='q4-combined'
+        require(task in ('q4-combined','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
                          'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent'),'TASK')
         shared=task=='v41-shared-reference'
@@ -1149,7 +1150,7 @@ def review(folder, *, interrupted=False):
         routes=task=='q4-ep-routes'
         packets=routes or previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
         replicated=limited or scales or task=='q4-dp-queries'
-        ep=replicated or packets or task=='q4-ep-w13-snapshots'
+        ep=combined or replicated or packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
@@ -1207,7 +1208,7 @@ def review(folder, *, interrupted=False):
                 (dict(model='v41',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus else {})) if v41 else
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
-                      **({'exercise':profile['exercise']} if focus and (layered or task=='q4-dp-queries') else {}),
+                      **({'exercise':profile['exercise']} if focus and (combined or layered or task=='q4-dp-queries') else {}),
                       **({'route_waves':route_plan['protocol']} if route_plan else {}),
                       **({'route_control':'no-grant.1'} if unarmed else {}),
                       **({'weight_layers':profile['weight_layers']} if limited else {}))),
@@ -1222,6 +1223,14 @@ def review(folder, *, interrupted=False):
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
+        if combined:
+            from . import combined_review, combined_trial
+            contracts=[v for v in contracts if v['row']==9]
+            FILTER={}
+            NAMES=['b3.row9.quant_saturation']
+            require(profile.get('exercise')=='q4-saturation-continuity-v1' and not numeric
+                    and len(contracts)==1 and contracts[0]['public']=='quant.saturation'
+                    and contracts[0]['mode']=='saturation','COMBINED_CONTRACT')
         if previous_packets:
             contracts=[v for v in contracts if v['mode']=='previous']
             require(len(contracts)==1 and contracts[0]['unit']=='borrowed_input','PREVIOUS_CONTRACT')
@@ -1265,7 +1274,7 @@ def review(folder, *, interrupted=False):
             from . import saturation_review
             soak=saturation_review.plan(profile,json.loads(read('in/images.json')),
                                         json.loads(read('check/saturation-waves.json')))
-        if focus:
+        if focus and not combined:
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
             NAMES=[x['name'] for x in contracts]
@@ -1378,6 +1387,14 @@ def review(folder, *, interrupted=False):
             name=contract['name']
             subset=weight_layers if contract['mode']=='weight' else None
             sites=[side['sites'][name] for side in api['sites']]
+            if combined:
+                proof=combined_trial.selection(sites,owners,api['identity'],name)
+                require(proof==doc('combined-scope') and proof['manifest']==sha(plan)
+                        and all(s['binding']==permit['targets'][name][str(s['rank'])] for s in sites),
+                        'COMBINED_SELECTION')
+                for cfe in (False,True):
+                    cycles.append(combined_review.cycle(doc,apis,permit,contract,cfe,owners,sites,proof,soak))
+                continue
             if replicated:
                 from fault_injection.b3.service_qsa_replicas import verify_sites
                 verify_sites(sites,owners,api['identity'],name,weight_layers=subset)
@@ -1448,7 +1465,9 @@ def review(folder, *, interrupted=False):
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(__file__).with_name('replica_archive.py'),) if exit_report.get('exit_budget') else ()),
                                *((Path(saturation_review.__file__),) if soak else ()),
-                               *((Path(__file__).with_name('saturation_expert_review.py'),) if soak and layered else ()),
+                               *((Path(__file__).with_name('saturation_expert_review.py'),) if soak and (layered or combined) else ()),
+                               *((Path(combined_review.__file__),Path(combined_trial.__file__),
+                                  Path(__file__).with_name('replica_projection_review.py')) if combined else ()),
                                *((Path(projection_numeric.__file__),) if numeric else ()),
                                *((Path(ep_input_review.__file__),) if routed else ()),
                                *((Path(routed_numeric.__file__),) if numeric and (layered or routed) else ()),

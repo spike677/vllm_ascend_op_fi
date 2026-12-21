@@ -24,6 +24,10 @@ for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 3
 done
 protocol="$(python -I -c "import json;print(json.load(open('/trial/profile.json')).get('protocol','visual'))")"
+# Legacy image exercises and their no-grant control use the visual inventory.
+if [[ "$2" == q4 && ( "$protocol" == visual || "$protocol" == paired-control ) ]]; then
+  export DCAT_DEDICATED_TASK=visual
+fi
 if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain || "$protocol" == q4-address-plain || "$protocol" == q4-dp-attention-plain ]]; then
   [[ "$2" == q4 ]]
   unset DCAT_SERVICE_PROFILE DCAT_DEDICATED_DP
@@ -31,7 +35,7 @@ if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain || "$protocol"
   export VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS=22
   exec timeout -k 45s 3350s python -B /trial/qsa_plain.py "$1"
 fi
-if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$protocol" == q4-ep-shared || "$protocol" == q4-ep-all || "$protocol" == q4-ep-previous || "$protocol" == q4-ep-routes || "$protocol" == q4-dp-text || "$protocol" == q4-dp-cache || "$protocol" == q4-dp-roles || "$protocol" == q4-dp-attention || "$protocol" == q4-dp-queries || "$protocol" == q4-ep-stack || "$protocol" == q4-dp-scales || "$protocol" == q4-dp-persistent ]]; then
+if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$protocol" == q4-ep-shared || "$protocol" == q4-ep-all || "$protocol" == q4-ep-previous || "$protocol" == q4-ep-routes || "$protocol" == q4-dp-text || "$protocol" == q4-dp-cache || "$protocol" == q4-dp-roles || "$protocol" == q4-dp-attention || "$protocol" == q4-dp-queries || "$protocol" == q4-ep-stack || "$protocol" == q4-combined || "$protocol" == q4-dp-scales || "$protocol" == q4-dp-persistent ]]; then
   if [[ "$protocol" == q4-dp-persistent ]]; then
     layers="$(python -I -c "import json;print(json.load(open('/trial/profile.json'))['weight_layers'])")"
     [[ "$layers" =~ ^[0-9]+(,[0-9]+)*$ ]]

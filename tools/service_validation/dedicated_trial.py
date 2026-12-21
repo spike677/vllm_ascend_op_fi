@@ -37,6 +37,7 @@ GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
+COMBINED=PROFILE.get('protocol')=='q4-combined'
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
@@ -48,7 +49,7 @@ if ROUTE_CONTROL:
 if ROUTE_WAVES:
     require(EP_ROUTES and PROFILE['route_waves']==cases.ROUTE_WAVES and not NUMERIC,'ROUTE_SCHEDULE')
 EP_PACKETS=EP_ROUTES or EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
-DP_EXPERT=EP_PACKETS or EP_W13
+DP_EXPERT=EP_PACKETS or EP_W13 or COMBINED
 DP_SCALES=PROFILE.get('protocol')=='q4-dp-scales'
 DP_PERSISTENT=PROFILE.get('protocol')=='q4-dp-persistent'
 DP_QUERIES=DP_PERSISTENT or DP_SCALES or PROFILE.get('protocol')=='q4-dp-queries'
@@ -62,12 +63,18 @@ ROUTED_BATCH=PROFILE.get('protocol')=='v41-batched-routed'
 EP_INPUTS=ROUTED_BATCH or PROFILE.get('protocol')=='v41-ep-inputs'
 V41_BATCH=ROUTED_BATCH or PROFILE.get('protocol') in ('v41-batched-queries','v41-batched-shared')
 V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
-PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
+PRODUCERS=COMBINED or DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or ADDRESS or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent','q4-combined')),'PRODUCER_ENV')
 if PRODUCERS:
-    if EP_PACKETS:
+    if COMBINED:
+        import combined_trial
+        from dcatpfi_tools.service_combined import saturation
+        require(SOAK and not V41 and not NUMERIC,'COMBINED_EXERCISE')
+        PRODUCTION_NAMES=(saturation(),)
+        FILTER={}
+    elif EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
         from fault_injection.b3.service_expert_binding import EP_SHARED as SHARED_NAMES
         if EP_ROUTES:
@@ -118,7 +125,7 @@ if PRODUCERS:
         if ROUTE_CONTROL:
             expected['route_control']='no-grant.1'
     if 'exercise' in PROFILE:
-        require(EP_STACK or PROFILE['protocol']=='q4-dp-queries' and not NUMERIC or
+        require(COMBINED or EP_STACK or PROFILE['protocol']=='q4-dp-queries' and not NUMERIC or
                 V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
     if NUMERIC:
@@ -202,6 +209,7 @@ def paired_control():
         require(profile==expected,'TP_PROFILE')
         return False
     require(profile.get('protocol') in (None,'paired-control'),'PROTOCOL')
+    require(V41 or os.environ.get('DCAT_DEDICATED_TASK')=='visual','VISUAL_TASK')
     if 'protocol' not in profile:
         return False
     require(not V41 and profile==dict(model='q4',operation='dedicated-visual',
@@ -212,7 +220,7 @@ def paired_control():
 def initialize():
     require(not os.environ.get('DCAT_TP_PROFILE') and not os.environ.get('DCAT_QUANT_SAMPLE'),
             'INHERITED_PROFILE')
-    if PROFILE.get('protocol')=='q4-dp-queries':
+    if COMBINED or PROFILE.get('protocol')=='q4-dp-queries':
         os.environ['DCAT_QSA_AXIS']='acceptance'
     if DP_EXPERT:
         os.environ['DCAT_EP_DETAIL']='acceptance'
@@ -262,15 +270,15 @@ def check():
             and cfg.tensor_parallel_size==(2 if V41 or TP2 else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
-    if EP_PACKETS:
+    if EP_PACKETS or COMBINED:
         from dcatpfi_tools.service_ep_temporary import PacketSession
         from fault_injection.b3.service_expert_join import packets
-        if EP_STACK:
+        if EP_STACK or COMBINED:
             from fault_injection.b3.service_expert_layers import layer_packets
             from dcatpfi_tools.service_ep_temporary import LayerSession
             require(dp.ep_layers() and callable(layer_packets) and LayerSession.layer_scope,'EP_STACK_PREFLIGHT')
         require(callable(PacketSession.attach) and callable(packets),'EP_PACKET_PREFLIGHT')
-    if DP_TEXT or DP_QUERIES:
+    if DP_TEXT or DP_QUERIES or COMBINED:
         from fault_injection.b3.service_qsa_replicas import RUNNERS, verify_sites
         from importlib.util import find_spec
         def source_sha(module):
@@ -344,7 +352,14 @@ def check():
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
-        if EP_ROUTES:
+        if COMBINED:
+            from fault_injection.b3.service_combined_session import CombinedSession
+            from dcatpfi_tools.service_combined import joined_status
+            reviewed=[r for r in reviewed if r['row']==9]
+            require(callable(CombinedSession.step) and callable(joined_status) and len(reviewed)==1
+                    and reviewed[0]['mode']=='saturation' and reviewed[0]['recovery']=='release_private'
+                    and PUBLIC=={saturation():'quant.saturation'},'COMBINED_MANIFEST')
+        elif EP_ROUTES:
             from dcatpfi_tools.service_ep_route_call import RouteSession
             from dcatpfi_tools.service_ep_route import route_packets
             from fault_injection.b3.service_catalogue import CONTRACTS,describe
@@ -367,10 +382,10 @@ def check():
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
-                and FILTER==dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
+                and FILTER==({} if COMBINED else dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
                                            '*.0.mlp.experts.routed_experts' if EP_PACKETS and not EP_STACK else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
-                                           '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS or SHARED_INPUTS else '*.self_attn.*')
+                                           '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS or SHARED_INPUTS else '*.self_attn.*'))
                 and not plan['executable'],
                 'PRODUCER_MANIFEST')
         save('producer-scope',dict(manifest=digest,contracts=reviewed,filter=FILTER,
@@ -417,7 +432,7 @@ def check():
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
     if SOAK:
-        require(not NUMERIC and (EP_STACK or DP_QUERIES)
+        require(not NUMERIC and (COMBINED or EP_STACK or DP_QUERIES)
                 and EXERCISES==['b3.row9.quant_saturation'],'SOAK_SCOPE')
         images=cases.images()
         hashes=[]
@@ -621,6 +636,12 @@ def authorize():
             ids=snapshots[0]['identity']
             roster=Owners.bind(census,ids)
             verify_sites([records[str(r)] for r in roster.members],roster,ids,n)
+        elif COMBINED:
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            ids=snapshots[0]['identity']
+            roster=Owners.bind(census,ids)
+            proof=combined_trial.selection([records[str(r)] for r in roster.members],roster,ids,n)
+            save('combined-scope',proof)
         elif PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
                         for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
@@ -717,7 +738,7 @@ def exercise(n,registry):
         if CONTRACTS[n].mode=='shared_int8':
             references=cases.shared_references(infer,label,samples,'base')
     criteria=FILTER if PRODUCERS else {}
-    options=['--module-glob',criteria['module_glob']] if PRODUCERS else []
+    options=['--module-glob',criteria['module_glob']] if PRODUCERS and not COMBINED else []
     if DP_PERSISTENT and n in WEIGHTS:
         criteria=weight_filter(WEIGHT_LAYERS)
         options.extend(['--layers',criteria['layers']])
@@ -741,6 +762,9 @@ def exercise(n,registry):
                 require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks']),
                         'QSA_MEMBERS')
             reports=[r['value']['report'] for r in q['ranks']]
+            if COMBINED:
+                waves.append(combined_trial.wave(q,opened))
+                continue
             if EP_PACKETS:
                 require(all(r['first_failure'] is None and not r['rejected'] and not r['pending_join']
                             and not r['attempts']['failed'] and not r['recovery_required']
@@ -766,6 +790,13 @@ def exercise(n,registry):
     require(after['recovery_proven'] and all(r['idle_audit'] and r['bytes_verified']
             for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
     require([x['input_sha256'] for x in restored]==[x['input_sha256'] for x in base],'PAIR')
+    if COMBINED:
+        result,proof=combined_trial.finish(opened,after,q,waves,registry=registry)
+        result.update(name=n,public=name,entry=prog,baseline=[x['tokens'] for x in base],
+                      restored=[x['tokens'] for x in restored])
+        save(label+'-continuity',proof)
+        save(label+'-result',result)
+        return result
     multiple=all(sum(b['hits'])>sum(a['hits']) and sum(b['readers'])>sum(a['readers'])
                  for a,b in zip(waves,waves[1:]))
     if PRODUCERS:
