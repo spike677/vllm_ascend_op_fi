@@ -261,6 +261,14 @@ def _warm_inputs():
     return [json.dumps(payload(i,True,8),sort_keys=True).encode() for i in range(7)]
 
 
+def _registered():
+    from dcatpfi_tools import service_dedicated_worker as worker
+    from fault_injection.b3 import service_cache_replica as cache
+    if worker.selected_service() is None:
+        return cache.NAMES
+    return cache.DECLARED
+
+
 def refreshed(doc,apis):
     """Join a field startup and the unarmed decode without altering either receipt."""
     from .paired_routes import check_responses
@@ -274,7 +282,7 @@ def refreshed(doc,apis):
         check_responses(doc(label),indices,data,seen,length=8)
         audit(doc(label+'-idle'),apis)
     require(doc('cache-discovery-command')==dict(argv=['dcat','list'],exit=0),'CACHE_DISCOVERY_CLI')
-    return [after_decode(cold,doc('cache-discovery'))]
+    return [after_decode(cold,doc('cache-discovery'),names=_registered())]
 
 
 def before_permit(io,*,run,installed,expected):
@@ -298,4 +306,4 @@ def before_permit(io,*,run,installed,expected):
         audit(io.doc(label+'-idle'),views)
     io.command('cache-discovery',['dcat','list'])
     new=refreshed(io.doc,views)
-    return new,unavailable(new[0])
+    return new,unavailable(new[0],names=_registered())

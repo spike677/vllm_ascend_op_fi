@@ -48,7 +48,12 @@ class Declared(TestCase):
         selected=self.select(self.doc)
         self.assertEqual(default[1]['models']['q4'],model.plans.installed()[1]['models']['q4'])
         self.assertEqual(model.plans.installed()[0],selected.receipt['digest'])
-        self.assertEqual(len(worker.scope()),12)
+        from tools.service_validation import visual_cases as cases
+        self.assertEqual(set(worker.scope()),{*cases.BOUND_NAMES,*cases.QUANT_NAMES,*cases.TEXT_DELTA_NAMES,
+            'b3.row18.norm_output','b3.row14.key_integer_quant.token_post','b3.row15.alias_write_loss',
+            'b3.row40.kv_misdirect.in_block'})
+        self.assertFalse(worker.selected_local('b3.row40.kv_misdirect.previous_seed'))
+        self.assertFalse(worker.selected_local('b3.row41.kv_tail_corruption'))
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
         self.file.write_bytes(b'bad')
         self.assertIs(model.service(),selected)
@@ -127,12 +132,14 @@ class Declared(TestCase):
         self.assertEqual(summary['model_release'],active.receipt)
         self.assertEqual(set(worker.scope()),{r['internal'] for r in rows})
         self.assertEqual([r['task'] for r in rows].count('q4-dp-text'),5)
-        self.assertEqual(summary['actions'],36)
+        self.assertEqual([r['task'] for r in rows].count('q4-dp-cache'),3)
+        self.assertEqual(summary['actions'],45)
         self.assertEqual({r['public'] for r in rows},
                          {'quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
                           'quant.scale_transfer_corruption','norm.output_gain','norm.variance_under',
-                          'norm.variance_over','rope.position_row_swap','rope.position_clip'})
+                          'norm.variance_over','rope.position_row_swap','rope.position_clip',
+                          'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -154,7 +161,15 @@ class Declared(TestCase):
         case=Replica()
         self.addCleanup(case.doCleanups)
         case.setUp()
+        from test_cache_replica import install, many, cache
+        import sys
+        pool=Replica()
+        self.addCleanup(pool.doCleanups)
+        pool.setUp()
+        # Install the same reviewed miniature axis on independent mock readers.
+        install(self,pool)
         os.environ.pop('DCAT_DEDICATED_TASK')
+        case.review_axis(['linear_attention']*3+['indexed_attention'])
         release=self.select(self.doc).receipt
         original=case.ids
         for identity in original:
@@ -179,9 +194,21 @@ class Declared(TestCase):
         self.enterContext(patch.object(fixture.scope,'installed',side_effect=fixture.release))
         self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',
                                 side_effect=fixture.release))
+        kinds=['linear_attention']*3+['indexed_attention']
+        pool.review_axis(kinds)
+        for x in pool.ids:
+            x['model_release']=release
+        many(self,pool,kinds=kinds)
+        for member,inv,item in zip(view['identity'],pool.inv,view['sites'],strict=True):
+            with patch.dict(sys.modules,inv.runner.loaded):
+                cache_sites=inv.discovery(cache.DECLARED)
+            for site in cache_sites.values():
+                self.assertTrue(site.get('candidate_only'),site)
+                site['witness']=cache._proof(member,site)
+            item['sites'].update(cache_sites)
         for row in rows:
             name=row['internal']
-            if name in text_sites:
+            if name in text_sites or name in cache.DECLARED:
                 continue
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
@@ -196,13 +223,22 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),12)
+        self.assertEqual(len(result['entries']),15)
+        self.assertEqual(result['entries']['attention.alias_write_loss']['protocol'],'q4-dp-cache')
+        cold=deepcopy(view)
+        cold['sites'][0]['sites'][cache.ALIAS_NAME]=dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')
+        pending=review(cold)['entries']['attention.alias_write_loss']
+        self.assertTrue(pending['requires_unarmed_decode'])
+        self.assertFalse(pending['witnesses'])
+        self.assertFalse(pending['targets'])
         self.assertEqual(len(result['members']),4)
         self.assertFalse(result['write_permitted'] or result['consumption_proven'])
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
         for mutate in (lambda v:v['sites'].pop(),lambda v:v['identity'][1].update(boot='other'),
                        lambda v:v['identity'][2].pop('model_release'),
                        lambda v:v['sites'][1]['sites'].pop(NORMALIZE),
+                       lambda v:v['sites'][2]['sites'][cache.ADDRESS_NAME]['dispatch']['paths'].pop(),
+                       lambda v:v['sites'][3]['sites'][cache.ALIAS_NAME].update(reason='BAD_READER'),
                        lambda v:v['sites'][2]['sites'][NORMALIZE].update(permit='stale'),
                        lambda v:v['sites'][2]['sites'].pop('b3.row6.position_clip'),
                        lambda v:v['sites'][0]['sites']['b3.row30.norm_variance_under']['dispatch'].update(
@@ -273,7 +309,8 @@ class Declared(TestCase):
             state=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                  protocol='q4-combined',exercise=cases.BOUND_CYCLES))
         self.assertEqual(state['EXERCISES'],[cases.BOUND_NAMES[0],state['NORM'],*cases.BOUND_NAMES[1:]])
-        self.assertEqual(set(state['EXERCISES']),set(worker.scope())-
+        from fault_injection.b3.service_cache_replica import DECLARED
+        self.assertEqual(set(state['EXERCISES']),set(worker.scope())-set(DECLARED)-
                          set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES))
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             extra=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
@@ -283,8 +320,20 @@ class Declared(TestCase):
             text=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                  protocol='q4-combined',exercise=cases.TEXT_DELTA))
         self.assertEqual(tuple(text['EXERCISES']),cases.TEXT_DELTA_NAMES)
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            cache=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                  protocol='q4-combined',exercise=cases.CACHE_DELTA))
+        self.assertEqual(tuple(cache['EXERCISES']),DECLARED)
+        self.assertEqual(cache['TEXT_LENGTH'],8)
+        self.assertTrue(all(worker.selected_local(n)=='q4-dp-cache' for n in DECLARED))
+        self.assertFalse(set(DECLARED)&(set(state['EXERCISES'])|set(text['EXERCISES'])|set(extra['EXERCISES'])))
+        from tools.service_validation import build_dedicated
+        for flags in (dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
+            with self.assertRaises(ValueError):
+                opts=dict(model_file='q4.model.json',bound_cycles=True,combined=True,cache_delta=True)
+                build_dedicated.stage(None,None,**dict(opts,**flags))
         self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES'])|
-                         set(text['EXERCISES']),set(worker.scope()))
+                         set(text['EXERCISES']),set(worker.scope())-set(DECLARED))
         self.assertFalse((set(state['EXERCISES'])|set(extra['EXERCISES']))&set(text['EXERCISES']))
         self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)
@@ -325,7 +374,7 @@ class Declared(TestCase):
             single=False
             current=None
             combined=grouped=ep_temporary=True
-            projection_names={n for n in worker.scope() if not worker.selected_text(n)}
+            projection_names={n for n in worker.scope() if not worker.selected_local(n)}
             identity,owners,members,boots=case.ids,case.owners,case.rank,case.boots
             async def rpc(self,*_,**kw):
                 return [dict(rank=r,sites={NORMALIZE:v}) for r,v in zip(self.members,rows)]

@@ -59,8 +59,8 @@ def _write(path,value):
 class _Local:
     def __init__(self,*,run,installed,expected,variant,public,program):
         self.requested_task=os.environ.get('DCAT_DEDICATED_TASK')
-        self.task=('q4-dp-text' if worker.selected_text(variant) else
-                   'q4-combined' if worker.combined() else self.requested_task)
+        self.task=worker.selected_local(variant) or (
+            'q4-combined' if worker.combined() else self.requested_task)
         self.expert=_expert(self.task)
         self.imaged=paired_images.handles(self.task)
         self.image_binding=None
@@ -72,7 +72,7 @@ class _Local:
         self.public=public
         self.installed=installed
         self.program=program
-        require((worker.dp_text() or worker.selected_text(variant) or self.expert or self.imaged) and worker.paired_layout()==('q4',2)
+        require((worker.dp_text() or worker.selected_local(variant) or self.expert or self.imaged) and worker.paired_layout()==('q4',2)
                 and variant in worker.scope() and service_public_names()[public]['internal_name']==variant
                 and not os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
                 and installed==installed_files()['sha256'],'PAIRED_SCOPE')

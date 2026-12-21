@@ -76,7 +76,7 @@ class Window:
 
 
 def declared_scope(read, profile, installation):
-    """Use the independently pinned service release for this archived eight-cycle protocol."""
+    """Use the independently pinned service release for this archived protocol."""
     from fault_injection.b3.service_model_manifest import service
     from dcatpfi_tools import service_dedicated_worker as worker
     from dcatpfi_tools.b3_public_names import service_public_names
@@ -94,7 +94,8 @@ def declared_scope(read, profile, installation):
     require(pre['software']['sha256']==installation and not pre['devices_used']
             and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
     delta=profile['exercise']==cases.QUANT_DELTA
-    text_delta=profile['exercise']==cases.TEXT_DELTA
+    cache_delta=profile['exercise']==cases.CACHE_DELTA
+    text_delta=cache_delta or profile['exercise']==cases.TEXT_DELTA
     names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta or text_delta else cases.BOUND_NAMES
     all_names=worker.scope()
     text='b3.row18.norm_output'
@@ -102,7 +103,11 @@ def declared_scope(read, profile, installation):
     require({n for n in all_names if worker.selected_text(n)}==authorized_text,
             'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names().items() if r['internal_name'] in all_names}
-    require(set(aliases)==set(all_names)=={*names,*authorized_text}
+    cache_names=set(cases.CACHE_DELTA_NAMES) if cache_delta else set()
+    if cache_delta:
+        require(all(worker.selected_local(n)=='q4-dp-cache' for n in cache_names),
+                'DECLARED_REPLAY_CACHE_INVENTORY')
+    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names}
             and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
     specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])
     manifest=json.loads(read('check/producer-scope.json'))
@@ -110,11 +115,11 @@ def declared_scope(read, profile, installation):
                            qualification_granted=False),'DECLARED_REPLAY_OPERATIONS')
     record=json.loads(read('check/bound-waves.json'))
     if text_delta:
+        text=cases.CACHE_DELTA_NAMES if cache_delta else cases.TEXT_DELTA_NAMES
         require(profile['protocol']=='q4-combined' and profile['api_count']==1
                 and profile['model']=='q4' and record=={}
                 and json.loads(read('check/bound-text.json'))=={
-                    n:cases.text_hashes(n) for n in cases.TEXT_DELTA_NAMES},'DECLARED_TEXT_PLAN')
-        text=cases.TEXT_DELTA_NAMES
+                    n:cases.text_hashes(n,length=8 if cache_delta else 4) for n in text},'DECLARED_TEXT_PLAN')
         aliases={n:aliases[n] for n in text}
         plans={}
     else:
@@ -166,6 +171,8 @@ def review_declared(window):
     done=window.done['results']
     require(len(done)==2*len(aliases),'DECLARED_REPLAY_TOTAL')
     combined_trial.check_order(done,text=text,delta=text is None)
+    if text==cases.CACHE_DELTA_NAMES:
+        require(not _cache_discovery(window,text),'DECLARED_CACHE_INCOMPLETE')
     for file in window.read('device/files.json'):
         if file.endswith('-command.json'):
             require(doc(file[:-len('-command.json')]).get('model_release')==release,
@@ -178,7 +185,7 @@ def review_declared(window):
         label=('cfe-' if registry else 'dcat-')+public.split('.')[-1]
         require(doc(label+'-result')==entry and entry['public']==public and
                 entry['owner']==doc(label+'-open')['active_key'],'DECLARED_REPLAY_ORDER')
-        if name==text or text==cases.TEXT_DELTA_NAMES and name in text:
+        if name==text or isinstance(text,tuple) and name in text:
             row=pt.cycle(doc,window.views,grant,name,public,program,owners)
             pt.audit(doc(label+'-paired-base-idle'),window.views)
             answers=[a for wave in row['waves'] for a in wave['answers']]
@@ -199,6 +206,36 @@ def review_declared(window):
                                             for m in (pt,combined_trial,combined_review)})
 
 
+def _cache_discovery(window,selected=None):
+    """Verify the unarmed decode before allowing the GDN-only refresh."""
+    from fault_injection.b3.service_cache_replica import NAMES, after_decode, unavailable
+    warm,=window.doc('warmup')
+    body=json.dumps(cases.text_request(6,length=8),sort_keys=True).encode()
+    require(warm['index']==6 and sha256(body).hexdigest()==warm['input_sha256'] and
+            cases.choice(warm['response'],8)==(warm['tokens'],warm['text'],warm['reasoning']),
+            'CACHE_WARMUP')
+    pt.audit(window.doc('cache-warmup-idle'),window.views)
+    samples=window.doc('cache-decode')
+    require([s['index'] for s in samples]==list(range(7)),'CACHE_DECODE')
+    for i,s in enumerate(samples):
+        payload=json.dumps(cases.text_request(i,length=8),sort_keys=True).encode()
+        require(sha256(payload).hexdigest()==s['input_sha256'] and
+                cases.choice(s['response'],8)==(s['tokens'],s['text'],s['reasoning']),'CACHE_DECODE_BODY')
+    pt.audit(window.doc('cache-decode-idle'),window.views)
+    options={}
+    if selected is not None:
+        require(window.doc('cache-discovery-command')==dict(argv=['dcat','list'],exit=0),
+                'CACHE_DISCOVERY_COMMAND')
+        options['names']=selected
+    fresh=after_decode(window.view,window.doc('cache-discovery'),**options)
+    blocked=unavailable(fresh,**options)
+    selection=window.doc('cache-scope')
+    require(selection['blocked']==blocked and selection['available']==[n for n in (selected or NAMES) if n not in blocked],
+            'CACHE_DECODE_SCOPE')
+    window.views=[fresh]
+    return blocked
+
+
 def review(window):
     from fault_injection.b3.service_text_replica import NAMES
     permit=window.doc('permit-scope')
@@ -209,26 +246,8 @@ def review(window):
         from fault_injection.b3.service_attention_replica import NAMES
     blocked={}
     if window.profile['protocol']=='q4-dp-cache':
-        from fault_injection.b3.service_cache_replica import NAMES, after_decode, unavailable
-        warm,=window.doc('warmup')
-        body=json.dumps(cases.text_request(6,length=8),sort_keys=True).encode()
-        require(warm['index']==6 and sha256(body).hexdigest()==warm['input_sha256'] and
-                cases.choice(warm['response'],8)==(warm['tokens'],warm['text'],warm['reasoning']),
-                'CACHE_WARMUP')
-        pt.audit(window.doc('cache-warmup-idle'),window.views)
-        samples=window.doc('cache-decode')
-        require([s['index'] for s in samples]==list(range(7)),'CACHE_DECODE')
-        for i,s in enumerate(samples):
-            payload=json.dumps(cases.text_request(i,length=8),sort_keys=True).encode()
-            require(sha256(payload).hexdigest()==s['input_sha256'] and
-                    cases.choice(s['response'],8)==(s['tokens'],s['text'],s['reasoning']),'CACHE_DECODE_BODY')
-        pt.audit(window.doc('cache-decode-idle'),window.views)
-        fresh=after_decode(window.view,window.doc('cache-discovery'))
-        blocked=unavailable(fresh)
-        selection=window.doc('cache-scope')
-        require(selection['blocked']==blocked and selection['available']==[n for n in NAMES if n not in blocked],
-                'CACHE_DECODE_SCOPE')
-        window.views=[fresh]
+        from fault_injection.b3.service_cache_replica import NAMES
+        blocked=_cache_discovery(window)
     selected=set(NAMES)-set(blocked)
     if 'exercise' in window.profile:
         require(cases.norm_only_profile(window.profile),'TEXT_EXERCISE')

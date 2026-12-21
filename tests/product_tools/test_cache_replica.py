@@ -533,6 +533,43 @@ class Cache(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'CACHE_BINDING_DRIFT'):
             inv.target(cache.ALIAS_NAME)
 
+    def test_cache_uses_one_plan_and_releases_shared_hooks_between_roles(self):
+        from fault_injection.b3.service_text_plan import TextSession
+        many(self,self.c)
+        r=self.c.runners[0]
+        self.enterContext(patch.dict(sys.modules,r.loaded))
+        inv=self.c.inv[0]
+        previous=None
+        for generation,name in enumerate(cache.DECLARED,1):
+            facts,target,adapter=inv.target(name)
+            b=Binding(r,target,adapter,inv,role=cache.CONTRACTS[name].role)
+            b.site=facts['site']
+            session=TextSession.select(name,b)
+            if previous:
+                previous.transfer_idle(session,generation)
+            stamp=dict(service=self.c.owners.service,owner='test',generation=generation,action='enable')
+            def step(stage,active,operation):
+                return session.worker_step(stage,active,name,operation=operation)
+            step('drained',stamp,'start')
+            self.assertIsNone(b.live)
+            step('applied',stamp,'start')
+            r.execute_model(frame(start=True))
+            for p in range(10,16):
+                r.execute_model(frame(p,packed=p%2==1))
+            report=session.worker_status()
+            self.assertIsNone(report['first_failure'])
+            self.assertEqual(len(report['points']),3)
+            self.assertGreater(report['readers'],0)
+            self.assertTrue(session.matches())
+            stopped=dict(stamp,action='disable')
+            step('drained',stopped,'stop')
+            result=step('applied',stopped,'stop')
+            self.assertTrue(result['idle_audit'] and result['bytes_verified'])
+            self.assertEqual(result['final'],report)
+            self.assertIsNone(b.live)
+            self.assertTrue(session.audit()['restored'])
+            previous=session
+
     def test_each_recurrent_owner_keeps_reading_after_detail_limit(self):
         name=cache.ALIAS_NAME
         b,stamp=self.start_many(name)

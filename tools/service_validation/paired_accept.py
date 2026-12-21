@@ -32,7 +32,7 @@ def selected(directory,implementation,version):
     release=worker.selected_service()
     if release:
         require(rows and task is None and all(r['task']==(
-            'q4-dp-text' if worker.selected_text(r['internal']) else 'q4-combined')
+            worker.selected_local(r['internal']) or 'q4-combined')
             for r in rows),'COLLECT_TASK')
         task='model.1'
     else:
@@ -107,8 +107,22 @@ def startup(view, rows, plan, **expected):
         name=row['internal']
         require(row['recovery']=='ONLINE_CHECK_REQUIRED' and not row['target_filter'],
                 'STARTUP_STRATEGY')
-        if worker.selected_text(name):
-            require(row['task']=='q4-dp-text','STARTUP_ROLE')
+        local=worker.selected_local(name)
+        if local:
+            require(row['task']==local,'STARTUP_ROLE')
+            from fault_injection.b3.service_cache_replica import ALIAS_NAME
+            if name==ALIAS_NAME:
+                cold=[s['sites'][name] for s in view['sites']]
+                pending=[r for r,s in zip(owners.members,cold,strict=True)
+                         if s==dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')]
+                if pending:
+                    require(all(s==dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')
+                                or (s.get('candidate_only') is True and s.get('reason')=='DP2_READ_ONLY'
+                                and 'permit' not in s) for s in cold),'STARTUP_CACHE_PENDING')
+                    entries[row['public']]=dict(protocol=local,roles=[],targets=[],
+                        recovery=row['recovery'],missing=[dict(reason='ALIAS_LAUNCHER_NOT_LOADED',
+                        ranks=pending)],witnesses={},requires_unarmed_decode=True)
+                    continue
             records=paired_text.discovery([view],owners,name)
             roles=[records[0]['role']]
             targets=records[0]['dispatch']['paths']

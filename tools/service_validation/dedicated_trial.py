@@ -40,17 +40,20 @@ EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 COMBINED=PROFILE.get('protocol')=='q4-combined'
 DELTA=PROFILE.get('exercise')==cases.QUANT_DELTA
 TEXT_DELTA=PROFILE.get('exercise')==cases.TEXT_DELTA
-BOUND=TEXT_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
+CACHE_DELTA=PROFILE.get('exercise')==cases.CACHE_DELTA
+LOCAL_DELTA=cases.CACHE_DELTA_NAMES if CACHE_DELTA else cases.TEXT_DELTA_NAMES if TEXT_DELTA else ()
+BOUND=bool(LOCAL_DELTA) or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
 RELEASE=model_service(check_request=True)
 require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
         (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
-require(not (DELTA or TEXT_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
+require(not (DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
 NORM='b3.row18.norm_output' if RELEASE else ''
 if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
-    from dcatpfi_tools.service_dedicated_worker import selected_text
+    from fault_injection.b3 import service_cache_replica as local_cache
+    from dcatpfi_tools.service_dedicated_worker import selected_local
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
@@ -160,7 +163,7 @@ DP_ATTENTION=PROFILE.get('protocol')=='q4-dp-attention'
 DP_CACHE=PROFILE.get('protocol')=='q4-dp-cache'
 DP_ROLES=PROFILE.get('protocol')=='q4-dp-roles'
 DP_TEXT=PROFILE.get('protocol') in TEXT_TASKS
-TEXT_LENGTH=8 if DP_CACHE else 4
+TEXT_LENGTH=8 if DP_CACHE or CACHE_DELTA else 4
 require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in TEXT_TASKS)
         and (not DP_TEXT or PROFILE['protocol']==os.environ.get('DCAT_DEDICATED_TASK')),'TEXT_TASK')
 TEXT_CONTROL='text_control' in PROFILE
@@ -206,12 +209,12 @@ if NUMERIC:
     EXERCISES=select(PROFILE,os.environ['DCAT_DEDICATED_TASK'],CONTRACTS)
     require(set(EXERCISES)<=set(ORDER),'MEASURE_SCOPE')
 DECLARED_TEXT=({n:k for k,v in service_public_names().items()
-                if (n:=v['internal_name']) in local_text.NAMES and selected_text(n)}
+                if selected_local(n:=v['internal_name'])}
                if RELEASE else {})
 if RELEASE:
-    require(NORM in DECLARED_TEXT and (not TEXT_DELTA or
-            set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES}),'TEXT_RELEASE_ORDER')
-if RELEASE and not (DELTA or TEXT_DELTA):
+    require(set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES,*cases.CACHE_DELTA_NAMES}
+            and tuple(local_cache.DECLARED)==cases.CACHE_DELTA_NAMES,'TEXT_RELEASE_ORDER')
+if RELEASE and not (DELTA or LOCAL_DELTA):
     require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
     EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
 RUN=secrets.token_hex(16)
@@ -432,7 +435,7 @@ def check():
                                     devices_used=False,qualification_granted=False))
         if RELEASE:
             require(set(dp.scope())=={*ORDER,*DECLARED_TEXT} and digest==RELEASE.receipt['digest']
-                    and (tuple(EXERCISES)==cases.TEXT_DELTA_NAMES if TEXT_DELTA else
+                    and (tuple(EXERCISES)==LOCAL_DELTA if LOCAL_DELTA else
                          tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
                     and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
             save('model-release',RELEASE.receipt)
@@ -511,7 +514,7 @@ def check():
                 request=ChatCompletionRequest.model_validate(cases.bound_request(images,n,i))
                 require(request.return_token_ids and request.max_tokens==4 and request.temperature==0
                         and request.ignore_eos and request.seed==42,'BOUND_REQUEST')
-        if TEXT_DELTA:
+        if LOCAL_DELTA:
             save('bound-text',{n:cases.text_hashes(n,length=TEXT_LENGTH) for n in EXERCISES})
         save('bound-waves',{n:dict(indices=cases.bound_waves(n),hashes=cases.bound_hashes(images,n))
                             for n in EXERCISES if n not in DECLARED_TEXT})
@@ -603,9 +606,10 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_TEXT and label!='warmup'
+        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_TEXT
+                 and label not in ('warmup','cache-decode')
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
-                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT or CACHE_DELTA or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -681,7 +685,7 @@ def authorize():
             infer('control-'+str(i),[0])
             idle('control-'+str(i)+'-idle')
     selected=EXERCISES
-    if DP_CACHE:
+    if DP_CACHE or CACHE_DELTA:
         require(len(snapshots)==1 and not (ROOT/'permit.json').exists(),'CACHE_STARTUP_SCOPE')
         # Compile on the ordinary single prompt before the first wide batch.
         # Do not change the request set, per-call deadline or retry on timeout.
@@ -691,10 +695,16 @@ def authorize():
         infer('cache-decode',list(range(7)))
         idle('cache-decode-idle')
         require(not any((ROOT/m).exists() for m in ('permit.json','hold','isolated')),'CACHE_STARTUP_CONTROL')
-        report=call('list',{})
-        save('cache-discovery',report)
-        snapshots=[local_text.after_decode(snapshots[0],report)]
-        blocked=local_text.unavailable(snapshots[0])
+        if CACHE_DELTA:
+            report=command('cache-discovery',['dcat','list'])
+            adapter,names=local_cache,LOCAL_DELTA
+        else:
+            report=call('list',{})
+            save('cache-discovery',report)
+            adapter,names=local_text,local_text.NAMES
+        snapshots=[adapter.after_decode(snapshots[0],report,names=names)]
+        blocked=adapter.unavailable(snapshots[0],names=names)
+        require(not CACHE_DELTA or not blocked,'CACHE_MISSING_DECLARED '+str(blocked)[:220])
         selected=[n for n in EXERCISES if n not in blocked]
         save('cache-scope',dict(available=selected,blocked=blocked))
         require(selected,'CACHE_NO_BOUND_TARGETS')
@@ -704,7 +714,7 @@ def authorize():
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
         if DP_TEXT or n in DECLARED_TEXT:
-            verify_sites=local_text.verify_sites
+            verify_sites=(local_cache if CACHE_DELTA else local_text).verify_sites
             from fault_injection.b3.service_snapshot_ownership import Owners
             require(all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
                         and 'permit' not in x for x in records.values()),
@@ -911,7 +921,7 @@ def exercise(n,registry):
             result['shared_reference_waves']=references
     save(label+'-result',result)
     if text_case:
-        keys=('first_failure','missing','rejected') if DP_CACHE or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
+        keys=('first_failure','missing','rejected') if DP_CACHE or CACHE_DELTA or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
         require(all(not any(r[k] for k in keys)
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
                     for r in reports),'TEXT_READER')
@@ -1161,14 +1171,14 @@ def run():
         else:
             selected=authorize()
             command('catalogue',['dcat','list'])
-            if not (READ_EDGES or DP_CACHE):
+            if not (READ_EDGES or DP_CACHE or CACHE_DELTA):
                 infer('warmup',[6])
             for name in selected:
                 for registry in ((False,) if NUMERIC else (False,True)):
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
                     if BOUND:
-                        combined_trial.check_order(done, text=cases.TEXT_DELTA_NAMES if TEXT_DELTA else
+                        combined_trial.check_order(done, text=LOCAL_DELTA if LOCAL_DELTA else
                                                    NORM if not DELTA else None, delta=DELTA)
             if BOUND:
                 require(len(done)==2*len(EXERCISES),'BOUND_COUNT')

@@ -5,7 +5,7 @@ import json
 from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, tokenizer
 
 
-def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,combined=False,bound_cycles=False,model_file=None,quant_delta=False,text_delta=False,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
+def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,combined=False,bound_cycles=False,model_file=None,quant_delta=False,text_delta=False,cache_delta=False,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
           reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False,saturation_soak=False,norm_only=False):
     if type(norm_only) is not bool or norm_only and (
             dp_text is not True or text_control or model!='q4' or type(api_count) is not int or api_count!=1):
@@ -38,8 +38,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
             or individual_only or qsa_shared_only or stack_shared_only or route_waves or route_control
             or quant_sample or quant_rounding or quant_fixed or route_fixed or gate_gain):
         raise ValueError('BOUND_CYCLES_SCOPE')
-    if (not all(type(x) is bool for x in (text_delta,quant_delta)) or (text_delta and quant_delta)
-            or (text_delta or quant_delta) and (not bound_cycles or model_file is None)):
+    deltas=(text_delta,quant_delta,cache_delta)
+    if (not all(type(x) is bool for x in deltas) or sum(deltas)>1
+            or any(deltas) and (not bound_cycles or model_file is None)):
         raise ValueError('BOUND_QUANT_RELEASE')
     if combined and not (saturation_soak or bound_cycles):
         raise ValueError('COMBINED_CONTINUITY_REQUIRED')
@@ -346,10 +347,10 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         from .visual_cases import ROUTED_DIRECT
         profile['exercise']=ROUTED_DIRECT
     if bound_cycles:
-        from .visual_cases import BOUND_CYCLES, QUANT_DELTA, TEXT_DELTA
+        from .visual_cases import BOUND_CYCLES, QUANT_DELTA, TEXT_DELTA, CACHE_DELTA
         if profile!=dict(model='q4',operation='dedicated-visual',api_count=1,protocol='q4-combined'):
             raise ValueError('BOUND_CYCLES_PROFILE')
-        profile['exercise']=TEXT_DELTA if text_delta else QUANT_DELTA if quant_delta else BOUND_CYCLES
+        profile['exercise']=CACHE_DELTA if cache_delta else TEXT_DELTA if text_delta else QUANT_DELTA if quant_delta else BOUND_CYCLES
     if saturation_soak:
         from .visual_cases import SATURATION_SOAK
         if set(profile)!={'model','api_count','operation','protocol'}:
