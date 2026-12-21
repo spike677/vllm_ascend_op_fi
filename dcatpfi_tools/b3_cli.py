@@ -104,13 +104,26 @@ def _named_status(name,status):
 
 def execute(values,request):
     action={'list':'list','show':'inspect','inject':'enable','query':'status','clean':'clean'}[values.verb]
+    sampling=getattr(values,'sampling',None)
+    def match_sampler(result):
+        if sampling and not result['exit_code']:
+            from .b3_public_names import sampling_choice
+            actual=sampling_choice([r['value'].get('recipe') or {} for r in result['ranks']])
+            if actual!=sampling and not getattr(values,'compat',False):
+                return dict(exit_code=4,code='SERVICE_SAMPLER_MISMATCH' if actual else
+                            'SERVICE_SAMPLER_UNRESOLVED',applicable_command=actual,state_unchanged=True)
+            result['applicable_command']=actual
+        return result
     if values.verb in ('query','clean') and values.name:
         status=request('status',{})
         if status['exit_code']!=0:return status
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
         if values.verb=='query':
-            return _named_status(values.name,status)
+            return match_sampler(_named_status(values.name,status))
+        if sampling:
+            status=match_sampler(status)
+            if status['exit_code']:return status
     payload=dict(name=values.name) if values.verb in ('show','inject') else {}
     if values.verb=='clean' and status.get('active_key'):
         payload['expected']=status['active_key']
@@ -121,9 +134,15 @@ def execute(values,request):
         except (ValueError,KeyError,OSError,TypeError) as error:
             return dict(exit_code=4,code=str(error),state_unchanged=True)
         payload['owner']='dcat-'+uuid.uuid4().hex
+        if sampling:
+            from .b3_public_names import service_commands
+            payload['sampling']=service_commands()[sampling]['sampling']
         selected={k:v for k,v in (('layers',getattr(values,'layers',None)),('module_glob',getattr(values,'module_glob',None))) if v is not None}
         if selected:payload['target_filter']=selected
-    return request(action,payload)
+    result=request(action,payload)
+    if sampling and values.verb=='clean':
+        result['applicable_command']=status.get('applicable_command')
+    return match_sampler(result) if values.verb=='show' else result
 
 
 def record_result(values,result):
@@ -151,6 +170,9 @@ def record_result(values,result):
 def render(values,result):
     if result.get('ledger_view') is not None:return result['ledger_view']
     lines=_render(values,result)
+    if (result.get('source_metadata') or {}).get('alias_of'):
+        lines.append('兼容名仅按指数噪声开启。查询和清理沿用已有绑定。')
+        if result.get('applicable_command'):lines.append('当前机理入口 '+result['applicable_command'])
     rows=result.get('ranks',[])
     if values.verb in ('show','inject'):
         warnings=[]
@@ -192,6 +214,10 @@ def _render(values,result):
                     '全组已停止改写，当前权重仍有改动。' if confirmed else '全组停用状态未证实，请保留现场核对。',
                     '保持隔离。需单独授权重启专用实例，核验新实例与双引擎恢复后再放流。']
         error = result.get('code','部分 rank 拒绝，请查看详情')
+        if error=='SERVICE_SAMPLER_MISMATCH':
+            error='当前采样器不支持所选机理，请显式选择 '+result['applicable_command']
+        if error=='SERVICE_SAMPLER_UNRESOLVED':
+            error='无法确认全组采样器及原语版本，请核对各成员的实际采样路径'
         reason = str(result.get('reason',''))
         if 'SERVICE_READ_ONLY' in reason:
             error = '只读发现，当前实例未授权试验'
@@ -217,6 +243,15 @@ def _render(values,result):
                 if e['kind']!=kind or key not in recipes:continue
                 if values.row is not None and values.row not in e['source_rows']:continue
                 selected=[dict(rank=r.get('rank'),value=r['value']['recipes'].get(key,{})) for r in rows]
+                if 'sampling' in e:
+                    from .b3_public_names import sampling_choice
+                    actual=sampling_choice([r['value'].get('recipe') or {} for r in selected])
+                    if e.get('alias_of'):
+                        continue
+                    if name!=actual:
+                        lines.append(name+'  '+('默认机理' if e['default'] else '显式变体')+
+                                     ('不适用，请显式选择 '+actual if actual else '待核全组采样器'))
+                        continue
                 environment,label=environment_state(selected)
                 variant=variant_label([r['value'] for r in selected])
                 if variant is None:label='各秩原语或版本不一致'
@@ -295,7 +330,12 @@ def main(argv=None, *, transport=None, names=None):
             catalogue=command_catalogue(names)
         if values.row is not None:row_filter('row'+str(values.row),catalogue)
         routed=argparse.Namespace(**vars(values))
-        if values.name:routed.name=internal_name(values.name,catalogue)
+        if values.name:
+            routed.name=internal_name(values.name,catalogue)
+            entry=catalogue[values.name]
+            if 'sampling' in entry:
+                routed.sampling=entry.get('alias_of',values.name)
+                routed.compat='alias_of' in entry
     except ValueError as error:
         result=dict(exit_code=4,code=str(error),state_unchanged=True)
     else:

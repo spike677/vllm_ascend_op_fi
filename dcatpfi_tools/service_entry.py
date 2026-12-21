@@ -17,11 +17,8 @@ def run(registry=False):
         # The legacy overlay also owns b3_cli, b3_registry and b3_public_names.
         # Resolve those modules only after checking installation ownership.
         from . import b3_cli, b3_registry
-        from .b3_public_names import service_public_names, resident_entry, RESIDENT_CODES, RESIDENT_SCALES
-        from fault_injection.b3.service_catalogue import CONTRACTS
-        names = {n for n, v in service_public_names().items() if v['internal_name'] in CONTRACTS}
-        if len(names) != len(CONTRACTS):
-            raise ValueError('SERVICE_NAME_MAPPING')
+        from .b3_public_names import service_export_names, SAMPLING_COMPAT, resident_entry, RESIDENT_CODES, RESIDENT_SCALES
+        names = service_export_names() | {SAMPLING_COMPAT}
         resident=None
         task=os.environ.get('DCAT_DEDICATED_TASK')
         if task in (RESIDENT_CODES,RESIDENT_SCALES):

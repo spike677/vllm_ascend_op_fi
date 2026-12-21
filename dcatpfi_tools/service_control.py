@@ -306,12 +306,27 @@ class Controller:
             if enable:
                 if self.current:
                     return reject('SERVICE_ALREADY_ACTIVE')
-                if (set(payload) - {'owner', 'name', 'target_filter'} or type(payload.get('name')) is not str
+                allowed={'owner', 'name', 'target_filter'}
+                if payload.get('name')==SAMPLING_NAME:
+                    allowed.add('sampling')
+                if (set(payload) - allowed or type(payload.get('name')) is not str
                         or payload['name'] not in bound_recipes(self) or
                         type(payload.get('owner')) is not str or not payload['owner'].startswith('dcat-')
                         or len(payload['owner']) != 37):
                     return reject('SERVICE_RECIPE_OR_OWNER')
                 name, owner = payload['name'], payload['owner']
+                if name==SAMPLING_NAME:
+                    # Bind the requested cause under the same lock as activation.
+                    # A prior inspect or an environment variable cannot prove it.
+                    from .b3_public_names import sampling_choice
+                    members=[recipe(name,x) for x in self.identity]
+                    actual=sampling_choice(members)
+                    if (not actual or tuple(x['rank'] for x in self.identity)!=tuple(self.members)
+                            or len(set(self.members))!=len(self.members)):
+                        return reject('SERVICE_SAMPLER_UNRESOLVED')
+                    expected={k:members[0][k] for k in ('primitive_id','semantic_version','mode')}
+                    if payload.get('sampling')!=expected:
+                        return reject('SERVICE_SAMPLER_MISMATCH',applicable_command=actual)
                 try:
                     selected = (await self.resolve([name]))[name]
                 except Exception as error:
@@ -341,6 +356,8 @@ class Controller:
             ctx = Transition(self.service, self.generation, owner, self.members, self.prefix, True,
                              False, 'enable' if enable else 'disable')
             evidence = dict(started_inflight=self.gate.inflight, stamp=ctx.stamp(), name=name, site=site)
+            if enable and name==SAMPLING_NAME:
+                evidence.update(sampling=expected,sampling_command=actual)
             if enable:
                 evidence['permit'] = selected['permit']
                 evidence['discovery'] = selected['discovery']

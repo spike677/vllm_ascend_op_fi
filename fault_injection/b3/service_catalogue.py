@@ -240,10 +240,18 @@ CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'3.0.0',
 SAMPLING_NAME = 'b3.row24.sampling_noise_bias'
 if SAMPLING_NAME not in LIBRARY or SAMPLING_NAME in CONTRACTS:
     raise ValueError('SERVICE_SAMPLING_NAME')
-CONTRACTS[SAMPLING_NAME] = Contract('repeat_counter',1,'3.0.0',
+SAMPLING_COUNTER = Contract('repeat_counter',1,'3.0.0',
     '将分类采样的随机位置计数器按 {gain} 取余，在同一随机种子下重复取样位置',
     '只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行',
     '核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列',SAMPLING)
+SAMPLING_NOISE = Contract('exponential_noise',65536,'3.1.0',
+    '将有效随机行的奇数词表列指数噪声放大 {gain} 倍后用于真实概率除法',
+    '只改私有除数，保留概率输入、种子、原噪声、未选行和业务随机数推进次数',
+    '核逐行覆盖后的噪声、实收除数、最大值位置及最终随机选词',SAMPLING)
+# The historical binding key identifies one sampler site, not a grant to
+# substitute one operation for the other. Only the noise operation is default.
+CONTRACTS[SAMPLING_NAME] = SAMPLING_COUNTER
+SAMPLING_BINDINGS = {'q4':SAMPLING_COUNTER,'v41':SAMPLING_NOISE}
 
 TP_NAME = 'b3.row38.communication_quant.entry'
 if TP_NAME not in LIBRARY or TP_NAME in CONTRACTS:
@@ -361,11 +369,8 @@ CONTRACTS[ROUTING_NAME] = Contract('router_round',3,'1.0.0',
 
 def model_contract(c, model):
     """Resolve the variant before selecting its operand and reader."""
-    if model=='v41' and c.role==SAMPLING:
-        return replace(c,mode='exponential_noise',gain=65536,version='3.1.0',
-            relation_template='将有效随机行的奇数词表列指数噪声放大 {gain} 倍后用于真实概率除法',
-            invariant='只改私有除数，保留概率输入、种子、原噪声、未选行和业务随机数推进次数',
-            metric='核逐行覆盖后的噪声、实收除数、最大值位置及最终随机选词')
+    if c.role==SAMPLING and model in SAMPLING_BINDINGS:
+        return SAMPLING_BINDINGS[model]
     if model=='v41' and c.role==NONFINITE:
         return replace(c,version='3.2.0',
             relation_template='末层调用实际收到的共享专家下投影归约完成后，在各有效序列末行首列写入正无穷，每行改 {gain} 列',
