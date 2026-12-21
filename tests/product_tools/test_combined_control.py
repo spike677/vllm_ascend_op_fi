@@ -38,10 +38,10 @@ ON, OFF = 'a' * 32, 'b' * 32
 NAME = local_session.NAME
 
 
-def receipts(engine, local, fused=()):
+def receipts(engine, local, fused=(), *, joint=False):
     worker = local_session.Combined()
     try:
-        worker.build(engine,local,declared=True,fused=fused)
+        worker.build(engine,local,declared=True,fused=fused,joint=joint)
         worker.stamp['owner'] = worker.off['owner'] = worker.hold['key'][1] = OWNER
         worker.hold['operation'] = ON
         pair = Pair(worker.linear,worker.e.target.inventory)
@@ -264,6 +264,25 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(closed['exit_code'],0,closed.get('code'))
             self.assertTrue(closed['recovery_proven'])
             self.assertFalse(self.sim.active or self.gate.quarantined)
+
+    async def test_idle_member_missing_joint_counters_cannot_prove_clean(self):
+        _, doc = release()
+        layers = next(f['layers'] for f in doc['models']['q4']['families'] if f['role'] == 'qkv')
+        with patch.object(scope, 'installed', side_effect=release):
+            self.items = [receipts(e, i, layers[:1], joint=True) for e in range(2) for i in range(2)]
+        await self.start()
+        opened = await self.enable()
+        self.assertEqual(opened['exit_code'], 0, opened.get('code'))
+        self.sim.executed = True
+        status = await self.issue('status')
+        self.assertEqual(status['exit_code'], 0, status.get('code'))
+        idle = self.sim.items[self.sim.last].clean['final']['branches']['qsa']
+        self.assertEqual(list(idle['joint_reads'].values()), [0])
+        del idle['joint_reads']
+        closed = await self.issue('clean', expected=opened['active_key'])
+        self.assertEqual(closed['exit_code'], 5)
+        self.assertTrue(closed['recovery_required'] and self.gate.quarantined)
+        self.assertFalse((self.root / 'open').exists())
 
     async def test_changed_deployment_plan_rejected_before_cleanup_release(self):
         from dataclasses import replace

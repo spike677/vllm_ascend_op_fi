@@ -229,6 +229,123 @@ class Replicas(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'DRAIN'):
                     replica.verify_copies(rows,group)
 
+    def fused_binding(self,rank,name,*,malformed=None):
+        """Use the real pinned closure and selection, without installing a live reader."""
+        import torch
+        from test_projection_manifest import model_fixture
+        runner,ident,digest,spec=model_fixture('q4',fused=True)
+        tp=next(g for g in self.owners.tp if rank in g)
+        epoch=self.owners.boots[self.owners.members.index(rank)]
+        ident.update(rank=rank,tp=list(tp),ep=list(self.owners.ep),boot=epoch)
+        cfg=runner.vllm_config.model_config.hf_text_config
+        cfg.hidden_size=cfg.num_attention_heads=cfg.num_key_value_heads=2
+        cfg.head_dim=cfg.indexer_n_heads=cfg.indexer_head_dim=cfg.indexer_kv_heads=1
+        spec['geometry']={k:getattr(cfg,k) for k in spec['geometry']}
+        for layer in runner.model.language_model.model.layers:
+            if not getattr(layer.self_attn,'fuse_indexer_projection',False):
+                continue
+            mod=layer.self_attn.qkv_proj
+            mod.weight[:,:4].fill_(1+tp.index(rank))
+            mod.weight_scale[:4].fill_(1+tp.index(rank))
+            mod.weight_scale_fp32=mod.weight_scale.float()
+            mod.weight_offset=torch.zeros_like(mod.weight_scale)
+            if malformed:
+                malformed(mod)
+        q=replica.local
+        cache=BoundInventory(runner,ident,epoch,digest,spec)
+        pairs=q.fused_exclusions(cache)
+        scope=q.selection(cache,runner,ident,epoch,name,**q.FILTER)
+        inv=NS(cache=cache,site='qsa',runner=runner,identity=ident,targets={},fusions=pairs,
+               current=lambda _:cache.view(runner,ident,epoch))
+        target=inv.targets[name]=q.Target(inv,scope,dict(dispatch=dict(fused_pairs=pairs)))
+        return replica.ProducerBinding(runner,target,NS())
+
+    def test_fused_copy_domains_and_audit(self):
+        import torch
+        group=self.owners=Owners('q',((7,2),(5,1)),(5,2,1,7),('a','b','c','d'))
+        with torch.inference_mode():
+            for name in ('b3.row9.quant_saturation','b3.row11.activation_requant'):
+                bindings=[self.fused_binding(rank,name) for rank in group.members]
+                def records():
+                    return [dict(rank=r,boot=boot,unmodified=b._weights())
+                            for r,boot,b in zip(group.members,group.boots,bindings,strict=True)]
+                good=records()
+                replica.verify_copies(good,group)
+                before=good[0]['unmodified']
+                self.assertNotEqual(before['sha256'],good[1]['unmodified']['sha256'])
+                count=len(bindings[0].target.scope.physical)
+                self.assertEqual((before['count'],before['bytes']),(4*count,(12+12+12+24)*count))
+                def first(b):
+                    inv=b.target.inventory
+                    return inv.cache.pins['qkv',inv.fusions[0]['layer']].methods[0]
+                # Both DP copies of one TP column drift together, leaving DP equality intact.
+                for label in ('weight','weight_scale','weight_scale_fp32','weight_offset'):
+                    tails=[getattr(first(b),label)[...,4] for b in bindings[::2]]
+                    for t in tails:
+                        t.add_(1)
+                    changed=records()
+                    self.assertEqual(changed[0]['unmodified'],changed[2]['unmodified'])
+                    with self.subTest(label=label),self.assertRaisesRegex(ValueError,'REPLICA_CONTENT'):
+                        replica.verify_copies(changed,group)
+                    for t in tails:
+                        t.sub_(1)
+                bindings[0]._before=before
+                weight=first(bindings[0]).weight
+                weight[0,0].add_(1)
+                changed=records()
+                self.assertEqual(changed[0]['unmodified']['index_sha256'],before['index_sha256'])
+                with self.assertRaisesRegex(ValueError,'REPLICA_CONTENT'):
+                    replica.verify_copies(changed,group)
+                with self.assertRaisesRegex(ValueError,'QSA_OPERAND_CHANGE'):
+                    bindings[0].audit()
+                weight[0,0].sub_(1)
+                self.assertEqual(bindings[0].audit()['operands'],before)
+                self.assertEqual(records(),good)
+
+    def test_fused_index_converts_before_slicing(self):
+        """Simulate a different storage order on CPU, without modeling the native NZ format."""
+        import torch
+        from fault_injection.b3.service_reload_evidence import bytes_of
+        class Simulated(torch.Tensor):
+            @property
+            def device(self):
+                return NS(type='npu')
+            def cpu(self):
+                return self.as_subclass(torch.Tensor)
+        logical=torch.arange(12,dtype=torch.int8).reshape(2,6)
+        raw=logical.T.contiguous().reshape(2,6).as_subclass(Simulated)
+        def convert(t,fmt):
+            self.assertIs(t,raw)
+            self.assertEqual(fmt,2)
+            return t.reshape(6,2).T.contiguous()
+        ops=NS(get_npu_format=lambda t:29 if t is raw else 2,npu_format_cast=convert)
+        read=replica.ProducerBinding._index_copy
+        expected=bytes_of(logical[:,4:])
+        self.assertNotEqual(expected,bytes_of(raw.cpu()[:,4:]))
+        self.assertEqual(read(NS(ops=ops),'weight',raw,4),expected)
+        ops.npu_format_cast=lambda t,fmt:t.view_as(t)
+        with self.assertRaisesRegex(ValueError,'READBACK_CAST'):
+            read(NS(ops=ops),'weight',raw,4)
+
+    def test_fused_readback_rejects_unproved_scope_and_layout(self):
+        from fault_injection.b3.service_snapshot_budget import OBJECT
+        self.owners=Owners('q',((7,2),(5,1)),(5,2,1,7),('a','b','c','d'))
+        name='b3.row9.quant_saturation'
+        binding=self.fused_binding(7,name)
+        with self.assertRaisesRegex(ValueError,'FUSED_READBACK_SCOPE'):
+            binding._weights({})
+        with self.assertRaisesRegex(ValueError,'FUSED_READBACK_SCOPE'):
+            self.fused_binding(7,'b3.row10.scale_overestimate')._weights()
+        with patch.dict(OBJECT,weight=11),self.assertRaisesRegex(ValueError,'READBACK_BUDGET'):
+            binding._weights()
+        with patch.dict(binding.target.facts,dispatch={}),self.assertRaisesRegex(ValueError,'READBACK_SCOPE'):
+            binding._weights()
+        for value,reason in ((lambda m:m.weight_scale,'ALIAS'),
+                             (lambda m:m.weight_scale.float(),'LAYOUT')):
+            bad=self.fused_binding(7,name,malformed=lambda m:setattr(m,'weight_offset',value(m)))
+            with self.assertRaisesRegex(ValueError,'FUSED_READBACK_'+reason):
+                bad._weights()
+
     def test_local_rows_dummy_and_rearm(self):
         rig, inv = self.make(1)
         scheduler=NS(length=4,num_scheduled_tokens={'first':3,'second':1},total_num_scheduled_tokens=4)

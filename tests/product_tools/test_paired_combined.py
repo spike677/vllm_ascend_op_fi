@@ -32,12 +32,13 @@ def grant_bytes(statement):
     return dict(statement, sha256=sha256(json.dumps(statement, sort_keys=True).encode()).hexdigest())
 
 
-def facts(name, fused=()):
+def facts(name, fused=(), *, joint=False):
     """Collect non-contiguous, non-numeric member order from both physical producers."""
     receipt = product.Pair.receipt
     with patch.object(fixture, 'NAME', name), patch.object(fixture.local_session, 'NAME', name), \
             patch.object(product.Pair, 'receipt', lambda self, selected=None: receipt(self, selected or name)):
-        items = [fixture.receipts(engine, local, fused=fused) for engine in range(2) for local in range(2)]
+        items = [fixture.receipts(engine, local, fused=fused, joint=joint)
+                 for engine in range(2) for local in range(2)]
     ids = [item.identity for item in items]
     run = ids[0]['replica']['run']
     census = dict(api_count=1, apis=[0], phase='startup', lb='internal', width=2,
@@ -147,6 +148,93 @@ class CombinedAudit(unittest.TestCase):
                     wrong[-1]['branches']['qsa']={}
                     with self.assertRaises((ValueError,KeyError)):
                         audit.replay_status(ctrl,wrong,f.summary)
+
+    def test_granted_joint_paths_through_status_and_clean(self):
+        axis = next(f['layers'] for f in fixture.release()[1]['models']['q4']['families']
+                    if f['role'] == 'qkv')
+        for mode, merged in (('saturation', axis[::2]), ('requant', axis)):
+            name, = [n for n in product.names() if fixture.scope.temporary_contract(n)['mode'] == mode]
+            with self.subTest(name=name):
+                f = facts(name, merged, joint=True)
+                ctrl = f.controller
+                f.case.verify_prepared(ctrl.held, ctrl.owners)
+                wave = audit.wave(ctrl, f.rows, f.summary, None, 2)
+                self.assertEqual(wave['requests_by_engine'], [2, 0])
+                self.assertEqual(sum(m['qsa_reads'] for m in wave['members']), 2*(2*len(axis)-len(merged)))
+                for rank, report, sample in zip(ctrl.members, f.rows, wave['qsa'], strict=True):
+                    declared = ctrl.active_discovery[str(rank)]['fused_pairs']
+                    self.assertEqual([r['layer'] for r in declared], merged)
+                    qsa = report['branches']['qsa']
+                    self.assertEqual(qsa['joint_reads'], {r['path']: qsa['steps'] for r in declared})
+                    self.assertEqual(sample['joint_reads'], qsa['joint_reads'])
+                self.assertEqual(audit.restored(ctrl, f.rows, product.compact(f.clean, ctrl.members)),
+                                 audit.restored(ctrl, f.rows, f.clean))
+                self.check_listing(f)
+                failed = deepcopy(f.clean)
+                failed['applied'][-1]['final']['branches']['qsa']['joint_reads'].clear()
+                with self.assertRaisesRegex(ValueError, 'JOINT_READS'):
+                    audit.restored(ctrl, f.rows, failed)
+
+    def test_mixed_fusion_respects_the_declared_axis_and_every_member(self):
+        name = product.saturation()
+        source = self.example.case.view['sites']
+        records = [deepcopy(r['sites'][name]) for r in source]
+        axis = next(f['layers'] for f in fixture.release()[1]['models']['q4']['families']
+                    if f['role'] == 'qkv')
+        first, last = axis[0], axis[-1]
+        for site in records:
+            dispatch = site['qsa']['dispatch']
+            readers = {r['layer']: r for r in dispatch['readers']}
+            for key, layer in (('fused_pairs', last), ('excluded_pairs', first)):
+                pair = dict(layer=layer, path=readers[layer]['qkv'], widths=[8, 4])
+                site[key], dispatch[key] = [pair], [deepcopy(pair)]
+            readers.pop(first)
+            readers[last].update(index=readers[last]['qkv'], hot=True, share_eligible=False, fused=True)
+            dispatch['readers'] = list(readers.values())
+        for mode in ('saturation', 'requant'):
+            self.assertEqual(audit.projection_axis(records, axis, mode), axis[1:])
+        with self.assertRaisesRegex(ValueError, 'PAIRED_FUSED_MODE'):
+            audit.projection_axis(records, axis, 'previous')
+        for error in ('empty', 'duplicate', 'overlap', 'unknown', 'peer', 'dispatch', 'reader', 'omission'):
+            bad = deepcopy(records)
+            for site in bad:
+                d = site['qsa']['dispatch']
+                if error == 'empty':
+                    d['fused_pairs'] = site['fused_pairs'] = []
+                elif error == 'duplicate':
+                    site['fused_pairs'] *= 2
+                elif error == 'overlap':
+                    site['fused_pairs'] = site['excluded_pairs']
+                elif error == 'unknown':
+                    site['fused_pairs'][0]['layer'] = max(axis) + 1
+            if error == 'peer':
+                del bad[-1]['fused_pairs']
+            elif error == 'dispatch':
+                del d['fused_pairs']
+            elif error == 'reader':
+                next(r for r in d['readers'] if r['layer'] == last)['index'] = 'another.owner'
+            elif error == 'omission':
+                d['readers'].pop()
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, 'PAIRED_FUSED'):
+                audit.projection_axis(bad, axis, 'saturation')
+
+    def test_joint_reader_is_local_once_per_physical_step(self):
+        site = dict(fused_pairs=[dict(layer=i, path=p, widths=[8, 4])
+                                 for i, p in ((3, 'main'), (7, 'other'))])
+        calls = dict(main=5, other=5)
+        branch = dict(steps=5, joint_reads=calls, physical_reads=calls,
+                      reader_routes={p: {'local/1':dict(calls=2), 'local/258+':dict(calls=3)}
+                                     for p in calls})
+        audit.joint_reads(site, dict(qsa=branch))
+        audit.joint_reads(site, dict(qsa=dict(steps=0, joint_reads=dict(main=0, other=0),
+                                               physical_reads={}, reader_routes={})))
+        for change in (dict(joint_reads={}), dict(joint_reads=dict(main=5, other=5.0)),
+                       dict(joint_reads=dict(main=10)), dict(physical_reads=dict(main=5, other=10)),
+                       dict(reader_routes=dict(branch['reader_routes'], main={'shared/1':dict(calls=5)}))):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'PAIRED_JOINT'):
+                audit.joint_reads(site, dict(qsa=dict(branch, **change)))
+        with self.assertRaisesRegex(ValueError, 'PAIRED_UNPLANNED_JOINT'):
+            audit.joint_reads({}, dict(qsa=dict(joint_reads={})))
 
     def test_four_owners_two_business_requests_and_remote_receivers(self):
         for name in product.names():

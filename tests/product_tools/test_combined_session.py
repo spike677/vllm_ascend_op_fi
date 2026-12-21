@@ -31,7 +31,7 @@ NAME = 'b3.row9.quant_saturation'
 
 
 class Combined(unittest.TestCase):
-    def build(self, engine=0, local=0, *, declared=False, fused=()):
+    def build(self, engine=0, local=0, *, declared=False, fused=(), joint=False):
         ctx = self.enterContext(ExitStack())
         experts = slots.ExpertScaleReview('test_ep4_gather_tensor_receipts')
         self.addCleanup(experts.doCleanups)
@@ -98,6 +98,28 @@ class Combined(unittest.TestCase):
 
         # A merged fourth slice has no independent index module or second QMM.
         merged=set()
+        joint_owners={}
+        if joint:
+            self.assertTrue(declared and fused)
+            def operator(**kw):
+                n=len(kw['projection'])
+                d=kw['index_head_size']
+                shapes=[(n,kw['num_q_heads']*kw['head_size']),(n,2,kw['num_kv_heads']*kw['head_size']),
+                        (n,kw['index_num_q_heads'],d),(n,1,d),(n,d//2+3)]
+                return tuple(torch.zeros(s,dtype=torch.int32 if i==4 else torch.bfloat16)
+                             for i,s in enumerate(shapes))
+            op_table=NS(**{qsa._JOINT_OP:operator})
+            def bind(runner,main,*unused):
+                owner=joint_owners.get(id(main))
+                if owner is None:
+                    return None
+                return NS(main=main,index=main,owner=owner,joint=owner._project_qkv_indexer_gate,
+                          operator=operator,ops=op_table,current=lambda:None,hot=True,reusable=False)
+            ctx.enter_context(patch('fault_injection.b3.service_qsa_input.fused_at',side_effect=bind))
+            ctx.enter_context(patch.object(qsa.local,'review_sources',return_value=(1,)))
+            raw=ops.npu_quant_matmul
+            ops.npu_quant_matmul=lambda *a,**kw: raw(*a,**kw).to(torch.bfloat16)
+            self.bad_joint=None
         for i in fused:
             owner=runner.model.language_model.model.layers[i].self_attn
             main,side=owner.qkv_proj,owner.indexer.index_qk_proj
@@ -108,12 +130,48 @@ class Combined(unittest.TestCase):
             main.weight_scale_fp32=main.weight_scale.float()
             del owner.indexer.index_qk_proj
             merged.add(id(main))
+            if joint is True or (joint and i in joint):
+                joint_owners[id(main)]=owner
+                main.tp_size,main.tp_rank=size,local
+                main.output_partition_sizes.append(owner.index_qk_size)
+                owner.num_heads=text.num_attention_heads//size
+                owner.num_kv_heads=text.num_key_value_heads//size
+                owner.head_dim=text.head_dim
+                owner.attn_output_gate=True
+                idx=owner.indexer
+                idx.index_n_heads=text.indexer_n_heads
+                idx.index_head_dim=text.indexer_head_dim
+                owner.q_norm,owner.k_norm,idx.q_layernorm=[
+                    NS(weight=torch.ones(d,dtype=torch.bfloat16))
+                    for d in (owner.head_dim,owner.head_dim,idx.index_head_dim)]
+                def split(projection,positions,gate_out,index_projection,*,o=owner):
+                    args=dict(projection=projection,positions=positions,index_projection=index_projection,
+                              gate_output=gate_out.view(len(projection),-1),q_weight=o.q_norm.weight,
+                              k_weight=o.k_norm.weight,index_q_weight=o.indexer.q_layernorm.weight,
+                              num_q_heads=o.num_heads,num_kv_heads=o.num_kv_heads,head_size=o.head_dim,
+                              index_num_q_heads=o.indexer.index_n_heads,index_head_size=o.indexer.index_head_dim)
+                    if self.bad_joint=='mutate':
+                        projection.add_(1)
+                    if self.bad_joint=='substitute':
+                        args['projection']=projection.clone()
+                    result=getattr(op_table,qsa._JOINT_OP)(**args)
+                    if self.bad_joint=='discard':
+                        return (*result[:2],result[2].clone(),*result[3:])
+                    return result
+                owner._project_qkv_indexer_gate=split
 
         def execute(scheduler_output, dummy_run=False, is_profile=False):
             for main, side in rig.layers:
                 x = torch.ones(4, 2048, dtype=torch.bfloat16)
                 x[:3, 0] = 32
                 scheme = main.quant_method.quant_method
+                if id(main) in joint_owners:
+                    attn=joint_owners[id(main)]
+                    out=scheme.apply(main,x)
+                    if self.bad_joint!='missing':
+                        gate=torch.zeros(len(out),attn.num_heads,attn.head_dim,dtype=out.dtype)
+                        attn._project_qkv_indexer_gate(out,torch.arange(len(out)),gate,None)
+                    continue
                 prepared = scheme.prepare_input_for_overlap(main, x)
                 scheme.apply(main, prepared)
                 if id(main) not in merged:
@@ -157,6 +215,28 @@ class Combined(unittest.TestCase):
     def stop(self):
         self.pair.step('drained', self.off, NAME, operation='off')
         return self.pair.step('applied', self.off, NAME, operation='off')
+
+    def test_joint_reader_requires_live_operands_and_return(self):
+        _,doc=release()
+        layers=next(f['layers'] for f in doc['models']['q4']['families'] if f['role']=='qkv')
+        for fault, reason in [('substitute','INPUTS'),('discard','RESULT'),
+                              ('mutate','MODIFIED'),('missing','MISSING')]:
+            with self.subTest(fault=fault):
+                case=Combined()
+                try:
+                    case.build(declared=True,fused=layers[:1],joint=True)
+                    case.bad_joint=fault
+                    case.on('drained')
+                    case.on('applied')
+                    with self.assertRaisesRegex(ValueError,'QSA_JOINT_'+reason):
+                        case.runner.execute_model(case.schedule)
+                    report=case.pair.snapshot()['qsa']
+                    self.assertIn('QSA_JOINT_'+reason,report['first_failure'])
+                    self.assertEqual(sum(report['joint_reads'].values()),0)
+                    self.assertTrue(case.stop()['bytes_verified'])
+                    self.assertIs(case.runner.execute_model, case.base)
+                finally:
+                    case.doCleanups()
 
     def test_fused_drift_never_certifies_recovery(self):
         _,doc=release()
@@ -318,7 +398,7 @@ class Combined(unittest.TestCase):
         self.assertTrue(self.pair.step('applied', self.off, NAME, operation='off')['restored'])
 
 
-def four_worker_cycle(fused=()):
+def four_worker_cycle(fused=(), joint=False):
     """Serial CPU replay of four local Workers. Native groups and EP I/O are fixtures.
 
     Return the raw per-Worker branch receipts, including pending expert joins.
@@ -330,7 +410,7 @@ def four_worker_cycle(fused=()):
             for local in range(2):
                 worker = Combined()
                 try:
-                    worker.build(engine,local,declared=True,fused=fused)
+                    worker.build(engine,local,declared=True,fused=fused,joint=joint)
                     q,e=worker.linear,worker.e.target.inventory
                     x = q.identity
                     cycle.identities.append(x)
@@ -428,6 +508,48 @@ class GroupJoin(unittest.TestCase):
 
 
 class FusionScope(unittest.TestCase):
+    def test_one_joint_read_per_physical_packet(self):
+        from dcatpfi_tools import service_combined as bridge
+        layers=next(f['layers'] for f in release()[1]['models']['q4']['families'] if f['role']=='qkv')
+        for fused, name in [(layers[:1], NAME), (layers, 'b3.row11.activation_requant')]:
+            with patch.object(sys.modules[__name__], 'NAME', name), patch.object(scope,'installed',side_effect=release):
+                c=four_worker_cycle(fused, joint=True)
+                self.assertEqual(c.reports,c.final)
+                self.assertEqual([r['layer'] for r in c.preflight['scope']['qsa'] if r.get('fused')],fused)
+                self.assertFalse(any(m['role']=='qsa' for m in c.preflight['missing']))
+                plan=scope.service_plan(name,c.owners,c.sites)
+                prepared=[dict(v,rank=x['rank'],boot=x['boot']) for v,x in zip(c.prepared,c.identities,strict=True)]
+                bridge.verify_prepared(prepared,{str(s['rank']):s for s in c.sites},c.owners,name,plan=plan)
+                def joined(rows):
+                    return bridge.joined_status(rows,c.sites,c.owners,c.identities,
+                                                key=c.key,operation=c.operation,plan=plan)
+                report=joined(c.snapshots)
+                self.assertEqual(sum(m['qsa_reads'] for m in report['members']),2*(2*len(layers)-len(fused)))
+                self.assertEqual([sum(s['qsa']['joint_reads'].values()) for s in c.reports],
+                                 [len(fused),len(fused),0,0])
+                self.assertTrue(all(s['restored'] and s['idle_audit'] for s in c.clean))
+                altered=deepcopy(c.snapshots)
+                altered[0]['branches']['qsa']['joint_reads'].popitem()
+                with self.assertRaisesRegex(ValueError,'COMBINED_JOINT_READS'):
+                    joined(altered)
+
+    def test_one_proven_one_unexposed_and_other_pairs_separate(self):
+        from dcatpfi_tools import service_combined as bridge
+        layers=next(f['layers'] for f in release()[1]['models']['q4']['families'] if f['role']=='qkv')
+        c=four_worker_cycle(layers[:2],joint=layers[:1])
+        with patch.object(scope,'installed',side_effect=release):
+            self.assertEqual(c.preflight['missing'][0]['layers'],layers[1:2])
+            self.assertEqual([p['layer'] for p in c.sites[0]['fused_pairs']],layers[:1])
+            plan=scope.service_plan(NAME,c.owners,c.sites,profile=c.identities[0]['profile'])
+            joined=bridge.joined_status(c.snapshots,c.sites,c.owners,c.identities,
+                                       key=c.key,operation=c.operation,plan=plan)
+            self.assertEqual(sum(m['qsa_reads'] for m in joined['members']),2*(2*len(layers)-3))
+            self.assertTrue(all(r['idle_audit'] and r['restored'] for r in c.clean))
+            sites=deepcopy(c.sites)
+            sites[-1]['excluded_pairs'],sites[-1]['fused_pairs']=sites[-1]['fused_pairs'],sites[-1]['excluded_pairs']
+            with self.assertRaisesRegex(ValueError,'COMBINED_PLAN_MEMBERS'):
+                scope.service_plan(NAME,c.owners,sites,profile=c.identities[0]['profile'])
+
     def test_partial_and_expert_only(self):
         from dcatpfi_tools import service_combined as bridge
         _,doc=release()

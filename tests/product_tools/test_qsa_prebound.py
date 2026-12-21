@@ -348,3 +348,138 @@ class Prebound(unittest.TestCase):
         inv.cache.invalidate()
         with self.assertRaises(ValueError):
             inv.current(target.scope)
+
+
+class FusedQsaReader(unittest.TestCase):
+    """Describe both reviewed stacks' common widened ABI without executing any NPU op."""
+    def setUp(self):
+        import sys
+        from fault_injection.b3 import service_qsa_input as inputs
+
+        class Owner:
+            fuse_indexer_projection = attn_output_gate = True
+            main_qkv_size, index_qk_size = 8, 3
+            def forward(self, positions, hidden_states):
+                raise AssertionError('forward during discovery')
+            def _run_qsa(self, hidden_states, positions, query, key, value, output,
+                         qkv=None, gate=None, prepared_input=None, fused_projection=None, index_projection=None):
+                raise AssertionError
+            def _project_qkv_indexer_gate(self, projection, positions, gate_out, index_projection=None):
+                raise AssertionError
+
+        class Indexer:
+            def forward(self, hidden_states, positions, out=None, *, attn, prepared_input=None,
+                        main_key=None, main_value=None, main_key_cache=None, main_value_cache=None,
+                        main_slot_mapping=None, main_source_row_map=None, projected_index_query=None,
+                        projected_index_key=None, indexer_pcp_payload=None):
+                raise AssertionError
+
+        class Main:
+            tp_size, tp_rank = 2, 1
+            custom_op = bias = None
+            gather_output, return_bias = False, True
+            def forward(self, input_):
+                raise AssertionError
+
+        class Linear:
+            def apply(self, layer, x, bias=None):
+                raise AssertionError
+
+        class W8:
+            act_quant_type = torch.int8
+            def apply(self, layer, x, bias=None, tp_rank=0):
+                raise AssertionError
+
+        def run(hidden_states, positions, output, gate, layer_name):
+            raise AssertionError
+
+        self.owner = owner = Owner()
+        owner.indexer = Indexer()
+        self.main = owner.qkv_proj = Main()
+        self.main.output_partition_sizes = [4, 2, 2, 3]
+        self.main.num_kv_head_replicas = 1
+        owner.num_heads, owner.num_kv_heads, owner.head_dim = 1, 1, 2
+        owner.indexer.index_n_heads, owner.indexer.index_head_dim = 2, 1
+        owner.q_norm, owner.k_norm, owner.indexer.q_layernorm = [NS(weight=object()) for _ in range(3)]
+        self.main.quant_method = Linear()
+        self.main.quant_method.quant_method = W8()
+        hw = NS(HardwareCapability=NS(QWEN4EXP_QSA_HOTPATH='hot'),
+                get_current_hardware_profile=lambda: NS(supports=lambda key: key == 'hot'))
+        hot = lambda: True
+        prep = NS(can_share_qsa_quant_input=lambda hidden_states: True)
+        deps = (NS(use_qsa_hotpath=hot, get_current_hardware_profile=hw.get_current_hardware_profile),
+                prep, hw, NS(AscendW8A8DynamicLinearMethod=W8), NS(AscendLinearMethod=Linear), NS())
+        qsa = sys.modules[__name__]
+        self.enterContext(patch.multiple(qsa, create=True, AscendQwen4ExpQSAAttention=Owner,
+            AscendQSAIndexer=Indexer, AscendQwen4ExpQSAQKVIndexerLinear=Main, upstream_qsa=deps[-1],
+            use_qsa_hotpath=hot, can_share_qsa_quant_input=prep.can_share_qsa_quant_input,
+            _qsa_shared_dynamic_quant_with_output=run))
+        self.key = inputs._JOINT_OP
+        def op(**kwargs):
+            raise AssertionError('operator call during discovery')
+        self.schema = ('vllm::' + self.key + '(Tensor projection, Tensor q_weight, Tensor k_weight, '
+                       'Tensor index_q_weight, Tensor cos_sin, Tensor positions, Tensor(a!) gate_output, '
+                       'int num_q_heads, int num_kv_heads, int head_size, int index_num_q_heads, '
+                       'int index_head_size, float eps, float index_eps, int[] mrope_section, '
+                       'int rope_dim, Tensor? index_projection=None) -> (Tensor, Tensor, Tensor, Tensor, Tensor)')
+        op.default = NS(_schema=torch._C.parse_schema(self.schema),
+                        has_kernel_for_dispatch_key=lambda key: key == 'PrivateUse1')
+        self.ops = NS(**{self.key:op})
+        self.enterContext(patch.object(torch.ops, 'vllm', self.ops))
+        runner = NS(model=NS(get_submodule={'block.self_attn':owner}.__getitem__))
+        self.bind = lambda source=None, rank=3: inputs.fused_at(
+            runner, self.main, 'block.self_attn', (qsa, source, deps), (8, 3), [8, 3], rank)
+
+    def test_one_projection_and_joint_pin_under_local_hooks(self):
+        from fault_injection.b3.quant_squeeze_v2 import SqueezeV2
+        for digest in (None, '0'*64):
+            plan = self.bind(digest)
+            self.assertIs(plan.owner, self.owner)
+            self.assertIs(plan.index, plan.main)
+            self.assertTrue(plan.hot and not plan.reusable)
+            self.assertEqual(plan.joint, self.owner._project_qkv_indexer_gate)
+            self.assertIs(plan.operator, getattr(plan.ops, self.key))
+            hook = NS(pins=[])
+            for obj, name in ((plan.owner, '_project_qkv_indexer_gate'), (plan.ops, self.key),
+                              (plan.main.quant_method.quant_method, 'apply')):
+                SqueezeV2._bind(hook, obj, name, None)
+            plan.current()
+            for obj, key, _, base, owned in reversed(hook.pins):
+                if owned:
+                    setattr(obj, key, base)
+                else:
+                    delattr(obj, key)
+            plan.current()
+        with self.assertRaisesRegex(ValueError, 'QSA_JOINT_PARTITION'):
+            self.bind(rank=8)
+
+    def test_binding_rejects_missing_kernel_wrong_write_or_abi(self):
+        op = getattr(self.ops, self.key)
+        with patch.object(op.default, 'has_kernel_for_dispatch_key', return_value=False):
+            self.assertIsNone(self.bind())
+        for schema in (self.schema.replace('Tensor(a!) gate_output', 'Tensor gate_output'),
+                       self.schema.replace('Tensor? index_projection', 'Tensor? other')):
+            with patch.object(op.default, '_schema', torch._C.parse_schema(schema)):
+                self.assertIsNone(self.bind())
+        with patch.object(type(self.owner), '_project_qkv_indexer_gate',
+                          lambda self, projection, positions, gate_out: None):
+            self.assertIsNone(self.bind())
+        with patch.object(self.main.quant_method.quant_method, 'act_quant_type', torch.float16):
+            self.assertIsNone(self.bind())
+
+    def test_live_replacement_and_separate_call_are_not_merged(self):
+        plan = self.bind()
+        for obj, key, other in (
+                (self.ops, self.key, lambda **kw: None),
+                (self.owner, '_project_qkv_indexer_gate', type(self.owner)()._project_qkv_indexer_gate),
+                (self.owner, 'indexer', type(self.owner.indexer)()),
+                (self.owner.indexer, 'index_qk_proj', self.main),
+                (self.main, 'custom_op', object()),
+                (self.main, 'tp_rank', 0),
+                (self.main, 'num_kv_head_replicas', 2),
+                (self.main, 'output_partition_sizes', [4, 2, 3, 2]),
+                (self.owner.q_norm, 'weight', object()),
+                (self.owner.indexer, 'index_n_heads', 1),
+                (self.owner, 'fuse_indexer_projection', False)):
+            with patch.object(obj, key, other, create=True), self.assertRaisesRegex(ValueError, 'QSA_JOINT_'):
+                plan.current()

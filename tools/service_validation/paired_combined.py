@@ -29,6 +29,49 @@ class Pair(paired_images.Binding):
         product.verify_prepared(rows, self.sites, owners, name=self.row['internal'], **options)
 
 
+def projection_axis(records, declared, mode):
+    """Check every startup witness against the declared layer axis, before any calls.
+
+    Product preflight checks split widths against each TP group, physical
+    paths, ownership and tickets. A visible merge still has two logical
+    readers but exactly one physical QMM. A borrowed input cannot use it.
+    """
+    first = records[0]
+    skipped, merged = (first.get(k, []) for k in ('excluded_pairs', 'fused_pairs'))
+    require(not merged or mode in ('saturation', 'requant'), 'PAIRED_FUSED_MODE')
+    for site in records:
+        for key, pairs in (('excluded_pairs', skipped), ('fused_pairs', merged)):
+            local = site.get(key, [])
+            require(type(local) is list and (key not in site or local) and local == pairs
+                    and all(type(p) is dict and type(p.get('layer')) is int for p in local)
+                    and [p['layer'] for p in local] == sorted({p['layer'] for p in local}),
+                    'PAIRED_FUSED_OWNERS')
+    omitted = {p['layer'] for p in skipped}
+    joint = {p['layer']: p['path'] for p in merged}
+    require(not omitted.intersection(joint) and omitted.union(joint) <= set(declared),
+            'PAIRED_FUSED_AXIS')
+    visible = sorted(set(declared) - omitted)
+    for site in records:
+        require(('qsa' in site) == bool(visible), 'PAIRED_FUSED_BRANCH')
+        if not visible:
+            continue
+        dispatch = site['qsa']['dispatch']
+        readers = dispatch['readers']
+        require(all(dispatch.get(k) == site.get(k) and (k in dispatch) == (k in site)
+                    for k in ('excluded_pairs', 'fused_pairs'))
+                and all(type(r['layer']) is int for r in readers)
+                and sorted(r['layer'] for r in readers) == visible, 'PAIRED_FUSED_DISPATCH')
+        for reader in readers:
+            layer = reader['layer']
+            if layer in joint:
+                require(reader.get('fused') is True and reader['hot'] is True
+                        and reader['share_eligible'] is False
+                        and reader['index'] == reader['qkv'] == joint[layer], 'PAIRED_FUSED_READER')
+            else:
+                require('fused' not in reader and reader['index'] != reader['qkv'], 'PAIRED_SPLIT_READER')
+    return visible
+
+
 def _plan(name, owners, records, spec, profile):
     """Pin the expected branch set at discovery, before reading open or query."""
     compile_plan = getattr(product, 'service_plan', None)
@@ -44,15 +87,11 @@ def _plan(name, owners, records, spec, profile):
     # Determine the expected physical branches before reading any Worker
     # execution records. Legacy two-branch receipts declare no exclusions.
     required=('qsa','expert')
-    if any('excluded_pairs' in r for r in records):
+    if options:
         from fault_injection.b3 import service_combined_scope as scope
         model=scope.installed()[1]['models'][profile]
         declared=next(f['layers'] for f in model['families'] if f['role']=='qkv')
-        skip=records[0]['excluded_pairs']
-        removed=[s['layer'] for s in skip]
-        require(removed and removed==sorted(set(removed)) and set(removed)<=set(declared)
-                and all(r['excluded_pairs']==skip for r in records),'PAIRED_FUSED_OWNERS')
-        if removed==declared:
+        if not projection_axis(records, declared, spec['mode']):
             required=('expert',)
     require(expected.name == name and expected.service == owners.service
             and expected.version == spec['version'] and expected.policy == spec['recovery']
@@ -108,6 +147,24 @@ def active_report(report, active, rank, *, closing=False, plan=None):
                 for b in report['branches'].values()), 'PAIRED_COMBINED_FAILED')
 
 
+def joint_reads(site, branches):
+    """The planned physical paths must close once per step, including zero on idle Workers."""
+    paths = {p['path'] for p in site.get('fused_pairs', [])}
+    qsa = branches.get('qsa', {})
+    if not paths:
+        require('joint_reads' not in qsa, 'PAIRED_UNPLANNED_JOINT')
+        return
+    steps = qsa.get('steps')
+    reads = qsa.get('joint_reads')
+    require(type(steps) is int and steps >= 0 and type(reads) is dict and set(reads) == paths
+            and all(type(n) is int and n == steps for n in reads.values()), 'PAIRED_JOINT_READS')
+    for path in paths:
+        routes = qsa['reader_routes'].get(path, {})
+        require(qsa['physical_reads'].get(path, 0) == steps
+                and all(k.startswith('local/') for k in routes)
+                and sum(r['calls'] for r in routes.values()) == steps, 'PAIRED_JOINT_PHYSICAL')
+
+
 def replay_status(controller, rows, summary):
     """Replay raw per-column calls, DP crop, TP reduction and both sets of reads."""
     require(len(rows) == len(controller.members)
@@ -118,6 +175,8 @@ def replay_status(controller, rows, summary):
     copies = [dict(r) for r in rows]
     actual = product.reconcile(controller, copies)
     require(actual == summary and copies == rows, 'PAIRED_COMBINED_COUNTERS')
+    for rank, row in zip(controller.members, rows, strict=True):
+        joint_reads(controller.active_discovery[str(rank)], row['branches'])
     return actual
 
 
@@ -133,6 +192,8 @@ def _axis(row, old, identity, paths):
         require(axis['omitted']==0 and all('requests' in t for t in axis['steps']),
                 'PAIRED_COMBINED_AXIS_DETAIL_MISSING')
         observed=saturation_review.qsa_reads(qsa,old['branches']['qsa'] if old else None,identity,paths)
+        if 'joint_reads' in qsa:
+            observed[2]['joint_reads'] = dict(qsa['joint_reads'])
     else:
         require('qsa' not in row['branches'] and tracks,'PAIRED_EXPERT_SCOPE')
         steps=[{k:v['frame'][k] for k in ('slots','requests','counts')} for v in tracks[0]

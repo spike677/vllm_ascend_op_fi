@@ -496,6 +496,9 @@ def _startup_binding(checked, entry, owners, identities, records):
     # Validate the actual split widths, physical paths, shard owners and
     # ticket witnesses on all Workers before accepting a reduced scope.
     proof = scope.preflight(records, owners, identities, name)
+    if profiled:
+        from .paired_combined import projection_axis
+        projection_axis(records, declared, entry['command']['operation']['mode'])
     need(sorted(pair['layer'] for pair in proof['scope']['qsa']) == sorted(visible),
          'COMBINED_STARTUP_COVERAGE')
     if compiler is not None:
@@ -505,6 +508,18 @@ def _startup_binding(checked, entry, owners, identities, records):
              and plan.service == owners.service and plan.members == members
              and plan.roles == roles and plan.targets == targets, 'COMBINED_STARTUP_PLAN')
     return proof
+
+
+def _check_layout(layout, site, unit):
+    """One boot, one physical inventory. Only producers may use joint readers."""
+    fused = site.get('fused_pairs', [])
+    excluded = site.get('excluded_pairs', [])
+    physical = site['prefix'], sorted([*excluded, *fused], key=lambda p: p['layer'])
+    need(layout.setdefault('physical', physical) == physical, 'COMBINED_STARTUP_LAYOUT')
+    if unit == 'producer':
+        need(layout.setdefault('producers', fused) == fused, 'COMBINED_STARTUP_PRODUCERS')
+    else:
+        need(unit == 'borrowed_input' and not fused, 'COMBINED_STARTUP_BORROWED')
 
 
 def combined_review(directory, *, implementation, version, manifest, selector, plan='contract.1',
@@ -540,17 +555,13 @@ def combined_review(directory, *, implementation, version, manifest, selector, p
     names = {e['command']['internal'] for e in checked['entries']}
     need(all(set(r['sites']) == names for r in view['sites']), 'COMBINED_STARTUP_ROSTER')
     bindings = {}
-    layout = None
+    layout = {}
     for entry in checked['entries']:
         row = entry['command']
         name = row['internal']
         records = [r['sites'][name] for r in view['sites']]
         proof = _startup_binding(checked, entry, owners, view['identity'], records)
-        # One service boot cannot have different physical fusion layouts for
-        # the three temporary commands, even when each proof is valid alone.
-        current = records[0]['prefix'], records[0].get('excluded_pairs', [])
-        need(layout is None or current == layout, 'COMBINED_STARTUP_LAYOUT')
-        layout = current
+        _check_layout(layout, records[0], entry['unit'])
         need(proof['manifest'] == manifest and proof['recovery'] == entry['recovery']
              and proof['service'] == run and proof['version'] == row['operation']['semantic_version'],
              'COMBINED_STARTUP_CONTRACT')

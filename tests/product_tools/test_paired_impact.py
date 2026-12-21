@@ -204,7 +204,7 @@ class JoinedCounts(unittest.TestCase):
         self.assertFalse(set(paths['blue_tp1']) & set(paths['field_tp_columns_wire']))
 
 
-def startup_view(*, persistent=False, fused=()):
+def startup_view(*, persistent=False, fused=(), joint=False):
     """Capture real local inventories without requesting a grant or a forward pass."""
     import test_combined_session as local
     from test_paired_q4 import Service
@@ -236,7 +236,7 @@ def startup_view(*, persistent=False, fused=()):
             worker = local.Combined()
             try:
                 with patch.object(local, 'MockCore', Service), patch.object(local.linear.Prebound, 'build', configured):
-                    worker.build(engine, shard, declared=True, fused=fused)
+                    worker.build(engine, shard, declared=True, fused=fused, joint=joint)
                 # A fully merged QSA has a real inventory but no linear hooks.
                 pair = product.Pair(worker.linear, worker.e.target.inventory)
                 identity = pair.linear.identity
@@ -487,6 +487,50 @@ class CombinedImpact(unittest.TestCase):
         self.assertEqual(raw.count(marker), 1)
         with self.assertRaisesRegex(ValueError, 'SERVICE_TRIAL_DUPLICATE_FIELD'):
             review(raw.replace(marker, b'"schema": "other", ' + marker))
+
+    def test_startup_joint_readers_require_a_producer_and_a_common_layout(self):
+        from fault_injection.b3 import service_combined_scope as scope
+        from test_projection_manifest import release
+        layers = next(f['layers'] for f in release()[1]['models']['q4']['families'] if f['role'] == 'qkv')
+        merged = layers[::2]
+        view = startup_view(fused=merged, joint=True)
+        review = self.reviewer(view)
+        result = review(view)
+        bindings = result['startup']['bindings']
+        for name, proof in bindings.items():
+            producer = scope.temporary_contract(name)['unit'] == 'producer'
+            readers = proof['scope']['qsa']
+            self.assertEqual(sorted(r['layer'] for r in readers),
+                             layers if producer else sorted(set(layers) - set(merged)))
+            self.assertEqual(sorted(r['layer'] for r in readers if r.get('fused')),
+                             merged if producer else [])
+            self.assertFalse(proof['calls_observed'] or proof['executable'])
+        # Individually valid producer receipts cannot disagree about which
+        # fourth slices of this same boot are usable.
+        excluded = startup_view(fused=merged)
+        name, = [n for n in bindings if scope.temporary_contract(n)['mode'] == 'requant']
+        for worker, other in zip(view['sites'], excluded['sites'], strict=True):
+            worker['sites'][name] = other['sites'][name]
+        with self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_PRODUCERS'):
+            review(view)
+
+    def test_joint_and_borrowed_scopes_share_a_physical_inventory(self):
+        accepted = dict(layer=7, path='q.7', widths=[8, 4])
+        skipped = dict(layer=3, path='q.3', widths=[8, 4])
+        partial = dict(prefix='q', fused_pairs=[accepted], excluded_pairs=[skipped])
+        borrowed = dict(prefix='q', excluded_pairs=[skipped, accepted])
+        layout = {}
+        for unit, site in (('producer', partial), ('borrowed_input', borrowed), ('producer', partial)):
+            impact._check_layout(layout, site, unit)
+        # Each producer could claim a plausible different subset. They must
+        # agree on the individual layers, not only the two physical columns.
+        reversed_scope = dict(prefix='q', fused_pairs=[skipped], excluded_pairs=[accepted])
+        with self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_PRODUCERS'):
+            impact._check_layout(layout, reversed_scope, 'producer')
+        with self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_BORROWED'):
+            impact._check_layout(layout, partial, 'borrowed_input')
+        with self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_LAYOUT'):
+            impact._check_layout(layout, dict(prefix='q', excluded_pairs=[skipped]), 'borrowed_input')
 
     def test_startup_fusion_uses_the_declared_axis_and_all_workers(self):
         from dataclasses import replace
