@@ -7625,7 +7625,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "33d41a04af469783dd15e36a227767802c3b0554b3a264eabb89f2eab04616d9",
+    "wheel": "319dc1cd508bc3dfb9bf61b12d859f0154014a81161bd47e0a8da6f296c0e790",
     "rows": [
       2,
       9,
@@ -7640,8 +7640,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod187u",
-    "next_action": "Q4 文本位置按本代配置、角色及路径展开，优先核第18行多模块读者、共享缓存、方法换绑和回滚。",
-    "updated_at": "2026-12-21T17:03:45+08:00",
+    "next_action": "沿同一层角色清单推进 14/40/41 主缓存多层绑定与独立页槽历史、共用读者和停写恢复。第15行保留延迟加载约束。",
+    "updated_at": "2026-12-21T17:16:33+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7907,7 +7907,7 @@
       "max_num_batched_tokens": 4096
     },
     "last_device_wheel": "9b56504427f8237901ec04f04aee0c3c47cd57634642672ae11da8fccd1b23b5",
-    "development_wheel": "33d41a04af469783dd15e36a227767802c3b0554b3a264eabb89f2eab04616d9",
+    "development_wheel": "319dc1cd508bc3dfb9bf61b12d859f0154014a81161bd47e0a8da6f296c0e790",
     "q4_84_migration": {
       "profile": "8181-derived private API1 DP2 TP2 EP4",
       "reference": "dev171",
@@ -8451,7 +8451,41 @@
           "exclusions": "26/28 原输出深查暂停。W2 融合量化后排。V4.1 仅结构对照。无黄区、重启、发布、自动续开。"
         }
       }
-    }
+    },
+    "scope_order": [
+      [
+        6,
+        18,
+        22,
+        30
+      ],
+      [
+        14,
+        15,
+        40,
+        41
+      ],
+      [
+        3,
+        12,
+        19,
+        23,
+        24,
+        39
+      ],
+      [
+        26,
+        28
+      ],
+      [
+        38
+      ]
+    ],
+    "active_rows_offline": [
+      14,
+      40,
+      41
+    ]
   },
   "checks_only": {
     "vt8": {
@@ -9805,12 +9839,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-21T17:03:45+08:00",
+    "at": "2026-12-21T17:16:33+08:00",
     "head_at_check": "7cace6530e2ccdd393137a59ab66d9b9e50a4175",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "Q4 文本位置按本代配置、角色及路径展开，优先核第18行多模块读者、共享缓存、方法换绑和回滚。",
-    "status": "dev190 双构建离库 55+70，另 9 项历史单测，单 API 四成员只读库存与来源警告。最后上卡 dev187 第 18 行已释放。",
+    "action": "沿同一层角色清单推进 14/40/41 主缓存多层绑定与独立页槽历史、共用读者和停写恢复。第15行保留延迟加载约束。",
+    "status": "dev191 双构建、离库安装及 55+76 项通过。6/18/22/30 同代多层路径与读者完成 CPU 回放。无新增设备资格，qprod187u 及 5/6 保留。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10525,7 +10559,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "645538f0f0417203a15cb010e2586d697ccee2640c9aadb01b5bfeee7d62a435",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "8e00f15bfd968cbbc859c47217cbd50e2db0206559a94efae74c1e50cdd0e42b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -10533,7 +10567,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "2e36f1130a868de736aa9414d0e3b921499500927d4d039c0e6979735fc5fd0c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "512346d4272294b87b1063710c3796fdc02d58258d882340e601b5a8485388ba",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -11948,7 +11982,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod186b-review.json": "22149a99a3a74077a572e85cfad878956d14cbae62b4108447b22ae1d57b5a8a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/combined-dev188-review.json": "e60d78fec88abd52e21868369ea3d4c3475c5649adeefb2ba22f3ba1b1001902",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev189-tp-scope.json": "276a9768aa242777452ee270172c427843ebc1b324e2e9e201c482c0149296ae",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod187u-review.json": "67611318645acd013ffec3ffacc80f0cf88d9a93ba29be6a583ede735bfdefe6"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod187u-review.json": "67611318645acd013ffec3ffacc80f0cf88d9a93ba29be6a583ede735bfdefe6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev191-layer-scope.json": "3ed4322d60afb6e5b2352b130673c5b4589076b48bf75ab7c8d14e6ca3b3d5bb"
     },
     "preflight_only": [
       "qkl12",
@@ -22506,6 +22541,34 @@
       "causality": "unresolved",
       "additional_replay": false,
       "source": "owner-provided matched baselines"
+    },
+    "dev191": {
+      "product": "92de068dbd306c006d8e49b93490d313f22a112d",
+      "tools": "3bec50f5d2fadc0bf4ad40ee09bdf60b3dddc54b",
+      "path": ".codex-tmp/r1-qsa-20261221-191",
+      "wheel": "319dc1cd508bc3dfb9bf61b12d859f0154014a81161bd47e0a8da6f296c0e790",
+      "installed": "a69a1cc07e2beb922eb7269871147f86f8fbd8d4da1adccbc2aa80bfad3e2e64",
+      "stage": "OFFLINE",
+      "qualification_granted": false,
+      "installed_reviews": {
+        "build.json": "959bb852f54f7c5106f8802a8c959607a0cfa57184da0352fc342c1cb4fa1b8a",
+        "installed-rollback.json": "72f47574a418e567ed3a84d477706758a93f6c50d3afe030d81944b098ded1af",
+        "mechanisms.json": "35ad43c0e616207d60295cf697c3e17c7904e26f04d634ffe50b5b0274950d99",
+        "modules.tsv": "61fbdf35c4c6caac49132a5c1af1e71eeb894f125352cdadb1d36a36d21a9f32",
+        "reviewed-exports-v2.json": "4b5e54ce60ceb18fe27a4fc2c2fda51b945f526dce3587b160b37fb56112d03c",
+        "scope-regression.json": "97273d9aa07c7e857af7212a7ce94272fbf5d71ec8087805df5c7308fe95537c",
+        "text-regression.json": "35f7f6d593af23d56ffcf4d150063a306c2b1829866ad6ee721f79b321888039",
+        "working-copy.json": "eb65be0c3fa1f8997204d2581359a9989a1374ef5ad34ee28130ac041cfdfe07"
+      },
+      "history": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev191-layer-scope.json",
+        "sha256": "3ed4322d60afb6e5b2352b130673c5b4589076b48bf75ab7c8d14e6ca3b3d5bb"
+      },
+      "test_sets": [
+        55,
+        76
+      ],
+      "live_verified": false
     }
   },
   "device_hold": {

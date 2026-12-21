@@ -1,0 +1,3074 @@
+{
+  "deployment": "blue_reference",
+  "devices_used": false,
+  "historical_only": true,
+  "history_refs": {
+    "devices_used_in_review": false,
+    "gaps": {
+      "13": "AllGather score path only. Logical expert selection change and per-choice final effect not established.",
+      "14": "Independent K integer quantization. Joint KV or fused main writes not established.",
+      "15": "Layer-local alias readback. See review /native_after_decode for post-decode mapping. No inference of all GDN layers or direct native symbol execution.",
+      "18": "Recorded q_norm to rotary at a single layer. The qprod187u TEXT_RESTORE first review and output discrepancy remain separate from state recovery.",
+      "22": "Position swap on the named RoPE reader only.",
+      "26": "Residual input delivery retained. No internal kernel wrong-address claim.",
+      "28": "First-key mass proxy. No general multi-block denominator replay claim.",
+      "3": "Observed shared gate through LINEAR_WRAPPER at the recorded layer. No merged path or TP2 shared-expert sharding claim.",
+      "30": "Variance directions are separate variants at one q_norm reader.",
+      "38": "One physical TP group. Network INT8 and HCCL symbol unproven. No DP2, EP or ReduceScatter claim.",
+      "40": "Joint KV only as marked misdirect_kv. Do not transfer independent K evidence.",
+      "41": "Scope restricted to the recorded tail and confirmed readback.",
+      "6": "Boundary changed on one rank per generation. Reader traffic on the other rank is not an additional hit.",
+      "7": "MLP position loss and expert overflow use distinct targets. AllGather overflow hits only rank 0. Remote and idle work counts do not imply both ranks changed."
+    },
+    "kind": "historical_role_observations",
+    "model": "q4",
+    "observations": [
+      {
+        "boundary_reads": 3,
+        "changed_all_workers": false,
+        "consumer": "_forward_prepared",
+        "entry": "dcat",
+        "generation": 1,
+        "layer": 3,
+        "mode": "position_clip",
+        "per_rank": [
+          {
+            "attempts": 15,
+            "consumed": 15,
+            "hits": 12,
+            "rank": 0,
+            "reader": "_forward_prepared",
+            "readers": 15
+          },
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 0,
+            "rank": 1,
+            "reader": "_forward_prepared",
+            "readers": 8
+          }
+        ],
+        "primitive_id": "position_clip",
+        "public": "rope.position_clip",
+        "raw_sha256": {
+          "device/dcat-position_clip-clean.json": "0ddb8fca71b858ad94814c74ac060b0ca7474a92f94304ac6ea37db870900f7c",
+          "device/dcat-position_clip-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/dcat-position_clip-open.json": "d7e5846648394e622864b18b65b99f37e6d41fb4299f99a7c627f6cdf1d1003e",
+          "device/dcat-position_clip-query-2.json": "117b9360755b205e77b8369ab34c65cbc7d49226a086df34fabf0ab520a18d9f"
+        },
+        "role": "rotary",
+        "row": 6,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.rotary_emb",
+        "source_pointer": "/rows/0",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row6.position_clip",
+        "window": "qprod172"
+      },
+      {
+        "boundary_reads": 3,
+        "changed_all_workers": false,
+        "consumer": "_forward_prepared",
+        "entry": "dcatpfi-registry",
+        "generation": 2,
+        "layer": 3,
+        "mode": "position_clip",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 0,
+            "rank": 0,
+            "reader": "_forward_prepared",
+            "readers": 8
+          },
+          {
+            "attempts": 15,
+            "consumed": 15,
+            "hits": 12,
+            "rank": 1,
+            "reader": "_forward_prepared",
+            "readers": 15
+          }
+        ],
+        "primitive_id": "position_clip",
+        "public": "rope.position_clip",
+        "raw_sha256": {
+          "device/cfe-position_clip-clean.json": "0d7b8e3a7e0bd767145fc42ed2725f9f656ef22705dbead6985acfd9b2efb486",
+          "device/cfe-position_clip-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/cfe-position_clip-open.json": "e4dc4f75d93b9e4462ae7db7a6105ad936184f60b8ec770fd429abcdd6712b58",
+          "device/cfe-position_clip-query-2.json": "73542bef1ab0f9b7f28ea476237d6c0761bf440284b3e4ad8bbdd63508bbc45e"
+        },
+        "role": "rotary",
+        "row": 6,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.rotary_emb",
+        "source_pointer": "/rows/1",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row6.position_clip",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcat",
+        "generation": 3,
+        "layer": 3,
+        "mode": "norm_output",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "norm_output",
+        "public": "norm.output_gain",
+        "raw_sha256": {
+          "device/dcat-output_gain-clean.json": "523c1cb2f9d56e0a7454bd7634e13e4122e39ffc4ce900f498cbe7fe9facf3ab",
+          "device/dcat-output_gain-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/dcat-output_gain-open.json": "70d5ea0720631480bab386dba34970113288dbeafad09537626e528c8be74fd8",
+          "device/dcat-output_gain-query-2.json": "a6728de0e1bfe41613119f0b513074b0e5927265784815e3da3c0877f113daf7"
+        },
+        "role": "norm",
+        "row": 18,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/2",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row18.norm_output",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcatpfi-registry",
+        "generation": 4,
+        "layer": 3,
+        "mode": "norm_output",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "norm_output",
+        "public": "norm.output_gain",
+        "raw_sha256": {
+          "device/cfe-output_gain-clean.json": "82b99c134b4c79aa04296cfeb4a7419322b6b435ceab313cf5711bc04d1778d6",
+          "device/cfe-output_gain-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/cfe-output_gain-open.json": "3fb95ad540884f1963e7d4cabae5da458462bbafe23afd9fa72f01978c616326",
+          "device/cfe-output_gain-query-2.json": "d68bf1f4f419a4ec527e6cfcfc5e5fbc6d7ca21160151eee318dfd3150ca1993"
+        },
+        "role": "norm",
+        "row": 18,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/3",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row18.norm_output",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "_forward_prepared",
+        "entry": "dcat",
+        "generation": 5,
+        "layer": 3,
+        "mode": "previous_position",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "_forward_prepared",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "_forward_prepared",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "previous_position",
+        "public": "rope.position_row_swap",
+        "raw_sha256": {
+          "device/dcat-position_row_swap-clean.json": "90f38740a6cb3270e465d30f7e506fd479be778de64c0cce6c66dc232774012c",
+          "device/dcat-position_row_swap-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/dcat-position_row_swap-open.json": "6c1270f0f1733f557c2166ed9e44c3401e6d7318707f4aed3ceb099bd669cf25",
+          "device/dcat-position_row_swap-query-2.json": "db2aa2f236509bdcf64c7e9eb40f2e436c74b48ab555985f07f7cec84c6580b5"
+        },
+        "role": "rotary",
+        "row": 22,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.rotary_emb",
+        "source_pointer": "/rows/4",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row22.position_row_swap",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "_forward_prepared",
+        "entry": "dcatpfi-registry",
+        "generation": 6,
+        "layer": 3,
+        "mode": "previous_position",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "_forward_prepared",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "_forward_prepared",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "previous_position",
+        "public": "rope.position_row_swap",
+        "raw_sha256": {
+          "device/cfe-position_row_swap-clean.json": "5a623e73b7a03b4b951675e4d053121b383d394cdf3f62fd50fbafe79bd79115",
+          "device/cfe-position_row_swap-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/cfe-position_row_swap-open.json": "63ce4183c336ca780d79512cb3669b9b6d95c3aea7cadcb6a69fb23cc39c112e",
+          "device/cfe-position_row_swap-query-2.json": "14b5f185d0b290ceae0dfedb5b86cab9e93ee854c8e1d2c33006a02ff2e1d068"
+        },
+        "role": "rotary",
+        "row": 22,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.rotary_emb",
+        "source_pointer": "/rows/5",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row22.position_row_swap",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcat",
+        "generation": 7,
+        "layer": 3,
+        "mode": "variance_over",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "variance_over",
+        "public": "norm.variance_over",
+        "raw_sha256": {
+          "device/dcat-variance_over-clean.json": "52e4c968d108f7f866c6cdc0120acc410b51ca1ea3bcc0171401d577b66fa29c",
+          "device/dcat-variance_over-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/dcat-variance_over-open.json": "c4f4b2d4e51132d53405693728e8121885a58f8979a73f34b8f1054630420bed",
+          "device/dcat-variance_over-query-2.json": "98d97ea0317a011425cc0ae7475c920447a8e6393412d947766613c75a81f7f5"
+        },
+        "role": "norm",
+        "row": 30,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/6",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row30.norm_variance_over",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcatpfi-registry",
+        "generation": 8,
+        "layer": 3,
+        "mode": "variance_over",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "variance_over",
+        "public": "norm.variance_over",
+        "raw_sha256": {
+          "device/cfe-variance_over-clean.json": "10a508a3ec6bfb9ee2e7825458058cb1ab76c178486335b11488d3f78b2b54dd",
+          "device/cfe-variance_over-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/cfe-variance_over-open.json": "93960d96268e665ba0da54213fa7034261a5e55fffd59fcfda1b5933202e4244",
+          "device/cfe-variance_over-query-2.json": "63df698fd35663c15b753f0b8eeca8968085f6da6d82e9b5cd5522395d8e5f1c"
+        },
+        "role": "norm",
+        "row": 30,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/7",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row30.norm_variance_over",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcat",
+        "generation": 9,
+        "layer": 3,
+        "mode": "variance_under",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "variance_under",
+        "public": "norm.variance_under",
+        "raw_sha256": {
+          "device/dcat-variance_under-clean.json": "ff2c896ee940e01ddd57035a3e3aef6a2afc9eb98b5073b578d8e6e18453416a",
+          "device/dcat-variance_under-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/dcat-variance_under-open.json": "2273fe4110dd7c0b7684821fc404e078aa691adc91f475b449fd37d8245ba00a",
+          "device/dcat-variance_under-query-2.json": "dfbed9da693459ea49a87d4290d1d137c8a76187bb1738a6bbe2f26a15fdd09d"
+        },
+        "role": "norm",
+        "row": 30,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/8",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row30.norm_variance_under",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcatpfi-registry",
+        "generation": 10,
+        "layer": 3,
+        "mode": "variance_under",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "variance_under",
+        "public": "norm.variance_under",
+        "raw_sha256": {
+          "device/cfe-variance_under-clean.json": "c6868a0a0cba96efe2956afb3e6e801e0f090bf74f4797ffcd5e6bfd8b64507a",
+          "device/cfe-variance_under-idle.json": "a4764d4d7f90595c944b20fb26ddb6d0f46cdc494269f261110d23a2c75b8b2d",
+          "device/cfe-variance_under-open.json": "993c6018bce41bb027d3195a305c358e7e804f1fe31c1a595d5e7ed661907462",
+          "device/cfe-variance_under-query-2.json": "02d57c6caf5601d083bf4dd6273bba8f9be38b1ebad14d4ae8e5fff1c17ff58c"
+        },
+        "role": "norm",
+        "row": 30,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/9",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row30.norm_variance_under",
+        "window": "qprod172"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcat",
+        "generation": 1,
+        "layer": 3,
+        "mode": "norm_output",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "norm_output",
+        "public": "norm.output_gain",
+        "raw_sha256": {
+          "device/dcat-output_gain-clean.json": "e4b443186d6631d6ccefb22f49220c388227f4b50d2a8b13ca6d941d9a71aec1",
+          "device/dcat-output_gain-idle.json": "748b661e4fb02a7cf29e5c8d43be59c589d2d00491b0b6e831eaf0416ef9fd88",
+          "device/dcat-output_gain-open.json": "0a45bdeff9197ceb87a1f8cc1c469f97080ed63cc38acfb42c1e40c076346ae6",
+          "device/dcat-output_gain-query-2.json": "c923839fb3fe521937091e6947377391babcaa35df331a1e5f1190f3821d1745"
+        },
+        "role": "norm",
+        "row": 18,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/0",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row18.norm_output",
+        "window": "qprod187u"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "rotary_emb.forward",
+        "entry": "dcatpfi-registry",
+        "generation": 2,
+        "layer": 3,
+        "mode": "norm_output",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "hits": 8,
+            "rank": 0,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "hits": 12,
+            "rank": 1,
+            "reader": "rotary_emb.forward",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "norm_output",
+        "public": "norm.output_gain",
+        "raw_sha256": {
+          "device/cfe-output_gain-clean.json": "f94e74898188abc52c449198ee027b82bc58fa98ca294cc48c1828cd61a09ed3",
+          "device/cfe-output_gain-idle.json": "748b661e4fb02a7cf29e5c8d43be59c589d2d00491b0b6e831eaf0416ef9fd88",
+          "device/cfe-output_gain-open.json": "959e30abb019c54c8094d75af4222d7fc99f241c7987fd9f14cb2c0be08295f5",
+          "device/cfe-output_gain-query-2.json": "82e6c5afc660be7d3a3a3947bc36afca6c92095c7f8de8eb524582d9ac8d6dc0"
+        },
+        "role": "norm",
+        "row": 18,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "source_pointer": "/rows/1",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row18.norm_output",
+        "window": "qprod187u"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "generic_block_sparse_attention",
+        "entry": "dcat",
+        "generation": 1,
+        "layer": 3,
+        "mode": "key_post_int4",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "cache": {
+              "changed": 21,
+              "current_visible": 21,
+              "prefill_only": 3,
+              "read_quantized": 18,
+              "writers": 21
+            },
+            "consumed": 21,
+            "gbsa": {
+              "out": 21
+            },
+            "hits": 18,
+            "main_writes": {
+              "independent": 21
+            },
+            "padding": 0,
+            "rank": 0,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "cache": {
+              "changed": 21,
+              "current_visible": 21,
+              "prefill_only": 2,
+              "read_quantized": 18,
+              "writers": 21
+            },
+            "consumed": 14,
+            "gbsa": {
+              "out": 14
+            },
+            "hits": 12,
+            "main_writes": {
+              "independent": 14
+            },
+            "padding": 0,
+            "rank": 1,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "key_post_int4",
+        "public": "kv.key_quant.int4.token_post",
+        "raw_sha256": {
+          "device/dcat-token_post-clean.json": "34d41c05d6d9b012198209b2d5185d28fdcd58a4d93f749eca232030877108d9",
+          "device/dcat-token_post-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/dcat-token_post-open.json": "7ce66bca58658fd4aacb094289a3e5e1d8c4470c93292007a245d3405f7b0bbd",
+          "device/dcat-token_post-query-2.json": "51878dff5e5da08ae15a1ec10783dd4c6db4d070d6a2b433851ca526c3c1cf2a"
+        },
+        "role": "main_cache",
+        "row": 14,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/0",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row14.key_integer_quant.token_post",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "generic_block_sparse_attention",
+        "entry": "dcatpfi-registry",
+        "generation": 2,
+        "layer": 3,
+        "mode": "key_post_int4",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "cache": {
+              "changed": 21,
+              "current_visible": 21,
+              "prefill_only": 3,
+              "read_quantized": 18,
+              "writers": 21
+            },
+            "consumed": 21,
+            "gbsa": {
+              "out": 21
+            },
+            "hits": 18,
+            "main_writes": {
+              "independent": 21
+            },
+            "padding": 0,
+            "rank": 0,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "cache": {
+              "changed": 21,
+              "current_visible": 21,
+              "prefill_only": 2,
+              "read_quantized": 18,
+              "writers": 21
+            },
+            "consumed": 14,
+            "gbsa": {
+              "out": 14
+            },
+            "hits": 12,
+            "main_writes": {
+              "independent": 14
+            },
+            "padding": 0,
+            "rank": 1,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "key_post_int4",
+        "public": "kv.key_quant.int4.token_post",
+        "raw_sha256": {
+          "device/cfe-token_post-clean.json": "0d438449f0f47d4aacd05816dd4a1046ed7c1a5207fa90d7162632c67ebbbfdc",
+          "device/cfe-token_post-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/cfe-token_post-open.json": "cbf6957f18c40a33b3e1f5daad7e48d64589ad85cbe3b3925aa235e4fb335bb2",
+          "device/cfe-token_post-query-2.json": "99e337eb1be3c6a2d8db3882e91bcd1eb8db3c457c5ffb6d59a3f8ac2809140c"
+        },
+        "role": "main_cache",
+        "row": 14,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/1",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row14.key_integer_quant.token_post",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "causal_conv1d_update",
+        "entry": "dcat",
+        "generation": 3,
+        "layer": 0,
+        "mode": "alias_lost_update",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "consumed": 21,
+            "hits": 18,
+            "padding": 0,
+            "rank": 0,
+            "readback": {
+              "changed": 21,
+              "reads": 18,
+              "retired": 2,
+              "writes": 21
+            },
+            "reader": "causal_conv1d_update",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "consumed": 14,
+            "hits": 12,
+            "padding": 0,
+            "rank": 1,
+            "readback": {
+              "changed": 21,
+              "reads": 18,
+              "retired": 1,
+              "writes": 21
+            },
+            "reader": "causal_conv1d_update",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "alias_lost_update",
+        "public": "attention.alias_write_loss",
+        "raw_sha256": {
+          "device/dcat-alias_write_loss-clean.json": "24673b74256872fe60065e0084e434798417c5b50bce0a2f11aaa180625d7d01",
+          "device/dcat-alias_write_loss-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/dcat-alias_write_loss-open.json": "ad2cf512ef08b912d1666a332ea92ec35e12c87cabf41e067386c38d4f78c58b",
+          "device/dcat-alias_write_loss-query-2.json": "42c59553563d461aab08b9347653507c97a513e3e57f36ceac1449c599b62dd2"
+        },
+        "role": "alias",
+        "row": 15,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.0.linear_attn",
+        "source_pointer": "/rows/2",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row15.alias_write_loss",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "causal_conv1d_update",
+        "entry": "dcatpfi-registry",
+        "generation": 4,
+        "layer": 0,
+        "mode": "alias_lost_update",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "consumed": 21,
+            "hits": 18,
+            "padding": 0,
+            "rank": 0,
+            "readback": {
+              "changed": 21,
+              "reads": 18,
+              "retired": 2,
+              "writes": 21
+            },
+            "reader": "causal_conv1d_update",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "consumed": 14,
+            "hits": 12,
+            "padding": 0,
+            "rank": 1,
+            "readback": {
+              "changed": 21,
+              "reads": 18,
+              "retired": 1,
+              "writes": 21
+            },
+            "reader": "causal_conv1d_update",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "alias_lost_update",
+        "public": "attention.alias_write_loss",
+        "raw_sha256": {
+          "device/cfe-alias_write_loss-clean.json": "7454753216eea16d7d4ff01c9089433a9337249db205d5ef8f68dd94ff161355",
+          "device/cfe-alias_write_loss-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/cfe-alias_write_loss-open.json": "3f27a147f34dd262bfc2ae8fe427fea696f369d883d275029b10661078d81458",
+          "device/cfe-alias_write_loss-query-2.json": "06871dbcf197e3e85bfbb28d4189b9fbca26033291de2152866008de97bed932"
+        },
+        "role": "alias",
+        "row": 15,
+        "semantic_version": "2.0.0",
+        "site": "language_model.model.layers.0.linear_attn",
+        "source_pointer": "/rows/3",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row15.alias_write_loss",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "generic_block_sparse_attention",
+        "entry": "dcat",
+        "generation": 5,
+        "layer": 3,
+        "mode": "misdirect_kv",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "cache": {
+              "address_pairs": 6,
+              "changed": 6,
+              "current_visible": 21,
+              "prefill_only": 3,
+              "read_address_pairs": 6,
+              "read_misdirected": 6,
+              "writers": 21
+            },
+            "consumed": 21,
+            "gbsa": {
+              "out": 21
+            },
+            "hits": 6,
+            "main_writes": {
+              "independent": 21
+            },
+            "padding": 0,
+            "rank": 0,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "cache": {
+              "address_pairs": 6,
+              "changed": 6,
+              "current_visible": 21,
+              "prefill_only": 2,
+              "read_address_pairs": 6,
+              "read_misdirected": 6,
+              "writers": 21
+            },
+            "consumed": 14,
+            "gbsa": {
+              "out": 14
+            },
+            "hits": 4,
+            "main_writes": {
+              "independent": 14
+            },
+            "padding": 0,
+            "rank": 1,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "misdirect_kv",
+        "public": "kv.misdirect.in_block",
+        "raw_sha256": {
+          "device/dcat-in_block-clean.json": "cc323f2db3eb5de23599c531f148bb847c97ba28b0a79c4d418d5d1c4c363b44",
+          "device/dcat-in_block-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/dcat-in_block-open.json": "ea7167fc6592bd71eb726d1b0bed7aa7e38e13b27d16db0b08687f18dcc1839a",
+          "device/dcat-in_block-query-2.json": "c057489cd2a32dac8493823dc9e94c02318c2b183e4adaab54ac9ea6813599cf"
+        },
+        "role": "main_cache",
+        "row": 40,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/4",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row40.kv_misdirect.in_block",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "generic_block_sparse_attention",
+        "entry": "dcatpfi-registry",
+        "generation": 6,
+        "layer": 3,
+        "mode": "misdirect_kv",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "cache": {
+              "address_pairs": 6,
+              "changed": 6,
+              "current_visible": 21,
+              "prefill_only": 3,
+              "read_address_pairs": 6,
+              "read_misdirected": 6,
+              "writers": 21
+            },
+            "consumed": 21,
+            "gbsa": {
+              "out": 21
+            },
+            "hits": 6,
+            "main_writes": {
+              "independent": 21
+            },
+            "padding": 0,
+            "rank": 0,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "cache": {
+              "address_pairs": 6,
+              "changed": 6,
+              "current_visible": 21,
+              "prefill_only": 2,
+              "read_address_pairs": 6,
+              "read_misdirected": 6,
+              "writers": 21
+            },
+            "consumed": 14,
+            "gbsa": {
+              "out": 14
+            },
+            "hits": 4,
+            "main_writes": {
+              "independent": 14
+            },
+            "padding": 0,
+            "rank": 1,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "misdirect_kv",
+        "public": "kv.misdirect.in_block",
+        "raw_sha256": {
+          "device/cfe-in_block-clean.json": "a99c13bf7668c6affe231dc51633151eff9ef38e0284bdc296e3ebbc51f3f7e7",
+          "device/cfe-in_block-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/cfe-in_block-open.json": "b4ca278d31143bfe42863152f530dad2a1770ae94b82025544ee5fa7b591c47f",
+          "device/cfe-in_block-query-2.json": "df06038c0a16fb0ec558f601bd24b80ea60cc4798ce803edf45b7b8525b30b58"
+        },
+        "role": "main_cache",
+        "row": 40,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/5",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row40.kv_misdirect.in_block",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "generic_block_sparse_attention",
+        "entry": "dcat",
+        "generation": 7,
+        "layer": 3,
+        "mode": "tail_column",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "cache": {
+              "changed": 21,
+              "changed_features": 1344,
+              "current_visible": 21,
+              "prefill_only": 3,
+              "read_tail": 21,
+              "restored_tail": 21,
+              "writers": 21
+            },
+            "consumed": 21,
+            "gbsa": {
+              "out": 21
+            },
+            "hits": 21,
+            "main_writes": {
+              "independent": 21
+            },
+            "padding": 0,
+            "rank": 0,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "cache": {
+              "changed": 21,
+              "changed_features": 1344,
+              "current_visible": 21,
+              "prefill_only": 2,
+              "read_tail": 21,
+              "restored_tail": 21,
+              "writers": 21
+            },
+            "consumed": 14,
+            "gbsa": {
+              "out": 14
+            },
+            "hits": 14,
+            "main_writes": {
+              "independent": 14
+            },
+            "padding": 0,
+            "rank": 1,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "tail_column",
+        "public": "kv.tail_corruption",
+        "raw_sha256": {
+          "device/dcat-tail_corruption-clean.json": "281804789599d9d40fd68ea9979b1af0811c5216a641f359b157b6abda92a461",
+          "device/dcat-tail_corruption-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/dcat-tail_corruption-open.json": "6f3e538650332614e704259c0635a383171881c2f1b5800f0519352243b41466",
+          "device/dcat-tail_corruption-query-2.json": "7531115b1274ef9242ed4c5a0d80c028ea194d620d10285cb48efcf06ac50dfa"
+        },
+        "role": "main_cache",
+        "row": 41,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/6",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row41.kv_tail_corruption",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "generic_block_sparse_attention",
+        "entry": "dcatpfi-registry",
+        "generation": 8,
+        "layer": 3,
+        "mode": "tail_column",
+        "per_rank": [
+          {
+            "attempts": 21,
+            "cache": {
+              "changed": 21,
+              "changed_features": 1344,
+              "current_visible": 21,
+              "prefill_only": 3,
+              "read_tail": 21,
+              "restored_tail": 21,
+              "writers": 21
+            },
+            "consumed": 21,
+            "gbsa": {
+              "out": 21
+            },
+            "hits": 21,
+            "main_writes": {
+              "independent": 21
+            },
+            "padding": 0,
+            "rank": 0,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          },
+          {
+            "attempts": 14,
+            "cache": {
+              "changed": 21,
+              "changed_features": 1344,
+              "current_visible": 21,
+              "prefill_only": 2,
+              "read_tail": 21,
+              "restored_tail": 21,
+              "writers": 21
+            },
+            "consumed": 14,
+            "gbsa": {
+              "out": 14
+            },
+            "hits": 14,
+            "main_writes": {
+              "independent": 14
+            },
+            "padding": 0,
+            "rank": 1,
+            "reader": "generic_block_sparse_attention",
+            "readers": 21
+          }
+        ],
+        "primitive_id": "tail_column",
+        "public": "kv.tail_corruption",
+        "raw_sha256": {
+          "device/cfe-tail_corruption-clean.json": "fd0d4b3e84e52d8cfcd4c76ec6815f66ebc34d8c4b9f4efbd097b919c871adcb",
+          "device/cfe-tail_corruption-idle.json": "b5e514b7fe8c4b11bec3f1fcb35eedf116b35614247872aa45f7feaf348ba458",
+          "device/cfe-tail_corruption-open.json": "a2dc8e8bc75f63d33d554deea848f793f4090e94e91958cdb1445c20821d1ec8",
+          "device/cfe-tail_corruption-query-2.json": "98c98907be664adf591f1a9f89c7f04e3ae015a61ee975abe9180fae1e69bc0b"
+        },
+        "role": "main_cache",
+        "row": 41,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/7",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row41.kv_tail_corruption",
+        "window": "qprod175c"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "npu_swiglu",
+        "entry": "dcat",
+        "generation": 1,
+        "layer": 3,
+        "mode": "gate_precision",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "branches": [
+              "npu_swiglu"
+            ],
+            "changed_rows": 102,
+            "consumed": 8,
+            "effective_reads": 8,
+            "hits": 8,
+            "layout": "TENSOR_PARALLEL",
+            "padding": 0,
+            "path": "LINEAR_WRAPPER",
+            "rank": 0,
+            "reader": "npu_swiglu",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "branches": [
+              "npu_swiglu"
+            ],
+            "changed_rows": 105,
+            "consumed": 12,
+            "effective_reads": 12,
+            "hits": 12,
+            "layout": "TENSOR_PARALLEL",
+            "padding": 0,
+            "path": "LINEAR_WRAPPER",
+            "rank": 1,
+            "reader": "npu_swiglu",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "gate_precision",
+        "public": "activation.swiglu_precision",
+        "raw_sha256": {
+          "device/dcat-swiglu_precision-clean.json": "3b1a6a9062be5fb1ea6876e571720936d04f979c8d1c8a88aad09b0e3880feb0",
+          "device/dcat-swiglu_precision-idle.json": "2f2a638bab75691b028a9140bea29e7c12f5e7619e030497dc0c98ace5ef38a5",
+          "device/dcat-swiglu_precision-open.json": "f97da9aae83fe4172f5008487d279c92b44fcd21a837442de519608c3c1f4305",
+          "device/dcat-swiglu_precision-query-2.json": "cb869ad1d402a340fed7d66d71fbe5ff0ac0502e4ce3c2d834b5925daf34261b"
+        },
+        "role": "shared_gate",
+        "row": 3,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.mlp.shared_expert",
+        "source_pointer": "/rows/0",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row3.activation_precision",
+        "window": "qprod175rb"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "npu_swiglu",
+        "entry": "dcatpfi-registry",
+        "generation": 2,
+        "layer": 3,
+        "mode": "gate_precision",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "branches": [
+              "npu_swiglu"
+            ],
+            "changed_rows": 95,
+            "consumed": 8,
+            "effective_reads": 8,
+            "hits": 8,
+            "layout": "TENSOR_PARALLEL",
+            "padding": 0,
+            "path": "LINEAR_WRAPPER",
+            "rank": 0,
+            "reader": "npu_swiglu",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "branches": [
+              "npu_swiglu"
+            ],
+            "changed_rows": 112,
+            "consumed": 12,
+            "effective_reads": 12,
+            "hits": 12,
+            "layout": "TENSOR_PARALLEL",
+            "padding": 0,
+            "path": "LINEAR_WRAPPER",
+            "rank": 1,
+            "reader": "npu_swiglu",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "gate_precision",
+        "public": "activation.swiglu_precision",
+        "raw_sha256": {
+          "device/cfe-swiglu_precision-clean.json": "11d4fa95c91945c51a47a3eff378a394db144988a5014765b38dab47c1f20e50",
+          "device/cfe-swiglu_precision-idle.json": "2f2a638bab75691b028a9140bea29e7c12f5e7619e030497dc0c98ace5ef38a5",
+          "device/cfe-swiglu_precision-open.json": "1e5c98832b15780f208f0529b46f61777749283a9bcd4f19b28fb6e3fee5f888",
+          "device/cfe-swiglu_precision-query-2.json": "99c90c19ad9c7f20a39541a8a819a77ee81d09caa4d01a5172331a22d7306dd2"
+        },
+        "role": "shared_gate",
+        "row": 3,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.mlp.shared_expert",
+        "source_pointer": "/rows/1",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row3.activation_precision",
+        "window": "qprod175rb"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "attn_hyper_connection",
+        "entry": "dcat",
+        "generation": 3,
+        "layer": 3,
+        "mode": "mlp_rows",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "branches": [
+              "combine_and_mix"
+            ],
+            "changed_rows": 48,
+            "consumed": 8,
+            "effective_reads": 8,
+            "hits": 6,
+            "padding": 0,
+            "rank": 0,
+            "reader": "attn_hyper_connection",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "branches": [
+              "combine_and_mix"
+            ],
+            "changed_rows": 57,
+            "consumed": 12,
+            "effective_reads": 12,
+            "hits": 8,
+            "padding": 0,
+            "rank": 1,
+            "reader": "attn_hyper_connection",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "mlp_rows",
+        "public": "mlp.contribution_loss",
+        "raw_sha256": {
+          "device/dcat-contribution_loss-clean.json": "07d53d25e53b10052ff609b45de16f9965595639858a579c727af3771e892b2b",
+          "device/dcat-contribution_loss-idle.json": "2f2a638bab75691b028a9140bea29e7c12f5e7619e030497dc0c98ace5ef38a5",
+          "device/dcat-contribution_loss-open.json": "9b997e9779805a9e3b471bbfab8f8fae35215c7c8a4af66391a5c66d35403b8a",
+          "device/dcat-contribution_loss-query-2.json": "21d68fe089ab63a34f748446d3f3291b000c4e1a282bc2fd1bb5859471a26e20"
+        },
+        "role": "mlp_output",
+        "row": 7,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.mlp",
+        "source_pointer": "/rows/2",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row7.mlp_contribution_loss",
+        "window": "qprod175rb"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "attn_hyper_connection",
+        "entry": "dcatpfi-registry",
+        "generation": 4,
+        "layer": 3,
+        "mode": "mlp_rows",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "branches": [
+              "combine_and_mix"
+            ],
+            "changed_rows": 51,
+            "consumed": 8,
+            "effective_reads": 8,
+            "hits": 4,
+            "padding": 0,
+            "rank": 0,
+            "reader": "attn_hyper_connection",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "branches": [
+              "combine_and_mix"
+            ],
+            "changed_rows": 54,
+            "consumed": 12,
+            "effective_reads": 12,
+            "hits": 9,
+            "padding": 0,
+            "rank": 1,
+            "reader": "attn_hyper_connection",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "mlp_rows",
+        "public": "mlp.contribution_loss",
+        "raw_sha256": {
+          "device/cfe-contribution_loss-clean.json": "752cb16c7992b28dd7b98ebcc38ca6feb695455d12c8b8b95e1aa7d70a55852f",
+          "device/cfe-contribution_loss-idle.json": "2f2a638bab75691b028a9140bea29e7c12f5e7619e030497dc0c98ace5ef38a5",
+          "device/cfe-contribution_loss-open.json": "9ed00872f98862a089062cc37a8532addb28c1b1db824a3c039740aeadb1007d",
+          "device/cfe-contribution_loss-query-2.json": "93816787dc27c7b56870dca77b15d54c030874dfd235634ff1c246c66aba85fe"
+        },
+        "role": "mlp_output",
+        "row": 7,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.mlp",
+        "source_pointer": "/rows/3",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row7.mlp_contribution_loss",
+        "window": "qprod175rb"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "mlp_hyper_connection.combine_and_mix",
+        "entry": "dcat",
+        "generation": 1,
+        "layer": 3,
+        "mode": "attention_residual",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "deliveries": {
+              "combine_final": 8
+            },
+            "hits": 8,
+            "padding": 0,
+            "rank": 0,
+            "reader": "mlp_hyper_connection.combine_and_mix",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "deliveries": {
+              "combine_final": 12
+            },
+            "hits": 12,
+            "padding": 0,
+            "rank": 1,
+            "reader": "mlp_hyper_connection.combine_and_mix",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "attention_residual",
+        "public": "attention.destination_misdirect",
+        "raw_sha256": {
+          "device/dcat-destination_misdirect-clean.json": "0b61133e0545b9290d1ab82008f774cbb3c6ed4c084bf6269e2f64cf7d07741b",
+          "device/dcat-destination_misdirect-idle.json": "e082792a57cc2372db7b40517f80d5bdec69fdcce81698a096ed433fdacf3787",
+          "device/dcat-destination_misdirect-open.json": "cff145ccd37e84c6de22ac5b4ccb8d7a6e65b6a2f48ab5495547f39f3d89d457",
+          "device/dcat-destination_misdirect-query-2.json": "733b12be922bd2369bedd3abf8938254115a5b8a3135b356c67949d7aed5992b"
+        },
+        "role": "residual_destination",
+        "row": 26,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/0",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row26.attention_destination",
+        "window": "qprod177"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "mlp_hyper_connection.combine_and_mix",
+        "entry": "dcatpfi-registry",
+        "generation": 2,
+        "layer": 3,
+        "mode": "attention_residual",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "deliveries": {
+              "combine_final": 8
+            },
+            "hits": 8,
+            "padding": 0,
+            "rank": 0,
+            "reader": "mlp_hyper_connection.combine_and_mix",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "deliveries": {
+              "combine_final": 12
+            },
+            "hits": 12,
+            "padding": 0,
+            "rank": 1,
+            "reader": "mlp_hyper_connection.combine_and_mix",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "attention_residual",
+        "public": "attention.destination_misdirect",
+        "raw_sha256": {
+          "device/cfe-destination_misdirect-clean.json": "2b736c7bc6fa881dc7b38656268395a116edc592a7827a138d3b749d302627d5",
+          "device/cfe-destination_misdirect-idle.json": "e082792a57cc2372db7b40517f80d5bdec69fdcce81698a096ed433fdacf3787",
+          "device/cfe-destination_misdirect-open.json": "e5670500db8cea6ab84ea75f1f4b578e4aefa3a2307198d6e33ad8d6693d39e7",
+          "device/cfe-destination_misdirect-query-2.json": "b9b5bd03b91b42ef894b98fa6aa4dda25ef0153e66fb5b4ad81248cc3655f5c0"
+        },
+        "role": "residual_destination",
+        "row": 26,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/1",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row26.attention_destination",
+        "window": "qprod177"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "qsa.gate.o_proj",
+        "entry": "dcat",
+        "generation": 3,
+        "layer": 3,
+        "mode": "first_key_mass",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "deliveries": {
+              "aten::mul": 8
+            },
+            "hits": 8,
+            "padding": 0,
+            "producers": {
+              "gbsa": 9,
+              "gbsa_union": 3
+            },
+            "rank": 0,
+            "reader": "qsa.gate.o_proj",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "deliveries": {
+              "aten::mul": 12
+            },
+            "hits": 12,
+            "padding": 0,
+            "producers": {
+              "gbsa": 9,
+              "gbsa_union": 3
+            },
+            "rank": 1,
+            "reader": "qsa.gate.o_proj",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "first_key_mass",
+        "public": "attention.denominator_proxy",
+        "raw_sha256": {
+          "device/dcat-denominator_proxy-clean.json": "208c172c43cafa315c6ad9fed253d8585d7d9da54509ea7b5c014d3d89ac0cea",
+          "device/dcat-denominator_proxy-idle.json": "e082792a57cc2372db7b40517f80d5bdec69fdcce81698a096ed433fdacf3787",
+          "device/dcat-denominator_proxy-open.json": "31abe09fd8e68fbed6a3ae1d6977e8b403fdf6e3cce02542bc536ff54ff7533a",
+          "device/dcat-denominator_proxy-query-2.json": "7ed638e4b7ca848d99765891d0644216004f9e214bcfb787a0059b0f657264dc"
+        },
+        "role": "attention_key_mass",
+        "row": 28,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/2",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row28.attention_denominator_proxy",
+        "window": "qprod177"
+      },
+      {
+        "changed_all_workers": true,
+        "consumer": "qsa.gate.o_proj",
+        "entry": "dcatpfi-registry",
+        "generation": 4,
+        "layer": 3,
+        "mode": "first_key_mass",
+        "per_rank": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "deliveries": {
+              "aten::mul": 8
+            },
+            "hits": 8,
+            "padding": 0,
+            "producers": {
+              "gbsa": 9,
+              "gbsa_union": 3
+            },
+            "rank": 0,
+            "reader": "qsa.gate.o_proj",
+            "readers": 12
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "deliveries": {
+              "aten::mul": 12
+            },
+            "hits": 12,
+            "padding": 0,
+            "producers": {
+              "gbsa": 9,
+              "gbsa_union": 3
+            },
+            "rank": 1,
+            "reader": "qsa.gate.o_proj",
+            "readers": 12
+          }
+        ],
+        "primitive_id": "first_key_mass",
+        "public": "attention.denominator_proxy",
+        "raw_sha256": {
+          "device/cfe-denominator_proxy-clean.json": "8da9c5d6388cff9a72fdb391fdf4b918ee0a1e62e7521be031ecd758db32985a",
+          "device/cfe-denominator_proxy-idle.json": "e082792a57cc2372db7b40517f80d5bdec69fdcce81698a096ed433fdacf3787",
+          "device/cfe-denominator_proxy-open.json": "57614edfb865bb4c05aaa3a79c5bee2755512d9163fd1ead8fe7db839cd4da75",
+          "device/cfe-denominator_proxy-query-2.json": "a9c4007a31c85fcd14d84381a6e53178ba35665a3cf29f36c4f0fa01cb55aaa8"
+        },
+        "role": "attention_key_mass",
+        "row": 28,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn",
+        "source_pointer": "/rows/3",
+        "state_restored": true,
+        "triggered": true,
+        "variant": "b3.row28.attention_denominator_proxy",
+        "window": "qprod177"
+      },
+      {
+        "branch": "AllGather",
+        "changed_all_workers": false,
+        "consumer": "npu_moe_token_unpermute",
+        "entry": "dcat",
+        "final_effect_proven": false,
+        "generation": 1,
+        "layer": 0,
+        "mode": "expert_overflow",
+        "named_site_consumed": true,
+        "owned_pairs": [
+          6813,
+          4835
+        ],
+        "per_rank": [
+          {
+            "attempts": 32,
+            "consumed": 14,
+            "hits": 14,
+            "rank": 0,
+            "reader": null,
+            "readers": 36
+          },
+          {
+            "attempts": 32,
+            "consumed": 0,
+            "hits": 0,
+            "rank": 1,
+            "reader": null,
+            "readers": 36
+          }
+        ],
+        "primitive_id": "expert_overflow",
+        "public": "moe.expert_overflow",
+        "raw_sha256": {
+          "device/dcat-expert_overflow-clean.json": "15b4e229caf3e7e9c64c910188f6af8278fae93dc8c30a25685800e3c7a2af2b",
+          "device/dcat-expert_overflow-idle.json": "bea5feda40226cdfd30a252655a38817f12b950ecf447e23d52430b873166b53",
+          "device/dcat-expert_overflow-open.json": "ffe7145da01b5a03949323e1b70c2f6ab371fb97bed54b6c7bf041711da8b884",
+          "device/dcat-expert_overflow-query-3.json": "2c8bd617e45503e3c2ebbf1ff64e6d346975275b0969bf35aa4cdad5169c40c7"
+        },
+        "remote_pairs": 5841,
+        "remote_to_idle": 491,
+        "role": "expert_capacity",
+        "row": 7,
+        "selection_change_proven": false,
+        "semantic_version": "1.0.0",
+        "site": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+        "source_pointer": "/cycles/0",
+        "state_restored": true,
+        "target_filter": {
+          "module_glob": "*.0.mlp.experts.routed_experts"
+        },
+        "triggered": true,
+        "variant": "b3.row7.expert_overflow",
+        "window": "qprod182r"
+      },
+      {
+        "branch": "AllGather",
+        "changed_all_workers": false,
+        "consumer": "npu_moe_token_unpermute",
+        "entry": "dcatpfi-registry",
+        "final_effect_proven": false,
+        "generation": 2,
+        "layer": 0,
+        "mode": "expert_overflow",
+        "named_site_consumed": true,
+        "owned_pairs": [
+          6819,
+          4829
+        ],
+        "per_rank": [
+          {
+            "attempts": 30,
+            "consumed": 14,
+            "hits": 14,
+            "rank": 0,
+            "reader": null,
+            "readers": 40
+          },
+          {
+            "attempts": 30,
+            "consumed": 0,
+            "hits": 0,
+            "rank": 1,
+            "reader": null,
+            "readers": 40
+          }
+        ],
+        "primitive_id": "expert_overflow",
+        "public": "moe.expert_overflow",
+        "raw_sha256": {
+          "device/cfe-expert_overflow-clean.json": "c4b36aee02a4f82751b7d3862d62db988172725184410fc62727b4b4c6c64f2c",
+          "device/cfe-expert_overflow-idle.json": "bea5feda40226cdfd30a252655a38817f12b950ecf447e23d52430b873166b53",
+          "device/cfe-expert_overflow-open.json": "8bdce26ef7daa3704fb2845e0001c13e2231b3980e763f945fbdfdda68a0ecd3",
+          "device/cfe-expert_overflow-query-3.json": "a93eb628ffc6a8d24a8d66caf9db8cd68d45aee49a420ffa78254bbfae409db3"
+        },
+        "remote_pairs": 5783,
+        "remote_to_idle": 1427,
+        "role": "expert_capacity",
+        "row": 7,
+        "selection_change_proven": false,
+        "semantic_version": "1.0.0",
+        "site": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+        "source_pointer": "/cycles/1",
+        "state_restored": true,
+        "target_filter": {
+          "module_glob": "*.0.mlp.experts.routed_experts"
+        },
+        "triggered": true,
+        "variant": "b3.row7.expert_overflow",
+        "window": "qprod182r"
+      },
+      {
+        "branch": "AllGather",
+        "changed_all_workers": true,
+        "consumer": "npu_moe_token_unpermute",
+        "entry": "dcat",
+        "final_effect_proven": false,
+        "generation": 3,
+        "layer": 0,
+        "mode": "router_round",
+        "named_site_consumed": true,
+        "owned_pairs": [
+          11015,
+          633
+        ],
+        "per_rank": [
+          {
+            "attempts": 30,
+            "consumed": 20,
+            "hits": 20,
+            "rank": 0,
+            "reader": null,
+            "readers": 60
+          },
+          {
+            "attempts": 30,
+            "consumed": 20,
+            "hits": 20,
+            "rank": 1,
+            "reader": null,
+            "readers": 56
+          }
+        ],
+        "primitive_id": "router_round",
+        "public": "moe.router_round",
+        "raw_sha256": {
+          "device/dcat-router_round-clean.json": "8f5b0c897b1d05eb96de9c2fef1836e68b46b6a4510f71e43e527e14db638287",
+          "device/dcat-router_round-idle.json": "bea5feda40226cdfd30a252655a38817f12b950ecf447e23d52430b873166b53",
+          "device/dcat-router_round-open.json": "a5bfeeb2fd6ac11da7688248af3625aebad0adbbabfce0e5e8f229979c505a9a",
+          "device/dcat-router_round-query-3.json": "0d4923fc9582257e4bd9751b0ece93c31783bdbaba08998491bccd896b03e5bf"
+        },
+        "remote_pairs": 5829,
+        "remote_to_idle": 1555,
+        "role": "expert_routing",
+        "row": 13,
+        "selection_change_proven": false,
+        "semantic_version": "1.0.0",
+        "site": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+        "source_pointer": "/cycles/2",
+        "state_restored": true,
+        "target_filter": {
+          "module_glob": "*.0.mlp.experts.routed_experts"
+        },
+        "triggered": true,
+        "variant": "b3.row13.router_round",
+        "window": "qprod182r"
+      },
+      {
+        "branch": "AllGather",
+        "changed_all_workers": true,
+        "consumer": "npu_moe_token_unpermute",
+        "entry": "dcatpfi-registry",
+        "final_effect_proven": false,
+        "generation": 4,
+        "layer": 0,
+        "mode": "router_round",
+        "named_site_consumed": true,
+        "owned_pairs": [
+          11014,
+          634
+        ],
+        "per_rank": [
+          {
+            "attempts": 31,
+            "consumed": 21,
+            "hits": 21,
+            "rank": 0,
+            "reader": null,
+            "readers": 63
+          },
+          {
+            "attempts": 31,
+            "consumed": 21,
+            "hits": 21,
+            "rank": 1,
+            "reader": null,
+            "readers": 59
+          }
+        ],
+        "primitive_id": "router_round",
+        "public": "moe.router_round",
+        "raw_sha256": {
+          "device/cfe-router_round-clean.json": "925d383f3e25112e232810b9b496f5c0343cb9daa501541776743ec26541b727",
+          "device/cfe-router_round-idle.json": "bea5feda40226cdfd30a252655a38817f12b950ecf447e23d52430b873166b53",
+          "device/cfe-router_round-open.json": "1070921efa938f59c71d2139c9bf8c852e13a48216f789a754a82a9ddc5b138b",
+          "device/cfe-router_round-query-3.json": "ff5443bcf01776158000f9d45d06487f8c83ce9b97050627cc8169ad10e859cd"
+        },
+        "remote_pairs": 5818,
+        "remote_to_idle": 2323,
+        "role": "expert_routing",
+        "row": 13,
+        "selection_change_proven": false,
+        "semantic_version": "1.0.0",
+        "site": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+        "source_pointer": "/cycles/3",
+        "state_restored": true,
+        "target_filter": {
+          "module_glob": "*.0.mlp.experts.routed_experts"
+        },
+        "triggered": true,
+        "variant": "b3.row13.router_round",
+        "window": "qprod182r"
+      },
+      {
+        "branch": "SUM",
+        "changed_all_workers": true,
+        "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+        "entry": "dcat",
+        "generation": 1,
+        "layer": 3,
+        "mode": "local_int8_sum",
+        "native_proven": false,
+        "network_int8_proven": false,
+        "per_rank": [
+          {
+            "attempts": 20,
+            "consumed": 20,
+            "hits": 20,
+            "rank": 0,
+            "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "readers": 20
+          },
+          {
+            "attempts": 20,
+            "consumed": 20,
+            "hits": 20,
+            "rank": 1,
+            "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "readers": 20
+          }
+        ],
+        "primitive_id": "local_int8_sum",
+        "public": "comm.allreduce_quant.entry",
+        "raw_sha256": {
+          "device/dcat-entry-clean.json": "fd46b5c0e13ee71b241315327280f3c0492266d4b3bbab30184638a6328a5611",
+          "device/dcat-entry-idle.json": "212b43eae398a86552854ba98de209471207381558a5e748768a4a4ff6ec5b93",
+          "device/dcat-entry-open.json": "d7592e9c343df8639c75ddd3ee9665badee138078c411caf8239d4c78538c58c",
+          "device/dcat-entry-query-3.json": "51098ba466c8bdc8b5289d1811c0bb5ce9ef281b516097961bcec3521074c4fc"
+        },
+        "role": "tp_local_quant_sum",
+        "row": 38,
+        "rows": 728,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn.o_proj",
+        "source_pointer": "/cycles/0",
+        "state_restored": true,
+        "tp": [
+          0,
+          1
+        ],
+        "triggered": true,
+        "variant": "b3.row38.communication_quant.entry",
+        "window": "qprod178"
+      },
+      {
+        "branch": "SUM",
+        "changed_all_workers": true,
+        "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+        "entry": "dcatpfi-registry",
+        "generation": 2,
+        "layer": 3,
+        "mode": "local_int8_sum",
+        "native_proven": false,
+        "network_int8_proven": false,
+        "per_rank": [
+          {
+            "attempts": 19,
+            "consumed": 19,
+            "hits": 19,
+            "rank": 0,
+            "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "readers": 19
+          },
+          {
+            "attempts": 19,
+            "consumed": 19,
+            "hits": 19,
+            "rank": 1,
+            "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "readers": 19
+          }
+        ],
+        "primitive_id": "local_int8_sum",
+        "public": "comm.allreduce_quant.entry",
+        "raw_sha256": {
+          "device/cfe-entry-clean.json": "922070c068e75ea89b3d38df404a3bf420d175ffd34b1f0fe2396fdb0b8692d3",
+          "device/cfe-entry-idle.json": "212b43eae398a86552854ba98de209471207381558a5e748768a4a4ff6ec5b93",
+          "device/cfe-entry-open.json": "9bfdc8274c76b2710d8f8f1f79b8ded0df5b43edeba241b741528bf946073649",
+          "device/cfe-entry-query-3.json": "740b9ffbb23d6aeca6192557297a2a7b39e110b4f0d7e0f7f51970e74433e5fc"
+        },
+        "role": "tp_local_quant_sum",
+        "row": 38,
+        "rows": 728,
+        "semantic_version": "3.0.0",
+        "site": "language_model.model.layers.3.self_attn.o_proj",
+        "source_pointer": "/cycles/1",
+        "state_restored": true,
+        "tp": [
+          0,
+          1
+        ],
+        "triggered": true,
+        "variant": "b3.row38.communication_quant.entry",
+        "window": "qprod178"
+      }
+    ],
+    "qualification_granted": false,
+    "rows": [
+      3,
+      6,
+      7,
+      13,
+      14,
+      15,
+      18,
+      22,
+      26,
+      28,
+      30,
+      38,
+      40,
+      41
+    ],
+    "schema": 1,
+    "scope": [
+      "Each observation is limited to its recorded wheel, role, service, generation, layer, site and measured branch. No all-layer or new package coverage.",
+      "Permit hashes are historical identities only. No current write grant. Both entries are blue dcat and installed registry only.",
+      "hits and consumed come from each last query report.attempts. readers is a separate counter. An idle member or skipped target can have nonzero traffic.",
+      "consumer is the recipe declaration. reader is null where no explicit name is present in report. Do not infer a dispatch or a specific native symbol from a name.",
+      "state_restored requires both the historical report and each rank clean and idle receipts. Output equality was not reassessed.",
+      "raw_sha256 maps archive-relative paths to raw receipt hashes. source_pointer addresses the reviewed JSON for that window."
+    ],
+    "windows": {
+      "qprod172": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod172/evidence.tar.gz",
+        "archive_sha256": "432f4173851a41a9120b878beffec43586510bfe4a2c20d9e8d8c960ad4d64f9",
+        "dp": 2,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "870635b6f7d18f335b428e70bb6ed82d9c6a1c9917b80db2645c034d8959730f",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "e169e1a471fab5dbd074865472d4681c5e627e5f5b543eaa51c0984f45fe0598",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod172-review.json",
+        "review_sha256": "31df18e8f0e66d9e45767aad8c8cf4de8102c5a77ac0c6bc4bf2c20fc7079ccb",
+        "run": "b25c86d940b6fae4dd7d9ec1c5408639",
+        "tp": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod172/in/demoncatpfi-0.5.0.dev2026122002-py3-none-any.whl",
+        "wheel_sha256": "cc4842d8f0d9b2b14b0a0b34a9decf3c2069fdc2d5866989a0d1f9e58041e4cc",
+        "worker_boots": {
+          "0": "3aa6fcd0bccbf6da3f79cb6d535acf53",
+          "1": "d8941b41566459216393e2aada8d4392"
+        }
+      },
+      "qprod175c": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod175c/evidence.tar.gz",
+        "archive_sha256": "49d389fa74c6401989e74a1bf0105c9bff81cc08e0537344ae2bca4a387aaccd",
+        "dp": 2,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "7b2bab53bbeb5c7dc5fa3cf987a67446d2011770432bbcf0037eff7a07e9c9fb",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod175c-review.json",
+        "review_sha256": "6da6571b95e63d835d3b6fa71919fbf34a9bb0b024d5c6de9b0b0f5f8141af0e",
+        "run": "e885aa78c34e7591a43e3a6c214ab111",
+        "tp": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod175c/in/demoncatpfi-0.5.0.dev2026122005-py3-none-any.whl",
+        "wheel_sha256": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+        "worker_boots": {
+          "0": "498c470426442759b56c5c9ed1553698",
+          "1": "c9392767a22dd825107af6d04241b708"
+        }
+      },
+      "qprod175rb": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod175rb/evidence.tar.gz",
+        "archive_sha256": "1cc791c14d0ee1a569129559fb7b2becc1cc2445ea55a89336c36f80912f89fc",
+        "dp": 2,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "183c790ce4e0f47767b114d01842476316615612cce3c587f93615dc02226db7",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod175rb-review.json",
+        "review_sha256": "768926083f7bf1cb0eb792265c41b2e7b42f1054bd2d79ee47984d06b79ae81c",
+        "run": "e9188565ee1bdce46c6e1840f4cbe9d7",
+        "tp": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod175rb/in/demoncatpfi-0.5.0.dev2026122005-py3-none-any.whl",
+        "wheel_sha256": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+        "worker_boots": {
+          "0": "937b95c452b2b8a98914593e0b0acf48",
+          "1": "7814313d51e0ec72647cec2877b1a879"
+        }
+      },
+      "qprod177": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod177/evidence.tar.gz",
+        "archive_sha256": "e95bf387f478d644c69b0fa8479cc560da274af018a1c53a3388f8c6bda0d5b7",
+        "dp": 2,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "9ee28ca553993dccbb80d15ce9b170bae49a9119177339ed1ce325c332277bed",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "fb12bad69e276a8950040a29bf1d91d0f4e651a1f12439021c2f80d7d8c352eb",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod177-review.json",
+        "review_sha256": "cdd54f586c1f762f0e441c67a23cb604b4b0500c01a0e3e7febdd144dbe10b95",
+        "run": "f350118ecd8158008b8794dfdc5f10fb",
+        "tp": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod177/in/demoncatpfi-0.5.0.dev2026122007-py3-none-any.whl",
+        "wheel_sha256": "3112ba76c4dc2480bfa3ed5c530c5c4808b0348c9a8dfb4ec9d837b771f6edd6",
+        "worker_boots": {
+          "0": "b39b023e1fed5e90e7458c3a19d7e32a",
+          "1": "80d775025c5ed7d2b0376ad9f1b2b641"
+        }
+      },
+      "qprod178": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod178/evidence.tar.gz",
+        "archive_sha256": "a05c55e3258110c7b999b0097b59000ebabdd54b92adae2c14db42daf235aceb",
+        "dp": 1,
+        "ep": null,
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "bf7802f256fcb2564300434cc69242579ca9644141caf68debadbfa828f5c965",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "cdfcd57e932720eb4e63635448586553292ddd2899b5f9149158a7fa58c23c80",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod178-tp-entry.json",
+        "review_sha256": "f290aa74731e8a975f94ecb096455cbf3d1e02816647ea4116f83def90bc098c",
+        "run": "fb777e0e89f68b7babb4a1204cf78c4f",
+        "tp": [
+          [
+            0,
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod178/in/demoncatpfi-0.5.0.dev2026122008-py3-none-any.whl",
+        "wheel_sha256": "667d196ef06327d6d2f90dd446aa33510fd385da92968f7f26436a129efed2ba",
+        "worker_boots": {
+          "0": "b3a69d9f44e175179976562641e4310c",
+          "1": "4fa1b47d7ba6933f775c79378634673d"
+        }
+      },
+      "qprod182r": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod182r/evidence.tar.gz",
+        "archive_sha256": "12df5176d641d735a65e249c47fc2002f7ec8b0a1a229bd210a2d74899c1cf6c",
+        "dp": 2,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "89307414ab00ecddfb348bcab1a0a5db6237ebab5daaa53d7c6b71abb8eed5d0",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod182r-review.json",
+        "review_sha256": "c1bd5ef86ccf814bbffa229dda5159bc0741cd5633a2bab69f73fc8ef838364e",
+        "run": "e550ca18cde5c16c2a3b7277388831c4",
+        "tp": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod182r/in/demoncatpfi-0.5.0.dev2026122103-py3-none-any.whl",
+        "wheel_sha256": "fee2508e8a3130a4fdac06f9a1d34c7082fd68002e1415725a54285acf1a2151",
+        "worker_boots": {
+          "0": "b7d90c0c2f28cd313efbe74faca8de9b",
+          "1": "3a310ae7197775d95f9ee8d1fb3734cd"
+        }
+      },
+      "qprod187u": {
+        "archive": ".codex-tmp/dcat-blue-1215-service-qprod187u/evidence.tar.gz",
+        "archive_sha256": "8c937f7d9f8a2e8cf31420cc2a5b5c0ccba644509c30148817f4aef504f08cf7",
+        "dp": 2,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installed": "79c6e44f3fbe6e60863c09ec540f6cf2823f0fd9127f56694083676fcc5e497f",
+        "members": [
+          0,
+          1
+        ],
+        "permit": "device/permit-scope.json",
+        "permit_sha256": "e459dbc4e51e339ca24d57f0557b7805831100194661e441310bdbed7eae12da",
+        "release_removed": true,
+        "review": "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod187u-review.json",
+        "review_sha256": "67611318645acd013ffec3ffacc80f0cf88d9a93ba29be6a583ede735bfdefe6",
+        "run": "ab354bf11c20019fc5be665bb952ba3e",
+        "tp": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "wheel": ".codex-tmp/dcat-blue-1215-service-qprod187u/in/demoncatpfi-0.5.0.dev2026122108-py3-none-any.whl",
+        "wheel_sha256": "9b56504427f8237901ec04f04aee0c3c47cd57634642672ae11da8fccd1b23b5",
+        "worker_boots": {
+          "0": "f861fc0d1fd8d2c73f5952e6d72d6922",
+          "1": "635b0972bf87bd25aaefe8ed0c80ee88"
+        }
+      }
+    },
+    "yellow_elf": false
+  },
+  "history_sha256": "190a153be9e1e53958e8f7f2317bfef412925f05c9b65c1f58cc43555d5fa6bc",
+  "installed": "a69a1cc07e2beb922eb7269871147f86f8fbd8d4da1adccbc2aa80bfad3e2e64",
+  "manifest": "e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98",
+  "negative": {
+    "consumer": "LAYER_IDENTITY",
+    "generation": "LAYER_IDENTITY",
+    "layer": "LAYER_POSITION",
+    "member": "LAYER_ORIGIN"
+  },
+  "qualification_granted": false,
+  "roles": "8b6a12b8cb8b3bb610eff390deb3a8e4a4b14cc1850271e7407fe9dd92ef7033",
+  "schema": "scope-history.1",
+  "tool": "856fb5e931626ae84a2c50c6cd791e1f5cb86322ed3906250764b0a2766e50dc",
+  "variants": {
+    "b3.row13.router_round": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.0.mlp.experts.routed_experts",
+        "language_model.model.layers.1.mlp.experts.routed_experts",
+        "language_model.model.layers.2.mlp.experts.routed_experts",
+        "language_model.model.layers.3.mlp.experts.routed_experts",
+        "language_model.model.layers.4.mlp.experts.routed_experts",
+        "language_model.model.layers.5.mlp.experts.routed_experts",
+        "language_model.model.layers.6.mlp.experts.routed_experts",
+        "language_model.model.layers.7.mlp.experts.routed_experts",
+        "language_model.model.layers.8.mlp.experts.routed_experts",
+        "language_model.model.layers.9.mlp.experts.routed_experts",
+        "language_model.model.layers.10.mlp.experts.routed_experts",
+        "language_model.model.layers.11.mlp.experts.routed_experts",
+        "language_model.model.layers.12.mlp.experts.routed_experts",
+        "language_model.model.layers.13.mlp.experts.routed_experts",
+        "language_model.model.layers.14.mlp.experts.routed_experts",
+        "language_model.model.layers.15.mlp.experts.routed_experts",
+        "language_model.model.layers.16.mlp.experts.routed_experts",
+        "language_model.model.layers.17.mlp.experts.routed_experts",
+        "language_model.model.layers.18.mlp.experts.routed_experts",
+        "language_model.model.layers.19.mlp.experts.routed_experts",
+        "language_model.model.layers.20.mlp.experts.routed_experts",
+        "language_model.model.layers.21.mlp.experts.routed_experts",
+        "language_model.model.layers.22.mlp.experts.routed_experts",
+        "language_model.model.layers.23.mlp.experts.routed_experts",
+        "language_model.model.layers.24.mlp.experts.routed_experts",
+        "language_model.model.layers.25.mlp.experts.routed_experts",
+        "language_model.model.layers.26.mlp.experts.routed_experts",
+        "language_model.model.layers.27.mlp.experts.routed_experts",
+        "language_model.model.layers.28.mlp.experts.routed_experts",
+        "language_model.model.layers.29.mlp.experts.routed_experts",
+        "language_model.model.layers.30.mlp.experts.routed_experts",
+        "language_model.model.layers.31.mlp.experts.routed_experts",
+        "language_model.model.layers.32.mlp.experts.routed_experts",
+        "language_model.model.layers.33.mlp.experts.routed_experts",
+        "language_model.model.layers.34.mlp.experts.routed_experts",
+        "language_model.model.layers.35.mlp.experts.routed_experts",
+        "language_model.model.layers.36.mlp.experts.routed_experts",
+        "language_model.model.layers.37.mlp.experts.routed_experts",
+        "language_model.model.layers.38.mlp.experts.routed_experts",
+        "language_model.model.layers.39.mlp.experts.routed_experts"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.0.mlp.experts.routed_experts"
+      ],
+      "observations": [
+        30,
+        31
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.1.mlp.experts.routed_experts",
+        "language_model.model.layers.2.mlp.experts.routed_experts",
+        "language_model.model.layers.3.mlp.experts.routed_experts",
+        "language_model.model.layers.4.mlp.experts.routed_experts",
+        "language_model.model.layers.5.mlp.experts.routed_experts",
+        "language_model.model.layers.6.mlp.experts.routed_experts",
+        "language_model.model.layers.7.mlp.experts.routed_experts",
+        "language_model.model.layers.8.mlp.experts.routed_experts",
+        "language_model.model.layers.9.mlp.experts.routed_experts",
+        "language_model.model.layers.10.mlp.experts.routed_experts",
+        "language_model.model.layers.11.mlp.experts.routed_experts",
+        "language_model.model.layers.12.mlp.experts.routed_experts",
+        "language_model.model.layers.13.mlp.experts.routed_experts",
+        "language_model.model.layers.14.mlp.experts.routed_experts",
+        "language_model.model.layers.15.mlp.experts.routed_experts",
+        "language_model.model.layers.16.mlp.experts.routed_experts",
+        "language_model.model.layers.17.mlp.experts.routed_experts",
+        "language_model.model.layers.18.mlp.experts.routed_experts",
+        "language_model.model.layers.19.mlp.experts.routed_experts",
+        "language_model.model.layers.20.mlp.experts.routed_experts",
+        "language_model.model.layers.21.mlp.experts.routed_experts",
+        "language_model.model.layers.22.mlp.experts.routed_experts",
+        "language_model.model.layers.23.mlp.experts.routed_experts",
+        "language_model.model.layers.24.mlp.experts.routed_experts",
+        "language_model.model.layers.25.mlp.experts.routed_experts",
+        "language_model.model.layers.26.mlp.experts.routed_experts",
+        "language_model.model.layers.27.mlp.experts.routed_experts",
+        "language_model.model.layers.28.mlp.experts.routed_experts",
+        "language_model.model.layers.29.mlp.experts.routed_experts",
+        "language_model.model.layers.30.mlp.experts.routed_experts",
+        "language_model.model.layers.31.mlp.experts.routed_experts",
+        "language_model.model.layers.32.mlp.experts.routed_experts",
+        "language_model.model.layers.33.mlp.experts.routed_experts",
+        "language_model.model.layers.34.mlp.experts.routed_experts",
+        "language_model.model.layers.35.mlp.experts.routed_experts",
+        "language_model.model.layers.36.mlp.experts.routed_experts",
+        "language_model.model.layers.37.mlp.experts.routed_experts",
+        "language_model.model.layers.38.mlp.experts.routed_experts",
+        "language_model.model.layers.39.mlp.experts.routed_experts"
+      ],
+      "qualification_granted": false,
+      "reader": "npu_moe_token_unpermute",
+      "role": "expert_routing",
+      "row": 13,
+      "unit": "candidate_module_only"
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn",
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn"
+      ],
+      "observations": [
+        12,
+        13
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "qualification_granted": false,
+      "reader": "generic_block_sparse_attention",
+      "role": "main_cache",
+      "row": 14,
+      "unit": "candidate_module_only"
+    },
+    "b3.row15.alias_write_loss": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.0.linear_attn",
+        "language_model.model.layers.1.linear_attn",
+        "language_model.model.layers.2.linear_attn",
+        "language_model.model.layers.4.linear_attn",
+        "language_model.model.layers.5.linear_attn",
+        "language_model.model.layers.6.linear_attn",
+        "language_model.model.layers.8.linear_attn",
+        "language_model.model.layers.9.linear_attn",
+        "language_model.model.layers.10.linear_attn",
+        "language_model.model.layers.12.linear_attn",
+        "language_model.model.layers.13.linear_attn",
+        "language_model.model.layers.14.linear_attn",
+        "language_model.model.layers.16.linear_attn",
+        "language_model.model.layers.17.linear_attn",
+        "language_model.model.layers.18.linear_attn",
+        "language_model.model.layers.20.linear_attn",
+        "language_model.model.layers.21.linear_attn",
+        "language_model.model.layers.22.linear_attn",
+        "language_model.model.layers.24.linear_attn",
+        "language_model.model.layers.25.linear_attn",
+        "language_model.model.layers.26.linear_attn",
+        "language_model.model.layers.28.linear_attn",
+        "language_model.model.layers.29.linear_attn",
+        "language_model.model.layers.30.linear_attn",
+        "language_model.model.layers.32.linear_attn",
+        "language_model.model.layers.33.linear_attn",
+        "language_model.model.layers.34.linear_attn",
+        "language_model.model.layers.36.linear_attn",
+        "language_model.model.layers.37.linear_attn",
+        "language_model.model.layers.38.linear_attn"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.0.linear_attn"
+      ],
+      "observations": [
+        14,
+        15
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.1.linear_attn",
+        "language_model.model.layers.2.linear_attn",
+        "language_model.model.layers.4.linear_attn",
+        "language_model.model.layers.5.linear_attn",
+        "language_model.model.layers.6.linear_attn",
+        "language_model.model.layers.8.linear_attn",
+        "language_model.model.layers.9.linear_attn",
+        "language_model.model.layers.10.linear_attn",
+        "language_model.model.layers.12.linear_attn",
+        "language_model.model.layers.13.linear_attn",
+        "language_model.model.layers.14.linear_attn",
+        "language_model.model.layers.16.linear_attn",
+        "language_model.model.layers.17.linear_attn",
+        "language_model.model.layers.18.linear_attn",
+        "language_model.model.layers.20.linear_attn",
+        "language_model.model.layers.21.linear_attn",
+        "language_model.model.layers.22.linear_attn",
+        "language_model.model.layers.24.linear_attn",
+        "language_model.model.layers.25.linear_attn",
+        "language_model.model.layers.26.linear_attn",
+        "language_model.model.layers.28.linear_attn",
+        "language_model.model.layers.29.linear_attn",
+        "language_model.model.layers.30.linear_attn",
+        "language_model.model.layers.32.linear_attn",
+        "language_model.model.layers.33.linear_attn",
+        "language_model.model.layers.34.linear_attn",
+        "language_model.model.layers.36.linear_attn",
+        "language_model.model.layers.37.linear_attn",
+        "language_model.model.layers.38.linear_attn"
+      ],
+      "qualification_granted": false,
+      "reader": "causal_conv1d_update",
+      "role": "alias",
+      "row": 15,
+      "unit": "candidate_module_only"
+    },
+    "b3.row18.norm_output": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn.q_norm",
+        "language_model.model.layers.7.self_attn.q_norm",
+        "language_model.model.layers.11.self_attn.q_norm",
+        "language_model.model.layers.15.self_attn.q_norm",
+        "language_model.model.layers.19.self_attn.q_norm",
+        "language_model.model.layers.23.self_attn.q_norm",
+        "language_model.model.layers.27.self_attn.q_norm",
+        "language_model.model.layers.31.self_attn.q_norm",
+        "language_model.model.layers.35.self_attn.q_norm",
+        "language_model.model.layers.39.self_attn.q_norm"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn.q_norm"
+      ],
+      "observations": [
+        2,
+        3,
+        10,
+        11
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn.q_norm",
+        "language_model.model.layers.11.self_attn.q_norm",
+        "language_model.model.layers.15.self_attn.q_norm",
+        "language_model.model.layers.19.self_attn.q_norm",
+        "language_model.model.layers.23.self_attn.q_norm",
+        "language_model.model.layers.27.self_attn.q_norm",
+        "language_model.model.layers.31.self_attn.q_norm",
+        "language_model.model.layers.35.self_attn.q_norm",
+        "language_model.model.layers.39.self_attn.q_norm"
+      ],
+      "qualification_granted": false,
+      "reader": "rotary_emb.forward",
+      "role": "norm",
+      "row": 18,
+      "unit": "candidate_module_only"
+    },
+    "b3.row22.position_row_swap": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn.rotary_emb",
+        "language_model.model.layers.7.self_attn.rotary_emb",
+        "language_model.model.layers.11.self_attn.rotary_emb",
+        "language_model.model.layers.15.self_attn.rotary_emb",
+        "language_model.model.layers.19.self_attn.rotary_emb",
+        "language_model.model.layers.23.self_attn.rotary_emb",
+        "language_model.model.layers.27.self_attn.rotary_emb",
+        "language_model.model.layers.31.self_attn.rotary_emb",
+        "language_model.model.layers.35.self_attn.rotary_emb",
+        "language_model.model.layers.39.self_attn.rotary_emb"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn.rotary_emb"
+      ],
+      "observations": [
+        4,
+        5
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn.rotary_emb",
+        "language_model.model.layers.11.self_attn.rotary_emb",
+        "language_model.model.layers.15.self_attn.rotary_emb",
+        "language_model.model.layers.19.self_attn.rotary_emb",
+        "language_model.model.layers.23.self_attn.rotary_emb",
+        "language_model.model.layers.27.self_attn.rotary_emb",
+        "language_model.model.layers.31.self_attn.rotary_emb",
+        "language_model.model.layers.35.self_attn.rotary_emb",
+        "language_model.model.layers.39.self_attn.rotary_emb"
+      ],
+      "qualification_granted": false,
+      "reader": "_forward_prepared",
+      "role": "rotary",
+      "row": 22,
+      "unit": "candidate_module_only"
+    },
+    "b3.row26.attention_destination": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn",
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn"
+      ],
+      "observations": [
+        24,
+        25
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "qualification_granted": false,
+      "reader": "mlp_hyper_connection.combine_and_mix",
+      "role": "residual_destination",
+      "row": 26,
+      "unit": "candidate_module_only"
+    },
+    "b3.row28.attention_denominator_proxy": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn",
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn"
+      ],
+      "observations": [
+        26,
+        27
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "qualification_granted": false,
+      "reader": "qsa.gate.o_proj",
+      "role": "attention_key_mass",
+      "row": 28,
+      "unit": "candidate_module_only"
+    },
+    "b3.row3.activation_precision": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.0.mlp.shared_expert",
+        "language_model.model.layers.1.mlp.shared_expert",
+        "language_model.model.layers.2.mlp.shared_expert",
+        "language_model.model.layers.3.mlp.shared_expert",
+        "language_model.model.layers.4.mlp.shared_expert",
+        "language_model.model.layers.5.mlp.shared_expert",
+        "language_model.model.layers.6.mlp.shared_expert",
+        "language_model.model.layers.7.mlp.shared_expert",
+        "language_model.model.layers.8.mlp.shared_expert",
+        "language_model.model.layers.9.mlp.shared_expert",
+        "language_model.model.layers.10.mlp.shared_expert",
+        "language_model.model.layers.11.mlp.shared_expert",
+        "language_model.model.layers.12.mlp.shared_expert",
+        "language_model.model.layers.13.mlp.shared_expert",
+        "language_model.model.layers.14.mlp.shared_expert",
+        "language_model.model.layers.15.mlp.shared_expert",
+        "language_model.model.layers.16.mlp.shared_expert",
+        "language_model.model.layers.17.mlp.shared_expert",
+        "language_model.model.layers.18.mlp.shared_expert",
+        "language_model.model.layers.19.mlp.shared_expert",
+        "language_model.model.layers.20.mlp.shared_expert",
+        "language_model.model.layers.21.mlp.shared_expert",
+        "language_model.model.layers.22.mlp.shared_expert",
+        "language_model.model.layers.23.mlp.shared_expert",
+        "language_model.model.layers.24.mlp.shared_expert",
+        "language_model.model.layers.25.mlp.shared_expert",
+        "language_model.model.layers.26.mlp.shared_expert",
+        "language_model.model.layers.27.mlp.shared_expert",
+        "language_model.model.layers.28.mlp.shared_expert",
+        "language_model.model.layers.29.mlp.shared_expert",
+        "language_model.model.layers.30.mlp.shared_expert",
+        "language_model.model.layers.31.mlp.shared_expert",
+        "language_model.model.layers.32.mlp.shared_expert",
+        "language_model.model.layers.33.mlp.shared_expert",
+        "language_model.model.layers.34.mlp.shared_expert",
+        "language_model.model.layers.35.mlp.shared_expert",
+        "language_model.model.layers.36.mlp.shared_expert",
+        "language_model.model.layers.37.mlp.shared_expert",
+        "language_model.model.layers.38.mlp.shared_expert",
+        "language_model.model.layers.39.mlp.shared_expert"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.mlp.shared_expert"
+      ],
+      "observations": [
+        20,
+        21
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.0.mlp.shared_expert",
+        "language_model.model.layers.1.mlp.shared_expert",
+        "language_model.model.layers.2.mlp.shared_expert",
+        "language_model.model.layers.4.mlp.shared_expert",
+        "language_model.model.layers.5.mlp.shared_expert",
+        "language_model.model.layers.6.mlp.shared_expert",
+        "language_model.model.layers.7.mlp.shared_expert",
+        "language_model.model.layers.8.mlp.shared_expert",
+        "language_model.model.layers.9.mlp.shared_expert",
+        "language_model.model.layers.10.mlp.shared_expert",
+        "language_model.model.layers.11.mlp.shared_expert",
+        "language_model.model.layers.12.mlp.shared_expert",
+        "language_model.model.layers.13.mlp.shared_expert",
+        "language_model.model.layers.14.mlp.shared_expert",
+        "language_model.model.layers.15.mlp.shared_expert",
+        "language_model.model.layers.16.mlp.shared_expert",
+        "language_model.model.layers.17.mlp.shared_expert",
+        "language_model.model.layers.18.mlp.shared_expert",
+        "language_model.model.layers.19.mlp.shared_expert",
+        "language_model.model.layers.20.mlp.shared_expert",
+        "language_model.model.layers.21.mlp.shared_expert",
+        "language_model.model.layers.22.mlp.shared_expert",
+        "language_model.model.layers.23.mlp.shared_expert",
+        "language_model.model.layers.24.mlp.shared_expert",
+        "language_model.model.layers.25.mlp.shared_expert",
+        "language_model.model.layers.26.mlp.shared_expert",
+        "language_model.model.layers.27.mlp.shared_expert",
+        "language_model.model.layers.28.mlp.shared_expert",
+        "language_model.model.layers.29.mlp.shared_expert",
+        "language_model.model.layers.30.mlp.shared_expert",
+        "language_model.model.layers.31.mlp.shared_expert",
+        "language_model.model.layers.32.mlp.shared_expert",
+        "language_model.model.layers.33.mlp.shared_expert",
+        "language_model.model.layers.34.mlp.shared_expert",
+        "language_model.model.layers.35.mlp.shared_expert",
+        "language_model.model.layers.36.mlp.shared_expert",
+        "language_model.model.layers.37.mlp.shared_expert",
+        "language_model.model.layers.38.mlp.shared_expert",
+        "language_model.model.layers.39.mlp.shared_expert"
+      ],
+      "qualification_granted": false,
+      "reader": "npu_swiglu",
+      "role": "shared_gate",
+      "row": 3,
+      "unit": "candidate_module_only"
+    },
+    "b3.row30.norm_variance_over": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn.q_norm",
+        "language_model.model.layers.7.self_attn.q_norm",
+        "language_model.model.layers.11.self_attn.q_norm",
+        "language_model.model.layers.15.self_attn.q_norm",
+        "language_model.model.layers.19.self_attn.q_norm",
+        "language_model.model.layers.23.self_attn.q_norm",
+        "language_model.model.layers.27.self_attn.q_norm",
+        "language_model.model.layers.31.self_attn.q_norm",
+        "language_model.model.layers.35.self_attn.q_norm",
+        "language_model.model.layers.39.self_attn.q_norm"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn.q_norm"
+      ],
+      "observations": [
+        6,
+        7
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn.q_norm",
+        "language_model.model.layers.11.self_attn.q_norm",
+        "language_model.model.layers.15.self_attn.q_norm",
+        "language_model.model.layers.19.self_attn.q_norm",
+        "language_model.model.layers.23.self_attn.q_norm",
+        "language_model.model.layers.27.self_attn.q_norm",
+        "language_model.model.layers.31.self_attn.q_norm",
+        "language_model.model.layers.35.self_attn.q_norm",
+        "language_model.model.layers.39.self_attn.q_norm"
+      ],
+      "qualification_granted": false,
+      "reader": "rotary_emb.forward",
+      "role": "norm",
+      "row": 30,
+      "unit": "candidate_module_only"
+    },
+    "b3.row30.norm_variance_under": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn.q_norm",
+        "language_model.model.layers.7.self_attn.q_norm",
+        "language_model.model.layers.11.self_attn.q_norm",
+        "language_model.model.layers.15.self_attn.q_norm",
+        "language_model.model.layers.19.self_attn.q_norm",
+        "language_model.model.layers.23.self_attn.q_norm",
+        "language_model.model.layers.27.self_attn.q_norm",
+        "language_model.model.layers.31.self_attn.q_norm",
+        "language_model.model.layers.35.self_attn.q_norm",
+        "language_model.model.layers.39.self_attn.q_norm"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn.q_norm"
+      ],
+      "observations": [
+        8,
+        9
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn.q_norm",
+        "language_model.model.layers.11.self_attn.q_norm",
+        "language_model.model.layers.15.self_attn.q_norm",
+        "language_model.model.layers.19.self_attn.q_norm",
+        "language_model.model.layers.23.self_attn.q_norm",
+        "language_model.model.layers.27.self_attn.q_norm",
+        "language_model.model.layers.31.self_attn.q_norm",
+        "language_model.model.layers.35.self_attn.q_norm",
+        "language_model.model.layers.39.self_attn.q_norm"
+      ],
+      "qualification_granted": false,
+      "reader": "rotary_emb.forward",
+      "role": "norm",
+      "row": 30,
+      "unit": "candidate_module_only"
+    },
+    "b3.row38.communication_quant.entry": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn.o_proj",
+        "language_model.model.layers.7.self_attn.o_proj",
+        "language_model.model.layers.11.self_attn.o_proj",
+        "language_model.model.layers.15.self_attn.o_proj",
+        "language_model.model.layers.19.self_attn.o_proj",
+        "language_model.model.layers.23.self_attn.o_proj",
+        "language_model.model.layers.27.self_attn.o_proj",
+        "language_model.model.layers.31.self_attn.o_proj",
+        "language_model.model.layers.35.self_attn.o_proj",
+        "language_model.model.layers.39.self_attn.o_proj"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn.o_proj"
+      ],
+      "observations": [
+        32,
+        33
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn.o_proj",
+        "language_model.model.layers.11.self_attn.o_proj",
+        "language_model.model.layers.15.self_attn.o_proj",
+        "language_model.model.layers.19.self_attn.o_proj",
+        "language_model.model.layers.23.self_attn.o_proj",
+        "language_model.model.layers.27.self_attn.o_proj",
+        "language_model.model.layers.31.self_attn.o_proj",
+        "language_model.model.layers.35.self_attn.o_proj",
+        "language_model.model.layers.39.self_attn.o_proj"
+      ],
+      "qualification_granted": false,
+      "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+      "role": "tp_local_quant_sum",
+      "row": 38,
+      "unit": "candidate_module_only"
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn",
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn"
+      ],
+      "observations": [
+        16,
+        17
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "qualification_granted": false,
+      "reader": "generic_block_sparse_attention",
+      "role": "main_cache",
+      "row": 40,
+      "unit": "candidate_module_only"
+    },
+    "b3.row41.kv_tail_corruption": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn",
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn"
+      ],
+      "observations": [
+        18,
+        19
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn",
+        "language_model.model.layers.11.self_attn",
+        "language_model.model.layers.15.self_attn",
+        "language_model.model.layers.19.self_attn",
+        "language_model.model.layers.23.self_attn",
+        "language_model.model.layers.27.self_attn",
+        "language_model.model.layers.31.self_attn",
+        "language_model.model.layers.35.self_attn",
+        "language_model.model.layers.39.self_attn"
+      ],
+      "qualification_granted": false,
+      "reader": "generic_block_sparse_attention",
+      "role": "main_cache",
+      "row": 41,
+      "unit": "candidate_module_only"
+    },
+    "b3.row6.position_clip": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.3.self_attn.rotary_emb",
+        "language_model.model.layers.7.self_attn.rotary_emb",
+        "language_model.model.layers.11.self_attn.rotary_emb",
+        "language_model.model.layers.15.self_attn.rotary_emb",
+        "language_model.model.layers.19.self_attn.rotary_emb",
+        "language_model.model.layers.23.self_attn.rotary_emb",
+        "language_model.model.layers.27.self_attn.rotary_emb",
+        "language_model.model.layers.31.self_attn.rotary_emb",
+        "language_model.model.layers.35.self_attn.rotary_emb",
+        "language_model.model.layers.39.self_attn.rotary_emb"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.self_attn.rotary_emb"
+      ],
+      "observations": [
+        0,
+        1
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.7.self_attn.rotary_emb",
+        "language_model.model.layers.11.self_attn.rotary_emb",
+        "language_model.model.layers.15.self_attn.rotary_emb",
+        "language_model.model.layers.19.self_attn.rotary_emb",
+        "language_model.model.layers.23.self_attn.rotary_emb",
+        "language_model.model.layers.27.self_attn.rotary_emb",
+        "language_model.model.layers.31.self_attn.rotary_emb",
+        "language_model.model.layers.35.self_attn.rotary_emb",
+        "language_model.model.layers.39.self_attn.rotary_emb"
+      ],
+      "qualification_granted": false,
+      "reader": "_forward_prepared",
+      "role": "rotary",
+      "row": 6,
+      "unit": "candidate_module_only"
+    },
+    "b3.row7.expert_overflow": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.0.mlp.experts.routed_experts",
+        "language_model.model.layers.1.mlp.experts.routed_experts",
+        "language_model.model.layers.2.mlp.experts.routed_experts",
+        "language_model.model.layers.3.mlp.experts.routed_experts",
+        "language_model.model.layers.4.mlp.experts.routed_experts",
+        "language_model.model.layers.5.mlp.experts.routed_experts",
+        "language_model.model.layers.6.mlp.experts.routed_experts",
+        "language_model.model.layers.7.mlp.experts.routed_experts",
+        "language_model.model.layers.8.mlp.experts.routed_experts",
+        "language_model.model.layers.9.mlp.experts.routed_experts",
+        "language_model.model.layers.10.mlp.experts.routed_experts",
+        "language_model.model.layers.11.mlp.experts.routed_experts",
+        "language_model.model.layers.12.mlp.experts.routed_experts",
+        "language_model.model.layers.13.mlp.experts.routed_experts",
+        "language_model.model.layers.14.mlp.experts.routed_experts",
+        "language_model.model.layers.15.mlp.experts.routed_experts",
+        "language_model.model.layers.16.mlp.experts.routed_experts",
+        "language_model.model.layers.17.mlp.experts.routed_experts",
+        "language_model.model.layers.18.mlp.experts.routed_experts",
+        "language_model.model.layers.19.mlp.experts.routed_experts",
+        "language_model.model.layers.20.mlp.experts.routed_experts",
+        "language_model.model.layers.21.mlp.experts.routed_experts",
+        "language_model.model.layers.22.mlp.experts.routed_experts",
+        "language_model.model.layers.23.mlp.experts.routed_experts",
+        "language_model.model.layers.24.mlp.experts.routed_experts",
+        "language_model.model.layers.25.mlp.experts.routed_experts",
+        "language_model.model.layers.26.mlp.experts.routed_experts",
+        "language_model.model.layers.27.mlp.experts.routed_experts",
+        "language_model.model.layers.28.mlp.experts.routed_experts",
+        "language_model.model.layers.29.mlp.experts.routed_experts",
+        "language_model.model.layers.30.mlp.experts.routed_experts",
+        "language_model.model.layers.31.mlp.experts.routed_experts",
+        "language_model.model.layers.32.mlp.experts.routed_experts",
+        "language_model.model.layers.33.mlp.experts.routed_experts",
+        "language_model.model.layers.34.mlp.experts.routed_experts",
+        "language_model.model.layers.35.mlp.experts.routed_experts",
+        "language_model.model.layers.36.mlp.experts.routed_experts",
+        "language_model.model.layers.37.mlp.experts.routed_experts",
+        "language_model.model.layers.38.mlp.experts.routed_experts",
+        "language_model.model.layers.39.mlp.experts.routed_experts"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.0.mlp.experts.routed_experts"
+      ],
+      "observations": [
+        28,
+        29
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.1.mlp.experts.routed_experts",
+        "language_model.model.layers.2.mlp.experts.routed_experts",
+        "language_model.model.layers.3.mlp.experts.routed_experts",
+        "language_model.model.layers.4.mlp.experts.routed_experts",
+        "language_model.model.layers.5.mlp.experts.routed_experts",
+        "language_model.model.layers.6.mlp.experts.routed_experts",
+        "language_model.model.layers.7.mlp.experts.routed_experts",
+        "language_model.model.layers.8.mlp.experts.routed_experts",
+        "language_model.model.layers.9.mlp.experts.routed_experts",
+        "language_model.model.layers.10.mlp.experts.routed_experts",
+        "language_model.model.layers.11.mlp.experts.routed_experts",
+        "language_model.model.layers.12.mlp.experts.routed_experts",
+        "language_model.model.layers.13.mlp.experts.routed_experts",
+        "language_model.model.layers.14.mlp.experts.routed_experts",
+        "language_model.model.layers.15.mlp.experts.routed_experts",
+        "language_model.model.layers.16.mlp.experts.routed_experts",
+        "language_model.model.layers.17.mlp.experts.routed_experts",
+        "language_model.model.layers.18.mlp.experts.routed_experts",
+        "language_model.model.layers.19.mlp.experts.routed_experts",
+        "language_model.model.layers.20.mlp.experts.routed_experts",
+        "language_model.model.layers.21.mlp.experts.routed_experts",
+        "language_model.model.layers.22.mlp.experts.routed_experts",
+        "language_model.model.layers.23.mlp.experts.routed_experts",
+        "language_model.model.layers.24.mlp.experts.routed_experts",
+        "language_model.model.layers.25.mlp.experts.routed_experts",
+        "language_model.model.layers.26.mlp.experts.routed_experts",
+        "language_model.model.layers.27.mlp.experts.routed_experts",
+        "language_model.model.layers.28.mlp.experts.routed_experts",
+        "language_model.model.layers.29.mlp.experts.routed_experts",
+        "language_model.model.layers.30.mlp.experts.routed_experts",
+        "language_model.model.layers.31.mlp.experts.routed_experts",
+        "language_model.model.layers.32.mlp.experts.routed_experts",
+        "language_model.model.layers.33.mlp.experts.routed_experts",
+        "language_model.model.layers.34.mlp.experts.routed_experts",
+        "language_model.model.layers.35.mlp.experts.routed_experts",
+        "language_model.model.layers.36.mlp.experts.routed_experts",
+        "language_model.model.layers.37.mlp.experts.routed_experts",
+        "language_model.model.layers.38.mlp.experts.routed_experts",
+        "language_model.model.layers.39.mlp.experts.routed_experts"
+      ],
+      "qualification_granted": false,
+      "reader": "npu_moe_token_unpermute",
+      "role": "expert_capacity",
+      "row": 7,
+      "unit": "candidate_module_only"
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "authorized": null,
+      "candidates": [
+        "language_model.model.layers.0.mlp",
+        "language_model.model.layers.1.mlp",
+        "language_model.model.layers.2.mlp",
+        "language_model.model.layers.3.mlp",
+        "language_model.model.layers.4.mlp",
+        "language_model.model.layers.5.mlp",
+        "language_model.model.layers.6.mlp",
+        "language_model.model.layers.7.mlp",
+        "language_model.model.layers.8.mlp",
+        "language_model.model.layers.9.mlp",
+        "language_model.model.layers.10.mlp",
+        "language_model.model.layers.11.mlp",
+        "language_model.model.layers.12.mlp",
+        "language_model.model.layers.13.mlp",
+        "language_model.model.layers.14.mlp",
+        "language_model.model.layers.15.mlp",
+        "language_model.model.layers.16.mlp",
+        "language_model.model.layers.17.mlp",
+        "language_model.model.layers.18.mlp",
+        "language_model.model.layers.19.mlp",
+        "language_model.model.layers.20.mlp",
+        "language_model.model.layers.21.mlp",
+        "language_model.model.layers.22.mlp",
+        "language_model.model.layers.23.mlp",
+        "language_model.model.layers.24.mlp",
+        "language_model.model.layers.25.mlp",
+        "language_model.model.layers.26.mlp",
+        "language_model.model.layers.27.mlp",
+        "language_model.model.layers.28.mlp",
+        "language_model.model.layers.29.mlp",
+        "language_model.model.layers.30.mlp",
+        "language_model.model.layers.31.mlp",
+        "language_model.model.layers.32.mlp",
+        "language_model.model.layers.33.mlp",
+        "language_model.model.layers.34.mlp",
+        "language_model.model.layers.35.mlp",
+        "language_model.model.layers.36.mlp",
+        "language_model.model.layers.37.mlp",
+        "language_model.model.layers.38.mlp",
+        "language_model.model.layers.39.mlp"
+      ],
+      "current_consumption": null,
+      "historical_sites": [
+        "language_model.model.layers.3.mlp"
+      ],
+      "observations": [
+        22,
+        23
+      ],
+      "outside_historical_sites": [
+        "language_model.model.layers.0.mlp",
+        "language_model.model.layers.1.mlp",
+        "language_model.model.layers.2.mlp",
+        "language_model.model.layers.4.mlp",
+        "language_model.model.layers.5.mlp",
+        "language_model.model.layers.6.mlp",
+        "language_model.model.layers.7.mlp",
+        "language_model.model.layers.8.mlp",
+        "language_model.model.layers.9.mlp",
+        "language_model.model.layers.10.mlp",
+        "language_model.model.layers.11.mlp",
+        "language_model.model.layers.12.mlp",
+        "language_model.model.layers.13.mlp",
+        "language_model.model.layers.14.mlp",
+        "language_model.model.layers.15.mlp",
+        "language_model.model.layers.16.mlp",
+        "language_model.model.layers.17.mlp",
+        "language_model.model.layers.18.mlp",
+        "language_model.model.layers.19.mlp",
+        "language_model.model.layers.20.mlp",
+        "language_model.model.layers.21.mlp",
+        "language_model.model.layers.22.mlp",
+        "language_model.model.layers.23.mlp",
+        "language_model.model.layers.24.mlp",
+        "language_model.model.layers.25.mlp",
+        "language_model.model.layers.26.mlp",
+        "language_model.model.layers.27.mlp",
+        "language_model.model.layers.28.mlp",
+        "language_model.model.layers.29.mlp",
+        "language_model.model.layers.30.mlp",
+        "language_model.model.layers.31.mlp",
+        "language_model.model.layers.32.mlp",
+        "language_model.model.layers.33.mlp",
+        "language_model.model.layers.34.mlp",
+        "language_model.model.layers.35.mlp",
+        "language_model.model.layers.36.mlp",
+        "language_model.model.layers.37.mlp",
+        "language_model.model.layers.38.mlp",
+        "language_model.model.layers.39.mlp"
+      ],
+      "qualification_granted": false,
+      "reader": "attn_hyper_connection",
+      "role": "mlp_output",
+      "row": 7,
+      "unit": "candidate_module_only"
+    }
+  },
+  "wheel": "319dc1cd508bc3dfb9bf61b12d859f0154014a81161bd47e0a8da6f296c0e790"
+}
