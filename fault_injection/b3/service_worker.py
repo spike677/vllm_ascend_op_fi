@@ -116,6 +116,10 @@ class Binding:
                 adapter,name=(ReplicaGate,GATE_NAME) if self.role==GATE else (ReplicaMLP,MLP_NAME)
                 return (self.adapter is adapter and type(self.ops) is Inventory and
                         self.runner is runner is self.ops.runner and self.ops.owns(name,self.target))
+            if self.role == TP_SUM:
+                from .service_tp_replica import Inventory, SumLayers
+                return (self.adapter is SumLayers and type(self.ops) is Inventory and
+                        self.runner is runner is self.ops.runner and self.ops.owns(SumLayers.name,self.target))
             if self.role in (DESTINATION, KEY_MASS):
                 from .service_attention_replica import Inventory, DestinationLayers, ReplayLayers
                 cls=DestinationLayers if self.role==DESTINATION else ReplayLayers
