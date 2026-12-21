@@ -111,8 +111,8 @@ def _plan(name, owners, records, spec, profile):
     return expected
 
 
-def bind(view, owners, row, grant):
-    """Called only after the collector checked the original grant bytes and census."""
+def discovery(view, owners, row):
+    """Check the model and actual readers before accepting a separate grant."""
     name = row['internal']
     require(len(owners.members) == 4 and tuple(map(len, owners.tp)) == (2, 2)
             and row['task'] == 'q4-combined' and name in product.names()
@@ -126,15 +126,20 @@ def bind(view, owners, row, grant):
     proof = preflight(records, owners, view['identity'], name)
     spec = temporary_contract(name)
     require(row['operation']['mode'] == spec['mode']
-            and row['operation']['semantic_version'] == proof['version']
-            and grant['targets'][name] == {str(s['rank']): s['binding'] for s in records},
+            and row['operation']['semantic_version'] == proof['version'], 'PAIRED_COMBINED_TARGET')
+    return records, proof, _plan(name, owners, records, spec, view['identity'][0]['profile'])
+
+
+def bind(view, owners, row, grant):
+    """Called only after the collector checked the original grant bytes and census."""
+    records, proof, plan = discovery(view, owners, row)
+    require(grant['targets'][row['internal']] == {str(s['rank']): s['binding'] for s in records},
             'PAIRED_COMBINED_TARGET')
     sites = {str(s['rank']): dict({k: v for k, v in s.items() if k != 'reason'}, permit=grant['sha256'])
              for s in records}
     readers = dict(qsa=proof['scope']['qsa'], expert=records[0]['expert']['dispatch']['readers'],
                    missing=proof['missing'])
-    return Pair(row, view, sites, proof['binding'], grant, None, readers,
-                _plan(name, owners, records, spec, view['identity'][0]['profile']))
+    return Pair(row, view, sites, proof['binding'], grant, None, readers, plan)
 
 
 def _roles(plan):

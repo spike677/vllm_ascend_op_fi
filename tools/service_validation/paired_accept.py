@@ -55,7 +55,7 @@ def selected(directory,implementation,version):
 def parser():
     cli=argparse.ArgumentParser(allow_abbrev=False,
         epilog='Use check-model --help for separate offline inventory. It cannot select a live service.')
-    cli.add_argument('operation',choices=('check','collect','audit','audit-held'))
+    cli.add_argument('operation',choices=('check','startup','collect','audit','audit-held'))
     cli.add_argument('--export',type=Path,required=True)
     cli.add_argument('--installed',required=True)
     cli.add_argument('--run')
@@ -88,6 +88,44 @@ def launch(args):
     return opts,cfg
 
 
+def startup(view, rows, plan, **expected):
+    """Review the immutable startup view only. Never construct a permit or contact a service."""
+    from dcatpfi_tools import service_dedicated_worker as worker
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from . import paired_combined, paired_q4, paired_text
+    from .dedicated_review import check_members
+    require(plan['task']=='model.1' and view.get('model_release')==plan['model_release'],
+            'STARTUP_RELEASE')
+    census=paired_q4.startup([view], **expected)
+    owners=Owners.bind(census, view['identity'])
+    check_members(view['sites'],owners.members,owners.boots,worker=True)
+    scope=set(worker.scope())
+    require(len(rows)==len(scope) and {r['internal'] for r in rows}==scope
+            and all(set(x['sites'])==scope for x in view['sites']), 'STARTUP_SCOPE')
+    entries={}
+    for row in rows:
+        name=row['internal']
+        require(row['recovery']=='ONLINE_CHECK_REQUIRED' and not row['target_filter'],
+                'STARTUP_STRATEGY')
+        if worker.selected_text(name):
+            require(row['task']=='q4-dp-text','STARTUP_ROLE')
+            records=paired_text.discovery([view],owners,name)
+            roles=[records[0]['role']]
+            targets=records[0]['dispatch']['paths']
+            missing=[]
+        else:
+            records,proof,service=paired_combined.discovery(view,owners,row)
+            require(service is not None, 'STARTUP_PLAN')
+            roles=list(service.roles)
+            targets=proof['scope']
+            missing=proof['missing']
+        entries[row['public']]=dict(protocol=row['task'],roles=roles,targets=targets,
+            recovery=row['recovery'],missing=missing,
+            witnesses={str(r):s['witness'] for r,s in zip(owners.members,records,strict=True)})
+    return dict(members=owners.members,boots=owners.boots,tp=owners.tp,ep=census['ep'],
+                entries=entries,write_permitted=False,consumption_proven=False,recovery_proven=False)
+
+
 def run(ns):
     from dcatpfi_tools import service_dedicated_worker as worker
     from . import paired_q4, paired_text_io
@@ -99,6 +137,17 @@ def run(ns):
         require(all(x is None for x in (ns.program,ns.run,ns.public,ns.serve_argv,ns.receipts)),
                 'COLLECT_STATIC_ONLY')
         return plan
+    if ns.operation=='startup':
+        require(plan['task']=='model.1' and ns.receipts and ns.serve_argv and ns.run
+                and ns.program is ns.public is None,'STARTUP_ARGUMENTS')
+        from fault_injection.b3.service_admission import _unique
+        argv=ns.serve_argv.read_bytes()
+        opts,cfg=launch(json.loads(argv))
+        raw=ns.receipts.read_bytes()
+        result=startup(json.loads(raw,object_pairs_hook=_unique),rows,plan,run=ns.run,
+                       installed=ns.installed,expected=paired_q4.configuration(opts,cfg))
+        return dict(plan,operation=ns.operation,run=ns.run,argv_sha256=sha256(argv).hexdigest(),
+                    startup_sha256=sha256(raw).hexdigest(),result=result)
     held=ns.operation=='audit-held'
     if held:
         require(plan['entry']=='RESTART_REQUIRED' and ns.receipts and
@@ -139,7 +188,8 @@ def failure(operation,error):
     # Keep the bounded, public diagnostic. Never serialize free-form errors.
     if label.partition(' ')[0] in ('EP_DETAIL_MISSING','EP_DETAIL_TRUNCATED'):
         guard=label.partition(' ')[0]
-    advice={'check':'verify_installed_artifact_and_export',
+    advice={'startup':'check_service_generation_and_every_declared_reader',
+            'check':'verify_installed_artifact_and_export',
             'collect':'keep_isolated_reconcile_all_workers_before_retry',
             'audit':'verify_original_receipts_and_service_identity',
             'audit-held':'keep_held_verify_original_and_replacement_separately'}

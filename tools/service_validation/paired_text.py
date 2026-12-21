@@ -228,7 +228,7 @@ def _wave(owners,ids,name,reports,previous,sites):
     return summarize(owners,ids,name,reports,previous,sites=sites)
 
 
-def bindings(apis,owners,name,permit,*,wire=None):
+def discovery(apis,owners,name):
     verify_sites=_adapter(name).verify_sites
     view,=apis
     ids=view['identity']
@@ -237,6 +237,11 @@ def bindings(apis,owners,name,permit,*,wire=None):
     require(all(s.get('candidate_only') is True and s['reason']=='DP2_READ_ONLY' and 'permit' not in s
                 for s in rows),'TEXT_DISCOVERY')
     verify_sites(rows,owners,ids,name)
+    return rows
+
+
+def bindings(apis,owners,name,permit,*,wire=None):
+    rows=discovery(apis,owners,name)
     targets={str(r):s['witness'] for r,s in zip(owners.members,rows)}
     require(permit['targets'][name]==targets and permit['boots']==dict(
                 zip(map(str,owners.members),owners.boots,strict=True)),'TEXT_GRANT')

@@ -136,6 +136,79 @@ class Declared(TestCase):
         with self.assertRaisesRegex(ValueError,'FIELD_CFE_IDENTITY'):
             read()
 
+    def test_declared_read_only_four_member_startup(self):
+        import asyncio
+        from test_paired_q4 import Deployment
+        from test_text_replica import Replica,adapter
+        from test_text_plan_reuse import NORMALIZE
+        from test_paired_combined import fixture, facts
+        from tools.service_validation import paired_accept as entry
+        from fault_injection.b3.service_admission import location_identity
+        field=Deployment()
+        asyncio.run(field.asyncSetUp())
+        case=Replica()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        release=self.select(self.doc).receipt
+        original=case.ids
+        for identity in original:
+            identity['model_release']=release
+        # Bind the text sites *after* pinning the selected manifest. Source
+        # geometry happens to agree, but an installed resource has its own digest.
+        case.inv=[adapter.Inventory(r,x) for r,x in zip(case.runners,original,strict=True)]
+        norm_sites=case.review(NORMALIZE)
+        view=field.apis[0]
+        view['model_release']=release
+        rows=commands.records(set(service_public_names(model='q4')))
+        plan=dict(task='model.1',model_release=release)
+        # Independently model all four roles on one synthetic boot. The
+        # miniature projection/text fixtures supply the per-operator facts.
+        for member,text,identity,site in zip(view['identity'],case.ids,view['sites'],
+                                            norm_sites,strict=True):
+            member.update(runtime=text['runtime'],model_release=release)
+            site['witness']=adapter._witness(member,site)
+            identity['sites']={NORMALIZE:site}
+        self.enterContext(patch.object(fixture.scope,'installed',side_effect=fixture.release))
+        self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',
+                                side_effect=fixture.release))
+        for row in rows:
+            name=row['internal']
+            if name==NORMALIZE:
+                continue
+            with patch.dict(os.environ):
+                for k in (model.FILE,model.DIGEST):
+                    os.environ.pop(k)
+                model._pin.cache_clear()
+                samples=facts(name).case.view['sites']
+                model._pin.cache_clear()
+            for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
+                rec=source['sites'][name]
+                for role in ('qsa','expert'):
+                    loc=rec[role]
+                    loc['witness']=location_identity(x,loc['site'],loc['method'],loc['ownership'],
+                        dict(ticket=loc['ticket'],dispatch=loc['dispatch']))
+                rec['witness']=rec['binding']=fixture.scope._proof(rec,x)
+                item['sites'][name]=rec
+        def review(snapshot):
+            return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
+                                 expected=field.expected)
+        result=review(view)
+        self.assertEqual(len(result['entries']),4)
+        self.assertEqual(len(result['members']),4)
+        self.assertFalse(result['write_permitted'] or result['consumption_proven'])
+        self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
+        for mutate in (lambda v:v['sites'].pop(),lambda v:v['identity'][1].update(boot='other'),
+                       lambda v:v['identity'][2].pop('model_release'),
+                       lambda v:v['sites'][1]['sites'].pop(NORMALIZE),
+                       lambda v:v['sites'][2]['sites'][NORMALIZE].update(permit='stale'),
+                       lambda v:v['sites'][0]['sites'][NORMALIZE]['dispatch'].update(manifest='0'*64),
+                       lambda v:v['sites'][3]['sites'][name].pop('expert')):
+            snapshot=deepcopy(view)
+            mutate(snapshot)
+            with self.assertRaises((KeyError,ValueError)):
+                review(snapshot)
+
     def test_blue_order_unmodified_arguments(self):
         from test_combined_trial import read_trial
         from tools.service_validation import visual_cases as cases
