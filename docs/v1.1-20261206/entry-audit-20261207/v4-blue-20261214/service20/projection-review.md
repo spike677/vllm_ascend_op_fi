@@ -53,3 +53,22 @@ Qwen4 计 5 一致、3 部分、1 代理。V4.1 计 4 一致、3 部分、1 代�
 原四份归档未含 .cpp、.cc、.c 实现。补查镜像内框架 csrc、_cann_ops_custom、CANN 扩展与链接实际目标，详见[源码及镜像 SHA](source-index21.json)。其中 q2、v2、v3 的 liboptiling.so 分别解析到本镜像的 libcust_opmaster_rt2.0.so，独立记录实际摘要。Qwen4 A3 此后已完成 [17 层校验与导入](q4-a3-import21.json)，并补取 1978 个 C/C++ 源文件，详见[增补审查](source-review21.md)。Qwen4 A2 的 cann_ops_transformer/csrc/attention/lightning_indexer.cpp:131–213 把两返回值和候选分支分别转发到 aclnnLightningIndexerV2 和 V3。mc2/all_gather_quant_matmul.cpp:147–155 暴露另一契约。csrc/attention/rms_norm_dynamic_quant/op_kernel/rms_norm_dynamic_quant.cpp:19 是融合入口。均不能当成当前独立 QMM 的内核执行证据。第三方 examples 下的 quant_matmul.cpp 没有成为本次真实消费者的依据。独立 QMM 下层实现未由这些文件证实。
 
 [V4.1 A3 参数核验](tp8-v3-r2.json)使用已发布验证脚本的并行与 Engram 参考参数、原生 serve 和新插件，只读挂载配置。验证算子 schema、插件和 CFE 三操作的结构，确认 dev1503 仍在选点之前拒绝全部九个变体。没有现场权重加载和八卡执行。实际部署参数、读者和资格均待核实。
+
+## 2026-12-21 · 固定工具与单模型清单
+
+蓝区 dev202 的[独立校验索引](model-preflight-dev202.json)记录同一产品与客户端、两份单模型文件和本地复核包的 SHA-256。分发状态为未发布。工作树下 `.codex-tmp/r1-qsa-20261221-202/` 保存构建与回放原件。仅使用本次 `paired-accept-review.pyz`。从独立可信记录核准各文件摘要后，离库预检可在无推理框架的临时环境执行。
+
+```text
+python -I -m pip install --no-index --no-deps <wheel文件>
+python -I paired-accept-review.pyz check-model --profile <q4或v41> --input <单模型文件> --expected-sha256 <已核清单摘要> --wheel <wheel文件> --expected-wheel-sha256 <已核制品摘要> --metadata <本地模型元数据目录>
+```
+
+开发侧 `tools.service_validation.projection_manifest export-model` 从已装工具导出指定单模型。预检可单独重算该模型的量化键、分片与读者声明，不要求准备另一模型。缺少 `--metadata` 时无本地元数据结论。核 wheel 时检查其摘要、实际安装源码和两份内置资源。内置与外部声明来源分别登记。清单使用工具 API 1，只读，不能指定任意模块回调、修改语义、提供许可或要求在线恢复。
+
+| 验证范围 | 已复核 | 边界 |
+|---|---|---|
+| Qwen4 | 配置、量化描述、权重索引三份原件。两组、四成员，20 个 QSA 和 40 个专家逻辑位置。11 种非投影角色的路径与有序层轴一致，互换两层即未核实 | 使用真实元数据和模拟模块。读者依赖数不代表调用次数 |
+| V4.1 | 公开 1214 的四份原件，含量化配方。两组、十六成员，主查询 40、索引 8、共享上投影 40、共享下投影 40、路由专家 40 | 非投影层表尚未登记。无法认定 .88 的 0.34 实装或真实 EP 通信 |
+| 合成第三模型 | 新身份、根路径、层数、角色名和共享关系。单分支 2 个写者，多分支 6 个逻辑位置、4 个物理写者。CPU 串起文件、对象绑定、计划、安装、状态、清理及重放 | 线性适配器复用已安装计算，使用测试读者和恢复策略。没有新模型写入许可 |
+
+`bundles-replay.json` 验证一次安装的两次独立预检。每模型分别拒绝错误 profile、清单摘要、wheel 摘要及元数据漂移。另见 `q4-bindings.json`、`v41-bindings.json`、`lab-preflight.json`、`case-index.json`。控制端复核覆盖错代、缺员、对调、安装不一致、绑定缺失和清单变化，区分可解析、只读绑定、真实消费者与恢复。已注册 Q4/V4.1 的角色与布局仍按已审模型约束。新增模型只在现有适配器能表达的只读范围内复用 JSON。新接口、融合中间态或 ABI 需另核，不能仅凭清单启用。
