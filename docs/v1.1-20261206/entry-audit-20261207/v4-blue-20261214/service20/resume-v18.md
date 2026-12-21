@@ -1145,3 +1145,11 @@ qprod179n 守卫于 20:50:22 正常结束，20:50:36 复查双卡正常、无占
 * 原件位于 `/home/dcat-q38-full-20261201/dcat-dev179-review-20261221/config-a5704cb2` 和内层 `.codex-tmp/paired-config21-a5704cb2/`。以回执中的 `raw.mock_local` 指向的首次四成员夹具和实际上传摘要为准。A2 初次验收读取 JSON 失败记录在同级 `config-a5c74a90/q2-roster.log`。已按原样输入复验。Windows 离库通过，88 项回归无跳过。参考栈缺可选 torchcodec，未测视频。
 * 当前优先级覆盖上段旧安排。第 26、28 行历史差异维持未定因，暂停候选 ID、调度追查和补测。常规状态恢复与全员审计不变。融合 W2 补齐后排。[现有覆盖与缺口](paired-dev179.md)未增资格。两项整服换代需另行授权。
 * 现场尚未获批。下一项须先有独立获准的 .84 8181 派生实例的真实镜像、模型、原 argv、业务类、实际 ELF 和同代启动记录。依说明用 compare、config、census 验证，再按真实分派和当前授权评估逐项闭环。不得在现有 8181 或 8182 上操作。不得把两卡或合成四成员数据当作现场实测。
+
+## 12 月 21 日　R0 离线准备完成
+
+以 `3c43f0182` 为旧版基准，`fecf6b2cc` 为[本轮复核及下一步清单](r0-dev179.md)。[基线索引](r0-baseline-dev179.json)、[构建与依赖](r0-build-dev179.md)、[传递判断](r0-gates-dev179.md)、[普通与专家对照](r0-qsa-dev179.md)和[回归](r0-regression-dev179.json)均已落盘。本轮不切换产品、不使用设备。最后设备窗仍为 qprod179u。外层 `outputs/blue-review-20261221/qwen4-dev179-config-review.zip`、dev179 wheel 与封存客户端三者共同保留，不能按当前工作树覆盖原包。
+
+下一执行项为 R1 第 9 行普通 QSA，先对照 `q4-dp-queries / quant.saturation` 与 `q4-ep-stack` 的隔离。按 service_catalogue、service_quant_roles、service_reader_bindings 和 projection_adapter 核唯一契约与适配器选择，先原地等价接线。将投影清单与绑定函数加入直接索引。上游 SHA 政策与 list/show 状态变化各自另验，不暗改旧基线。R0 不包含 R1 产品实施。
+
+恢复历史输出调度追查仍暂停，融合 W2 后排。等价变化不继承新包授权。黄区实机、两项重启、自动续窗和发布均未执行。后续设备操作须重新核实时状态，不能沿用本次以前的空闲快照。
