@@ -19,7 +19,13 @@ def environment_state(rows):
     result=aggregate([dict(rank=r.get('rank'),environment=r.get('value',{}).get('environment',{})) for r in rows],members)
     labels={'validated':'已验证','available_unvalidated':'可用；环境未验证',
             'unavailable':'当前环境不适用','unknown':'兼容性未知'}
-    return result,labels[result['state']]
+    label=labels[result['state']]
+    details=[r.get('value',{}).get('environment',{}) for r in rows]
+    if details and all(d.get('runtime')=='active' for d in details):label+=' · 已开启'
+    if details and all(d.get('capability')=='candidate' for d in details):label+=' · 已发现候选'
+    if any(d.get('authorization')=='missing' for d in details):label+=' · 未授权'
+    if any(d.get('authorization')=='denied' for d in details):label+=' · 授权不匹配'
+    return result,label
 
 
 def refusal_reasons(rows, fallback=None):
@@ -27,6 +33,11 @@ def refusal_reasons(rows, fallback=None):
     for row in rows:
         value=row.get('value',{})
         env=value.get('environment',{})
+        if env.get('rank_reasons') and fallback and str(fallback) not in reasons:
+            reasons.append(str(fallback))
+        for rank,reason in env.get('rank_reasons',{}).items():
+            text=f'rank {rank} {reason}'
+            if text not in reasons:reasons.append(text)
         for field,label in (('provider_reason','配方'),('foundation_reason','底座')):
             reason=value.get(field) or env.get(field)
             text=label+'：'+str(reason) if reason else None

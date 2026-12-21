@@ -2,6 +2,7 @@
 import asyncio
 from contextlib import redirect_stdout, redirect_stderr
 from collections import Counter
+from copy import deepcopy
 import io
 import json
 import os
@@ -129,6 +130,109 @@ class Commands(unittest.TestCase):
         self.assertEqual(len({r['alias']for r in rows}),35)
         self.assertEqual(len({k for r in rows for k in r['rows']}),30)
         self.assertEqual(sum(t>1 for t in Counter(r['public']for r in rows).values()),8)
+
+    def test_read_current_binding(self):
+        from dcatpfi_tools import b3_cli
+        from fault_injection.b3.service_reader_bindings import grouped_readers
+        checked=0
+        for task in TASKS:
+            with self.subTest(task=task),patch.dict(os.environ,environment(task)):
+                ctl=point(self.view)
+                ctl.gate.quarantined=False
+                ctl.gate.inflight=0
+                rows=bound(task)
+                for item in rows:
+                    n=item['internal']
+                    p='model.layers.0.mlp.experts.routed_experts' if ctl.grouped or ctl.resident else 'model.test'
+                    ctl.generation=1
+                    ctl.current=dict(owner='probe',key=[ctl.service,'probe',1,n],name=n,site=p)
+                    readers=grouped_readers([True])
+                    ctl.pinned=dict(site=p,readers=readers,physical_readers=readers)
+                    # The current generation was admitted already. Must not
+                    # request a Worker candidate or consult a new trial file.
+                    with patch.object(ctl,'resolve',side_effect=AssertionError),patch.object(
+                            dedicated,'permit',side_effect=AssertionError):
+                        listing=asyncio.run(ctl.command('list',{}))
+                        shown=asyncio.run(ctl.command('inspect',dict(name=n)))
+                    self.assertEqual((listing['exit_code'],shown['exit_code']),(0,0))
+                    env=shown['environment']
+                    self.assertEqual(listing['environment'],env)
+                    self.assertEqual((env['runtime'],env['capability'],env['authorization']),
+                                     ('active','bound','checked_at_enable'))
+                    self.assertFalse(env['qualification_granted'])
+                    for a,b in zip(listing['ranks'],shown['ranks'],strict=True):
+                        self.assertEqual(a['value']['recipes'][n],b['value'])
+                        self.assertEqual(b['value']['environment'],env)
+                        self.assertEqual(b['value']['recipe']['scope'],p)
+                    for k,s in listing['sites'].items():
+                        if k!=n:
+                            self.assertEqual(s['reason'],'SERVICE_ALREADY_ACTIVE' if k in scope()
+                                             else 'DEDICATED_TASK_ONLY')
+                    listing['public_catalogue']=names.command_catalogue({item['public']})
+                    self.assertIn('已开启',str(b3_cli.render(b3_cli.parse(['list']),listing)))
+                    self.assertIn('已开启',str(b3_cli.render(b3_cli.parse(['show',item['public']]),shown)))
+                    blocked=asyncio.run(ctl.command('enable',dict(name=n,target_filter=item['target_filter'])))
+                    self.assertEqual(blocked['code'],'SERVICE_ALREADY_ACTIVE')
+                    checked+=1
+        self.assertEqual(checked,44)
+
+    def test_current_site_is_generation_bound_and_shows_both_readers(self):
+        with patch.dict(os.environ,environment('q4-dp-queries')):
+            ctl=point(self.view)
+            ctl.gate.quarantined=False
+            ctl.gate.inflight=0
+            n=bound('q4-dp-queries')[0]['internal']
+            site='model.layers.*.self_attn.*'
+            main='model.layers.3.self_attn.qkv_proj'
+            index='model.layers.3.self_attn.indexer.index_qk_proj'
+            ctl.generation=7
+            ctl.current=dict(owner='probe',key=[ctl.service,'probe',7,n],name=n,site=site)
+            ctl.pinned=dict(site=site)
+            ctl.active_discovery={str(r):dict(rank=r,site=site,witness=str(r),
+                upstream=dict(unverified=['qsa']),
+                dispatch=dict(readers=[dict(qkv=main,index=index)])) for r in ctl.members}
+            before=deepcopy(ctl.current)
+            response=asyncio.run(ctl.command('inspect',dict(name=n)))
+            self.assertEqual(response['exit_code'],0)
+            self.assertEqual(response['environment']['warnings'][0]['key'],'qsa')
+            for row in response['ranks']:
+                self.assertEqual({t['name'] for t in row['value']['targets']},{main,index})
+            self.assertEqual(ctl.current,before)
+            ctl.generation+=1
+            stale=asyncio.run(ctl.command('inspect',dict(name=n)))
+            self.assertTrue(stale['status_unknown'])
+            self.assertIn('SERVICE_CATALOGUE_STALE',stale['code'])
+
+    def test_read_only_reasons(self):
+        from dcatpfi_tools import b3_cli
+        with patch.dict(os.environ,environment('q4-dp-queries')):
+            ctl=point(self.view)
+            ctl.gate.quarantined=False
+            ctl.gate.inflight=0
+            item=bound('q4-dp-queries')[0]
+            n=item['internal']
+            rows=[dict(rank=r,sites={n:dict(reason='ValueError SERVICE_READ_ONLY',
+                        site='model.test',witness=str(r))}) for r in ctl.members]
+            last=rows[-1]
+            with patch.object(ctl,'rpc',return_value=rows), patch.object(dedicated,'permit',side_effect=AssertionError):
+                def inspect():
+                    response=asyncio.run(ctl.command('inspect',dict(name=n)))
+                    self.assertEqual(response['exit_code'],0)
+                    self.assertTrue(all(not r['value']['supported'] for r in response['ranks']))
+                    self.assertNotIn('permit',response['sites'][n])
+                    return response['environment'],str(b3_cli.render(
+                        b3_cli.parse(['show',item['public']]),response))
+                env,label=inspect()
+                self.assertEqual((env['state'],env['capability'],env['authorization']),
+                                 ('unknown','candidate','missing'))
+                self.assertIn('未授权',label)
+                for reason in ('QSA_BINDING','QSA_SOURCE_UNREVIEWED','SERVICE_TRIAL_SCOPE',None):
+                    last['sites']={n:dict(reason=reason)} if reason else {}
+                    env,label=inspect()
+                    self.assertEqual(env['capability'],'unknown')
+                    self.assertIn(f"rank {last['rank']} {reason or 'SERVICE_SITE_MISSING'}",label)
+                    if reason=='SERVICE_TRIAL_SCOPE':
+                        self.assertEqual(env['authorization'],'denied')
 
     def test_reject_mixed_and_unresolved(self):
         with patch.dict(os.environ,environment('q4-dp-persistent')):

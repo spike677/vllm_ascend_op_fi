@@ -539,7 +539,21 @@ class PairedControl:
             self.join_ep(rows,'report')
         return rows
 
-    async def resolve(self,names):
+    async def catalogue_sites(self,names):
+        if not self.current:
+            return await self.resolve(names,catalogue=True)
+        # The control lock is held. Use the exact binding so site_recipe
+        # reads its pinned physical readers without a fresh permit or RPC.
+        task=scope()
+        require(self.current['name'] in task and self.pinned and
+                self.pinned['site']==self.current['site'] and
+                self.current['key']==[self.service,self.current['owner'],self.generation,self.current['name']]
+                and self.boots=={str(x['rank']):x['boot'] for x in self.identity},
+                'SERVICE_CATALOGUE_STALE')
+        return {n:self.current if n==self.current['name'] else dict(
+            reason='SERVICE_ALREADY_ACTIVE' if n in task else 'DEDICATED_TASK_ONLY') for n in names}
+
+    async def resolve(self,names,*,catalogue=False):
         sites={name:dict(reason='DEDICATED_TASK_ONLY') for name in names}
         active=[n for n in names if n in scope()]
         if not active or self.current:
@@ -562,6 +576,17 @@ class PairedControl:
         rows=await self.rpc('resolve',names=active)
         ids={x['rank']:x for x in self.identity}
         for name in active:
+            if catalogue:
+                entries={row['rank']:row.get('sites',{}).get(name) for row in rows}
+                if len(entries)!=len(rows) or set(entries)!=set(self.members) or any(
+                        not entries.get(rank) for rank in self.members):
+                    sites[name]=self._catalogue_refusal(entries,'SERVICE_MEMBER_UNPROVEN')
+                    continue
+                # A negative Worker result is useful discovery evidence.
+                # Do not try to obtain a host grant for an unapproved group.
+                if any(item.get('reason') for item in entries.values()):
+                    sites[name]=self._catalogue_refusal(entries,'SERVICE_SITE_UNPROVEN')
+                    continue
             records={r['rank']:r['sites'][name] for r in rows}
             if getattr(self,'local_task',None)=='q4-dp-cache' and not Path(os.environ['DCAT_SERVICE_TRIAL_FILE']).exists():
                 # A normal decode can materialize the native GDN launcher.
@@ -618,7 +643,18 @@ class PairedControl:
                                  discovery={str(r):v for r,v in records.items()},target=target.digest)
             except (KeyError,ValueError,RuntimeError) as exc:
                 sites[name]=dict(reason=str(exc)[:180])
+                if catalogue:
+                    reason='SERVICE_SITE_UNPROVEN' if isinstance(exc,KeyError) else sites[name]['reason']
+                    sites[name]=self._catalogue_refusal(records,reason)
         return sites
+
+    def _catalogue_refusal(self,records,reason):
+        # Keep local evidence, never a usable group site or a partial permit.
+        candidates={}
+        for rank in self.members:
+            row=records.get(rank) or dict(reason='SERVICE_SITE_MISSING')
+            candidates[str(rank)]={k:row[k] for k in ('site','reason','witness','upstream') if k in row}
+        return dict(reason=reason,candidates=candidates)
 
     def cache_ready(self,row,*,empty=False):
         encoder=row['encoder']
@@ -1013,6 +1049,9 @@ class PairedControl:
             if getattr(self,'ep_layers',False):
                 self.layer_paths=tuple(sites[0]['dispatch']['paths']) if armed else None
         self.pinned=pinned if armed else None
+        # For list/show only. Neither the clean token nor Worker RPC payload
+        # may acquire extra fields from the activation's discovery.
+        self.active_discovery=ev['discovery'] if armed else None
         self.current=dict(name=name,owner=ctx.owner,key=key,site=site) if armed else None
         self.completed=0
         self.completed_at_enable=after[0].get('complete') if armed and self.census['api_count']==1 else None

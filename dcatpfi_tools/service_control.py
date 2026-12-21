@@ -34,6 +34,40 @@ def bound_recipes(controller):
     return controller.resident_names if getattr(controller,'resident',False) else RECIPES
 
 
+def catalogue_environment(controller, name, selected):
+    """Report a binding or a candidate. Never construct a trial grant here."""
+    env = controller.environment(name, selected)
+    active = selected is controller.current
+    reason = selected.get('reason') or ''
+    records = (getattr(controller,'active_discovery',None) if active else
+               selected.get('discovery') or selected.get('candidates')) or {}
+    notices = sorted({key for row in records.values()
+                      for key in row.get('upstream',{}).get('unverified',())})
+    if notices:
+        env['warnings'] = [dict(code='SOURCE_IDENTITY_UNVALIDATED',key=key) for key in notices]
+    refusals = {r: row['reason'] for r, row in records.items()
+                if not selected.get('site') and row.get('reason')}
+    codes = {s.split()[-1] for s in (*refusals.values(), reason) if s.strip()}
+    read_only = 'SERVICE_READ_ONLY' in codes or reason == 'DP2_READ_ONLY'
+    candidates = [rank for rank in controller.members
+                  if records.get(str(rank), {}).get('site') and records[str(rank)].get('witness')]
+    if active:
+        capability, authorization = 'bound', 'checked_at_enable'
+    elif selected.get('site'):
+        capability, authorization = 'available', 'checked' if selected.get('permit') else 'not_checked'
+    else:
+        capability = ('out_of_scope' if reason == 'DEDICATED_TASK_ONLY' else
+                      'candidate' if candidates and len(candidates) == len(controller.members) else
+                      'unknown')
+        authorization = ('denied' if any(s.startswith('SERVICE_TRIAL_') for s in codes)
+                         else 'missing' if read_only else 'not_checked')
+        # Lack of evidence or permission cannot establish incompatibility.
+        env['state'] = 'unknown'
+    return dict(env, capability=capability, authorization=authorization, verification='unvalidated',
+                runtime='active' if active else 'busy' if controller.current else 'idle',
+                rank_reasons=refusals, candidate_ranks=candidates)
+
+
 def site_recipe(controller, name, identity, selected):
     """Report the resolved reader plan. A generic name alone is not a dispatch."""
     site=selected.get('site')
@@ -208,9 +242,11 @@ class Controller:
     def metadata(self, x, name, site):
         from .b3_display import bound_locations
         supported = 'site' in site
+        locations = (dict(site,discovery=getattr(self,'active_discovery',None) or {})
+                     if site is self.current else site)
         return dict(supported=supported, recipe=site_recipe(self,name,x,site), reason=site.get('reason'),
-                    targets=bound_locations(site, x.get('rank')),
-                    environment=self.environment(name, site))
+                    targets=bound_locations(locations, x.get('rank')),
+                    environment=catalogue_environment(self, name, site))
 
     async def inspect(self, action, payload):
         name = payload.get('name')
@@ -222,7 +258,8 @@ class Controller:
             check(checked(rows, self.members), 'SERVICE_STATUS_FAILED')
             sites = {}
         else:
-            sites = await self.resolve(list(bound_recipes(self)) if action == 'list' else [name])
+            lookup = getattr(self, 'catalogue_sites', self.resolve)
+            sites = await lookup(list(bound_recipes(self)) if action == 'list' else [name])
         for index, x in enumerate(self.identity):
             if action == 'list':
                 v = dict(recipes={n: self.metadata(x, n, sites[n]) for n in bound_recipes(self)})
@@ -242,8 +279,13 @@ class Controller:
                          targets=[dict(name=active['site'], applied=counts.get('hits', 0),
                                        failed=counts.get('failed', 0)+report.get('rejected', 0))] if active else [])
             result.append(dict(rank=x['rank'], ok=True, value=v))
-        environment = (self.environment(self.current['name'],self.current) if self.current
-                       else dict(state='unknown', qualification_granted=False))
+        if action == 'inspect':
+            environment = result[0]['value']['environment']
+        elif action == 'list' and self.current and self.current['name'] in sites:
+            environment = result[0]['value']['recipes'][self.current['name']]['environment']
+        else:
+            environment = (self.environment(self.current['name'],self.current) if self.current
+                           else dict(state='unknown', qualification_granted=False))
         return dict(exit_code=0, ranks=result, identity=self.identity, sites=sites, active_key=self.current,
                     environment=environment,
                     service=self.service, inflight=self.gate.inflight,
