@@ -181,11 +181,11 @@ def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
     if combined():
-        from .service_combined import saturation
+        from .service_combined import names as combined_names
         check_paired_mode()
         require(pair==('q4',2) or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1',
                 'COMBINED_LAYOUT')
-        return (saturation(),)
+        return combined_names()
     if dp_text():
         check_paired_mode()
         if task=='q4-dp-head':
@@ -307,16 +307,18 @@ def _combined_site(worker, name, boots):
     """Revalidate the two startup selections. Only the union may be authorized."""
     from fault_injection.b3.service_qsa_replicas import local_group
     identity = worker._dcat_service_identity
-    pair, receipt = worker._dcat_combined
-    require(pair is not None, receipt.get('reason', 'COMBINED_UNAVAILABLE'))
+    from .service_combined import startup_item, site as bound_site
+    pair, bundle = worker._dcat_combined
+    receipt = startup_item(bundle, name)
+    require(pair is not None and 'reason' not in receipt, receipt.get('reason', 'COMBINED_UNAVAILABLE'))
     require(pair.expert is worker._dcat_producers and pair.expert.identity is identity
             and pair.expert.runner is worker.model_runner and receipt['name'] == name
-            and pair.receipt() == receipt, 'COMBINED_STALE')
+            and pair.receipt(name) == receipt, 'COMBINED_STALE')
     members = local_group(identity)
     for label, inventory in (('qsa',pair.linear), ('expert',pair.expert)):
         sw.check_local_variant(worker.model_runner, sw.PROFILES['q4'], name,
                                inventory.targets[name], identity['runtime'], receipt[label])
-    site = dict(receipt, site=COMBINED_SITE, witness=receipt['binding'])
+    site = dict(receipt, site=bound_site(name), witness=receipt['binding'])
     try:
         site['permit'] = sw.permit(name, site['witness'], identity['rank'], members, boots)
     except (ValueError, KeyError, TypeError, OSError) as exc:
@@ -330,7 +332,8 @@ def _combined_step(worker, stage, data, row):
     obj = getattr(worker, '_dcat_binding', None)
     stamp, name, operation = data['stamp'], data['name'], data['operation']
     enabling = stamp['action']=='enable'
-    require(data['site']==COMBINED_SITE and (obj is None or type(obj) is CombinedSession),
+    from .service_combined import site as bound_site, startup_item
+    require(name in scope() and data['site']==bound_site(name) and (obj is None or type(obj) is CombinedSession),
             'COMBINED_BINDING')
     try:
         if enabling and stage in ('drained','applied'):
@@ -339,9 +342,12 @@ def _combined_step(worker, stage, data, row):
                     and set(data['witnesses']) == set(data['boots'])
                     and facts['witness']==data['witnesses'][str(row['rank'])],
                     facts.get('reason','COMBINED_SELECTION_DRIFT'))
-            pair, receipt = worker._dcat_combined
-            if stage=='drained' and obj is None:
-                obj = worker._dcat_binding = pair.session(receipt)
+            pair, bundle = worker._dcat_combined
+            if stage=='drained' and (obj is None or obj.name != name):
+                successor = pair.session(startup_item(bundle, name))
+                if obj is not None:
+                    obj.transfer_idle(successor, stamp['generation'])
+                obj = worker._dcat_binding = successor
             require(obj is not None and obj.branches['qsa'].target is pair.linear.targets[name]
                     and obj.branches['expert'].target is pair.expert.targets[name],
                     'COMBINED_TARGET_DRIFT')
@@ -393,7 +399,9 @@ class DedicatedWorker:
         require(stage in ALLOWED and set(data)==ALLOWED[stage], 'READ_STAGE')
         if stage=='identity' and not hasattr(self, '_dcat_combined_mode'):
             self._dcat_combined_mode = combined()
-        require(getattr(self,'_dcat_combined_mode',False)==combined(), 'COMBINED_MODE_DRIFT')
+            self._dcat_combined_names = scope() if self._dcat_combined_mode else ()
+        require(getattr(self,'_dcat_combined_mode',False)==combined()
+                and (not combined() or self._dcat_combined_names == scope()), 'COMBINED_MODE_DRIFT')
         obj = getattr(self,'_dcat_binding',None)
         if stage != 'status':
             require(obj is None or obj.key is None, 'ACTIVE')
@@ -495,12 +503,16 @@ class DedicatedWorker:
                     from .service_combined import startup
                     row['combined_startup']=startup(self)
                 if stage=='resolve' and combined():
-                    name, = scope()
-                    try:
-                        facts = _combined_site(self, name, data['boots'])
-                    except (ValueError, RuntimeError, TypeError, AttributeError, KeyError, IndexError) as exc:
-                        facts = dict(reason=type(exc).__name__ + ' ' + str(exc)[:150])
-                    row['sites']={name:facts}
+                    requested = data['names']
+                    require(requested and len(set(requested)) == len(requested)
+                            and set(requested) <= set(scope()), 'COMBINED_REQUEST')
+                    row['sites'] = {}
+                    for name in requested:
+                        try:
+                            facts = _combined_site(self, name, data['boots'])
+                        except (ValueError, RuntimeError, TypeError, AttributeError, KeyError, IndexError) as exc:
+                            facts = dict(reason=type(exc).__name__ + ' ' + str(exc)[:150])
+                        row['sites'][name] = facts
                 elif stage=='resolve':
                     row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
             else:
@@ -556,7 +568,8 @@ class DedicatedWorker:
         from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group
         from .service_dedicated_gate import read_record
         directory = environment()
-        require(getattr(self,'_dcat_combined_mode',False)==combined(), 'COMBINED_MODE_DRIFT')
+        require(getattr(self,'_dcat_combined_mode',False)==combined()
+                and (not combined() or self._dcat_combined_names == scope()), 'COMBINED_MODE_DRIFT')
         runner = self.model_runner
         x = self._dcat_service_identity
         pc = runner.vllm_config.parallel_config

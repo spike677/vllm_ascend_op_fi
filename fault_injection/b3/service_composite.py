@@ -4,6 +4,7 @@ Plans contain live references and cannot be deserialized as write permits.
 Ownership keys identify actual write regions or hook slots. Only an identical
 writer can share them. A branch retains every declared consumer of that write.
 """
+from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 
@@ -65,6 +66,17 @@ class CompositeSession:
     def owns_target(self, runner):
         return runner is self.runner and all(b.owns_target(runner) for b in self.branches.values())
 
+    def transfer_idle(self, successor, generation):
+        """Carry the generation floor to another binding on the same live Worker."""
+        require(self.key is self.live is self._activation is self._prepared is self._compensated is None
+                and not self.isolated and self.service == successor.service
+                and self.runner is successor.runner and self.plan.boot == successor.plan.boot
+                and self.plan.rank == successor.plan.rank and type(generation) is int
+                and generation > max(self.generation, successor.generation), 'COMPOSITE_HANDOFF')
+        self.audit()
+        successor._check_entry()
+        successor.generation = max(self.generation, successor.generation)
+
     def _check_entry(self):
         require(self.owns_target(self.runner), 'COMBINED_ENTRY_DRIFT')
         self.plan.policy.check_entry(self)
@@ -114,6 +126,10 @@ class CompositeSession:
             self.isolated = True
             raise
         self.key = self.live = self._activation = self._prepared = None
+        # A terminal policy can stop all branches without restoring them.
+        # Never let such a session re-arm or pass an idle audit.
+        if result.get('isolation_required') or result.get('release_allowed') is False:
+            self.isolated = True
         return result
 
     def step(self, stage, stamp, name, *, operation=None):
@@ -127,6 +143,9 @@ class CompositeSession:
         require(name == self.name and key[0] == self.service and key[1]
                 and type(key[2]) is int and key[2] > 0 and action in ('enable', 'disable')
                 and type(operation) is str and operation and not self.isolated, 'COMBINED_OWNER')
+        transition = getattr(self.plan.policy, 'transition', None)
+        if transition is not None:
+            transition(self, key, action, operation)
         token = (key, action, operation)
         enable = action == 'enable'
         if stage == 'drained':
@@ -159,12 +178,21 @@ class CompositeSession:
         self.generation, self.key, self._activation = key[2], key, token
         self._prepared = None
         try:
-            rows = {label: b.step(stage, stamp, name) for label, b in self.branches.items()}
+            install_context = getattr(self.plan.policy, 'install_context', None)
+            rows = {}
+            for label, b in self.branches.items():
+                with install_context(self, label, key) if install_context is not None else nullcontext():
+                    rows[label] = b.step(stage, stamp, name)
             self.plan.policy.installed(self, key, operation)
             require(self.matches(), 'COMBINED_INSTALL')
-        except BaseException:
-            self._release('rolled_back', stamp)
-            self._compensated = token
+        except BaseException as first:
+            try:
+                self._release('rolled_back', stamp)
+            except BaseException as recovery:
+                # Keep the install failure as the top-level diagnostic.
+                raise first from recovery
+            if not self.isolated:
+                self._compensated = token
             raise
         self.live = self
         return dict(binding_verified=True, armed=True, branches=rows)

@@ -1,4 +1,4 @@
-"""Read-only preflight of the Q4 saturation producer set in one live service.
+"""Read-only preflight of the Q4 temporary projection set in one live service.
 
 The input to capture is a pair of existing Worker inventories. Historical
 task reports, permits and forward counts are deliberately not inputs.
@@ -16,12 +16,21 @@ from .service_projection_plan import installed
 from .service_qsa_replicas import Inventory as QsaInventory, verify_sites
 
 
+def temporary_contract(name):
+    """Only reviewed adapters. A local contract is not an all-group permit."""
+    from .service_projection_plan import contract_rows
+    rows = [r for r in contract_rows() if r['name'] == name]
+    require(len(rows) == 1 and rows[0]['mode'] in ('saturation', 'previous', 'requant'),
+            'COMBINED_PRIMITIVE')
+    return rows[0]
+
+
 def _declaration(name):
     digest, document = installed()
-    spec, = (c for c in document['contracts'] if c['row'] == 9)
-    require(name == spec['name'] and spec['mode'] == 'saturation'
-            and spec['unit'] == 'producer' and spec['recovery'] == 'release_private',
-            'COMBINED_PRIMITIVE')
+    spec = temporary_contract(name)
+    # installed() already verifies every public/internal mapping and exact gain types.
+    rows = [r for r in document['contracts'] if r['name'] == name]
+    require(len(rows) == 1 and rows[0] == dict(spec, public=rows[0]['public']), 'COMBINED_PRIMITIVE')
     return digest, document['models']['q4'], spec
 
 
@@ -112,10 +121,18 @@ def _linear(plan, digest, paths, qsa):
                 'COMBINED_QSA_READER')
 
 
-def _closure(plan, digest, prefix, qsa, expert):
+def _closure(plan, digest, prefix, qsa, expert, spec):
     paths = _sites(plan, prefix)
     _linear(plan, digest, paths, qsa)
-    require(qsa['adapter'] == plan['producer_binding']['adapter'], 'COMBINED_PRODUCER')
+    require(expert['mode'] == spec['mode'] and expert['unit'] == spec['unit']
+            and expert['variant'] == spec['version'], 'COMBINED_VARIANT')
+    if spec['unit'] == 'producer':
+        require(qsa.get('adapter') == plan['producer_binding']['adapter'], 'COMBINED_PRODUCER')
+    else:
+        # The borrowed-input adapter must see the actual QMM packet, not
+        # publish a new encoding. Its two readers were verified by _linear.
+        require(spec['unit'] == 'borrowed_input' and 'adapter' not in qsa,
+                'COMBINED_BORROWED_INPUT')
     _selection(plan, digest, paths, expert, experts=True)
     cfg = plan['geometry']
     routed = sorted(i for role, i in paths if role == 'experts')
@@ -148,7 +165,7 @@ def preflight(rows, owners, identities, name):
         expert.append(b)
     verify_sites(qsa, owners, identities, name)
     placement = verify_inputs(expert, owners, name, layered=True)
-    scope = _closure(plan, digest, prefix, qsa[0]['dispatch'], expert[0]['dispatch'])
+    scope = _closure(plan, digest, prefix, qsa[0]['dispatch'], expert[0]['dispatch'], spec)
     missing = []
     if scope['opaque_w2']:
         missing.append(dict(role='w2', reason='FUSED_SOURCE_UNEXPOSED', paths=scope['opaque_w2']))
