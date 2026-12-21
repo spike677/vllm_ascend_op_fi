@@ -49,7 +49,18 @@ _BY_MODEL = MappingProxyType({
 })
 
 
-def reader_for(consumer, model):
+def reader_catalogue(model):
+    """Concrete, registered method names. Declarations cannot install callbacks."""
+    if model not in _BY_MODEL:
+        raise ValueError('SERVICE_MODEL_FOR_READER')
+    return {**_COMMON, **_BY_MODEL[model]}
+
+
+def reader_for(consumer, model, *, selection=None):
+    if selection is not None:
+        if selection.profile != model:
+            raise ValueError('SERVICE_MODEL_FOR_READER')
+        return selection.reader(consumer)
     if model is not None and model not in _BY_MODEL:
         raise ValueError('SERVICE_MODEL_FOR_READER')
     if consumer in _COMMON:

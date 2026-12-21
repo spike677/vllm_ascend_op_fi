@@ -1,0 +1,282 @@
+"""Single-model read-only binding declarations. No callbacks, grants or hot swaps."""
+from copy import deepcopy
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+
+from . import service_projection_plan as plans
+from .service_admission import IDENTITIES, identity_matches, identity_rules
+from .service_reader_bindings import reader_catalogue
+
+SCHEMA='dcat.model.1'
+API=1
+MAX_SIZE=1024*1024
+
+
+def _check(ok, code):
+    if not ok:
+        raise ValueError('MODEL_MANIFEST_'+code)
+
+
+def encode(doc):
+    return (json.dumps(doc, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                       separators=(',',':'))+'\n').encode('utf-8')
+
+
+def _unique(pairs):
+    obj={}
+    for k,v in pairs:
+        _check(k not in obj,'DUPLICATE_KEY')
+        obj[k]=v
+    return obj
+
+
+def _name(value):
+    return type(value) is str and re.fullmatch('[A-Za-z][A-Za-z0-9_]*',value) is not None
+
+
+def _module(value):
+    return type(value) is str and all(_name(part) for part in value.split('.'))
+
+
+def _digest(s):
+    return type(s) is str and re.fullmatch('[0-9a-f]{64}',s) is not None
+
+
+def _contracts(package):
+    # Immutable references only. The command, strength, operation and restoration
+    # strategy are resolved by the installed adapter, never supplied by this file.
+    return [{k:r[k] for k in ('name','public','version','adapter','unit')}
+            for r in package['contracts']]
+
+
+def builtin(profile):
+    from .service_projection_binding import ROOTS, SUFFIX
+    _,package=plans.installed()
+    _check(profile in package['models'] and profile in IDENTITIES,'PROFILE')
+    _,axes=plans.checked_resource('layer_roles.json')
+    _check(axes['schema']=='semantic-layers.1','LAYERS')
+    plan=package['models'][profile]
+    roles=[f['role'] for f in plan['families']]
+    return deepcopy(dict(schema=SCHEMA,revision=1,profile=profile,access='read_only',
+                         requires=dict(min_api=API,max_api=API),identity=identity_rules(profile),
+                         projection=plan,layer_roles=axes['models'].get(profile),
+                         readers=reader_catalogue(profile),contracts=_contracts(package),
+                         recovery='deployment_policy',paths=dict(roots=list(ROOTS),
+                         suffixes={k:SUFFIX[k] for k in roles},capabilities={k:k for k in roles})))
+
+
+def _extension(doc,package):
+    """Allow new identities to reuse registered linear roles, without inheriting execution."""
+    from .service_projection_binding import FILES
+    rules=doc['identity']
+    _check(type(rules) is list and rules and all(type(r) is dict
+           and set(r)=={'outer','text','architecture','config_class'}
+           and all(_name(r[k]) for k in ('outer','text','architecture'))
+           and r['config_class'] is None for r in rules),'IDENTITY')
+    pairs={(r['outer'],r['text']) for r in rules}
+    _check(len(pairs)==len(rules) and not pairs.intersection(
+        (a,b) for known in IDENTITIES.values() for a,b,_,_ in known),'AMBIGUOUS_IDENTITY')
+    _check(doc['layer_roles'] is None,'LAYER_CAPABILITY')
+    # Only common projection contracts apply to an unregistered architecture.
+    _check(doc['readers']=={'quantized_product':'npu_quant_matmul'},'READER')
+    plan=doc['projection']
+    _check(set(plan)=={'model','scope','metadata','geometry','sharing','families','binding_groups'}
+           and plan['scope']=='reference','REFERENCE_FIELDS')
+    geometry=plan['geometry']
+    _check(set(geometry)==set(plans.COMMON) and all(type(n) is int and n>0
+          for n in geometry.values()),'GEOMETRY')
+    metadata=plan['metadata']
+    _check({'config.json','quant_model_description.json'}<=metadata.keys()<=set(FILES)
+           and all(_digest(s) for s in metadata.values()),'METADATA')
+    # Derive legal interfaces from reviewed declarations. Only independently
+    # bound linear adapters have a compatible reference reader in this slice.
+    adapters={}
+    for registered in package['models'].values():
+        families={f['role']:f for f in registered['families']}
+        for group in registered['binding_groups']:
+            if len(group['roles'])==1 and group['roles'][0] in ('query','shared_gate_up','shared_down'):
+                adapters[group['adapter']]=(group,families[group['roles'][0]])
+    families={f['role']:f for f in plan['families']}
+    shared=[]
+    occupied=set()
+    for item in plan['binding_groups']:
+        _check(item['adapter'] in adapters,'ADAPTER')
+        ref,cap=adapters[item['adapter']]
+        roles=item['roles']
+        _check(item==dict(ref,roles=roles),'ADAPTER_BINDING')
+        group=set()
+        for key in roles:
+            family=families[key]
+            _check(doc['paths']['capabilities'][key]==cap['role'],'ADAPTER_BINDING')
+            _check(set(family)=={'role','layers','format','partition','readers'}
+                   and all(family[k]==cap[k] for k in ('format','partition','readers')),'READER')
+            slots={(i,doc['paths']['suffixes'][key]) for i in family['layers']}
+            _check(not slots.intersection(occupied) and (not group or group==slots),'ALIAS')
+            group=slots
+        occupied.update(group)
+        if len(roles)>1:
+            shared.append(roles)
+    _check(plan['sharing']==(dict(same_writer=shared) if shared else None),'SHARING')
+
+
+def _validate(doc,profile):
+    _check(type(doc) is dict and set(doc)=={'schema','revision','profile','access','requires',
+           'identity','projection','layer_roles','readers','contracts','recovery','paths'}
+           and doc['schema']==SCHEMA and doc['access']=='read_only'
+           and doc['recovery']=='deployment_policy','SCHEMA')
+    limits=doc['requires']
+    _check(type(doc['revision']) is int and doc['revision']>0 and type(limits) is dict
+           and set(limits)=={'min_api','max_api'} and all(type(x) is int for x in limits.values())
+           and 0<limits['min_api']<=API<=limits['max_api'],'API')
+    plan=doc['projection']
+    _check(_name(profile) and profile==doc['profile']==plan['model'],'PROFILE')
+    _,package=plans.installed()
+    _check(encode(doc['contracts'])==encode(_contracts(package)),'CONTRACTS')
+    paths=doc['paths']
+    _check(set(paths)=={'roots','suffixes','capabilities'} and type(paths['roots']) is list
+           and paths['roots'] and all(map(_module,paths['roots']))
+           and len(set(paths['roots']))==len(paths['roots']),'ROOTS')
+    axes=plans.branch_axes(plan)
+    roles={r for entries in axes.values() for r,_ in entries}
+    _check(roles==paths['suffixes'].keys()==paths['capabilities'].keys()
+           and all(map(_name,roles)) and all(map(_module,paths['suffixes'].values())),'PATHS')
+    if profile in IDENTITIES:
+        # The first two deployed profiles have fixed reviewed model/reader
+        # semantics. Formatting and a new release revision do not change them.
+        reference=builtin(profile)
+        for key in ('identity','paths','readers','layer_roles','projection'):
+            _check(encode(doc[key])==encode(reference[key]),key.upper())
+    else:
+        _extension(doc,package)
+
+
+@dataclass(frozen=True, slots=True)
+class Selection:
+    """A private in-memory release snapshot, never an executable capability."""
+    profile: str
+    source: str
+    digest: str
+    _raw: bytes
+
+    def __post_init__(self):
+        _check(self.source in ('wheel','external'),'SOURCE')
+        if self.source=='wheel':
+            _check(self._raw==encode(builtin(self.profile)),'WHEEL')
+        _check(type(self._raw) is bytes and 0<len(self._raw)<=MAX_SIZE
+               and sha256(self._raw).hexdigest()==self.digest,'DIGEST')
+        try:
+            _validate(self.document,self.profile)
+        except (KeyError,AttributeError,TypeError,IndexError,RecursionError,UnicodeError,
+                json.JSONDecodeError) as exc:
+            raise ValueError('MODEL_MANIFEST_INVALID') from exc
+
+    @property
+    def document(self):
+        # Return a fresh copy at startup. No shared mutable state or second file read.
+        return json.loads(self._raw.decode('utf-8'),object_pairs_hook=_unique)
+
+    def verify(self,runner):
+        _check(identity_matches(runner,self.document['identity'])==1,'MODEL_IDENTITY')
+        return self.profile
+
+    def reader(self,consumer):
+        table=self.document['readers']
+        _check(consumer in table,'READER')
+        return table[consumer]
+
+    def reference(self):
+        doc=self.document
+        return dict(profile=self.profile,source=self.source,digest=self.digest,
+                    revision=doc['revision'],api=API,effective=sha256(encode(doc)).hexdigest(),
+                    executable=False)
+
+
+def load_builtin(profile):
+    raw=encode(builtin(profile))
+    return Selection(profile,'wheel',sha256(raw).hexdigest(),raw)
+
+
+def load_external(path, *, expected_sha256, profile):
+    """The reviewer supplies the release digest independently of the requested file."""
+    _check(_digest(expected_sha256),'RELEASE_DIGEST')
+    file=Path(path)
+    _check(file.is_file() and not file.is_symlink(),'FILE')
+    with file.open('rb') as f:
+        raw=f.read(MAX_SIZE+1)
+    _check(0<len(raw)<=MAX_SIZE,'SIZE')
+    return Selection(profile,'external',expected_sha256,raw)
+
+
+def inventory(cache,runner,identity,selection):
+    """Bind a preflight record to the same declared plan, Worker and service generation."""
+    row=cache.view(runner,identity,identity['boot'],selection=selection)
+    return dict(run=identity['replica']['run'],rank=identity['rank'],boot=identity['boot'],
+                tp=list(identity['tp']),ep=list(identity['ep']),engine=identity['replica']['engine'],
+                release=selection.reference(),inventory=row)
+
+
+def review(selection,owners,records,*,identities):
+    """Compare with the controller's release and actual ordered roster, never the first reply."""
+    from dcatpfi_tools.service_install import installed_files
+    from .environment import fingerprint
+    from .service_composite import ServicePlan
+    from .service_projection_binding import stamp
+    _check(type(selection) is Selection,'SELECTION')
+    owners.verify_identities(identities)
+    declaration=selection.document
+    plan=declaration['projection']
+    paths=declaration['paths']
+    axes=plans.branch_axes(plan)
+    expected={key for keys in axes.values() for key in keys}
+    ordered=tuple(zip(owners.members,owners.boots,strict=True))
+    _check(ordered and len(records)==len(ordered) and len(set(owners.members))==len(ordered)
+           and len(set(owners.boots))==len(ordered) and len(owners.ep)==len(ordered)
+           and set(owners.ep)==set(owners.members)
+           and sorted(r for team in owners.tp for r in team)==sorted(owners.members),'ROSTER')
+    manifest=selection.reference()
+    software=installed_files()['sha256']
+    _check(_digest(software) and all(type(member.get('software')) is dict and
+           member['software'].get('sha256')==software for member in identities),'SOFTWARE')
+    expected_selection=fingerprint(dict(plan=selection.digest,profile=selection.profile,
+                                        scope=plan['scope'],roles=sorted(expected)))
+    targets=[]
+    for row,(rank,boot),identity in zip(records,ordered,identities,strict=True):
+        team=next(i for i,ranks in enumerate(owners.tp) if rank in ranks)
+        _check(row['run']==owners.service and row['boot']==boot
+               and type(row['rank']) is int and row['rank']==rank and type(row['engine']) is int
+               and row['engine']==team and encode(row['tp'])==encode(owners.tp[team])
+               and encode(row['ep'])==encode(owners.ep),'MEMBER')
+        _check(encode(row['release'])==encode(manifest),'RELEASE_MISMATCH')
+        inv=row['inventory']
+        _check(inv['manifest']==selection.digest and inv['profile']==selection.profile
+               and inv['executable'] is False and inv['qualification_granted'] is False
+               and inv['calls_observed'] is False and _digest(inv['binding'])
+               and all(type(inv.get(k)) is int and inv[k]==len(expected)
+                       for k in ('referenced','selected','declared'))
+               and type(inv['records']) is list and len(inv['records'])==len(expected)
+               and all(type(r.get('layer')) is int and r.get('path') and r.get('module')
+                       and r.get('method') and _digest(r.get('layout_sha256'))
+                       and r.get('reason')=='RUNTIME_READER_AND_RESTORE_UNPROVEN'
+                       for r in inv['records'])
+               and {(r['role'],r['layer']) for r in inv['records']}==expected,'INCOMPLETE')
+        roots=[root for root in paths['roots'] if all(
+            r['logical']==f"{root}.{r['layer']}."+paths['suffixes'][r['role']]
+            for r in inv['records'])]
+        _check(len(roots)==1,'PATH')
+        for r in inv['records']:
+            if r.get('fused_widths') is None:
+                _check(r['path']==r['logical'],'PATH')
+            else:
+                _check(paths['capabilities'][r['role']] in ('qkv','qsa_index')
+                       and r['path']==f"{roots[0]}.{r['layer']}."+paths['suffixes']['qkv']
+                       and len(r['fused_widths'])==2
+                       and all(type(n) is int and n>0 for n in r['fused_widths']),'FUSED_PATH')
+        _check(identity['profile']==selection.profile and inv['selection']==expected_selection
+               and inv['artifact_scope']==plan['scope'] and inv['sharing']==plan['sharing']
+               and inv['binding']==fingerprint(dict(epoch=boot,identity=stamp(identity),
+                                        selection=expected_selection,records=inv['records'])),'BINDING')
+        targets.append(fingerprint([manifest,rank,boot,inv['selection'],inv['binding']]))
+    return ServicePlan.bind('inventory',SCHEMA,'read_only',owners,tuple(axes),targets)
