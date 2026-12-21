@@ -14,6 +14,44 @@ from tools.service_release import paired_kit as kit, paired_kit_check as verify
 import test_paired_q4 as reference
 
 
+class ModelKit(unittest.TestCase):
+    def test_pin_release_and_restart_in_new_directory_only(self):
+        import hashlib
+        from tools.service_release import paired_prepare as prepare
+        with tempfile.TemporaryDirectory() as tmp:
+            parent=Path(tmp)
+            root=parent/('3'*32)
+            data=b'{"revision": 2}'
+            identity=dict(model_sha256=hashlib.sha256(data).hexdigest(),installed='a'*64)
+            args=['vllm',*paired_q4.arguments('/private/model with spaces',19789)]
+            with self.assertRaisesRegex(ValueError,'RELEASE_DRIFT'):
+                prepare.materialize(parent,identity,root,data+b' ',args,'ascend')
+            self.assertFalse(root.exists())
+            prepare.materialize(parent,identity,root,data,args,'ascend')
+            self.assertEqual((root/'q4.model.json').read_bytes(),data)
+            self.assertEqual(json.loads((root/'serve-argv.json').read_bytes()),args)
+            env=(root/'session.env').read_text()
+            self.assertIn("unset DCAT_DEDICATED_TASK",env)
+            self.assertNotIn("export DCAT_DEDICATED_TASK",env)
+            self.assertIn(identity['model_sha256'],env)
+            self.assertFalse((root/'permit.json').exists())
+            self.assertIn("'/private/model with spaces'",env)
+            with self.assertRaises(FileExistsError):
+                prepare.materialize(parent,identity,root,data,args,'ascend')
+
+    def test_framework_plugins_only(self):
+        from tools.service_release import paired_prepare as prepare
+        entry=SimpleNamespace(group='vllm.platform_plugins',name='ascend',module='vllm_ascend.plugin')
+        old=SimpleNamespace(group='vllm.general_plugins',name='dcatpfi_service',module='dcatpfi_tools.service_native')
+        dist=SimpleNamespace(entry_points=[entry,old])
+        with patch.dict(prepare.os.environ,{},clear=True),patch.object(
+                prepare.metadata,'distributions',return_value=[dist]):
+            self.assertEqual(prepare.plugins(),'ascend')
+            prepare.os.environ['VLLM_PLUGINS']='ascend,dcatpfi_service'
+            with self.assertRaisesRegex(ValueError,'UNREVIEWED_PLUGIN'):
+                prepare.plugins()
+
+
 class NativeControl(unittest.TestCase):
     class Core:
         def collective_rpc(self, method, timeout, args, kwargs): pass

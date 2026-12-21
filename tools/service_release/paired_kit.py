@@ -247,6 +247,93 @@ def assemble(service, artifacts):
     return files
 
 
+def declared(service, artifacts, *, review_commit):
+    """Package the dedicated external profile without importing a historical grant or task."""
+    from tools.service_validation.paired_q4 import arguments
+    from .build_paired_accept import build
+    from tempfile import TemporaryDirectory
+
+    build_info = loads((artifacts/'build.json').read_bytes())
+    wheel = build_info['wheel']
+    summary = loads((artifacts/'field-commands.json').read_bytes())
+    client = loads((artifacts/'field-client.json').read_bytes())
+    check = summary['check']
+    binary = 'paired-accept.pyz'
+    need(re.fullmatch('[0-9a-f]{40}',review_commit) and
+         client['tool']['sha256']==summary['client'] and summary['wheel']==build_info['sha256']
+         and not client['tool']['product_included'] and not check['qualification_granted']
+         and check['task']=='model.1' and check['entry']=='DEDICATED','KIT_PROFILE')
+    with TemporaryDirectory() as td:
+        need(build(Path(__file__).resolve().parents[1]/'service_validation',Path(td)/binary)
+             ==client['tool'],'CLIENT_SOURCE')
+    files = {wheel:read(artifacts/wheel,build_info['sha256']),
+             binary:read(artifacts/binary,summary['client']),
+             'q4.model.json':read(artifacts/'q4.model.json',check['model_release']['digest']),
+             'field/commands.json':read(artifacts/'declared-field/commands.json',check['commands_sha256']),
+             'field/paired.cfe':read(artifacts/'declared-field/paired.cfe',check['cfe_sha256']),
+             'prepare.py':Path(__file__).with_name('paired_prepare.py').read_bytes(),
+             'README.md':(service/'declared-kit.md').read_bytes()}
+    selected=loads(files['field/commands.json'])
+    records=selected['commands']
+    need(check['model_release']==selected['model_release'] and selected['implementation']==check['implementation']
+         and selected['profile']=='isolated-q4-2x2' and selected['task']=='model.1'
+         and selected['version']==check['version'] and not selected['control_enabled']
+         and not selected['field_elf_proven'] and not selected['qualification_granted']
+         and check['model_release']['source']=='external' and check['actions']==3*len(records)
+         and sorted(r['public'] for r in records)==check['public'],'KIT_COMMANDS')
+    names={r['rows'][0]:r['public'] for r in records if len(r['rows'])==1}
+    need(len(names)==len(records) and set(names)=={9,11,18,20}
+         and all(r['task']==('q4-dp-text' if r['rows']==[18] else 'q4-combined') and
+                 r['recovery']=='ONLINE_CHECK_REQUIRED' for r in records),'KIT_SCOPE')
+    tests={}
+    for group in ('scope-regression','role-regression','field-regression'):
+        fact=loads((artifacts/(group+'.json')).read_bytes())
+        need(fact['ok'] and not fact['skipped'] and fact['wheel']==check['implementation'],'KIT_TEST')
+        tests[group]=dict(count=fact['tests'],receipt=digest(artifacts/(group+'.json')))
+    # Historical references are descriptive only. Never determine executable coverage from them.
+    source=service.parent/'active41-q4.json'
+    archive=service/'paired-binding-dev179.json'
+    old=loads(archive.read_bytes())
+    history={n for item in old['exports'] for entry in item['commands'] for n in entry['rows']}
+    reasons={1:'配置项',4:'配置项',5:'配置项',8:'部署无 PCP 恢复触发',25:'范围外',27:'引用第 15 行',
+             29:'目标硬件不适用',33:'分区实现与发射证据不足',34:'融合加数及转换边界未证',
+             35:'等价输入与实际归约次序未证',36:'配置项'}
+    hints={2:'联合持久项只读。全范围需整服重启，未授权写入',21:'联合持久项只读。尺度及派生量恢复待证',
+           7:'MLP 输出与全域专家超额分开，实际派发待证',13:'逻辑选路和物理副本变化分开',
+           23:'非有限传播代理无法证明内部首错',24:'Qwen4 重复计数与指数噪声分别验收',
+           26:'残差读者证据不代表内核错址',28:'核含 sink 重标与分母重放',
+           38:'核两个 TP 数据 SUM，Native 另验',39:'内部累加越界阶段待证',40:'完整 KV 和单 K 证据分别核实',
+           41:'尾列要求有效写后、读取前及新值恢复'}
+    live={9:'QSA 和路由专家饱和。融合 W2 未暴露源单列',11:'激活再量化。融合 W2 未暴露源单列',
+          18:'主 Q 归一化至旋转读者，按层核对',20:'同请求有效前驱、共享读者与归还。视觉未纳入'}
+    rows=loads(source.read_bytes())['rows']
+    need([x['row'] for x in rows]==list(range(1,42)) and set(reasons)==set(range(1,42))-history,
+         'KIT_LEDGER')
+    table=io.StringIO()
+    out=csv.writer(table)
+    out.writerow(['库行','历史需求','dev179 任务目录','本清单公开操作','本次范围或缺口','黄区实测','资格'])
+    for row in rows:
+        n=row['row']
+        why=live.get(n) or reasons.get(n) or '未纳入外置执行范围。'+hints.get(n,'旧任务证据不可代签')
+        out.writerow([n,row['fault'],'有' if n in history else '无',names.get(n,'未开放'),
+                      why,'待实测' if n in names else '无','未授予'])
+    files['scope-41.csv']=table.getvalue().encode('utf-8-sig')
+    argv=['vllm',*arguments('@MODEL@',19789)]
+    argv[argv.index('--port')+1]='@PORT@'
+    kit=dict(schema='declared-review.1',product=build_info['commit'],tools=review_commit,
+             version=check['version'],wheel=wheel,wheel_sha256=summary['wheel'],
+             installed=check['implementation'],model_sha256=check['model_release']['digest'],
+             client_sha256=summary['client'],argv=argv,order=[names[i] for i in (9,18,20,11)],
+             roles=selected['task'],tests=tests,authority=None,blue_device=None,field_device=None,
+             qualification_granted=False,field_elf_proven=False,
+             history={f.name:digest(f) for f in (source,archive)},
+             files={k:sha256(v).hexdigest() for k,v in files.items()})
+    files['kit.json']=compact(kit)
+    files['SHA256SUMS']=''.join(sha256(data).hexdigest()+'  '+path+'\n'
+                                for path,data in sorted(files.items())).encode()
+    return files
+
+
 def pack(files, output):
     with zipfile.ZipFile(output, 'x') as archive:
         for path, data in sorted(files.items()):
