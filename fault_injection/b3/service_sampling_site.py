@@ -5,8 +5,8 @@ from .quant_squeeze_v2 import require
 from .service_admission import identify, location_identity, runner_api
 from .service_catalogue import CONTRACTS, SAMPLING, SAMPLING_NAME, model_contract
 from .service_profiles import Q4, V41
-from .service_qsa_input import _digest
-from .service_text import _method
+from .service_qsa_input import observe_source
+from .service_text import _method, _call
 
 SOURCES = {
     "q4": {
@@ -46,8 +46,6 @@ def _runner_sample(runner, expected, measure):
 
 
 def inspect_reader(runner, model, *, measure=False):
-    for module,digest in SOURCES[model].items():
-        require(_digest(sys.modules.get(module))==digest,'SAMPLER_SOURCE:'+module)
     s=runner.sampler
     if model=='q4':
         api=sys.modules['vllm.v1.worker.gpu.sample.sampler']
@@ -60,6 +58,10 @@ def inspect_reader(runner, model, *, measure=False):
         runner_call(runner,reader,('hidden_states','input_batch'),'SAMPLER_CALL')
         _method(s,'sample',api.Sampler.sample)
         _method(s,'_sample_random',api.Sampler._sample_random)
+        _call(s.sample,'logits','expanded_idx_mapping','idx_mapping','idx_mapping_np','pos',
+              'input_ids','expanded_local_pos','seq_lens_upper_bound_np')
+        _call(s._sample_random,'processed_logits','expanded_idx_mapping','idx_mapping_np','pos',
+              'top_k','top_p','has_topp_only_rows','use_fused_sampler')
         require(type(s) is api.Sampler and s.trace_replay_state is None
                 and runner.batch_sharder is None and not s.use_flashinfer and not s.use_xpu_sampler,
                 'SAMPLER_CDF_ROUTE')
@@ -70,6 +72,12 @@ def inspect_reader(runner, model, *, measure=False):
                 and cat.categorical_sample is function
                 and registry.TRITON_KERNEL_OVERRIDES[path] is function
                 and dispatcher._registry[path][1] is function,'SAMPLER_CDF_OVERRIDE')
+        _call(function,'logits','expanded_idx_mapping','temperature','seed','pos',
+              'apply_temperature','is_drafting')
+        # The live wrapper passes these by keyword, never by ordinal.
+        import inspect
+        inspect.signature(function).bind(None,None,None,None,None,
+                                         apply_temperature=False,is_drafting=False,use_fp64=False)
         return runner,api,function,lambda:kernel._impl
     api=sys.modules['vllm.v1.sample.sampler']
     ascend=sys.modules['vllm_ascend.sample.sampler']
@@ -79,6 +87,9 @@ def inspect_reader(runner, model, *, measure=False):
     top=s.topk_topp_sampler
     native=ascend.AscendTopKTopPSampler.forward_native
     _method(top,'forward_native',native)
+    _call(s.sample,'logits','sampling_metadata','logprobs_mode_override')
+    _call(top.forward_native,'logits','generators','k','p')
+    _call(ascend.random_sample,'probs','generators')
     require(type(s) is ascend.AscendSampler and type(top) is ascend.AscendTopKTopPSampler
             and not ascend.envs.VLLM_BATCH_INVARIANT
             and api._SAMPLING_EPS==ascend._SAMPLING_EPS
@@ -104,16 +115,18 @@ def candidate(runner, identity):
     spec=model_contract(CONTRACTS[SAMPLING_NAME],cls.model)
     proof=cls.operands(runner.sampler)
     owner=dict(members=members,member=g.rank_in_group,layout='unsharded_sampler')
-    facts=dict(sources=SOURCES[cls.model],model=cls.model,consumer=SAMPLING.reader(cls.model),
+    evidence={}
+    for module,reference in SOURCES[cls.model].items():
+        observe_source(sys.modules.get(module),module,(reference,),evidence)
+    facts=dict(model=cls.model,consumer=SAMPLING.reader(cls.model),
                mode=spec.mode,gain=spec.gain,version=spec.version)
     witness=location_identity(identity,site,cls.__name__,owner,
                               dict(operands=proof,role=SAMPLING.version,dispatch=facts))
-    result=dict(site=site,method=cls.__name__,role=SAMPLING.key,dispatch=facts,
+    result=dict(site=site,upstream=evidence,method=cls.__name__,role=SAMPLING.key,dispatch=facts,
                 ownership=owner,witness=witness,operands=proof,replica=proof)
     if q4 and 'replica' not in identity:
         # The paired inventory already collects both fingerprints once.
-        from .service_qsa_replicas import RUNNERS, observe_source
-        evidence=result['upstream']={}
+        from .service_qsa_replicas import RUNNERS
         for module,_,reference in RUNNERS:
             observe_source(sys.modules.get(module),module,(reference,),evidence)
     return result,runner.sampler,cls
@@ -131,5 +144,5 @@ def validate_group(sites,members,spec):
                 and x['role']==SAMPLING.key and x['operands']==x['replica']==sites[0]['operands']
                 and x['ownership']==dict(members=list(members),member=i,layout='unsharded_sampler')
                 and x['dispatch']==dict(model=model,mode=resolved.mode,gain=resolved.gain,
-                                        version=resolved.version,consumer=SAMPLING.reader(model),
-                                        sources=SOURCES[model]),'SAMPLER_GROUP_IDENTITY')
+                                        version=resolved.version,consumer=SAMPLING.reader(model)),
+                'SAMPLER_GROUP_IDENTITY')

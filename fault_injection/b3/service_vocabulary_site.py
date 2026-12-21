@@ -6,8 +6,8 @@ import torch
 from .quant_squeeze_v2 import require
 from .service_admission import identify, location_identity, runner_api
 from .service_profiles import Q4, V41
-from .service_qsa_input import _digest
-from .service_text import _method
+from .service_qsa_input import observe_source
+from .service_text import _method, _call
 from .vocabulary_contract import describe
 from .weights import vocabulary_rows
 
@@ -31,8 +31,9 @@ SOURCES = {
 
 
 def check_path(head, processor, q4):
-    loaded = {k:_digest(sys.modules.get(k)) for k in SOURCES}
-    require(all(loaded[k]==v[0 if q4 else 1] for k,v in SOURCES.items()),'VOCAB_REVIEW_SOURCE')
+    evidence = {}
+    for module, references in SOURCES.items():
+        observe_source(sys.modules.get(module), module, (references[0 if q4 else 1],), evidence)
     impl = sys.modules['vllm_ascend.ops.vocab_parallel_embedding']
     embedding = sys.modules[LAYERS+'vocab_parallel_embedding']
     utils = sys.modules[LAYERS+'utils']
@@ -42,7 +43,12 @@ def check_path(head, processor, q4):
     for name in ('_get_logits_normal','_apply_head','_get_logits','_gather_logits'):
         _method(processor,name,getattr(cls,name))
     _method(head.quant_method,'apply',embedding.UnquantizedEmbeddingMethod.apply)
-    require(embedding.dispatch_unquantized_gemm is utils.dispatch_unquantized_gemm
+    _call(processor._get_logits_normal,'hidden_states','lm_head','embedding_bias')
+    _call(processor._get_logits,'hidden_states','lm_head','embedding_bias')
+    _call(processor._apply_head,'lm_head','hidden_states','embedding_bias')
+    _call(processor._gather_logits,'logits')
+    _call(head.quant_method.apply,'layer','x','bias')
+    require(callable(utils.default_unquantized_gemm) and embedding.dispatch_unquantized_gemm is utils.dispatch_unquantized_gemm
             and embedding.dispatch_unquantized_gemm() is utils.default_unquantized_gemm,
             'VOCAB_GEMM_BRANCH')
     require(head.parallel_mode is impl.VocabParallelMode.STANDARD and head.tp_size>1
@@ -50,7 +56,7 @@ def check_path(head, processor, q4):
             and processor.org_vocab_size==head.org_vocab_size==head.num_embeddings
             and head.bias is None and processor.head_dtype in (None,head.weight.dtype),
             'VOCAB_NORMAL_GATHER_REQUIRED')
-    return loaded
+    return evidence
 
 
 def check_unique(model, head, token_ids):
@@ -102,7 +108,7 @@ def candidate(runner,identity):
     members=identity['tp']
     require(list(tp.ranks)==members and tp.world_size==len(members)
             and members[tp.rank_in_group]==identity['rank'],'VOCAB_GROUP_IDENTITY')
-    sources=check_path(head,processor,q4)
+    evidence=check_path(head,processor,q4)
     local=check_unique(runner.model,head,spec.token_ids)
     part,plan=describe_local(head,members,tp.rank_in_group,spec.token_ids)
     require(local==plan['local'][str(identity['rank'])],'VOCAB_ROW_OWNERSHIP')
@@ -112,12 +118,12 @@ def candidate(runner,identity):
     from torch_npu import get_npu_format
     fmt=get_npu_format(head.weight)
     require(fmt==2,'VOCAB_ND_REQUIRED')
-    facts=dict(sources=sources, tokens=list(spec.token_ids), owner=plan['owner'],
+    facts=dict(tokens=list(spec.token_ids), owner=plan['owner'],
                storage_format=fmt, mode='STANDARD',group=list(members),
                gather='all_gather',consumer='torch.nn.functional.linear')
     proof=adapter.operands(head)
     scope=dict(partition=part,local_rows=local)
     witness=location_identity(identity,SITE,adapter.__name__,scope,
                               dict(operands=proof,role=spec.role.version,dispatch=facts))
-    return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,
+    return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,upstream=evidence,
                 ownership=scope,witness=witness,operands=proof,replica=None),head,adapter

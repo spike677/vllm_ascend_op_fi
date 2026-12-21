@@ -1,4 +1,7 @@
 """Trace an LM-head parameter read and its own TP gather on the same invocation."""
+from itertools import accumulate
+from operator import index
+
 import torch
 from torch.overrides import TorchFunctionMode
 
@@ -85,6 +88,15 @@ def sample_rows(batch, *, discard=None):
         require(all(len(v)==n for v in (done,length,take)) and
                 all(0<=int(a)<=int(b) and int(c)>0 for a,b,c in zip(done,length,take)),
                 'VOCAB_PREFILL_METADATA')
+        # MRv2 emits query_end - num_logits + block. Here only the
+        # ordinary one-logit path is supported. FIA may pad the suffix.
+        ends = list(accumulate(index(v) for v in take))
+        starts = batch.query_start_loc_np
+        require(batch.num_draft_tokens == 0 and len(starts) >= n+1
+                and [index(v) for v in starts[:n+1]] == [0,*ends]
+                and batch.logits_indices.dtype in (torch.int32,torch.int64)
+                and batch.logits_indices.tolist() == [end-1 for end in ends]
+                and len(batch.positions) >= ends[-1], 'VOCAB_REQUEST_ENDS')
         valid = tuple(i for i in range(n) if int(done[i])+int(take[i])>=int(length[i]))
     else:
         require(len(set(discard))==len(discard) and

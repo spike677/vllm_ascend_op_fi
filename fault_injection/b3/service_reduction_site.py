@@ -87,7 +87,7 @@ def candidate(runner,identity,*,name=ORDER_NAME):
     members=identity['tp']
     require(list(group.ranks)==members and group.world_size==len(members)
             and members[group.rank_in_group]==identity['rank'],'ORDER_TP')
-    sources=check_path(head,processor,q4)
+    evidence=check_path(head,processor,q4)
     p=local_partition(head,members,group.rank_in_group)
     width=runner.vllm_config.model_config.hf_text_config.hidden_size
     w=head.weight
@@ -98,7 +98,7 @@ def candidate(runner,identity,*,name=ORDER_NAME):
     # Read-only access does not require an untied embedding or independent backing.
     proof=adapter.operands(head)
     scope=dict(partition=p)
-    facts=dict(sources=sources,group=list(members),hidden=width,storage_format=2,
+    facts=dict(group=list(members),hidden=width,storage_format=2,
                mode='STANDARD',gather='all_gather',consumer=spec.role.reader(adapter.model))
     if name==RANGE_NAME:
         from .service_matmul_call import reference
@@ -111,5 +111,5 @@ def candidate(runner,identity,*,name=ORDER_NAME):
         facts.update(dict(feature=0,columns=spec.gain) if name==NONFINITE_NAME else dict(groups=spec.gain))
     witness=location_identity(identity,SITE,adapter.__name__,scope,
                               dict(operands=proof,role=spec.role.version,dispatch=facts))
-    return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,
+    return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,upstream=evidence,
                 ownership=scope,witness=witness,operands=proof,replica=None),head,adapter
