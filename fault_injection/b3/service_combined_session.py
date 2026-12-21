@@ -17,7 +17,8 @@ from .service_composite import BranchSpec, CompositePlan, CompositeSession
 
 class TemporaryProjection:
     def __init__(self, branches):
-        from .service_combined_scope import temporary_contract
+        from .service_combined_scope import TEMPORARY_ROLES, temporary_contract
+        self.roles = TEMPORARY_ROLES
         names = {b.target.scope.name for b in branches.values()}
         require(len(names) == 1, 'COMBINED_SCOPE')
         self.method = temporary_contract(names.pop())['recovery']

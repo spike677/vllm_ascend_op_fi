@@ -16,11 +16,28 @@ from .service_projection_plan import installed
 from .service_qsa_replicas import Inventory as QsaInventory, verify_sites
 
 
+TEMPORARY_MODES = ('saturation', 'previous', 'requant')
+TEMPORARY_ROLES = ('qsa', 'expert')
+
+
+def service_plan(name, owners, sites):
+    """Compile control expectations only from the selected binding and contract."""
+    from .service_composite import ServicePlan
+    spec = temporary_contract(name)
+    require(len(sites) == len(owners.members) and all(
+            s['rank'] == rank and s['boot'] == boot and s['name'] == name
+            and all(s[role]['ticket'] for role in TEMPORARY_ROLES)
+            for s,rank,boot in zip(sites, owners.members, owners.boots, strict=True)),
+            'COMBINED_PLAN_MEMBERS')
+    targets = (fingerprint((s['binding'], tuple(s[k]['ticket'] for k in TEMPORARY_ROLES))) for s in sites)
+    return ServicePlan.bind(name, spec['version'], spec['recovery'], owners, TEMPORARY_ROLES, targets)
+
+
 def temporary_contract(name):
     """Only reviewed adapters. A local contract is not an all-group permit."""
     from .service_projection_plan import contract_rows
     rows = [r for r in contract_rows() if r['name'] == name]
-    require(len(rows) == 1 and rows[0]['mode'] in ('saturation', 'previous', 'requant'),
+    require(len(rows) == 1 and rows[0]['mode'] in TEMPORARY_MODES,
             'COMBINED_PRIMITIVE')
     return rows[0]
 
