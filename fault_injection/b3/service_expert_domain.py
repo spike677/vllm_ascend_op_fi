@@ -7,6 +7,7 @@ No tensor data, address or recovery authority is carried in the report.
 from dataclasses import dataclass
 
 from .service_expert_ownership import natural, require
+from .service_persistent_plan import check_ranges, check_write_scope
 from .service_quant_roles import W4_CODE, signed_offset
 
 
@@ -167,6 +168,7 @@ def storage_proof(domains, fields):
     """Measure exact complete physical backings, once, with no weight transfer."""
     from .service_expert_storage import field_kind
     seen=set()
+    ranges=[]
     covered=set()
     actual={}
     for obj in domains:
@@ -183,6 +185,7 @@ def storage_proof(domains, fields):
                         and buf.nbytes()==value.numel()*value.element_size(), 'EP_WRITER_ALIAS')
                 covered.add(key)
                 seen.add(stamp)
+                ranges.append((str(value.device),buf.data_ptr(),buf.nbytes(),True))
                 size+=buf.nbytes()
             sizes.append(size)
         # describe() has already proven the slot order and strides of MegaMoE views.
@@ -196,9 +199,21 @@ def storage_proof(domains, fields):
                 fp32=bool(groups and groups.mirror),fused=bool(groups and groups.fused))
     for key,value in fields.items():
         if key not in covered and value.numel():
+            buf=value.untyped_storage()
             require(field_kind(key)=='protected'
-                    and (value.device,value.untyped_storage().data_ptr()) not in seen, 'EP_AUXILIARY')
+                    and (value.device,buf.data_ptr()) not in seen, 'EP_AUXILIARY')
+            ranges.append((str(value.device),buf.data_ptr(),buf.nbytes(),False))
+    check_ranges(ranges)
     return actual
+
+
+def check_owner_ranges(cache, selected, mode):
+    """Whole expert backings only. Storage proof validates in-layer aliases."""
+    from .service_expert_storage import field_kind
+    keys=[('experts',layer) for layer in selected]
+    writers={(key,label) for key in keys for label,_,desc in cache.pins[key].pointers
+             if desc[2] and field_kind(label)==mode}
+    check_write_scope(cache.pins,writers)
 
 
 def verify_sizes(fact, *, extents=None):
@@ -304,6 +319,7 @@ def inspect_owner(cache,runner,identity,epoch,*,expected,name,operation,payload_
 
     # Even a late unbound role must fail before reading the first scale.
     verified={layer:check(layer) for layer in selected}
+    check_owner_ranges(cache,selected,spec.mode)
     result=[]
     for layer,(pin,slot) in verified.items():
         form=slot['storage_form']

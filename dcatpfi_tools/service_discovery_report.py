@@ -205,7 +205,18 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
     for name, metadata in sorted(catalogue.items()):
         if public and name != public or row is not None and row not in metadata['source_rows']:
             continue
+        if not public and metadata.get('alias_of'):
+            continue
         internal = metadata['internal_name']
+        if 'sampling' in metadata:
+            from .b3_public_names import sampling_public
+            actual=sampling_public(census['profile']) if installed==software else None
+            if not actual or (name!=actual and not metadata.get('alias_of')):
+                reason='SERVICE_SAMPLER_MISMATCH' if actual else 'SERVICE_SAMPLER_UNRESOLVED'
+                variants[name]=dict(internal=internal,source_rows=metadata['source_rows'],
+                                    stage='unresolved',positions=[],applicable_command=actual,
+                                    workers={k:dict(stage='unresolved',reason=reason,paths=[]) for k in workers})
+                continue
         checks = {}
         for data in first['sites']:
             rank = data['rank']
@@ -233,6 +244,8 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
         # This is a declaration in the matching package, not a runtime hit.
         if installed == software and internal in CONTRACTS:
             variants[name]['declared_variant'] = variant(internal,census['profile'])
+            if metadata.get('alias_of'):
+                variants[name]['applicable_command']=actual
     require(variants,'NO_CATALOGUE_MATCH')
     unmapped = sorted(observed - {r['internal_name'] for r in catalogue.values()})
     from fault_injection.b3.service_expert_storage import routed_snapshot_limit
@@ -358,6 +371,8 @@ def lines(result, detail):
         declared=item.get('declared_variant')
         if declared:
             label+=f" · {declared['primitive_id']}@{declared['semantic_version']}"
+        if item.get('applicable_command'):
+            label+='。当前采样路径请显式选择 '+item['applicable_command']
         yield name+' · '+label
         if detail:
             for pos in item['positions']:

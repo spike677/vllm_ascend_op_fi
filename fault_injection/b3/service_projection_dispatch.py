@@ -182,7 +182,8 @@ class BoundDispatch:
             module=self.modules[path]
             for role,layer,split in owners:
                 item=self.cache.pins[(role,layer)]
-                require(path_for(self.cache.model,self.cache.prefix,layer,role)==(path,split),
+                require(path_for(self.cache.model,self.cache.prefix,layer,role,
+                                 parents=item.parents)==(path,split),
                         'STALE_FUSION')
                 require(self.runner.model.get_submodule(path) is module, 'STALE_MODULE')
                 live=list(method_stamp(module))

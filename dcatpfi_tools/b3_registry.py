@@ -56,6 +56,10 @@ def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
                 return 4
             print(json.dumps(report))
             return 0
+        # Emit explicit sampler commands only. The compatibility alias remains
+        # accepted by the registry for older status and recovery invocations.
+        if names!=NAMES:
+            names={n for n,e in command_catalogue(names).items() if 'alias_of' not in e}
         data=cfe_text(names,resident_task=resident_task)
         target=Path(a.output);target.parent.mkdir(parents=True,exist_ok=True)
         with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(data)

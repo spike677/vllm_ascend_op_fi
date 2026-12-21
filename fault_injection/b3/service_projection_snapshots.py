@@ -7,6 +7,7 @@ import torch
 from .environment import fingerprint
 from .service_projection import PersistentOperands, require
 from .service_projection_binding import layout
+from .service_persistent_plan import check_write_scope
 from .service_snapshot_budget import BUDGET, OBJECT, Region, inventory, sample, fleet
 from .service_projection_events import ProductionStep, validate_pair
 
@@ -66,6 +67,7 @@ class SnapshotSet:
         self.attempted=[]
         inv.current(self.scope)
         seen=set()
+        writers=set()
         readback={}
         regions=[]
         devices=set()
@@ -87,6 +89,7 @@ class SnapshotSet:
                 seen.add(desc[:2])
                 readback[path+'.'+label]=desc[2]
                 if label in fields:
+                    writers.add((key,label))
                     require(fields.pop(label) is t and not t.requires_grad and t.is_contiguous()
                             and t.storage_offset()==0 and desc[2]==t.numel()*t.element_size(),
                             'QMM_SET_LAYOUT')
@@ -97,6 +100,7 @@ class SnapshotSet:
                                           backing=desc[2]))
             require(not fields,'QMM_UNPINNED_OPERAND')
             self.entries[path]=(key,item)
+        check_write_scope(self.cache.pins,writers)
         self.shared=replica_role=='shared_down'
         if self.shared:
             dispatch=target.facts['dispatch']

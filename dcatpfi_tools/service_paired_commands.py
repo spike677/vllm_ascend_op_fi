@@ -101,7 +101,7 @@ def records(names,*,resident_task=None):
             'FIELD_RECOVERY')
     require(worker.dp_persistent() or not os.environ.get('DCAT_DP_WEIGHT_LAYERS'),'FIELD_LAYERS')
     scope=worker.scope()
-    sources=([resident_entry(task)] if worker.ep_resident() else service_public_names().items())
+    sources=([resident_entry(task)] if worker.ep_resident() else service_public_names(model='q4').items())
     selected=[(k,v) for k,v in sources if v['internal_name'] in scope]
     require(len(scope)>0 and len(scope)==len(set(scope))==len(selected)
             and {v['internal_name'] for k,v in selected}==set(scope)

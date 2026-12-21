@@ -401,7 +401,15 @@ PUBLIC = {'weight.requant_bias': {'internal_name': 'b3.row2.weight_requant',
 
 INTERNAL_TO_PUBLIC = {n:p for p,e in PUBLIC.items() for n in e["internal_names"]}
 
-def service_public_names():
+SAMPLING_COMPAT='sampling.noise_bias'
+
+
+def sampling_public(model):
+    from fault_injection.b3.service_catalogue import SAMPLING_BINDINGS
+    return 'sampling.'+SAMPLING_BINDINGS[model].mode
+
+
+def service_public_names(*,model=None,history=False):
     """Public service additions never expand the frozen B.3 registry."""
     from fault_injection.b3.service_catalogue import SERVICE_ONLY
     result = PUBLIC.copy()
@@ -411,7 +419,54 @@ def service_public_names():
             raise ValueError('SERVICE_DUPLICATE_PUBLIC_NAME')
         result[public] = dict(internal_name=key, internal_names=[key], source_rows=[entry['row']],
                               kind='library', group=entry.get('group','文本'), b2_old_names=[])
+    # The default one-to-one map remains the historical evidence index.
+    # A deployment's execution plan names its actual sampler explicitly.
+    if model is not None:
+        public=sampling_public(model)
+        if public in result:raise ValueError('SERVICE_DUPLICATE_PUBLIC_NAME')
+        result[public]=dict(result[SAMPLING_COMPAT],b2_old_names=[])
+        if not history:
+            del result[SAMPLING_COMPAT]
     return result
+
+
+def service_commands():
+    """Installed command grammar, including the original exponential alias."""
+    from fault_injection.b3.service_catalogue import SAMPLING_BINDINGS,SAMPLING_NAME,SAMPLING_NOISE,variant
+    names=service_public_names()
+    legacy=names[SAMPLING_COMPAT]
+    if legacy['internal_name']!=SAMPLING_NAME:raise ValueError('SERVICE_SAMPLING_NAME')
+    for model,op in SAMPLING_BINDINGS.items():
+        public=sampling_public(model)
+        if public in names:raise ValueError('SERVICE_DUPLICATE_PUBLIC_NAME')
+        names[public]=dict(legacy,sampling=variant(SAMPLING_NAME,model),
+                           default=op==SAMPLING_NOISE,b2_old_names=[])
+        if op==SAMPLING_NOISE:
+            names[SAMPLING_COMPAT]=dict(legacy,sampling=names[public]['sampling'],alias_of=public)
+    return names
+
+
+def service_export_names():
+    """Exactly one CFE section per explicit command, excluding legacy aliases."""
+    from fault_injection.b3.service_catalogue import CONTRACTS,SAMPLING_NAME,SAMPLING_BINDINGS
+    catalogue=service_commands()
+    names={n for n,e in catalogue.items() if e['internal_name'] in CONTRACTS and 'alias_of' not in e}
+    sites=[catalogue[n]['internal_name'] for n in names]
+    if (set(sites)!=CONTRACTS.keys() or sites.count(SAMPLING_NAME)!=len(SAMPLING_BINDINGS)
+            or len(sites)!=len(CONTRACTS)+len(SAMPLING_BINDINGS)-1):
+        raise ValueError('SERVICE_NAME_MAPPING')
+    return names
+
+
+def sampling_choice(recipes):
+    """Identify a single, jointly reported sampler. Never infer it from the alias."""
+    from fault_injection.b3.service_catalogue import SAMPLING_BINDINGS,SAMPLING_NAME,variant
+    for model in SAMPLING_BINDINGS:
+        spec=variant(SAMPLING_NAME,model)
+        if recipes and all(r.get('name')==SAMPLING_NAME and
+                           all(r.get(k)==v for k,v in spec.items()) for r in recipes):
+            return sampling_public(model)
+    return None
 
 
 # The ordinary service catalogue and the frozen B.3 names are unchanged.
@@ -440,7 +495,8 @@ def command_catalogue(names):
         if set(names)!={PACKED_COMMAND}:
             raise ValueError('SERVICE_MIXED_RESIDENT_SCOPE')
         return dict([resident_entry(RESIDENT_CODES)])
-    return {k:v for k,v in service_public_names().items() if k in names}
+    catalogue=service_public_names() if set(names)==set(PUBLIC) else service_commands()
+    return {k:v for k,v in catalogue.items() if k in names}
 
 
 def internal_name(name, catalogue=PUBLIC):
