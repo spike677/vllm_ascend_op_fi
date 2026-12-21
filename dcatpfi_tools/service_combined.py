@@ -471,7 +471,7 @@ def assess_persistent(rows, owners, identities, census, name):
     from fault_injection.b3.service_persistent_spec import persistent_spec
     from .service_ep_resident import POLICY
     variant = persistent_spec(name)
-    execution_scope = {'weight': 'joint_codes', 'weight_scale': 'joint_scales'}[variant.mode]
+    execution_scope = variant.execution_scope
     result = dict(name=name, stage='startup', declared='all_applicable_positions',
                   recovery=POLICY, restart_authorized=False, calls_observed=False,
                   execution_scope=execution_scope,

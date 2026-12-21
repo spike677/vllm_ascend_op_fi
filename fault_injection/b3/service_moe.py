@@ -1,4 +1,5 @@
 """Eager text MoE binding. Resolve the actual runner, selector and AllGather objects."""
+import inspect
 import sys
 
 import torch
@@ -10,7 +11,7 @@ from .service_catalogue import ROUTING, OVERFLOW
 from .service_mlp import AMD, Q4_SOURCES, unsharded
 from .service_moe_sources import SOURCES
 from .service_profiles import Q4, V41, replica_shape
-from .service_qsa_input import _digest
+from .service_qsa_input import _digest, observe_source
 from .service_text import UPSTREAM, _method
 from .service_v41_text import MODEL, SOURCES as V41_SOURCES
 
@@ -93,15 +94,14 @@ def _registered(model, config):
     # initialize any communicator, or treat a registered object as active.
     key = PREFIX + 'moe_comm_method'
     mod = sys.modules.get(key)
-    result = dict(source=None, registered=None)
+    result = dict(source=None, source_matches_registration=False, registered=None)
     if not mod:
         return result
     try:
         result['source'] = _digest(mod)
-    except (OSError, ValueError):
-        return result
-    if result['source'] != SOURCES[model][key]:
-        return result
+    except (OSError, TypeError, ValueError):
+        pass
+    result['source_matches_registration'] = result['source'] == SOURCES[model][key]
     counts = (getattr(config, 'num_experts', None), getattr(config, 'num_local_experts', None))
     table = vars(mod).get('_MoECommMethods')
     if type(table) is not dict or any(type(n) is not int or n <= 0 for n in counts):
@@ -143,7 +143,7 @@ def _implementation(module, model):
     if expected and implementation is not None:
         try:
             source = _digest(implementation)
-        except (OSError, ValueError):
+        except (OSError, TypeError, ValueError):
             pass
     return dict(module=key, name=kind.__name__, sha256=source,
                 source_matches_registration=bool(expected and source == expected))
@@ -232,7 +232,8 @@ def owning_range(target,dispatcher,ep_size,ep_index):
     return start,start+local
 
 
-def sources(target,model):
+def sources(target,model,*,evidence=None,extra=None):
+    """Observe the selected implementation once. No source bytes authorize a reader."""
     q4=model=='q4'
     owner={AMD:Q4_SOURCES[AMD],UPSTREAM:Q4_SOURCES[UPSTREAM]} if q4 else {MODEL:V41_SOURCES[MODEL]}
     expert=target.experts.routed_experts
@@ -241,11 +242,27 @@ def sources(target,model):
     selected={type(o).__module__ for o in (expert.router,quant,inner)}
     required={k:v for k,v in SOURCES[model].items()
               if k in selected or not ('.methods.' in k or k.endswith('fused_topk_router'))}
-    require(selected<=required.keys(), 'MOE_UNREVIEWED_CLASS')
     required.update(owner)
-    for name,digest in required.items():
-        require(_digest(sys.modules.get(name))==digest,'MOE_SOURCE:'+name)
-    return required
+    required.update(extra or {})
+    for name in sorted(selected):
+        required.setdefault(name, None)
+    evidence = {} if evidence is None else evidence
+    return {name:observe_source(sys.modules.get(name), name, (digest,) if digest else (), evidence)
+            for name,digest in required.items()}
+
+
+def check_call(fn, positional=(), keywords=()):
+    """Validate the concrete inputs our hooks interpret, without running the op."""
+    why = 'MOE_CALL:' + getattr(fn,'__name__','missing')
+    require(callable(fn) and not inspect.iscoroutinefunction(fn),why)
+    values = {k:object() for k in (*positional,*keywords)}
+    try:
+        bound = inspect.signature(fn).bind(*(values[k] for k in positional),
+                                           **{k:values[k] for k in keywords})
+    except (TypeError,ValueError) as exc:
+        raise ValueError(why) from exc
+    # *args or **kwargs alone do not prove that this version consumes a field.
+    require(all(bound.arguments.get(k) is v for k,v in values.items()),why)
 
 
 def inspect_path(mlp,model):
@@ -253,6 +270,10 @@ def inspect_path(mlp,model):
     run=mlp.experts
     expert=run.routed_experts
     router=expert.router
+    for obj in (router, expert.quant_method, expert.quant_method.quant_method):
+        cls = type(obj)
+        module = loaded.get(cls.__module__)
+        require(module is not None and vars(module).get(cls.__name__) is cls,'MOE_CLASS_OWNER')
     comm=gather_for(expert)
     require(type(comm) is loaded[PREFIX+'moe_comm_method'].AllGatherCommImpl and
             type(comm.token_dispatcher) is loaded[PREFIX+'token_dispatcher'].TokenDispatcherWithAllGather,
@@ -277,9 +298,25 @@ def inspect_path(mlp,model):
                         (expert,('_select_experts','forward_impl')),
                         (router,('_compute_routing',)),
                         (comm.token_dispatcher,('token_dispatch','token_combine')),
-                        (expert.quant_method,('apply',)),(comm,('finalize',))):
+                        (expert.quant_method,('apply',)),(expert.quant_method.quant_method,('apply',)),
+                        (comm,('finalize',))):
         for name in methods:
-            _method(obj,name,getattr(type(obj),name))
+            _method(obj,name,getattr(type(obj),name,None))
+    if run.is_internal_router:
+        check_call(run._apply_router_linear, ('router_input',))
+        check_call(run._compute_router_logits, ('hidden_states','router_logits'))
+    check_call(expert.forward_impl, keywords=('hidden_states','router_logits','input_ids'))
+    check_call(router._select_experts, keywords=('hidden_states','router_logits','input_ids'))
+    check_call(router._compute_routing, ('hidden_states','router_logits','indices_type'), ('input_ids',))
+    check_call(expert._select_experts, keywords=('hidden_states','router_logits','enable_force_load_balance','input_ids'))
+    for method in (expert.quant_method,expert.quant_method.quant_method):
+        check_call(method.apply, keywords=('layer','x','topk_weights','topk_ids',
+                                           'shared_experts','shared_experts_input'))
+    check_call(comm.token_dispatcher.token_dispatch, keywords=('token_dispatch_input',))
+    check_call(comm.token_dispatcher.token_combine, keywords=('hidden_states','combine_metadata'))
+    check_call(comm.finalize, keywords=('hidden_states','reduce_results','padded_hidden_states_shape'))
+    require(callable(getattr(loaded.get('torch_npu'),'npu_moe_token_unpermute',None)),
+            'MOE_OPERATOR:npu_moe_token_unpermute')
     return comm
 
 def moe_candidate(runner,identity,role):
@@ -291,7 +328,8 @@ def moe_candidate(runner,identity,role):
     require([name for name,item in runner.model.named_modules(remove_duplicate=False)
              if item is target]==[site],'MOE_ALIAS')
     model=adapter.model
-    files=sources(target,model)
+    evidence={}
+    sources(target,model,evidence=evidence)
     comm=inspect_path(target,model)
     dispatcher=comm.token_dispatcher
     expert=target.experts.routed_experts
@@ -305,7 +343,7 @@ def moe_candidate(runner,identity,role):
     require(identity['rank'] in ep and len(set(ep))==len(ep) and
             (len(ep)==1 or set(ep)==set(identity['tp'])),'MOE_GROUP')
     local=owning_range(target,dispatcher,len(ep),ep.index(identity['rank']))
-    plan=dict(sources=files,experts=n,routed=k,shared=shared,width=width,ep_size=len(ep),
+    plan=dict(experts=n,routed=k,shared=shared,width=width,ep_size=len(ep),
               internal=target.experts.is_internal_router,selector=type(expert.router).__name__,
               quantization=type(expert.quant_method.quant_method).__name__,
               consumer=role.reader(model),required_dispatch=type(dispatcher).__name__)
@@ -317,7 +355,7 @@ def moe_candidate(runner,identity,role):
     witness=location_identity(identity,site,adapter.__name__,scope,
                               dict(operands=replica,role=role.version,dispatch=plan))
     return dict(site=site,method=adapter.__name__,role=role.key,dispatch=plan,
-                ownership=scope,witness=witness,replica=replica),target,adapter
+                ownership=scope,witness=witness,replica=replica,upstream=evidence),target,adapter
 
 
 class MoEBinding:

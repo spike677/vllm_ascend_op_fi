@@ -12,6 +12,10 @@ from .service_expert_scale_write import SCALE_NAME
 from .service_quant_roles import EDGES, W4_CODE
 
 
+RESTART_POLICY = 'RESTART_REQUIRED'
+SNAPSHOT_POLICY = 'BOUNDED_SNAPSHOT'
+
+
 WEIGHT_NAME = 'b3.row2.weight_requant'
 # The reviewed deployment supplies both physical encodings and command names.
 _BINDINGS = {
@@ -79,6 +83,10 @@ class PersistentSpec:
     def unit(self):
         return EDGES[self.mode].unit
 
+    @property
+    def execution_scope(self):
+        return {'weight': 'joint_codes', 'weight_scale': 'joint_scales'}[self.mode]
+
     def routed_key(self, key):
         """Translate a service activation key to its column ballot identity."""
         require(type(key) in (tuple, list) and len(key) == 4
@@ -89,10 +97,24 @@ class PersistentSpec:
 
     def describe(self):
         return dict(asdict(self), primitive=EDGES[self.mode].operation, unit=self.unit,
-                    recovery='RESTART_REQUIRED', counts_as_online_clean=False,
+                    recovery=RESTART_POLICY, counts_as_online_clean=False,
                     restart_authorized=False, qualification_granted=False)
 
 
 def persistent_spec(name):
     """Resolve an internal service name, never a CLI alias or an EP-only request."""
     return PersistentSpec(name)
+
+def command_recovery(name, *, resident, snapshot):
+    """Only explicit, disjoint scopes may select a writable persistent policy."""
+    require(not (resident and snapshot), 'PERSISTENT_RECOVERY_SCOPE')
+    if resident:
+        require(name in (W4_CODE, SCALE_NAME), 'PERSISTENT_RESIDENT_NAME')
+        return RESTART_POLICY
+    if snapshot:
+        require(name in PERSISTENT_NAMES, 'PERSISTENT_SNAPSHOT_NAME')
+        return SNAPSHOT_POLICY
+    # Discovery of an additional joint target must never silently create
+    # a writable command on the temporary/online path.
+    require(name not in (*PERSISTENT_NAMES, W4_CODE), 'PERSISTENT_RECOVERY_REQUIRED')
+    return 'ONLINE_CHECK_REQUIRED'

@@ -26,8 +26,8 @@ from .service_reload_evidence import bytes_of
 
 
 def restart_policy():
-    from dcatpfi_tools.service_ep_resident import POLICY
-    return POLICY
+    from .service_persistent_spec import RESTART_POLICY
+    return RESTART_POLICY
 
 
 def valid_extent(record, *, cpu, scale=None):

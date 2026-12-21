@@ -255,6 +255,8 @@ class PairedControl:
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
         require(getattr(self,'ep_routing',False)==ep_routes(),'EP_ROUTE_DRIFT')
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
+        if hasattr(self,'snapshot_names'):
+            require(self.snapshot_names==(tuple(scope()) if snapshot_task() else ()),'DEDICATED_SNAPSHOT_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
         require(getattr(self,'combined',False)==combined()
@@ -449,6 +451,7 @@ class PairedControl:
         self.replicated_text=dp_text()
         self.local_task=os.environ['DCAT_DEDICATED_TASK'] if self.replicated_text else None
         self.replicated_snapshots=dp_persistent() or dp_scales()
+        self.snapshot_names=tuple(scope()) if snapshot_task() else ()
         self.weight_layers=dp_layers()
         self.held=None
         self.column_commit=None
@@ -889,6 +892,12 @@ class PairedControl:
         domain=None
         blocks=[]
         resident=getattr(self,'resident',False)
+        recovery={}
+        if resident or snapshot_task():
+            from fault_injection.b3.service_persistent_spec import command_recovery
+            recovery['recovery']=command_recovery(name,resident=resident,snapshot=snapshot_task())
+            if resident:
+                recovery.update(counts_as_online_clean=False,execution_scope='all_routed_w4_only')
         async def work(stage,*,outcome=None,column=None):
             extra={}
             if snapshots and stage in ('drained','applied'):
@@ -1180,7 +1189,7 @@ class PairedControl:
         self.completed_at_enable=after[0].get('complete') if armed and self.census['api_count']==1 else None
         return dict(exit_code=0 if outcome=='applied' else 4,outcome=outcome,ranks=verified,
                     active_key=self.current,recovery_proven=not armed,qualification_granted=False,
-                    **(dict(recovery='RESTART_REQUIRED',counts_as_online_clean=False) if resident else {}))
+                    **recovery)
 
 
 def worker_rows(responses,groups,engines,boots):
