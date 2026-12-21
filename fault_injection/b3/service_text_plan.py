@@ -128,7 +128,9 @@ class TextSession(CompositeSession):
             if binding.name == name:
                 return binding
             binding = binding.binding
-        return cls(text_plan(name, binding), binding.runner)
+        from .service_expert_binding import ROUTE_NAMES, route_plan
+        plan=route_plan(name,binding) if name in ROUTE_NAMES else text_plan(name,binding)
+        return cls(plan, binding.runner)
 
     def worker_status(self):
         if self.live is None:

@@ -71,9 +71,30 @@ def _combined_reports(action, result, summary):
     return reports
 
 
+def _layered_route(action,result):
+    from fault_injection.b3.service_catalogue import OVERFLOW_NAME, ROUTING_NAME
+    header=result.get('active_key') if action=='status' else result.get('evidence')
+    if not isinstance(header,dict) or header.get('name') not in (OVERFLOW_NAME,ROUTING_NAME):
+        return False
+    first=(result['ranks'][0]['value']['report'] if action=='status'
+           else header['prepared_workers'][0]['report'])
+    return 'frames' in first
+
+
+def _validate_layers(action,result):
+    from fault_injection.b3.service_expert_layers import decode_layers
+    for report,identity,service,name in _routes(action,result,layered=True):
+        for visits in decode_layers(report,identity['rank'],report['paths']):
+            _check(all(row['operation']==report['epoch'] and row['name']==name
+                       and row['run']==service and row['rank']==identity['rank']
+                       and row['boot']==identity['boot'] for row in visits))
+
+
 def _reports(action, result):
     _check(result['exit_code']==0 and not result.get('status_unknown') and
            not result.get('recovery_required'))
+    if _layered_route(action,result):
+        return [report for report,*_ in _routes(action,result,layered=True)]
     summary = result.get('combined') if action=='status' else result.get('evidence',{}).get('combined')
     if summary is not None:
         return _combined_reports(action,result,summary)
@@ -126,7 +147,7 @@ def _json(value):
     return json.dumps(value,allow_nan=False,separators=(',',':')).encode()+b'\n'
 
 
-def _routes(action, result):
+def _routes(action, result, *, layered=False):
     """Only the samples from a complete, joined routing transaction may be paged.
 
     Keep both observations of a clean. Traffic can finish between the initial
@@ -137,7 +158,8 @@ def _routes(action, result):
            and not result.get('recovery_required') and not result.get('restart_required'))
     rows=result['ranks']
     ranks=[r['rank'] for r in rows]
-    _check(len(ranks)==len(set(ranks))==4 and all(r['ok'] is True for r in rows))
+    _check(len(ranks)==len(set(ranks)) and (len(ranks)==4 or layered and len(ranks)==2)
+           and all(r['ok'] is True for r in rows))
     if action=='status':
         active=result['active_key']
         key=active['key']
@@ -168,15 +190,25 @@ def _routes(action, result):
                    and before['report']['ticket']==after['final']['ticket'])
         groups=[[r['report'] for r in identities],[r['final'] for r in applied]]
     _check(name in (OVERFLOW_NAME,ROUTING_NAME) and type(generation) is int and generation>0
-           and len({r['boot'] for r in identities})==4)
+           and len({r['boot'] for r in identities})==len(ranks))
     for group in groups:
         for identity,report in zip(identities,group,strict=True):
             state=report['stream']
+            if layered:
+                paths=report['paths']
+                _check(paths==groups[0][0]['paths'] and type(state) is list
+                       and len(state)==len(paths)==len(set(paths))==len(report['frames'])>1
+                       and 'column_pages' not in report and set(report['by_path'])==set(paths)
+                       and report['first_failure'] is None and report.get('first_step',1)==1)
+            else:
+                state=[state]
             _check(report['pending_join'] is report['open_step'] is report['recovery_required'] is False
                    and not report['first_failure'] and report['domain_sha256']==group[0]['domain_sha256']
-                   and state['generation']==report['epoch']==groups[0][0]['epoch']
-                   and state['rank']==identity['rank'] and state['retained']==report['retained_steps']
-                   and state['completed']==report['steps']==report['completed_steps']==group[0]['steps'])
+                   and report['epoch']==groups[0][0]['epoch']
+                   and report['steps']==report['completed_steps']==group[0]['steps']
+                   and all(s['generation']==report['epoch'] and s['rank']==identity['rank']
+                           and s['retained']==report['retained_steps']
+                           and s['completed']==report['steps'] for s in state))
             yield report,identity,service,name
 
 
@@ -192,7 +224,10 @@ def _samples(report, identity, service, name):
 def segments(action, wire, limit, *, routing=False):
     """Only used after the controller has completed the original transaction."""
     result=json.loads(wire)
-    if routing:
+    if _layered_route(action,result):
+        _check(routing)
+        _validate_layers(action,result)
+    elif routing:
         pages=[]
         for entry in _routes(action,result):
             data=_json(_samples(*entry))
@@ -278,6 +313,8 @@ def read_pages(stream, action, header, limit):
                 begin=end
             _check(ends==partition(frames))
         _check(page==len(sizes) and sha256(_json(result)).hexdigest()==header['sha256'])
+        if _layered_route(action,result):
+            _validate_layers(action,result)
         return result
     except (IndexError,KeyError,TypeError,ValueError,OverflowError,RecursionError) as exc:
         raise ValueError('SERVICE_INCOMPLETE_REPLY_CHECK_STATUS') from exc

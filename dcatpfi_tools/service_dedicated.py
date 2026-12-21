@@ -10,7 +10,7 @@ from pathlib import Path
 import secrets
 import time
 
-from .service_control import Controller, source_notices
+from .service_control import Controller, source_notices, routing_recipe
 from .service_dedicated_gate import (Middleware, PairGate, bind_ingress, declared_middlewares,
                                      check_registrations, lease,
                                      read_record, registered_apis, save)
@@ -18,7 +18,7 @@ from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine, combined,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
-    dp_persistent, ep_resident, dp_text, local_adapter, selected_local, selected_service,
+    dp_persistent, ep_resident, dp_text, local_adapter, selected_local, selected_service, selected_route,
 )
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
@@ -290,7 +290,8 @@ class PairedControl:
         if action=='enable':
             from fault_injection.b3.service_model_manifest import service
             service(check_request=True)
-        text_active=selected_local((getattr(self,'current',None) or {}).get('name'))
+        active=(getattr(self,'current',None) or {}).get('name')
+        text_active=selected_local(active) or routing_recipe(self,active)
         reply=await Controller.command(self,action,payload)
         if getattr(self,'model_release',None):
             reply['model_release']=self.model_release
@@ -327,7 +328,7 @@ class PairedControl:
                 reply.update(self._resident_query)
             if samples:
                 reply['ep_status_samples']=self._ep_samples
-            if getattr(self,'combined',False) and not selected_local(self.current.get('name')):
+            if _projection(self,self.current.get('name')):
                 reply['combined']=self._combined_summary
             # Count completed HTTP responses since this activation, not TP
             # copies, submitted requests, tokens or scheduler iterations.
@@ -362,6 +363,7 @@ class PairedControl:
         """Re-observe every Worker on a clean one-step skew. Never retry the transition."""
         from fault_injection.b3.environment import fingerprint
         previous=None
+        routing=routing_recipe(self,self.current.get('name'))
         if len(self.members)==2:
             engines=(0,1)
         else:
@@ -372,7 +374,7 @@ class PairedControl:
                          and self.pair==('q4',2)),'EP_STATUS_GROUP')
             engines=tuple(e for e,team in enumerate(tp) for _ in team)
         for sample in range(3):
-            if getattr(self,'ep_routing',False):
+            if routing:
                 self._route_status=[]
                 for item in rows:
                     report=item.get('report') or {}
@@ -386,7 +388,7 @@ class PairedControl:
             steps=[]
             for i,(row,rank,boot,held) in enumerate(zip(rows,self.members,self.owners.boots,self.held,strict=True)):
                 r=row['report']
-                if getattr(self,'combined',False):
+                if _projection(self,self.current.get('name')):
                     require(r['key']==self.current['key'] and r['operation']==held['operation']
                             and r['rank']==rank and r['boot']==boot, 'COMBINED_STATUS_OWNER')
                     r=r['branches']['expert']
@@ -406,7 +408,7 @@ class PairedControl:
                 # failed step, never a successful record. Keep compare-and-clean
                 # available to the same owner. No other incomplete state qualifies.
                 failure=r.get('route_failure')
-                stopped=(getattr(self,'ep_routing',False) and isinstance(failure,dict)
+                stopped=(routing and isinstance(failure,dict)
                          and type(n) is type(done) is int and done>=0 and n==done+1
                          and failure.get('step')==n and failure.get('forward_returned') is True
                          and failure.get('inactive') is True and r['recovery_required'] is False
@@ -452,6 +454,10 @@ class PairedControl:
         if self.combined:
             from .service_combined import names as projection_names
             self.projection_names=frozenset(projection_names())
+            self.route_names=frozenset(n for n in self._combined_scope if selected_route(n))
+            if self.route_names:
+                require(not self.route_names & self.projection_names, 'EP_ROUTE_CONFLICT')
+                self.route_axis=projection_adapter().ROUTE_AXIS
         from .service_resident_recheck import declared
         self.recheck_reference=declared()
         self.resident=ep_resident()
@@ -565,8 +571,10 @@ class PairedControl:
                 from fault_injection.b3.environment import fingerprint
                 epoch=fingerprint([self.current['key'],self.held[0]['operation'],self.layout.identity])
                 opts = {}
-                if getattr(self,'ep_routing',False):
-                    require(not getattr(self,'ep_layers',False),'EP_ROUTE_CONFLICT')
+                routing=routing_recipe(self,self.current['name'])
+                if routing:
+                    require(not getattr(self,'ep_layers',False) or
+                            self.current['name'] in getattr(self,'route_names',()),'EP_ROUTE_CONFLICT')
                     if getattr(self,'route_axis',None):
                         from .service_ep_route import route_layers as packets
                         opts.update(paths=self.layer_paths)
@@ -576,7 +584,7 @@ class PairedControl:
                 elif len(self.members) != 2:
                     from fault_injection.b3.service_expert_join import GatherColumns
                     opts['columns']=GatherColumns(self.owners,self.identity)
-                if getattr(self,'ep_layers',False):
+                if getattr(self,'ep_layers',False) and not routing:
                     from fault_injection.b3.service_expert_layers import layer_packets as packets
                     opts['paths']=self.layer_paths
                     if getattr(self,'pair',None):
@@ -621,7 +629,7 @@ class PairedControl:
                 and not selected_local(self.current.get('name')) and all(r['binding']==self.current['key'] for r in rows)):
             if getattr(self,'_ep_samples',None) is not None:
                 rows=await self._sample_ep(rows)
-            if getattr(self,'combined',False):
+            if _projection(self,self.current.get('name')):
                 from .service_combined import reconcile
                 self._combined_summary=reconcile(self,[r['report'] for r in rows])
             else:
@@ -696,7 +704,7 @@ class PairedControl:
                 sites[name]=dict(reason='DP2_READ_ONLY',candidates={str(r):v for r,v in records.items()})
                 continue
             try:
-                if getattr(self,'combined',False) and not selected_local(name):
+                if _projection(self,name):
                     from .service_combined import selection
                     sites[name]=selection(self,records,name)
                     continue
@@ -872,7 +880,7 @@ class PairedControl:
             pinned=dict(site=site,witnesses=witnesses,permit=ev['permit'])
             if getattr(self,'resident',False):
                 pinned['physical_readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
-            if getattr(self,'combined',False) and not selected_local(name):
+            if _projection(self,name):
                 pinned['readers']=ev['readers']
             elif self.grouped and not selected_local(name):
                 pinned['readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
@@ -1007,7 +1015,7 @@ class PairedControl:
         ep=getattr(self,'ep_snapshots',False)
         placement=None
         transient=getattr(self,'ep_temporary',False) and not selected_local(name)
-        paired_producers=getattr(self,'combined',False) and not selected_local(name)
+        paired_producers=_projection(self,name)
         if paired_producers:
             from fault_injection.b3.service_combined_scope import service_plan
             discovery = ev['discovery'] if enable else self.active_discovery
@@ -1079,8 +1087,9 @@ class PairedControl:
                 ev['first_refusal']=dict(error='COMBINED_PREPARATION '+str(exc)[:120])
         elif admitted and enable and getattr(self,'grouped',False) and not selected_local(name):
             from fault_injection.b3.service_expert_binding import prepared_shards
-            opts={'route_owners':self.owners} if getattr(self,'ep_routing',False) else {}
-            if getattr(self,'ep_layers',False) and self.pair:
+            routing=routing_recipe(self,name)
+            opts={'route_owners':self.owners} if routing else {}
+            if getattr(self,'ep_layers',False) and self.pair and not routing:
                 opts.update(route_owners=self.owners,column_name=name)
             if not prepared_shards(prepared,ev['discovery'],self.members,**opts):
                 admitted=False
@@ -1336,3 +1345,7 @@ STACK = {
     "config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
     "v1/engine/async_llm.py": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6"
 }
+
+def _projection(controller, name):
+    return (getattr(controller,'combined',False) and not routing_recipe(controller,name)
+            and not selected_local(name))

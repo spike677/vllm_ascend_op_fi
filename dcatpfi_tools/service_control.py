@@ -23,8 +23,14 @@ def recipe(name, identity=None, site=None):
     return describe(name, model, site)
 
 
+def routing_recipe(controller,name):
+    return getattr(controller,'ep_routing',False) or name in getattr(controller,'route_names',())
+
+
 def grouped_recipe(controller,name):
     projection_names=getattr(controller,'projection_names',None)
+    if routing_recipe(controller,name):
+        return True
     if projection_names is not None and name not in projection_names:
         return False
     # This only controls the reader descriptor. It must not select the Q4
@@ -145,7 +151,7 @@ def site_recipe(controller, name, identity, selected):
         pinned=controller.pinned
         check(pinned and pinned['site']==site and controller.current is selected, 'SERVICE_READER_SCOPE')
         readers=pinned['readers']
-    if getattr(controller,'combined',False):
+    if getattr(controller,'combined',False) and not routing_recipe(controller,name):
         from .service_combined import site as bound_site
         gap=any(v.get('role')=='qsa' and v.get('reason')=='FUSED_PAIR_READER_UNBOUND'
                 and v.get('layers') for v in readers['missing'])
@@ -159,7 +165,7 @@ def site_recipe(controller, name, identity, selected):
                       execution_scope=('bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
                                        else 'bound_visible_producers'),uncovered=readers['missing'])
         return result
-    if getattr(controller,'ep_routing',False):
+    if routing_recipe(controller,name):
         from fault_injection.b3.service_expert_binding import ROUTE_NAMES, routing_reader
         from fault_injection.b3.service_reader_bindings import grouped_readers
         spec=CONTRACTS[name]
@@ -442,7 +448,7 @@ class Controller:
             # belongs to the live owner, which switch releases on success.
             # Resolve it before the transition, while holding the same lock.
             route_environment=None
-            if getattr(self,'ep_routing',False) or getattr(self,'resident',False):
+            if routing_recipe(self,name) or getattr(self,'resident',False):
                 route_environment=self.environment(name,selected if enable else self.current)
             start = time.monotonic()
             try:
