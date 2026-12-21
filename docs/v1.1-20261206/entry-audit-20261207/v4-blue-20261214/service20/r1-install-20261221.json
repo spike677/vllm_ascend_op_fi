@@ -1,0 +1,264 @@
+{
+  "build": {
+    "archive": "809def83457e93a9f340f8c57555a8ef7703f56c45f83f9aec29f2473af0483a",
+    "build_environment": {
+      "pip": "26.2.2",
+      "python": "3.12.14",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    },
+    "clean_builds": 2,
+    "commit": "ade727d21f2fd5286a47c281aba999cc51069c11",
+    "dependencies": {
+      "denied": 3274,
+      "edges": 3089,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:registry"
+      ],
+      "inventory": 4246,
+      "inventory_sha256": "e5bf4e95ae8162c9412c48ed00f4a59bb8109f240ccc9485cd59afa40cd9a830",
+      "mechanisms": {
+        "functions": 257,
+        "inputs": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
+        "models": {
+          "q4": {
+            "rows": 41,
+            "variants": 35,
+            "with_variants": 30
+          },
+          "v41": {
+            "rows": 41,
+            "variants": 35,
+            "with_variants": 30
+          }
+        },
+        "sha256": "b201fd1914cfd2cbe196ed85e9cd2741b9f54963571135c26ffb1b5fc640edd2",
+        "source": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "qualification_granted": false,
+      "required_classes": [
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl",
+        "dcatpfi_tools.service_discovery:Discovery",
+        "dcatpfi_tools.service_discovery:ReadOnlyWorker",
+        "dcatpfi_tools.service_ep_observer:ObserverWorker",
+        "dcatpfi_tools.service_tp_observer:ObserverWorker",
+        "dcatpfi_tools.service_replica_checks:NativeReceipts",
+        "dcatpfi_tools.service_replica_switch:DedicatedSwitch",
+        "dcatpfi_tools.service_dedicated:PairedControl",
+        "dcatpfi_tools.service_dedicated_single:SingleDiscovery",
+        "dcatpfi_tools.service_dedicated_worker:DedicatedWorker",
+        "dcatpfi_tools.service_dedicated_gate:Middleware"
+      ],
+      "scanned": 542,
+      "verified_files": 561
+    },
+    "qualification_granted": false,
+    "sha256": "ab39060e95880a23219d6b05ef83a9c1100e1cee29d67e9f331545076c6957dc",
+    "source_inventory": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+    "verified_sources": 542,
+    "wheel": "demoncatpfi-0.5.0.dev2026122101-py3-none-any.whl",
+    "working_copy_sha256": "8b26343ab48b31cc79462a0b0501acefd55b31ad30a4cc79e24417dd90e65022"
+  },
+  "collection_note": "First installed run tried both source-only display modules. Import failed for presentation.py, outside_wheel in both inventories. Those two modules remain in the source report. The other 35 ran in isolated Python with only installed product imports.",
+  "install": {
+    "added": [],
+    "changed": [
+      "dcatpfi_tools/b3_cli.py",
+      "dcatpfi_tools/service_control.py",
+      "dcatpfi_tools/service_dedicated.py",
+      "dcatpfi_tools/service_replicas.py",
+      "fault_injection/b3/projection_targets.json",
+      "fault_injection/b3/service_projection_binding.py",
+      "fault_injection/b3/service_projection_dispatch.py",
+      "fault_injection/b3/service_projection_plan.py",
+      "fault_injection/b3/service_qsa_input.py",
+      "fault_injection/b3/service_qsa_prebound.py",
+      "fault_injection/b3/service_qsa_replicas.py"
+    ],
+    "checks": [
+      {
+        "entries": {},
+        "files": 0,
+        "stage": "empty",
+        "version": null
+      },
+      {
+        "cfe": "dcdc820599c90b01f2e3b2b8c2cf8e4d2c9e7cebbdeb418692424d126bc9f53f",
+        "cli_help": true,
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "ff01f92fbb0c0d223880d9b4fe5e39e6184f1f205a99ea8405326cd655f55b11",
+        "legacy_denied_by_both": true,
+        "recipes": 35,
+        "stage": "clean",
+        "version": "0.5.0.dev2026122101"
+      },
+      {
+        "entries": {},
+        "files": 0,
+        "stage": "uninstalled",
+        "version": null
+      },
+      {
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
+        "names": [
+          "activation.swiglu_precision",
+          "attention.alias_write_loss",
+          "attention.denominator_proxy",
+          "attention.destination_misdirect",
+          "comm.allreduce_quant.entry",
+          "kv.key_quant.int4.token_post",
+          "kv.misdirect.in_block",
+          "kv.misdirect.previous_seed",
+          "kv.tail_corruption",
+          "lm_head.accumulation_precision",
+          "lm_head.vocabulary_collapse",
+          "matmul.accumulation_range",
+          "mlp.contribution_loss",
+          "moe.expert_overflow",
+          "moe.router_round",
+          "norm.output_gain",
+          "norm.variance_over",
+          "norm.variance_under",
+          "projection.input_buffer_swap",
+          "projection.nonfinite",
+          "quant.activation_requant",
+          "quant.batch_scale_crowding",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "rope.position_clip",
+          "rope.position_row_swap",
+          "sampling.noise_bias",
+          "vision.compute_precision",
+          "vision.image_previous",
+          "vision.input_quant",
+          "vision.spatial_padding",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "stage": "prior",
+        "version": "0.5.0.dev2026122009"
+      },
+      {
+        "cfe": "dcdc820599c90b01f2e3b2b8c2cf8e4d2c9e7cebbdeb418692424d126bc9f53f",
+        "cli_help": true,
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "ff01f92fbb0c0d223880d9b4fe5e39e6184f1f205a99ea8405326cd655f55b11",
+        "legacy_denied_by_both": true,
+        "recipes": 35,
+        "stage": "upgrade",
+        "version": "0.5.0.dev2026122101"
+      },
+      {
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
+        "names": [
+          "activation.swiglu_precision",
+          "attention.alias_write_loss",
+          "attention.denominator_proxy",
+          "attention.destination_misdirect",
+          "comm.allreduce_quant.entry",
+          "kv.key_quant.int4.token_post",
+          "kv.misdirect.in_block",
+          "kv.misdirect.previous_seed",
+          "kv.tail_corruption",
+          "lm_head.accumulation_precision",
+          "lm_head.vocabulary_collapse",
+          "matmul.accumulation_range",
+          "mlp.contribution_loss",
+          "moe.expert_overflow",
+          "moe.router_round",
+          "norm.output_gain",
+          "norm.variance_over",
+          "norm.variance_under",
+          "projection.input_buffer_swap",
+          "projection.nonfinite",
+          "quant.activation_requant",
+          "quant.batch_scale_crowding",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "rope.position_clip",
+          "rope.position_row_swap",
+          "sampling.noise_bias",
+          "vision.compute_precision",
+          "vision.image_previous",
+          "vision.input_quant",
+          "vision.spatial_padding",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "stage": "rollback",
+        "version": "0.5.0.dev2026122009"
+      },
+      {
+        "entries": {},
+        "files": 0,
+        "stage": "removed",
+        "version": null
+      }
+    ],
+    "current": "ab39060e95880a23219d6b05ef83a9c1100e1cee29d67e9f331545076c6957dc",
+    "devices_used": false,
+    "historical_launcher_invoked": false,
+    "previous": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1",
+    "qualification_granted": false,
+    "removed": [],
+    "verifier": "657841c86d015e164f15beb137162a676f72f4638f117e4c5b4c312d956c003d"
+  },
+  "installed_suite": {
+    "contracts": 9,
+    "installation": {
+      "sha256": "ff01f92fbb0c0d223880d9b4fe5e39e6184f1f205a99ea8405326cd655f55b11",
+      "version": "0.5.0.dev2026122101"
+    },
+    "isolated_python": true,
+    "module_count": 196,
+    "modules": 35,
+    "no_checkout_product_imports": true,
+    "passed": 246,
+    "projection_sha256": "e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98",
+    "reason": "dcatpfi_tools/presentation.py outside both wheel inventories",
+    "same_counts_for_selected_tests": true,
+    "skipped": {},
+    "source_only": [
+      "test_r3_display",
+      "test_r4_display"
+    ],
+    "source_suite_sha256": "e1bbb01431431f899d21ad3f156053482bd8cca6a32ae73d939139aeff0ca689",
+    "tests_run": 246
+  },
+  "local_dir": ".codex-tmp/r1-qsa-20261221-180",
+  "original_sha256": {
+    "build.json": "abaf9318b2b5df2c36874ff3ab4b798f42ac77f6513d25416ff79b65647d162b",
+    "install.json": "0b0e3425cd134d0bded4ad9228b1e3ff99ebf6bce0449dc9c2a469ded84f57aa",
+    "installed-suite.json": "6bf8ec2b156f37f9b3ec8af914eda4c43282c45a908f15f07ee220e244a2e31e",
+    "mechanisms.json": "b201fd1914cfd2cbe196ed85e9cd2741b9f54963571135c26ffb1b5fc640edd2",
+    "modules.tsv": "e5bf4e95ae8162c9412c48ed00f4a59bb8109f240ccc9485cd59afa40cd9a830",
+    "working-copy.json": "8b26343ab48b31cc79462a0b0501acefd55b31ad30a4cc79e24417dd90e65022"
+  },
+  "qualification_granted": false,
+  "scope": "Qwen4 R1, local development wheel. No native engine, live request, field ELF or device evidence.",
+  "switched": false
+}
