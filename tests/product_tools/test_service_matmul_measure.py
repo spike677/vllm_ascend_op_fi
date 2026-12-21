@@ -57,6 +57,7 @@ class PrivateMeasure(TestCase):
         runner=Runner()
         runner.weight=runner.layer.weight=self.w
         batch=Obj(num_reqs=1,req_ids=['a'],logits_indices=torch.arange(1),
+                  num_draft_tokens=0,query_start_loc_np=[0,1],positions=torch.arange(1),
                   num_computed_prefill_tokens_np=[0],prefill_len_np=[1],num_scheduled_tokens=[1])
         expected=torch.nn.functional.linear(self.x,self.w)
         identity=dict(rank=0,tp=[0,1],boot='test')

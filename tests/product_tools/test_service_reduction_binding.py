@@ -38,7 +38,8 @@ class Projection:
 class Runner:
     def __init__(self,members,member):
         self.batch_sharder=None
-        self.input_batch=NS(num_reqs=2,req_ids=['A','B'],logits_indices=torch.arange(2),
+        self.input_batch=NS(num_reqs=2,req_ids=['A','B'],logits_indices=torch.tensor([0,2]),
+                num_draft_tokens=0,query_start_loc_np=[0,1,3],positions=torch.tensor([0,2,3]),
                 num_computed_prefill_tokens_np=[0,2],prefill_len_np=[1,6],num_scheduled_tokens=[1,2])
         self.num_discarded_requests=1
         self.discard_request_indices=NS(np=[1])

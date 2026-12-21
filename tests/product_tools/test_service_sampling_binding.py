@@ -7,7 +7,7 @@ import torch
 
 from fault_injection.b3.service_catalogue import CONTRACTS, SAMPLING_NAME, describe, model_contract
 from fault_injection.b3.service_sampling import V41Sampling, Q4Sampling
-from fault_injection.b3.service_sampling_site import CDF_SITE,SOURCES,validate_group
+from fault_injection.b3.service_sampling_site import CDF_SITE,validate_group
 
 SPEC=CONTRACTS[SAMPLING_NAME]
 
@@ -26,7 +26,7 @@ class TP(TestCase):
     def test_ordered_replica_ownership(self):
         members=list(range(8))
         dispatch=dict(model='q4',mode=SPEC.mode,gain=SPEC.gain,version=SPEC.version,
-                      consumer=SPEC.role.reader('q4'),sources=SOURCES['q4'])
+                      consumer=SPEC.role.reader('q4'))
         sites=[dict(site=CDF_SITE,method='Q4Sampling',role=SPEC.role.key,
                     operands={'sampler':'test'},replica={'sampler':'test'},dispatch=dispatch.copy(),
                     ownership=dict(layout='unsharded_sampler',member=i,members=members))
@@ -165,8 +165,8 @@ class CdfBinding(TestCase):
         seen=[]
         m=torch.tensor([1,0,2])
         batch=N(num_draft_tokens=0,num_reqs=3,req_ids=['a','b','c'],expanded_idx_mapping=m,
-                idx_mapping_np=m.numpy(),positions=torch.tensor([48,30,13]),
-                logits_indices=torch.arange(3),num_computed_prefill_tokens_np=[0,0,0],
+                idx_mapping_np=m.numpy(),positions=torch.cat([torch.arange(i) for i in (49,31,14)]),
+                query_start_loc_np=[0,49,80,94],logits_indices=torch.tensor([48,79,93]),num_computed_prefill_tokens_np=[0,0,0],
                 prefill_len_np=[49,31,20],num_scheduled_tokens=[49,31,14])
         x=torch.zeros(3,64)
         with patch('fault_injection.b3.service_sampling_site.inspect_reader',

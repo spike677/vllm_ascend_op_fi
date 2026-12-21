@@ -52,6 +52,9 @@ class HeadRange(TestCase):
                 binding.step(phase,dict(stamp,action='enable'),RANGE_NAME)
             self.assertTrue(torch.equal(runner.sample(x,runner.input_batch),base))
             runner.input_batch.num_scheduled_tokens=[1,4]
+            runner.input_batch.query_start_loc_np=[0,1,5]
+            runner.input_batch.positions=torch.tensor([0,2,3,4,5])
+            runner.input_batch.logits_indices=torch.tensor([0,4])
             for _ in range(2):
                 runner.sample(x,runner.input_batch)
             report=binding.snapshot()

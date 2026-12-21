@@ -141,15 +141,17 @@ class Sampler:
     def __init__(self):
         self.sampling_states=NS(temperature=NS(gpu=torch.ones(32)),seeds=NS(gpu=torch.arange(32)+4))
 
-    def _sample_random(self):
+    def _sample_random(self,processed_logits,expanded_idx_mapping,idx_mapping_np,pos,
+                       top_k,top_p,has_topp_only_rows,use_fused_sampler):
         pass
 
-    def sample(self,b):
+    def sample(self,logits,expanded_idx_mapping,idx_mapping,idx_mapping_np,pos,
+               input_ids,expanded_local_pos,seq_lens_upper_bound_np):
         state=self.sampling_states
-        values=sys.modules[API].gumbel_sample(torch.ones(b.num_reqs,16),b.expanded_idx_mapping,
-                     state.temperature.gpu,state.seeds.gpu,b.positions[b.logits_indices],
+        values=sys.modules[API].gumbel_sample(logits,expanded_idx_mapping,
+                     state.temperature.gpu,state.seeds.gpu,pos,
                      is_drafting=False,apply_temperature=False)
-        return NS(sampled_token_ids=values[:,None]),torch.tensor([int(not b.discard)]*b.num_reqs)
+        return NS(sampled_token_ids=values[:,None]),torch.tensor([int(not self.discard)]*len(pos))
 
 
 class Runner(text.Runner):
@@ -186,7 +188,10 @@ class Runner(text.Runner):
         return batch
 
     def sample(self,hidden_states,input_batch):
-        return self.sampler.sample(input_batch)
+        b=input_batch
+        self.sampler.discard=b.discard
+        return self.sampler.sample(torch.ones(b.num_reqs,16),b.expanded_idx_mapping,b.expanded_idx_mapping,
+                                   b.idx_mapping_np,b.positions[b.logits_indices],None,None,None)
 
     def execute_model(self,s,dummy_run=False,is_profile=False):
         b=self.prepare_inputs(s)
@@ -224,7 +229,8 @@ def modules(p):
     data[m.HC].AscendTextGatedResidual=Residual
     data[m.UPSTREAM].Qwen3NextSparseMoeBlock=Expert
     data[API].Sampler=Sampler
-    fn=lambda logits,mapping,t,seeds,pos,**kw:pos%16
+    def fn(logits,expanded_idx_mapping,temperature,seed,pos,apply_temperature,is_drafting,use_fp64=False):
+        return pos%16
     data[API].gumbel_sample=Kernel(fn)
     path='vllm.v1.worker.gpu.sample.gumbel.gumbel_sample'
     data[Runner.__module__]=NS(NPUModelRunner=Runner)
@@ -243,7 +249,8 @@ def install(test,c,kinds=None):
         c.review_axis(kinds)
     test.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-roles'))
     test.enterContext(patch.object(roles,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
-    for mod in (m,g,a):
+    test.enterContext(patch('fault_injection.b3.service_qsa_input._digest',lambda module:module.sha))
+    for mod in (m,g):
         test.enterContext(patch.object(mod,'_digest',lambda module:module.sha))
     c.runners=[]
     c.inv=[]
@@ -305,6 +312,19 @@ class Roles(TestCase):
         tampered[-1]['witness']=roles._proof(c.ids[-1],tampered[-1])
         with self.assertRaisesRegex(ValueError,'LOCAL_GATE_MEMBER'):
             roles.verify_sites(tampered,c.owners,c.ids,roles.GATE_NAME)
+
+    def test_sampling_source_drift_and_actual_abi(self):
+        c=self.setup_group()
+        runner=c.runners[-1]
+        with patch.dict(sys.modules,runner.loaded):
+            runner.loaded[API].sha='b'*64
+            c.inv[-1]=roles.Inventory(runner,c.ids[-1])
+            rows=self.rows(roles.SAMPLING_NAME)
+            self.assertIn(API,rows[-1]['upstream']['unverified'])
+            self.assertNotIn(API,rows[0]['upstream'].get('unverified',()))
+            with patch.object(Sampler,'_sample_random',lambda self,pos,logits:None):
+                changed=roles.Inventory(runner,c.ids[-1])
+                self.assertEqual(set(changed.errors),{roles.SAMPLING_NAME})
 
     def test_sampling_requires_the_real_sample_arguments(self):
         c=self.setup_group()

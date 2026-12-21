@@ -59,7 +59,8 @@ class SurveyTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root=Path(directory.name)
         self.r=Runner()
-        self.batch=Obj(num_reqs=2,req_ids=['a','b'],logits_indices=torch.arange(2),
+        self.batch=Obj(num_reqs=2,req_ids=['a','b'],logits_indices=torch.tensor([0,3]),
+                       num_draft_tokens=0,query_start_loc_np=[0,1,4],positions=torch.tensor([0,0,1,2]),
                        num_computed_prefill_tokens_np=[0,0],prefill_len_np=[1,12],
                        num_scheduled_tokens=[1,3])
         self.x=torch.randn(2,8,dtype=torch.bfloat16)

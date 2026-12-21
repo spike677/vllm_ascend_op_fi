@@ -38,6 +38,19 @@ class Categorical(unittest.TestCase):
         self.assertEqual(facts['valid'],[0,3])
         self.assertEqual(facts['before'],facts['after'])
 
+    def test_value_must_survive_alias_handoff(self):
+        for i in range(4):
+            proof=self.frame()
+            ids=self.invoke(proof)
+            ids[i]+=7
+            output=N(sampled_token_ids=ids[:,None])
+            counts=torch.tensor([1,1,0,1])
+            if i in (0,3):
+                with self.assertRaisesRegex(ValueError,'SAMPLE_CDF_OVERWRITTEN'):
+                    proof.review(output,counts)
+            else:
+                self.assertTrue(proof.review(output,counts)['restored'])
+
     def test_greedy_and_empty_sampling(self):
         proof = self.frame((0.,)*4)
         ids = self.invoke(proof)

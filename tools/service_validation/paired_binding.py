@@ -201,6 +201,11 @@ def references(row, index=None):
                      'attention.denominator_proxy':('attention_replica:ReplicaReplay.attention '
                      'attention_replica:_ReplayStep.consumed attention_replica:_ReplayStep.commit '
                      'attention_replica:ReplicaReplay.project')}[key])
+    if task=='q4-dp-head' or (task=='q4-dp-roles' and key=='sampling.noise_bias'):
+        refs.append('vocabulary_read:sample_rows')
+        refs.append('vocabulary_site:check_path' if task=='q4-dp-head' else
+                    'sampling_site:inspect_reader sampling_cdf:CategoricalRead.call '
+                    'sampling_cdf:CategoricalRead.review')
     if task=='q4-dp-head' and key=='lm_head.vocabulary_collapse':
         refs.append('head_replica:_Lease.restore')
     return ' '.join(refs)

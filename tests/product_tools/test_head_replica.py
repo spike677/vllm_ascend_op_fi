@@ -60,13 +60,14 @@ class Processor(nn.Module):
         local=self._apply_head(lm_head,hidden_states,embedding_bias)
         return self._gather_logits(local)[:,:self.org_vocab_size]
 
-    def _get_logits(self,x,head):
-        return self._get_logits_normal(x,head)
+    def _get_logits(self,hidden_states,lm_head,embedding_bias=None):
+        return self._get_logits_normal(hidden_states,lm_head,embedding_bias)
 
-    def _apply_head(self,head,x,bias):
-        return head.quant_method.apply(head,x,bias=bias)
+    def _apply_head(self,lm_head,hidden_states,embedding_bias):
+        return lm_head.quant_method.apply(lm_head,hidden_states,bias=embedding_bias)
 
-    def _gather_logits(self,local):
+    def _gather_logits(self,logits):
+        local=logits
         self.calls+=1
         # CPU stand-in for one completed gather. Supply a peer shard selected
         # by the harness. Never infer a real collective from this test.
@@ -77,7 +78,7 @@ class Processor(nn.Module):
 
 
 class Sampler:
-    def sample(self,logits,expanded,mapping,indices,positions):
+    def sample(self,logits,expanded_idx_mapping,idx_mapping,idx_mapping_np,pos):
         return logits.argmax(1)
 
 
@@ -122,7 +123,8 @@ class Runner(text.Runner):
 def batch(engine=0,partial=False,slots=(31,7),sequence='seq'):
     n=len(slots)
     return NS(num_reqs=n,num_draft_tokens=0,req_ids=[f'{sequence}-{engine}-{k}' for k in slots],
-        logits_indices=torch.arange(n),positions=torch.arange(n)+2,
+        logits_indices=torch.arange(n)*3+2,positions=torch.arange(3).repeat(n),
+        query_start_loc_np=np.arange(n+1)*3,
         idx_mapping_np=np.array(slots),idx_mapping=torch.tensor(slots),expanded_idx_mapping=torch.tensor(slots),
         num_computed_prefill_tokens_np=[0]*n,prefill_len_np=[3+int(partial and k==0) for k in range(n)],
         num_scheduled_tokens=[3]*n)
@@ -135,7 +137,7 @@ class Heads(unittest.TestCase):
         c.setUp()
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-head'))
         self.enterContext(patch.object(h,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
-        self.enterContext(patch.object(h.vocabulary,'_digest',lambda m:m.sha))
+        self.enterContext(patch('fault_injection.b3.service_qsa_input._digest',lambda m:m.sha))
         c.runners=[]
         c.inv=[]
         for x in c.ids:
@@ -159,6 +161,37 @@ class Heads(unittest.TestCase):
                 self.assertTrue(records[-1]['candidate_only'],records[-1])
         h.verify_sites(records,c.owners,c.ids,name)
         return records
+
+    def test_last_rows_exclude_padding_and_reject_same_request_twice(self):
+        b=batch(partial=True)
+        b.query_start_loc_np=np.array([0,3,6,8])
+        b.positions=torch.cat((b.positions,torch.tensor([0,0])))
+        self.assertEqual(h.sample_rows(b)[1],(1,))
+        for indices in ([1,0],[2,2],[2,6],[5,2]):
+            b.logits_indices=torch.tensor(indices)
+            with self.assertRaisesRegex(ValueError,'VOCAB_REQUEST_ENDS'):
+                h.sample_rows(b)
+        b.logits_indices=torch.tensor([2,5])
+        b.query_start_loc_np[1]=2
+        with self.assertRaisesRegex(ValueError,'VOCAB_REQUEST_ENDS'):
+            h.sample_rows(b)
+
+    def test_changed_source_is_not_a_gather_or_a_refusal(self):
+        c=self.setup_group()
+        runner=c.runners[-1]
+        key=h.vocabulary.LAYERS+'utils'
+        with patch.dict(sys.modules,runner.loaded):
+            runner.loaded[key].sha='a'*64
+            c.inv[-1]=h.Inventory(runner,c.ids[-1])
+            for name in h.NAMES:
+                rows=self.rows(name)
+                self.assertIn(key,rows[-1]['upstream']['unverified'])
+                self.assertNotIn(key,rows[0]['upstream'].get('unverified',()))
+                self.assertNotIn('sources',rows[-1]['dispatch'])
+            with patch.object(Processor,'_apply_head',lambda self,hidden_states,lm_head,embedding_bias:None):
+                invalid=h.Inventory(runner,c.ids[-1])
+                self.assertEqual(set(invalid.errors),set(h.NAMES))
+                self.assertFalse(invalid.records)
 
     def test_teams(self):
         c=self.setup_group()
@@ -293,6 +326,26 @@ class Heads(unittest.TestCase):
             for b,r in zip(bindings,c.runners):
                 with patch.dict(sys.modules,r.loaded):
                     b.step('applied',dict(self.stamp,action='disable'),name)
+
+    def test_wrong_prefill_rows_rollback_before_consumer(self):
+        c=self.setup_group()
+        r=c.runners[0]
+        for name in h.NAMES:
+            with self.subTest(name=name):
+                b=self.bind_all(name)[0]
+                data=batch(partial=True)
+                data.logits_indices=torch.tensor([1,0])
+                with patch.dict(sys.modules,r.loaded):
+                    before=r.head.weight.clone()
+                    b.step('applied',self.stamp,name)
+                    try:
+                        with self.assertRaisesRegex(ValueError,'VOCAB_REQUEST_ENDS'):
+                            r.sample(torch.ones(2,512,dtype=torch.bfloat16),data)
+                        self.assertIsNotNone(b.snapshot()['first_failure'])
+                    finally:
+                        b.step('rolled_back',self.stamp,name)
+                    self.assertTrue(b.audit()['restored'])
+                    self.assertTrue(torch.equal(before,r.head.weight))
 
     def test_sampler_copy_is_not_proof(self):
         c=self.setup_group()

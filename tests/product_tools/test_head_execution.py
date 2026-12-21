@@ -19,7 +19,7 @@ class TestHeadExecution(entry.Entry):
     def configure(self,c):
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-head'))
         self.enterContext(patch.object(h,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
-        self.enterContext(patch.object(h.vocabulary,'_digest',lambda m:m.sha))
+        self.enterContext(patch('fault_injection.b3.service_qsa_input._digest',lambda m:m.sha))
         self.enterContext(patch.object(torch.npu,'mem_get_info',return_value=(4<<30,8<<30),create=True))
         c.runners=[]
         c.inv=[]
@@ -55,7 +55,10 @@ class TestHeadExecution(entry.Entry):
                 b=batch(e,slots=(31,),sequence=key)
                 b.num_computed_prefill_tokens_np=[3 if step else 0]
                 b.num_scheduled_tokens=[1 if step else 3]
-                b.positions[0]=2+step
+                if step:
+                    b.query_start_loc_np=[0,1]
+                    b.logits_indices=torch.tensor([0])
+                    b.positions=torch.tensor([2+step])
                 with patch.dict(sys.modules,r.loaded):
                     r.sample(torch.ones(1,512,dtype=torch.bfloat16),b)
         return 3
