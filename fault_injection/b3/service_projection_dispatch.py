@@ -5,13 +5,32 @@ adapter does not open a service or authorize a transition. Selection is
 closed over the physical projection and any shared production event.
 """
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from types import MappingProxyType
 from .service_projection_events import Edge, ProductionStep, require
 from .service_projection_plan import UNITS
 from .service_projection_readers import ReaderStep
 from .service_projection_snapshots import PersistentStep
 from .service_catalogue import CONTRACTS, PROJECTION
 from .environment import fingerprint
+
+
+# Both the ticket and execution use the semantic unit in the installed plan.
+# Grouped experts have a separate physical adapter, even for the same name.
+_ADAPTERS = MappingProxyType({
+    unit:(step,version)
+    for step,version in ((ProductionStep,'linear_producer.1'),
+                         (ReaderStep,'linear_reader.1'),
+                         (PersistentStep,'linear_snapshot.1'))
+    for unit in step.units
+})
+
+
+def adapter(spec):
+    route=_ADAPTERS.get(UNITS.get(spec.mode))
+    require(spec.role==PROJECTION and route is not None and
+            spec.persistent==(route[0] is PersistentStep),'ROLE')
+    return route
 
 
 @dataclass(frozen=True)
@@ -26,19 +45,23 @@ class LinearSet:
     version: str
     epoch: str
 
+    def for_producer(self,name):
+        # Only for an identical, already closed producer scope in this binding.
+        spec=CONTRACTS[name]
+        require(adapter(CONTRACTS[self.name])[0] is adapter(spec)[0] is ProductionStep,'ROLE')
+        return replace(self,name=name,version=spec.version)
+
     @property
     def ticket(self):
         return fingerprint(dict(manifest=self.manifest,selection=self.selection,binding=self.binding,
                                 name=self.name,version=self.version,epoch=self.epoch,
-                                adapter=("linear_snapshot.1" if CONTRACTS[self.name].persistent else
-                                         "linear_reader.1" if UNITS[CONTRACTS[self.name].mode] in
-                                         ReaderStep.units else "linear_producer.1"),
+                                adapter=adapter(CONTRACTS[self.name])[1],
                                 physical=self.physical,separate=self.separate))
 
 
 def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None,shared_inputs=False):
     spec=CONTRACTS[name]
-    require(spec.role==PROJECTION and UNITS.get(spec.mode) in (*ProductionStep.units,*ReaderStep.units,*PersistentStep.units),'ROLE')
+    step,_=adapter(spec)
     view=cache.view(runner,identity,epoch,layers=layers,module_glob=module_glob)
     groups={}
     pairs={}
@@ -67,7 +90,7 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None,sh
         else:
             require(owners[0][2] is None,'PARTIAL_FUSION')
     physical=tuple(sorted((p,tuple(sorted(v))) for p,v in groups.items()))
-    if UNITS[spec.mode] in (*ReaderStep.units,*PersistentStep.units):
+    if step is not ProductionStep:
         qsa=cache.profile=='q4' and len(separate)*2==len(physical)
         queries=cache.profile=='v41' and all(len(group)==1 and group[0][0] in ('query','index_query')
                                               for _,group in physical)
@@ -120,6 +143,7 @@ class BoundDispatch:
         self.identity=identity
         self.epoch=epoch
         self.spec=RECIPES[name]
+        self.step_type=adapter(CONTRACTS[name])[0]
         self.modules=_resolve(cache,scope)
         self.paths={id(m):k for k,m in self.modules.items()}
         require(len(self.paths)==len(self.modules),'DUPLICATE_MODULE')
@@ -177,13 +201,13 @@ class BoundDispatch:
         self._live()
         require(self.step is None,'ACTIVE')
         self.check_targets(pins)
-        if UNITS[self.spec.mode] in PersistentStep.units:
+        if self.step_type is PersistentStep:
             self.step=PersistentStep(self.spec,self.modules,self.lease)
-        elif UNITS[self.spec.mode] in ReaderStep.units:
+        elif self.step_type is ReaderStep:
             require(callable(self.current_stream),'READ_STREAM')
             self.step=ReaderStep(self.spec,self.modules,measure=self.measure,current_stream=self.current_stream)
         else:
-            self.step=ProductionStep(self.spec,self.modules,measure=self.measure)
+            self.step=self.step_type(self.spec,self.modules,measure=self.measure)
 
     def produce(self,module,source,pair,spans,stream,*,prepared=False,prefix=None):
         """prepared means that the *actual* prepared-input path was taken."""

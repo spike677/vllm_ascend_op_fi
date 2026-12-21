@@ -12,9 +12,8 @@ from .environment import fingerprint
 from .service_admission import deployment, location_identity, ownership, permit
 from .service_catalogue import CONTRACTS, PROJECTION
 from .service_profiles import PROFILES, Q4
-from .service_projection_dispatch import BoundDispatch, selection
-from .service_projection_events import require
-from .service_projection_plan import UNITS
+from .service_projection_dispatch import BoundDispatch, adapter, selection
+from .service_projection_events import ProductionStep, require
 from .service_projection_readers import ReaderStep
 from .service_qsa_input import PATHS, readers_at, review_sources
 from .service_qsa_production import QsaProduction
@@ -23,9 +22,9 @@ from .target_filter import select
 
 FILTER = {'module_glob':'*.self_attn.*'}
 NAMES = tuple(k for k,spec in CONTRACTS.items()
-              if spec.role==PROJECTION and UNITS.get(spec.mode)=='producer')
+              if spec.role==PROJECTION and adapter(spec)[0] is ProductionStep)
 READERS = tuple(k for k,spec in CONTRACTS.items()
-                if spec.role==PROJECTION and UNITS.get(spec.mode) in ReaderStep.units)
+                if spec.role==PROJECTION and adapter(spec)[0] is ReaderStep)
 PERSISTENT = tuple(k for k,spec in CONTRACTS.items() if spec.role==PROJECTION and spec.persistent)
 METHOD = 'QsaProduction'
 
@@ -120,6 +119,7 @@ class Inventory:
                     and type(weight_layers) is tuple and weight_layers
                     and all(type(i) is int and i>=0 for i in weight_layers)
                     and weight_layers==tuple(sorted(set(weight_layers))), 'QSA_WEIGHT_SELECTION')
+        producer=None
         for name in names:
             # Select complete physical pairs only. Resolve the full geometry once
             # so that omitted or aliased logical layers fail before admission.
@@ -129,7 +129,12 @@ class Inventory:
             if wanted is not None:
                 layers=tuple(rec for rec in layers if rec[1]['layer'] in wanted)
                 criteria=dict(FILTER,layers=','.join(map(str,wanted)))
-            scope=selection(cache,runner,identity,self.epoch,name,layers=wanted,module_glob=FILTER['module_glob'])
+            if name in NAMES and producer is not None:
+                scope=producer.for_producer(name)
+            else:
+                scope=selection(cache,runner,identity,self.epoch,name,layers=wanted,module_glob=FILTER['module_glob'])
+                if name in NAMES:
+                    producer=scope
             require(len(scope.separate)==len(layers) and CONTRACTS[name].persistent==resident,
                     'PHYSICAL_CLOSURE')
             cfg=cache.geometry

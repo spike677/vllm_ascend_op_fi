@@ -80,6 +80,23 @@ class Prebound(unittest.TestCase):
         inv=q.Inventory(runner,ident,cache,rig.ops,names=names)
         return rig,inv
 
+    def test_producer_selection_reused_only_within_binding(self):
+        with patch.object(q,'selection',wraps=q.selection) as choose:
+            for rank in range(2):
+                _,inv=self.build(rank,names=q.NAMES+q.READERS)
+                scopes=[inv.targets[name].scope for name in q.NAMES]
+                self.assertEqual(len({s.ticket for s in scopes}),len(q.NAMES))
+                for scope in scopes:
+                    with self.subTest(rank=rank,name=scope.name):
+                        direct=q.selection(inv.cache,inv.runner,inv.identity,inv.epoch,
+                                           scope.name,**q.FILTER)
+                        self.assertEqual(scope,direct)
+                        self.assertEqual(scope.ticket,direct.ticket)
+                        self.assertIs(scope.physical,scopes[0].physical)
+                        with self.assertRaisesRegex(ValueError,'ROLE'):
+                            scope.for_producer(q.READERS[0])
+            self.assertEqual(choose.call_count,2*(1+len(q.READERS)+len(q.NAMES)))
+
     def test_single_group_scope_and_authorization(self):
         pairs=[self.build(i) for i in range(2)]
         with patch('fault_injection.b3.service_reload_evidence.bytes_of',
