@@ -1,0 +1,2672 @@
+{
+  "archive": "00f8b639ceb18ed758a44899ae7749b0445eced55e68e24308c9c3c6ad6163bd",
+  "client": "1c32cb98225d5a667c303b0bf88eb2a4f62637b5a3a5ce95cdf347049b5d9a92",
+  "combinations": [
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "71b94fd25b8dc557942a8a35b596e14a936ef141a8aa47111296aa9106feadeb",
+      "contract_digest": "11b61480e337fc38bd4403245727f6b7c5cc2da1b9ea86fb2970ad5357bff4ba",
+      "evidence_digest": "f23331bb00196d42b37f67bdeb6e955c89e36dd17c7a6c87fd76fc37b586e8bc",
+      "mode": "first_key_mass",
+      "primitive": "first_key_mass",
+      "public": "attention.denominator_proxy",
+      "reader_role": "read_normalized_attention",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 28,
+      "selection": {},
+      "task": "q4-dp-attention",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "a8bf09271e6fe59e80b0bcc7a1567c1b7a86576f50296653da14d7bfe322c377",
+      "contract_digest": "6e962256865b5232c1d93be880d1ea8fe6ec3b234516e5be09879daa3df2c901",
+      "evidence_digest": "31e2eeee0c50ca4dc64f65376f3fa889cdc00b00b452bddf41935b6f112bab70",
+      "mode": "attention_residual",
+      "primitive": "attention_residual",
+      "public": "attention.destination_misdirect",
+      "reader_role": "read_attention_residual",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 26,
+      "selection": {},
+      "task": "q4-dp-attention",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "c994a0fb19854937554b5c8256a5a84fa8bef4887a7b37bac2883a7c4f719549",
+      "contract_digest": "5ba78959cfe5bb8804cf037622a2b7f833eb56a9fb472b3e98bcab8b221bd630",
+      "evidence_digest": "e97d957a157ff110bf928af8920dcb597b54406c1085525ba7d9ee4e86da3591",
+      "mode": "alias_lost_update",
+      "primitive": "alias_lost_update",
+      "public": "attention.alias_write_loss",
+      "reader_role": "read_updated_state",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 15,
+      "selection": {},
+      "task": "q4-dp-cache",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "c7038c781de426450b58c3270593f1e1bdedad3116bc9fed2e4e6c70724f160d",
+      "contract_digest": "6bbcc52aa08841e00d5c8a804c1cb199692fceb8a66aa57d443fb1b2a45c5f01",
+      "evidence_digest": "8726014667c1406503218bd77c62740a865b83243d780a9fad10900116ba7055",
+      "mode": "key_post_int4",
+      "primitive": "key_post_int4",
+      "public": "kv.key_quant.int4.token_post",
+      "reader_role": "read_paged_cache",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 14,
+      "selection": {},
+      "task": "q4-dp-cache",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "5d5d07e2feaf04acae69734a0740893c3fc3d7f012092c93563d34faa7706126",
+      "contract_digest": "4cccfc31a75f9ee7aa9ef24e99d63dea8be7bf6df7a614cdb637e6f47bc549fc",
+      "evidence_digest": "6e0cfc7a574969000a55bd99cbab80725eece4ecfa51c97761e8b793c7115149",
+      "mode": "misdirect_kv",
+      "primitive": "misdirect_kv",
+      "public": "kv.misdirect.in_block",
+      "reader_role": "read_paged_cache",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 40,
+      "selection": {},
+      "task": "q4-dp-cache",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "45f9716ffe82feb41f3745494d4f31e19d7d01d61af6f7c61b5f2b3b111882ea",
+      "contract_digest": "ef2a6a962c97c4c3ce8c2c02b5c1c324ac56ffb8aa848529cc77f4b2f79611e7",
+      "evidence_digest": "6e31b0cb8def264c87421a5e4bc7ba47ee4ba0d925e0e6acaad2eabf25087cc7",
+      "mode": "tail_column",
+      "primitive": "tail_column",
+      "public": "kv.tail_corruption",
+      "reader_role": "read_paged_cache",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 41,
+      "selection": {},
+      "task": "q4-dp-cache",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "22829220b3209ed9e70abd94c39d6ade5703cec95bf4cce4c8113c1832932ed1",
+      "contract_digest": "826d1824ff33bb148f82d468132aa6ea779c96424adc6eeded102032fb7ee9f5",
+      "evidence_digest": "68d32bc3ba17255d59f411aa1622599fed9282398c3ca17bc4a04521847f24fb",
+      "mode": "reverse_bf16",
+      "primitive": "reverse_bf16",
+      "public": "lm_head.accumulation_precision",
+      "reader_role": "gather_vocab_shards",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 19,
+      "selection": {},
+      "task": "q4-dp-head",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "67c82fbb25a76dbc9250abfbc88a192aeba4d8364fbc6838defe229c43396329",
+      "contract_digest": "4bdf715c76ec58d47d763b74f51fc677d48f6f30666910bd158c85c44db1d69c",
+      "evidence_digest": "b3dc6e87c8eff4a486bd280de0de2fbb18b979f8351ceafdae4062eea710c879",
+      "mode": "vocabulary_int8",
+      "primitive": "vocabulary_int8",
+      "public": "lm_head.vocabulary_collapse",
+      "reader_role": "read_vocab_weights",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 12,
+      "selection": {},
+      "task": "q4-dp-head",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "14d489f8534d0446d1c07ef217ee4a3cd0db814ca6421d2ac7bc661653b91a8f",
+      "contract_digest": "84c30667b5e6b05f5e1c415159dd248e763493ab86cf9f48cf679e19131cd5dc",
+      "evidence_digest": "5d5fe132e714a5402a1c4b45714d3f8b6b2b7b4e0f97b7d95c99d3a764d37012",
+      "mode": "full_k_cancellation",
+      "primitive": "full_k_cancellation",
+      "public": "matmul.accumulation_range",
+      "reader_role": "read_accumulated_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 39,
+      "selection": {},
+      "task": "q4-dp-head",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "bfb394caf6406a64a6f89fab04633fa8ad016a23b486c647e3bb3e8423ca237f",
+      "contract_digest": "9829231cfba943abe80924bb5767acc3c80d0d99a49c3465044fab1e4fab3b88",
+      "evidence_digest": "ebd0d46d727bda808a6be64f5801dee66c3acdaa46ef56010f20302fb29850c2",
+      "mode": "output_inf",
+      "primitive": "output_inf",
+      "public": "projection.nonfinite",
+      "reader_role": "read_projection_output",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 23,
+      "selection": {},
+      "task": "q4-dp-head",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "4269e5d5a9919d803ea5c2e66999016f7c1bfd12464ed53155845510b089b6f6",
+      "contract_digest": "6b7f3568d1cef7c5ab2037264ca3d478d92229b56c90def36bd8e9b241c77bd1",
+      "evidence_digest": "862bcee6b7e9fe505852483c65bfdd1a1c37c780df37db727dbe011bf41bea7f",
+      "logical_keys": [
+        40,
+        20,
+        20
+      ],
+      "mode": "weight",
+      "primitive": "signed_code_offset",
+      "public": "weight.requant_bias",
+      "reader_role": "quantized_product",
+      "recovery": "BOUNDED_SNAPSHOT",
+      "row": 2,
+      "selection": {
+        "layers": "3,11,19,27,39",
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-persistent",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "5dd272166bb40494b783c71da07c5f91bc5da2b91a12f54818e766a513ea98b1",
+      "contract_digest": "8db50f82cbab8edd8a62852442022d9f4e636ffa4d69006dcdbd1083c46d7ffa",
+      "evidence_digest": "f303f7445639c2191d8287de16e2bbbf5230271c049930ffc0d07800650699e2",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "weight_scale",
+      "primitive": "weight_scale_peak",
+      "public": "weight.scale_corruption",
+      "reader_role": "quantized_product",
+      "recovery": "BOUNDED_SNAPSHOT",
+      "row": 21,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-persistent",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "7477646560b96fc675e3b74fc67a0b7e7751aa7c579ff594c5b94c2e1b9693e3",
+      "contract_digest": "7d83cef49c63a54face8d547e7aeee98f15ecc9cfa576ab7164c2fc122cb0d65",
+      "evidence_digest": "eefa551e014864b3a30518a44417c09bdef9b7021cfb7d92b9d0c98eab66b391",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "previous",
+      "primitive": "adjacent_row_overwrite",
+      "public": "projection.input_buffer_swap",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 20,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "8aa880465c1fb106c15f36c2c9780e2b14654574afb982d8b040216a78b4a1e1",
+      "contract_digest": "29dec820af331ce2d64da2c0f3b754c986b0ec9824749805beb9c2a6e07ed3bf",
+      "evidence_digest": "8f15ae08269c310fcf0728e1662fdf0d493704aaf3d7b4d1457ac1f393c0ebff",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "requant",
+      "primitive": "amplified_activation_encoding",
+      "public": "quant.activation_requant",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 11,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "21d0e7c8989d01d6259598ab63cc82a3364be37bbbbe67694d6ffe0cd8fbd457",
+      "contract_digest": "5c68928f4911404ab6d3b4e697c777f4a50b5894638a23cfae68cf525355f9d9",
+      "evidence_digest": "ca7a560042bd604a290813994bbaedd0b23628a14d3826600dfcb52ec47a5293",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "shared_int8",
+      "primitive": "shared_activation_scale",
+      "public": "quant.batch_scale_crowding",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 10,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "3c3c11a446a5d801309de459e8569761acf27a8924db323ac268d4a430faf77a",
+      "contract_digest": "4b155fc97c663a985415fdb8d460fe55aeb959755c12363bbd20a4bbadbf3b49",
+      "evidence_digest": "5f613cf2258a0872baff0c2c475006f5e902e4807b3a77b99883ce4661df4efd",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "floor_fixed",
+      "primitive": "fixed_scale_floor",
+      "public": "quant.rounding_bias",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 37,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "8aa880465c1fb106c15f36c2c9780e2b14654574afb982d8b040216a78b4a1e1",
+      "contract_digest": "4568f4a93996fd724d1ceecc7ab62f769cffaabf333f53c8b5ab8bdd9e06e67f",
+      "evidence_digest": "d2ac60affea52e933c48574d34dec6c22903a39f397e7b123b1a99c4c0cfcb4b",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "saturation",
+      "primitive": "activation_scale_contraction",
+      "public": "quant.saturation",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 9,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "3ac84982f0a153437a418e2f4cfe6ef8c0063adaace8ee015fea33009c92dfe0",
+      "contract_digest": "28cdf81fac240d49149da247d1623760cfdab8b8e60bc0f633714b9dfbbfa3b8",
+      "evidence_digest": "5ced97a12edfc93f391cfc1ce806186b83712f7f2c6530f24005ca796447de3f",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "requant_scale",
+      "primitive": "expanded_activation_scale",
+      "public": "quant.scale_overestimate",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 10,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "8a198082f9199a10a68452a4d4270dfab5f68aae7de2aa69d02eb8abe187529f",
+      "contract_digest": "1c3d7731de3e1d240c190c4f9e16911fd9e374f9191cb58808a037b9f1dc3908",
+      "evidence_digest": "45e638738c8e306c8adebc00d12ee2d0feb2e5b1bf37f6a70bd1ac77a57e9dd5",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "transfer",
+      "primitive": "activation_multiplier",
+      "public": "quant.scale_transfer_corruption",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 31,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-queries",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "9b8618ab8713bc066b1284366a8c821298040e8a166797b9b87317341a474565",
+      "contract_digest": "589e6c5f081fb78ff33da6d640c2a4255e01775f724426511c5fcb7af0e02a2d",
+      "evidence_digest": "405c594ed138aaca08a1cdb791ffb5860919ddce4771725453ac95fb3d34e511",
+      "mode": "gate_precision",
+      "primitive": "gate_precision",
+      "public": "activation.swiglu_precision",
+      "reader_role": "read_gate_up",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 3,
+      "selection": {},
+      "task": "q4-dp-roles",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "c902fa14c17c2718b64ed671e6d30881d6d96a2980c51996d5455f2702244d85",
+      "contract_digest": "2555fe263ea5ff948c2c109ea93c795249d8311b3070ecb0ee24b3782d363871",
+      "evidence_digest": "17a3776d19c1d0c9ba4cd7e6808ecaf1741b552f157b2488bbcda62f340f869a",
+      "mode": "mlp_rows",
+      "primitive": "mlp_rows",
+      "public": "mlp.contribution_loss",
+      "reader_role": "read_expert_output",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 7,
+      "selection": {},
+      "task": "q4-dp-roles",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "27ff18b7e18daf63084d6a80b28635b75992138937fbf7497669b1228d632fc1",
+      "contract_digest": "a2a3bfa9e04df9f8144638c880293f78bba448f2e0af4ec5eb96464bd0c4d61c",
+      "evidence_digest": "04d462a29863bb68a5c947a60f86eedfc3cb9a01f6eb0d3522b0cb983f73bae7",
+      "mode": "repeat_counter",
+      "primitive": "repeat_counter",
+      "public": "sampling.noise_bias",
+      "reader_role": "choose_random_token",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 24,
+      "selection": {},
+      "task": "q4-dp-roles",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "5dd272166bb40494b783c71da07c5f91bc5da2b91a12f54818e766a513ea98b1",
+      "contract_digest": "8c0a62ee90858786abfcb43418c907736a29a78b5454d875780b1bf4ce03d8e4",
+      "evidence_digest": "06096b49d2de93ea8ac9eee9189bfb1368481d366d1096a7ec8aa411bab0d4f0",
+      "logical_keys": [
+        30760,
+        40,
+        40
+      ],
+      "mode": "weight_scale",
+      "primitive": "weight_scale_peak",
+      "public": "weight.scale_corruption",
+      "reader_role": "quantized_product",
+      "recovery": "BOUNDED_SNAPSHOT",
+      "row": 21,
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "task": "q4-dp-scales",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "7efe61637c2634bb33251e46fc5b885c317b505d5bdcc554aa3903f4c09ffe03",
+      "contract_digest": "34e495f8440c71691711c6e574b47d5679af37bca1d7d4bf76e89717a08650e6",
+      "evidence_digest": "348c06ea56e04592b2bb43be02da2d445726d5258091b17eb990c04519558c8d",
+      "mode": "local_int8_sum",
+      "primitive": "local_int8_sum",
+      "public": "comm.allreduce_quant.entry",
+      "reader_role": "read_reduced_projection",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 38,
+      "selection": {},
+      "task": "q4-dp-sum",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "7082c7fe0424c82f8a33b88936713d9f9b7760b02ff8d9d5009217b985421b4d",
+      "contract_digest": "defe8c9b04cf540ee0604fa3995ecee25b3d7f135729f1b97e1640e6a43b550b",
+      "evidence_digest": "4b392fd43c4c745c6b91ef5cd3b761347560792d619b5da63831671403fbc7ba",
+      "mode": "norm_output",
+      "primitive": "norm_output",
+      "public": "norm.output_gain",
+      "reader_role": "read_normalized_query",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 18,
+      "selection": {},
+      "task": "q4-dp-text",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "325746e194d5869f3da794f8fa064d250211e62fe5fbde322cb02cbe55213cb1",
+      "contract_digest": "550b4f5c30bcd8e5d61cf46ba501815653db23af646713265871841d3dfdbcc3",
+      "evidence_digest": "3e8e68f2b5f0076fc6ff9d712d24d91d2898c083b35e3f8c753556c5a87d5599",
+      "mode": "variance_over",
+      "primitive": "variance_over",
+      "public": "norm.variance_over",
+      "reader_role": "read_normalized_query",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 30,
+      "selection": {},
+      "task": "q4-dp-text",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "325746e194d5869f3da794f8fa064d250211e62fe5fbde322cb02cbe55213cb1",
+      "contract_digest": "b9233eeba64a33945bbea3fb611559b9466dcbd3dcee9f558b0fb423bc676471",
+      "evidence_digest": "09e2b6459f513739018c1a3dd2c9167ac1aed058fa0924cbce191b70ce6233ff",
+      "mode": "variance_under",
+      "primitive": "variance_under",
+      "public": "norm.variance_under",
+      "reader_role": "read_normalized_query",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 30,
+      "selection": {},
+      "task": "q4-dp-text",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "a07d311162128f1710fa590e44fcc8a20baa784fdf68e7cdbb69ea6e95ea0add",
+      "contract_digest": "f71716a9921d8fccae802be06c40ea06f1e7e25a32979dd8d413c69d59cd4143",
+      "evidence_digest": "ab83051794f0b4d5886c164a57335b4814f6bca2192f7f978f1d94f407c64e62",
+      "mode": "position_clip",
+      "primitive": "position_clip",
+      "public": "rope.position_clip",
+      "reader_role": "read_rotated_positions",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 6,
+      "selection": {},
+      "task": "q4-dp-text",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "a07d311162128f1710fa590e44fcc8a20baa784fdf68e7cdbb69ea6e95ea0add",
+      "contract_digest": "909e1f5c79b832df5ea46a66f19318f41a6eca987012a7ea7eb022d2e60e48ec",
+      "evidence_digest": "4f9c943bfb0b34b38bcdd74063c73d755c9eb97031d5f4c05136b402bcfa9838",
+      "mode": "previous_position",
+      "primitive": "previous_position",
+      "public": "rope.position_row_swap",
+      "reader_role": "read_rotated_positions",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 22,
+      "selection": {},
+      "task": "q4-dp-text",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "no_device_receipt",
+      "candidate_digest": "5db6d1a453430a87a6ef5e2f31fddb5c90400f516f64f667d15757b25e31f797",
+      "contract_digest": "f1a27835db3e38e8799382de6c171c178fad0160516ee5f4c4da7301089e590a",
+      "evidence_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "logical_keys": [
+        30720,
+        30720,
+        30720
+      ],
+      "mode": "weight",
+      "primitive": "signed_code_offset",
+      "public": "weight.expert_i4_code_offset",
+      "reader_role": "读取该码的投影",
+      "recovery": "RESTART_REQUIRED",
+      "row": 2,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-resident-codes",
+      "version": "1.0.0"
+    },
+    {
+      "basis": "no_device_receipt",
+      "candidate_digest": "d70cc3dfcf40e9a2c9bf0b7adf87bfea9d7403cc566a88ff304634c26b0b8a86",
+      "contract_digest": "eeab2c8039a0d58bddf0dc98c4de860b478b6496270029c8f79e8c17a357abcc",
+      "evidence_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "logical_keys": [
+        30760,
+        30720,
+        30720
+      ],
+      "mode": "weight_scale",
+      "primitive": "weight_scale_peak",
+      "public": "weight.scale_corruption",
+      "reader_role": "quantized_product",
+      "recovery": "RESTART_REQUIRED",
+      "row": 21,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-resident-scales",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "7cf992f47ed312bff77d30fa1677ceb0a3451d228600a95575b95121ce99da37",
+      "contract_digest": "bc8283d2d4a784e133f52e967e5f489dbc46420a1c57c5f254d7e7dd06cbd17d",
+      "evidence_digest": "78900d50d0b0f2ade27f87c611548ca129db7dfedacc523079de20e113afd959",
+      "mode": "expert_overflow",
+      "primitive": "expert_overflow",
+      "public": "moe.expert_overflow",
+      "reader_role": "combine_weighted_experts",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 7,
+      "selection": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-routes",
+      "version": "1.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "d0404f4267c3b6071437f62f5e30bdbb20fea42502fa48705fc9f863be0a91d8",
+      "contract_digest": "e7cecd40610e6b68db048f7ec40e56b6880881b5206ca4a53c585f3b14b579d7",
+      "evidence_digest": "cd28da60ae33126022144a401207446a0981f35f591be966ba6bc193f89351ff",
+      "mode": "router_round",
+      "primitive": "router_round",
+      "public": "moe.router_round",
+      "reader_role": "combine_selected_experts",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 13,
+      "selection": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-routes",
+      "version": "1.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "94faf0c494f3be6cd452a238af1aa30d56c9f87decacb7e92d6ebbba87304670",
+      "contract_digest": "4a7b73842da9b750406052a0afb3b461d18157eb3abd59351f1b512b713de1fb",
+      "evidence_digest": "ceacbc978804fc84e7eb1ac227eebe7dab57faa146b38ab94c323fe3ce64ee7a",
+      "logical_keys": [
+        30760,
+        30720,
+        30720
+      ],
+      "mode": "previous",
+      "primitive": "adjacent_row_overwrite",
+      "public": "projection.input_buffer_swap",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 20,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "656b96530bdd7fc5ef61fa4261dcab448a1573cc0f93df595ae4cd13c58fd4a5",
+      "contract_digest": "61adbb8dbe37638c35653df2faf83bd56e8d51b8f5b68e6e77bf88107a5ea209",
+      "evidence_digest": "d24db7681c1a86e10a14d0a76435c9632e58ff3adeabcba594ac4397b73b97fb",
+      "logical_keys": [
+        30760,
+        30720,
+        20480
+      ],
+      "mode": "requant",
+      "primitive": "amplified_activation_encoding",
+      "public": "quant.activation_requant",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 11,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "prior_only",
+      "candidate_digest": "f318178e042de1c16736f73972d2fc8d81dd162441a3a47cedf3e62990b70153",
+      "contract_digest": "5b1debd8b5bc67977169f3c0a97c25405ee4a97d5d714babcc9cb73ace4be1d8",
+      "evidence_digest": "ab2b4dbbe38e9d26bb369dff104a1fa5e32f96dbe6966aeb06faf24205d2760b",
+      "logical_keys": [
+        30760,
+        30720,
+        20480
+      ],
+      "mode": "shared_int8",
+      "primitive": "shared_activation_scale",
+      "public": "quant.batch_scale_crowding",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 10,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "b3be1aab2a8e105f38df989e25815233be6ec6bf04a45243f680259b157650a3",
+      "contract_digest": "b46952495e678bcdb1a57e6147e966bd525cc61624eacc2fcec0cae7f0b52d35",
+      "evidence_digest": "addc5c29732a7b0309cdc789778814b81b26506de2b22ea0d24bb79af7314169",
+      "logical_keys": [
+        30760,
+        30720,
+        20480
+      ],
+      "mode": "floor_fixed",
+      "primitive": "fixed_scale_floor",
+      "public": "quant.rounding_bias",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 37,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "656b96530bdd7fc5ef61fa4261dcab448a1573cc0f93df595ae4cd13c58fd4a5",
+      "contract_digest": "cb678e5e62f3efbf4f871260b72a3feb8d95ae6a552e5ff0bbd524d2aadfdbe4",
+      "evidence_digest": "bbd6516c2aa82d8b7e25c61afaf95631e01d32a14aa78e42b79a2423e15caeff",
+      "logical_keys": [
+        30760,
+        30720,
+        20480
+      ],
+      "mode": "saturation",
+      "primitive": "activation_scale_contraction",
+      "public": "quant.saturation",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 9,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "6fd87acaa784de53cb04ad433e790f8928565aa7450e96d20d1556c8a4680317",
+      "contract_digest": "05260e28c0a12d26e29b5a9c0fad841daa2ab9a083836c9201f006331973a0a2",
+      "evidence_digest": "f9813adc24a86e30e34d3aaf6b065f0699119d50b13ce52cc5016f714b86e02d",
+      "logical_keys": [
+        30760,
+        30720,
+        20480
+      ],
+      "mode": "requant_scale",
+      "primitive": "expanded_activation_scale",
+      "public": "quant.scale_overestimate",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 10,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "27a5cbf130bba065b1c285faabbf2ac1f038223550e9cb3dcc108fe70a635676",
+      "contract_digest": "c9caa12939fefa552e3745120dec7892e42c690545398c3f38c986e00f76c775",
+      "evidence_digest": "1b82cceab966780d1b2811e57ff495c313e0bd5af7a1183fbf9f785cd5336915",
+      "logical_keys": [
+        30760,
+        30720,
+        30720
+      ],
+      "mode": "transfer",
+      "primitive": "activation_multiplier",
+      "public": "quant.scale_transfer_corruption",
+      "reader_role": "quantized_product",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 31,
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "task": "q4-ep-stack",
+      "version": "2.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "c5024c1104f3e383f66935988b2043cf08967e10609b49f0232d0330cfc314f7",
+      "contract_digest": "a272b862a7c3d96e5bb03ec4e2a668d7785cd1c8b1c2ca0cfc8b05e9b0bf3e74",
+      "evidence_digest": "29b2f15d13fc76c7f5b49d5056658a944f62bd023e9bb173e795bf5c4680fc61",
+      "mode": "patch_truncate_fp16",
+      "primitive": "patch_truncate_fp16",
+      "public": "vision.compute_precision",
+      "reader_role": "read_patch_projection",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 16,
+      "selection": {},
+      "task": "visual",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "92d5ed53c178bbd240edc82149b50a714299ed98aa51656ee4ea074aac521acf",
+      "contract_digest": "932a9ef19935c7c3930235aa1748ba7027ecc9329cb1415df5504f7b4fb8709f",
+      "evidence_digest": "70df6b7169fb79054f1ce8a0efc32b90c79770a167fcac11ea075045ee2a9c39",
+      "mode": "image_previous",
+      "primitive": "image_previous",
+      "public": "vision.image_previous",
+      "reader_role": "read_patch_projection",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 20,
+      "selection": {},
+      "task": "visual",
+      "version": "1.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "dc0072b1e6a474327dd673265c2afee38b61e951a1d4138ac10c957ef27c7bcc",
+      "contract_digest": "0af89eb814620a1b6985f3ef7e06782f9d048583d3c23fee5b832c70e8f6c2e5",
+      "evidence_digest": "0a54ff2ccb3672945ee5c005e1d03c4424fa61ed0e5175da4b7e165bcbade495",
+      "mode": "patch_input_e4m3fn",
+      "primitive": "patch_input_e4m3fn",
+      "public": "vision.input_quant",
+      "reader_role": "read_patch_projection",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 32,
+      "selection": {},
+      "task": "visual",
+      "version": "3.0.0"
+    },
+    {
+      "basis": "blue_same_wheel",
+      "candidate_digest": "0178089597d1ff12536444d5baf9a32d76811c724e12bb834debde76d67d8e7e",
+      "contract_digest": "5c35ca5c9a183d371b0668da0a302d897ab4591455cb82856c46e1cd4e26201c",
+      "evidence_digest": "6a0bc5730706101867f8f3a30887b0b96fb18bf5b1bd958b06fad2cf7666cae9",
+      "mode": "patch_asymmetric",
+      "primitive": "patch_asymmetric",
+      "public": "vision.spatial_padding",
+      "reader_role": "read_patch_projection",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 17,
+      "selection": {},
+      "task": "visual",
+      "version": "3.0.0"
+    }
+  ],
+  "descriptors": {
+    "matching_descriptors": 35,
+    "rows": 41,
+    "without_named_variant": [
+      1,
+      4,
+      5,
+      8,
+      25,
+      27,
+      29,
+      33,
+      34,
+      35,
+      36
+    ]
+  },
+  "device_used": false,
+  "embedded_check": "a5704cb29c45368cd68cd17636c6b4c26b73451544741d259e1492ca59968126",
+  "evidence": {
+    "paired-evidence-dev179b.json": "4f95d76de4d378635e6b9e3010eca428b2e2e5fb6bd8b64f409aff1211cc0dc4",
+    "paired-impact-dev179a.json": "80897df7f550e90250be408ef4a744726ac790a3bb35f6ba431b990f9fd86bb6",
+    "paired-kit-config-dev179.json": "5ff61fd9dd71a8ad088128a0d4763affb08b7b12633c0f079a2c54dfaac6dd3b",
+    "paired-limits-dev179.json": "f9914eee742f45820dafc30f5e25ba409185a75bc6e50e3539c2e7248eeb8b37",
+    "paired-reuse-dev179.json": "07354881d95960eb7801975d284dac59796fcee2283a1d3ede98c9e9583f7673",
+    "q4-41.json": "c6ba753a337247d98424b9847f7faa783eee464010e59af0dda228a53320fa69",
+    "v41-41.json": "da8ba53570b5118a8f2b4f2a26edad1f15af203aa8e5795cfedf9ecc6e201ac1"
+  },
+  "field_elf_proven": false,
+  "implementation": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
+  "product_resources": {
+    "fault_injection/b3/projection_targets.json": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+    "fault_injection/b3/v41_stack_034.json": "91bde7bb74c9a1ca920f46719826bce7978f96fbcaffc083439c11494c140b2f"
+  },
+  "qualification_granted": false,
+  "reference_commit": "3c43f01829a932e87d2955ca3554b0bfdae73807",
+  "schema": "blue.r0.1",
+  "source_index": {
+    "files": {
+      "dcatpfi_tools/service_dedicated.py": {
+        "definitions": [
+          {
+            "lines": [
+              1055,
+              1056,
+              1057,
+              1058,
+              1059,
+              1060,
+              1061,
+              1062
+            ],
+            "symbol": "STACK",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_dedicated_gate",
+          "tools.service_release.paired_kit_check",
+          "tools.service_validation.paired_accept"
+        ]
+      },
+      "dcatpfi_tools/service_ep_observer.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24
+            ],
+            "symbol": "MODULES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_discovery",
+          "dcatpfi_tools.service_ep_scale"
+        ]
+      },
+      "dcatpfi_tools/service_reload_probe.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_dedicated_worker"
+        ]
+      },
+      "demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sources.py": {
+        "definitions": [
+          {
+            "lines": [
+              10,
+              11,
+              12
+            ],
+            "symbol": "pairs",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.runtime"
+        ]
+      },
+      "fault_injection/b3/entry_contract_catalog.py": {
+        "definitions": [
+          {
+            "lines": [
+              1387,
+              1400,
+              1410,
+              1423,
+              1433,
+              1446,
+              1456,
+              1465,
+              1476,
+              1491,
+              1502,
+              1518,
+              1530,
+              1545,
+              1556,
+              1572,
+              1584,
+              1599,
+              1610,
+              1626,
+              1638,
+              1653,
+              1664,
+              1680,
+              1692,
+              1695,
+              1705,
+              1708,
+              1718,
+              1721,
+              1726,
+              1739,
+              1749,
+              1755,
+              1760,
+              1763,
+              1773,
+              1782,
+              1793,
+              1796,
+              1807,
+              1823,
+              1836,
+              1839,
+              1849,
+              1852,
+              1862,
+              1871,
+              1882,
+              1888,
+              1893,
+              1906,
+              1916,
+              1919,
+              1924,
+              1934,
+              1946,
+              1954,
+              1964,
+              1977,
+              1987,
+              2000,
+              2010,
+              2023,
+              2033,
+              2048,
+              2060,
+              2074,
+              2084,
+              2087,
+              2097,
+              2100,
+              2110,
+              2117,
+              2122,
+              2125,
+              2134,
+              2137,
+              2146,
+              2161,
+              2173,
+              2189,
+              2201,
+              2217,
+              2229,
+              2241,
+              2255,
+              2260,
+              2265,
+              2278,
+              2288,
+              2301,
+              2311,
+              2318,
+              2323,
+              2337,
+              2347,
+              2360,
+              2370,
+              2376,
+              2381,
+              2387,
+              2392,
+              2405,
+              2415,
+              2421,
+              2431,
+              2437,
+              2442,
+              2457,
+              2468,
+              2482,
+              2493,
+              2507,
+              2512,
+              2526,
+              2537,
+              2551,
+              2556,
+              2570,
+              2575,
+              2578,
+              2583,
+              2586,
+              2591,
+              2594,
+              2599,
+              2608,
+              2619,
+              2622,
+              2633,
+              2636,
+              2647,
+              2650
+            ],
+            "symbol": "REGISTRY",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.attention_alias_binding",
+          "fault_injection.b3.attention_binding",
+          "fault_injection.b3.collective_contracts",
+          "fault_injection.b3.contract_survey",
+          "fault_injection.b3.deployment_bindings",
+          "fault_injection.b3.foundation_binding",
+          "fault_injection.b3.kv_backend_binding",
+          "fault_injection.b3.logits_contracts",
+          "fault_injection.b3.module_contracts",
+          "fault_injection.b3.native_collective_contracts",
+          "fault_injection.b3.native_input_contracts",
+          "fault_injection.b3.native_row26_contracts",
+          "fault_injection.b3.native_tail_binding",
+          "fault_injection.b3.native_tail_join",
+          "fault_injection.b3.parameter_contracts",
+          "fault_injection.b3.quant_contracts",
+          "fault_injection.b3.rope_contracts",
+          "fault_injection.b3.sampling_contracts",
+          "fault_injection.b3.vision_contracts"
+        ]
+      },
+      "fault_injection/b3/kv_backend_binding.py": {
+        "definitions": [
+          {
+            "lines": [
+              11
+            ],
+            "symbol": "BACKEND_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              12
+            ],
+            "symbol": "TABLE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.contract_runtime",
+          "fault_injection.b3.kv_misdirect_binding",
+          "fault_injection.b3.native_tail_join",
+          "fault_injection.b3.pre_rope_binding"
+        ]
+      },
+      "fault_injection/b3/kv_head_contract.py": {
+        "definitions": [
+          {
+            "lines": [
+              7
+            ],
+            "symbol": "CONSTRUCTOR",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              9
+            ],
+            "symbol": "LOADER",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.kv_backend_binding",
+          "fault_injection.b3.native_tail_binding",
+          "fault_injection.b3.native_tail_join"
+        ]
+      },
+      "fault_injection/b3/kv_misdirect_sources.py": {
+        "definitions": [
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "symbol": "PINNED",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.kv_backend_contracts",
+          "fault_injection.b3.kv_misdirect_binding",
+          "fault_injection.b3.kv_misdirect_join",
+          "fault_injection.b3.native_tail_contracts"
+        ]
+      },
+      "fault_injection/b3/kv_route_contract.py": {
+        "definitions": [
+          {
+            "lines": [
+              7,
+              9
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.kv_backend_binding",
+          "fault_injection.b3.native_tail_join"
+        ]
+      },
+      "fault_injection/b3/native_collective_contracts.py": {
+        "definitions": [
+          {
+            "lines": [
+              21
+            ],
+            "symbol": "COMMUNICATION_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.contract_runtime"
+        ]
+      },
+      "fault_injection/b3/native_hccl_evidence.py": {
+        "definitions": [
+          {
+            "lines": [
+              12
+            ],
+            "symbol": "LIBRARY_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.native_collective_contracts"
+        ]
+      },
+      "fault_injection/b3/native_input_contracts.py": {
+        "definitions": [
+          {
+            "lines": [
+              105,
+              105
+            ],
+            "symbol": "expected",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.contract_runtime"
+        ]
+      },
+      "fault_injection/b3/native_row26_contracts.py": {
+        "definitions": [
+          {
+            "lines": [
+              18,
+              19
+            ],
+            "symbol": "FROZEN",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              17
+            ],
+            "symbol": "LIBRARY_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.contract_runtime",
+          "fault_injection.b3.native_input_contracts",
+          "fault_injection.b3.native_tail_contracts"
+        ]
+      },
+      "fault_injection/b3/pre_rope_sources.py": {
+        "definitions": [
+          {
+            "lines": [
+              8,
+              9,
+              10,
+              11
+            ],
+            "symbol": "PINNED",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.kv_backend_contracts",
+          "fault_injection.b3.native_tail_contracts",
+          "fault_injection.b3.pre_rope_binding",
+          "fault_injection.b3.pre_rope_join"
+        ]
+      },
+      "fault_injection/b3/reviewed_runner_contracts.py": {
+        "definitions": [
+          {
+            "lines": [
+              13,
+              14,
+              16,
+              83,
+              84,
+              85,
+              86,
+              88,
+              240,
+              241,
+              242,
+              243,
+              244,
+              246,
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291,
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299,
+              300,
+              302,
+              444,
+              445,
+              446,
+              447,
+              448,
+              449,
+              450,
+              451,
+              452,
+              453,
+              454,
+              456
+            ],
+            "symbol": "CONTRACTS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.runner_source_contracts"
+        ]
+      },
+      "fault_injection/b3/reviewed_source_contracts.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24,
+              26,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              38,
+              46,
+              47,
+              48,
+              50,
+              68,
+              69,
+              70,
+              71,
+              72,
+              74,
+              94,
+              95,
+              96,
+              98,
+              137,
+              138,
+              140,
+              166,
+              167,
+              168,
+              170,
+              177,
+              178,
+              179,
+              180,
+              182,
+              199,
+              200,
+              201,
+              202,
+              204,
+              209,
+              210,
+              211,
+              213,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              245
+            ],
+            "symbol": "CONTRACTS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.stack"
+        ]
+      },
+      "fault_injection/b3/reviewed_source_contracts_030.py": {
+        "definitions": [
+          {
+            "lines": [
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              47,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              72,
+              81,
+              82,
+              83,
+              85,
+              103,
+              104,
+              106,
+              113,
+              114,
+              116,
+              145,
+              146,
+              147,
+              148,
+              149,
+              150,
+              152
+            ],
+            "symbol": "CONTRACTS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.stack"
+        ]
+      },
+      "fault_injection/b3/reviewed_source_contracts_qwen4.py": {
+        "definitions": [
+          {
+            "lines": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              14,
+              22,
+              23,
+              24,
+              27,
+              48,
+              49,
+              52,
+              57,
+              58,
+              59,
+              62,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              96
+            ],
+            "symbol": "CONTRACTS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.stack"
+        ]
+      },
+      "fault_injection/b3/service_destination_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              16
+            ],
+            "symbol": "Q_RESIDUAL",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_tp_observer",
+          "fault_injection.b3.service_attention_replica",
+          "fault_injection.b3.service_destination",
+          "fault_injection.b3.service_replay_site",
+          "fault_injection.b3.service_tp_site",
+          "fault_injection.b3.service_visual_site",
+          "fault_injection.b3.service_worker",
+          "tools.service_validation.paired_attention"
+        ]
+      },
+      "fault_injection/b3/service_expert_binding.py": {
+        "definitions": [
+          {
+            "lines": [
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_control",
+          "dcatpfi_tools.service_dedicated",
+          "dcatpfi_tools.service_dedicated_worker",
+          "dcatpfi_tools.service_ep_gather_step",
+          "dcatpfi_tools.service_ep_inputs",
+          "dcatpfi_tools.service_ep_reference",
+          "dcatpfi_tools.service_ep_resident",
+          "dcatpfi_tools.service_ep_scale",
+          "dcatpfi_tools.service_ep_stack_call",
+          "dcatpfi_tools.service_ep_temporary",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_expert_storage",
+          "fault_injection.b3.service_worker",
+          "tools.service_validation.dedicated_review",
+          "tools.service_validation.ep_route_review",
+          "tools.service_validation.paired_q4",
+          "tools.service_validation.paired_routes",
+          "tools.service_validation.qsa_producer_review"
+        ]
+      },
+      "fault_injection/b3/service_gate.py": {
+        "definitions": [
+          {
+            "lines": [
+              23
+            ],
+            "symbol": "ACTIVATION_HASH",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              27,
+              28
+            ],
+            "symbol": "SHARED_HASH",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_local_roles",
+          "fault_injection.b3.service_nonfinite_shared",
+          "fault_injection.b3.service_shared_prebound",
+          "fault_injection.b3.service_shared_projection",
+          "fault_injection.b3.service_shared_reference",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_gdn.py": {
+        "definitions": [
+          {
+            "lines": [
+              35
+            ],
+            "symbol": "LAUNCHER",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_cache_replica",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_matmul_call.py": {
+        "definitions": [
+          {
+            "lines": [
+              21
+            ],
+            "symbol": "v41_linear_op",
+            "usage": "comparison"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_matmul_head",
+          "fault_injection.b3.service_matmul_site",
+          "fault_injection.b3.service_matmul_v41",
+          "fault_injection.b3.service_projection_survey",
+          "fault_injection.b3.service_reduction_site"
+        ]
+      },
+      "fault_injection/b3/service_matmul_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_control",
+          "fault_injection.b3.service_matmul_v41",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_mlp.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22
+            ],
+            "symbol": "Q4_SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_destination",
+          "fault_injection.b3.service_destination_site",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_local_roles",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_nonfinite_shared",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_moe_sources.py": {
+        "definitions": [
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_ep_observer",
+          "dcatpfi_tools.service_reload_probe",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_v41_stack"
+        ]
+      },
+      "fault_injection/b3/service_nonfinite_shared.py": {
+        "definitions": [
+          {
+            "lines": [
+              19
+            ],
+            "symbol": "REPLAY_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_v41_rows",
+          "fault_injection.b3.service_worker",
+          "tools.service_validation.qsa_producer_review",
+          "tools.service_validation.v41_batch_review"
+        ]
+      },
+      "fault_injection/b3/service_qsa_cache.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_attention_survey",
+          "fault_injection.b3.service_cache_replica",
+          "fault_injection.b3.service_destination_site",
+          "fault_injection.b3.service_replay",
+          "fault_injection.b3.service_replay_site",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_qsa_input.py": {
+        "definitions": [
+          {
+            "lines": [
+              19,
+              20
+            ],
+            "symbol": "PATHS",
+            "usage": "key"
+          },
+          {
+            "lines": [
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_ep_scale",
+          "fault_injection.b3.service_attention_survey",
+          "fault_injection.b3.service_destination_site",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_gdn",
+          "fault_injection.b3.service_group_reference",
+          "fault_injection.b3.service_matmul_call",
+          "fault_injection.b3.service_matmul_site",
+          "fault_injection.b3.service_mlp",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_nonfinite_shared",
+          "fault_injection.b3.service_qsa_cache",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_qsa_production",
+          "fault_injection.b3.service_qsa_replicas",
+          "fault_injection.b3.service_replay_site",
+          "fault_injection.b3.service_sampling_site",
+          "fault_injection.b3.service_text",
+          "fault_injection.b3.service_tp_site",
+          "fault_injection.b3.service_v41_rotary",
+          "fault_injection.b3.service_v41_rows",
+          "fault_injection.b3.service_v41_text",
+          "fault_injection.b3.service_v41_v2_rows",
+          "fault_injection.b3.service_visual_site",
+          "fault_injection.b3.service_vocabulary_site",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_qsa_replicas.py": {
+        "definitions": [
+          {
+            "lines": [
+              39,
+              41
+            ],
+            "symbol": "RUNNERS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_dedicated_worker",
+          "fault_injection.b3.service_attention_replica",
+          "fault_injection.b3.service_cache_replica",
+          "fault_injection.b3.service_head_replica",
+          "fault_injection.b3.service_local_roles",
+          "fault_injection.b3.service_text_replica",
+          "fault_injection.b3.service_tp_replica",
+          "tools.service_validation.paired_images",
+          "tools.service_validation.projection_coverage",
+          "tools.service_validation.qsa_producer_review",
+          "tools.service_validation.replica_projection_review"
+        ]
+      },
+      "fault_injection/b3/service_replay_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              16
+            ],
+            "symbol": "QB[UNION]",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              18
+            ],
+            "symbol": "VB[DEVICE]",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_control",
+          "fault_injection.b3.service_attention_replica",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_sampling_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              21,
+              22,
+              23
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_control",
+          "fault_injection.b3.service_local_roles",
+          "fault_injection.b3.service_sampling",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_text.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22
+            ],
+            "symbol": "COMMON",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              28,
+              29,
+              30
+            ],
+            "symbol": "NORM_DEPS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_attention_replica",
+          "fault_injection.b3.service_cache_replica",
+          "fault_injection.b3.service_destination_site",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_mlp",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_nonfinite_shared",
+          "fault_injection.b3.service_qsa_cache",
+          "fault_injection.b3.service_replay_site",
+          "fault_injection.b3.service_sampling_site",
+          "fault_injection.b3.service_text_replica",
+          "fault_injection.b3.service_vocabulary_site",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_tp_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              29
+            ],
+            "symbol": "DIST",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_control",
+          "dcatpfi_tools.service_replica_target",
+          "dcatpfi_tools.service_tp_observer",
+          "fault_injection.b3.service_tp_replica",
+          "fault_injection.b3.service_tp_sum",
+          "fault_injection.b3.service_worker",
+          "tools.service_validation.tp_entry_review"
+        ]
+      },
+      "fault_injection/b3/service_v41_rotary.py": {
+        "definitions": [
+          {
+            "lines": [
+              23,
+              24
+            ],
+            "symbol": "DEPS",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_text",
+          "fault_injection.b3.service_v41_alias",
+          "fault_injection.b3.service_v41_cache"
+        ]
+      },
+      "fault_injection/b3/service_v41_rows.py": {
+        "definitions": [
+          {
+            "lines": [
+              20,
+              21
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_ep_inputs",
+          "dcatpfi_tools.service_ep_reference",
+          "fault_injection.b3.service_shared_inputs",
+          "fault_injection.b3.service_shared_prebound",
+          "fault_injection.b3.service_shared_reference",
+          "fault_injection.b3.service_v41_prebound",
+          "fault_injection.b3.service_v41_production",
+          "tools.service_validation.qsa_producer_review",
+          "tools.service_validation.v41_batch_review"
+        ]
+      },
+      "fault_injection/b3/service_v41_stack.py": {
+        "definitions": [
+          {
+            "lines": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "symbol": "CORE_032",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              20,
+              21
+            ],
+            "symbol": "REFERENCE_1017",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              24
+            ],
+            "symbol": "RESOURCE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_dedicated",
+          "dcatpfi_tools.service_dedicated_single"
+        ]
+      },
+      "fault_injection/b3/service_v41_text.py": {
+        "definitions": [
+          {
+            "lines": [
+              19,
+              20,
+              21,
+              22
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_attention_survey",
+          "fault_injection.b3.service_destination_site",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_matmul_site",
+          "fault_injection.b3.service_matmul_v41",
+          "fault_injection.b3.service_mlp",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_projection_survey",
+          "fault_injection.b3.service_replay_site",
+          "fault_injection.b3.service_text",
+          "fault_injection.b3.service_v41_rotary"
+        ]
+      },
+      "fault_injection/b3/service_v41_v2_rows.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_v41_replay"
+        ]
+      },
+      "fault_injection/b3/service_visual_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              22,
+              23,
+              24,
+              25,
+              28,
+              29
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "dcatpfi_tools.service_control",
+          "dcatpfi_tools.service_replica_target",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/service_vocabulary_site.py": {
+        "definitions": [
+          {
+            "lines": [
+              19,
+              20,
+              22,
+              23,
+              25,
+              26,
+              28,
+              29
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.service_head_replica",
+          "fault_injection.b3.service_projection_survey",
+          "fault_injection.b3.service_reduction_site",
+          "fault_injection.b3.service_vocabulary",
+          "fault_injection.b3.service_worker"
+        ]
+      },
+      "fault_injection/b3/stack.py": {
+        "definitions": [
+          {
+            "lines": [
+              27,
+              28,
+              29
+            ],
+            "symbol": "ADDITIONAL_SOURCES",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.attention",
+          "fault_injection.b3.capability_inventory",
+          "fault_injection.b3.communication",
+          "fault_injection.b3.contract_observer",
+          "fault_injection.b3.environment_runtime",
+          "fault_injection.b3.foundation_protocol",
+          "fault_injection.b3.mla_admission",
+          "fault_injection.b3.mla_rope",
+          "fault_injection.b3.model_profile",
+          "fault_injection.b3.native",
+          "fault_injection.b3.opaque_consumers",
+          "fault_injection.b3.prepared_runtime",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.rope",
+          "fault_injection.b3.rope_contracts",
+          "fault_injection.b3.runner_adapters",
+          "fault_injection.b3.runner_source_contracts",
+          "fault_injection.b3.runtime",
+          "fault_injection.b3.sampling",
+          "fault_injection.b3.sampling_contracts",
+          "fault_injection.b3.stack_probe",
+          "fault_injection.b3.survey",
+          "fault_injection.b3.survey_compare",
+          "fault_injection.b3.tp_execution_policy",
+          "fault_injection.b3.weights"
+        ]
+      },
+      "fault_injection/b3/survey_compare.py": {
+        "definitions": [
+          {
+            "lines": [
+              9
+            ],
+            "symbol": "ORACLE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.survey"
+        ]
+      },
+      "fault_injection/b3/tp_execution_policy.py": {
+        "definitions": [
+          {
+            "lines": [
+              6
+            ],
+            "symbol": "UBATCH_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.b3.communication"
+        ]
+      },
+      "fault_injection/deployments/batch_scale.py": {
+        "definitions": [
+          {
+            "lines": [
+              18
+            ],
+            "symbol": "BUILD_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              17
+            ],
+            "symbol": "HOOK_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": []
+      },
+      "fault_injection/deployments/paged33.py": {
+        "definitions": [
+          {
+            "lines": [
+              23
+            ],
+            "symbol": "VENDOR_MANIFEST_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              22
+            ],
+            "symbol": "VENDOR_VALIDATOR_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.deployments.paged33_continuous"
+        ]
+      },
+      "fault_injection/deployments/postwrite_npu_consumers.py": {
+        "definitions": [
+          {
+            "lines": [
+              23
+            ],
+            "symbol": "META_SHA256",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.deployments.output39_execution",
+          "fault_injection.deployments.postwrite"
+        ]
+      },
+      "fault_injection/fia.py": {
+        "definitions": [
+          {
+            "lines": [
+              15
+            ],
+            "symbol": "VENDOR_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection"
+        ]
+      },
+      "fault_injection/module_faults.py": {
+        "definitions": [
+          {
+            "lines": [
+              22
+            ],
+            "symbol": "_REVIEWED_MSPROBE_FORWARD_HASHES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection",
+          "fault_injection.conv3d_natural",
+          "fault_injection.deployments.output39_execution",
+          "fault_injection.rmsnorm_return",
+          "fault_injection.rope_sites",
+          "fault_injection.tensor_callable"
+        ]
+      },
+      "fault_injection/moe_census.py": {
+        "definitions": [
+          {
+            "lines": [
+              21,
+              24,
+              27
+            ],
+            "symbol": "REVIEWED",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.moe_restore",
+          "fault_injection.rope_census",
+          "fault_injection.rope_triton_trace"
+        ]
+      },
+      "fault_injection/quantization.py": {
+        "definitions": [
+          {
+            "lines": [
+              25
+            ],
+            "symbol": "_CONTROL_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              26
+            ],
+            "symbol": "_NATIVE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection",
+          "fault_injection.deployments.batch_scale",
+          "fault_injection.quant_native_isolation"
+        ]
+      },
+      "fault_injection/research_entries.py": {
+        "definitions": [
+          {
+            "lines": [
+              8
+            ],
+            "symbol": "_ENTRIES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection",
+          "fault_injection.delivery_scope"
+        ]
+      },
+      "fault_injection/rope_census.py": {
+        "definitions": [
+          {
+            "lines": [
+              24
+            ],
+            "symbol": "ASCEND_SOURCE",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              25
+            ],
+            "symbol": "BASE_SOURCE",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.rope_fused22",
+          "fault_injection.rope_group",
+          "fault_injection.rope_serving"
+        ]
+      },
+      "fault_injection/rope_triton_trace.py": {
+        "definitions": [
+          {
+            "lines": [
+              13
+            ],
+            "symbol": "TRITON_JIT_SOURCE",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              12
+            ],
+            "symbol": "TRITON_ROPE_SOURCE",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.rope_census",
+          "fault_injection.rope_group"
+        ]
+      },
+      "fault_injection/sites/batch_quant.py": {
+        "definitions": [
+          {
+            "lines": [
+              16
+            ],
+            "symbol": "SOURCE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.matmul39",
+          "fault_injection.sites.native_input20"
+        ]
+      },
+      "fault_injection/sites/collective38.py": {
+        "definitions": [
+          {
+            "lines": [
+              36,
+              37
+            ],
+            "symbol": "install",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.collective38_native"
+        ]
+      },
+      "fault_injection/sites/gqa28.py": {
+        "definitions": [
+          {
+            "lines": [
+              8
+            ],
+            "symbol": "SOURCE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.alias15",
+          "fault_injection.sites.fia28_query_partition",
+          "fault_injection.sites.native_fia26",
+          "fault_injection.sites.native_kv41",
+          "fault_injection.sites.paged33",
+          "fault_injection.sites.paged33_splitfuse"
+        ]
+      },
+      "fault_injection/sites/mc2_v41.py": {
+        "definitions": [
+          {
+            "lines": [
+              12
+            ],
+            "symbol": "SOURCE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": []
+      },
+      "fault_injection/sites/mla28.py": {
+        "definitions": [
+          {
+            "lines": [
+              14
+            ],
+            "symbol": "SOURCE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.activation_quant",
+          "fault_injection.sites.approved_quant",
+          "fault_injection.sites.batch_quant",
+          "fault_injection.sites.collective38",
+          "fault_injection.sites.collective38_native",
+          "fault_injection.sites.conv_output",
+          "fault_injection.sites.conv_precision",
+          "fault_injection.sites.fia28_query_partition",
+          "fault_injection.sites.gqa28",
+          "fault_injection.sites.matmul39",
+          "fault_injection.sites.mc2_output8",
+          "fault_injection.sites.mc2_v41",
+          "fault_injection.sites.mla_rope22",
+          "fault_injection.sites.mlp_output",
+          "fault_injection.sites.module_input",
+          "fault_injection.sites.moe8",
+          "fault_injection.sites.native_fia26",
+          "fault_injection.sites.native_input20",
+          "fault_injection.sites.native_kv41",
+          "fault_injection.sites.norm18",
+          "fault_injection.sites.norm18_variance",
+          "fault_injection.sites.paged33",
+          "fault_injection.sites.paged33_splitfuse",
+          "fault_injection.sites.projection39",
+          "fault_injection.sites.quant_call",
+          "fault_injection.sites.reverse_matmul",
+          "fault_injection.sites.rope22",
+          "fault_injection.sites.rope6_clip",
+          "fault_injection.sites.vision17"
+        ]
+      },
+      "fault_injection/sites/mla_rope22.py": {
+        "definitions": [
+          {
+            "lines": [
+              13
+            ],
+            "symbol": "ROTARY_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": []
+      },
+      "fault_injection/sites/mlp_output.py": {
+        "definitions": [
+          {
+            "lines": [
+              21
+            ],
+            "symbol": "audit_metadata_source",
+            "usage": "comparison"
+          }
+        ],
+        "importers": []
+      },
+      "fault_injection/sites/moe8.py": {
+        "definitions": [
+          {
+            "lines": [
+              12
+            ],
+            "symbol": "DISPATCHER_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              13
+            ],
+            "symbol": "PIPELINE_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              14
+            ],
+            "symbol": "RUNNER_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.allgather_output8"
+        ]
+      },
+      "fault_injection/sites/native_fia26.py": {
+        "definitions": [
+          {
+            "lines": [
+              17
+            ],
+            "symbol": "DECODER_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.native_input20"
+        ]
+      },
+      "fault_injection/sites/norm18.py": {
+        "definitions": [
+          {
+            "lines": [
+              14
+            ],
+            "symbol": "ATTENTION_SHA",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              13
+            ],
+            "symbol": "NORM_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.native_fia26",
+          "fault_injection.sites.native_input20",
+          "fault_injection.sites.norm18_variance",
+          "fault_injection.sites.rope22"
+        ]
+      },
+      "fault_injection/sites/quant_call.py": {
+        "definitions": [
+          {
+            "lines": [
+              21
+            ],
+            "symbol": "SOURCE_SHA",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.sites.activation_quant",
+          "fault_injection.sites.approved_quant"
+        ]
+      },
+      "fault_injection/vision17_context.py": {
+        "definitions": [
+          {
+            "lines": [
+              18,
+              19,
+              20,
+              21,
+              22
+            ],
+            "symbol": "SOURCES",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "fault_injection.vision17_worker"
+        ]
+      },
+      "tools/service_validation/visual_evidence.py": {
+        "definitions": [
+          {
+            "lines": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "symbol": "SOURCE",
+            "usage": "value"
+          },
+          {
+            "lines": [
+              29,
+              30
+            ],
+            "symbol": "VSOURCE",
+            "usage": "value"
+          }
+        ],
+        "importers": [
+          "tools.service_validation.replica_archive"
+        ]
+      }
+    },
+    "files_with_literals": 67,
+    "modules": 587,
+    "occurrences": 557,
+    "scope": "Python literals, static import candidates only. No runtime classification."
+  },
+  "tasks": {
+    "by_recovery": {
+      "BOUNDED_SNAPSHOT": 3,
+      "ONLINE_CHECK_REQUIRED": 39,
+      "RESTART_REQUIRED": 2
+    },
+    "combinations": 44,
+    "endpoint_cycles": {
+      "dcat": 50,
+      "dcatpfi-registry": 50
+    },
+    "historical_only": 22,
+    "missing": 2,
+    "paired_scope_count": 38,
+    "public": 35,
+    "rows": 30,
+    "runs": 17,
+    "same_install": 20,
+    "tasks": 14,
+    "unrecorded_fields": {
+      "primitive_id": 11
+    }
+  },
+  "wheel": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1"
+}

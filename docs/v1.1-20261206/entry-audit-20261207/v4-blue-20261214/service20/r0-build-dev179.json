@@ -1,0 +1,1039 @@
+{
+  "build_commit": "73f4080053394739f64215310ec0858e33b9f7d1",
+  "client": {
+    "checkout_delta": {
+      "tools/service_validation/visual_cases.py": {
+        "archived": "09b6f07a3cf518ba8cca52d9db065e05ad0ceaa5cbc10130a1f49ab82a18d09e",
+        "checkout": "7c4a67f397879501ba080eb0f98db6b9297948ecbaf8783028cdcb66bceed763"
+      }
+    },
+    "generated": 3,
+    "mismatches_by_commit": {
+      "3c43f01829a932e87d2955ca3554b0bfdae73807": [
+        "tools/service_validation/visual_cases.py"
+      ],
+      "71e3fa8cf0b29bd3207068dbd88f5216a901acc8": [
+        "tools/service_validation/paired_accept.py",
+        "tools/service_validation/paired_hold_review.py",
+        "tools/service_validation/paired_images.py",
+        "tools/service_validation/paired_q4.py",
+        "tools/service_validation/paired_routes.py",
+        "tools/service_validation/paired_text.py",
+        "tools/service_validation/paired_text_io.py"
+      ],
+      "ebeb2dfcae03485aecf462074e40822781b84764": []
+    },
+    "original_claim": "71e3fa8cf with isolated validation client additions",
+    "source_members": 41
+  },
+  "cpu": {
+    "ids": [
+      "test_contract_trace.EvidenceSummary.test_grade_retained_per_archive",
+      "test_contract_trace.EvidenceSummary.test_no_coercion_or_duplicate_choice",
+      "test_contract_trace.EvidenceSummary.test_skip_and_missing_text",
+      "test_contract_trace.IndependentTPProfile.test_both_readers_and_recovery_required",
+      "test_contract_trace.IndependentTPProfile.test_no_borrowed_peer_or_later_step",
+      "test_contract_trace.IndependentTPProfile.test_only_one_observed_step",
+      "test_contract_trace.IndependentTPProfile.test_same_or_crossed_peaks",
+      "test_contract_trace.IndependentTPProfile.test_wrong_collective_and_rank_scope",
+      "test_contract_trace.NumericAttribution.test_guard_is_only_in_routed_replay",
+      "test_contract_trace.NumericAttribution.test_keep_unobserved_separate_from_zero",
+      "test_contract_trace.NumericLinks.test_attach_uses_bound_files_without_overwriting_pair_or_grades",
+      "test_contract_trace.NumericLinks.test_deployment_or_version_substitution_and_duplicate_candidates",
+      "test_contract_trace.NumericLinks.test_no_collective_grant_if_merge_and_different_peaks_in_distinct_packets",
+      "test_contract_trace.NumericLinks.test_no_stale_value_or_reused_archive",
+      "test_contract_trace.NumericLinks.test_reject_abnormal_exit",
+      "test_contract_trace.NumericLinks.test_repeat_scope_uses_only_the_original_verified_receipt_per_generation",
+      "test_contract_trace.NumericLinks.test_separate_observations_do_not_convert_to_paired_qualification",
+      "test_contract_trace.ReviewedSelection.test_changed_reader_or_subset",
+      "test_contract_trace.ReviewedSelection.test_grade_is_supplied_by_reviewer",
+      "test_contract_trace.ReviewedSelection.test_wrong_deployment_artifact_or_authority",
+      "test_contract_trace.TraceChecks.test_all_rows_once",
+      "test_contract_trace.TraceChecks.test_both_entries_using_wrong_model_version",
+      "test_contract_trace.TraceChecks.test_duplicate_member",
+      "test_contract_trace.TraceChecks.test_duplicated_operation",
+      "test_contract_trace.TraceChecks.test_independent_without_grading",
+      "test_contract_trace.TraceChecks.test_mismatched_read_is_not_a_receipt",
+      "test_contract_trace.TraceChecks.test_mixed_semantics",
+      "test_contract_trace.TraceChecks.test_refusal_is_not_recovery",
+      "test_contract_trace.TraceChecks.test_second_rank_failed",
+      "test_implementation_map.MappingChecks.test_catalogue_modes",
+      "test_implementation_map.MappingChecks.test_nested_and_duplicate",
+      "test_implementation_map.MappingChecks.test_select_exact_function_or_reject_source_change",
+      "test_implementation_map.SelectedReaderTests.test_dispatch_sites_are_separate",
+      "test_implementation_map.SelectedReaderTests.test_only_matching_arithmetic_and_recovery",
+      "test_implementation_map.SelectedReaderTests.test_unknown_branch_is_not_a_generic_reader",
+      "test_mechanism_check.MechanismCheck.test_operator_and_binding_distinctions",
+      "test_mechanism_check.MechanismCheck.test_reject_missing_mixed_or_repeated",
+      "test_mechanism_check.MechanismCheck.test_separate_variants_and_missing_site",
+      "test_service_release.ReleaseTests.test_contaminated_missing_source_and_unrelated_sibling",
+      "test_service_release.ReleaseTests.test_import_paths",
+      "test_service_release.ReleaseTests.test_incomplete_dynamic_dispatch",
+      "test_service_release.ReleaseTests.test_loop_and_relative_package",
+      "test_service_release.ReleaseTests.test_payload_and_history",
+      "test_service_release.ReleaseTests.test_registrations"
+    ],
+    "passed": 44,
+    "runtime": "Python -I, original wheel extracted to temporary directory, CPU dependencies, test source external",
+    "skipped": 0,
+    "suites": {
+      "test_contract_trace": 29,
+      "test_implementation_map": 6,
+      "test_mechanism_check": 3,
+      "test_service_release": 6
+    },
+    "torch": "2.10.0+cpu"
+  },
+  "dependency_analysis": {
+    "basis": "gate.references plus all known runtime roots. Static import candidates include inactive branches. Not execution evidence.",
+    "dynamic_scope": {
+      "fault_injection.b3.pre_rope_sources": "root_reachable",
+      "fault_injection.b3.storage": "root_reachable",
+      "fault_injection.b3.tp_execution_policy": "root_reachable",
+      "fault_injection.b3.weight_trace": "root_reachable",
+      "fault_injection.vision17_group": "outside_root_closure"
+    },
+    "edges": 3089,
+    "first_slice_modules": {
+      "dcatpfi_tools/service_dedicated.py": {
+        "also_indexed_by_paired_binding": [
+          "dcatpfi_tools.service_dedicated.PairedControl._transition",
+          "dcatpfi_tools.service_dedicated.PairedControl.command",
+          "dcatpfi_tools.service_dedicated.PairedControl.resolve",
+          "dcatpfi_tools.service_dedicated.PairedControl.switch",
+          "dcatpfi_tools.service_dedicated.validate"
+        ],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_dedicated_gate"
+        ],
+        "direct_imports": [
+          "dcatpfi_tools",
+          "dcatpfi_tools.service_control",
+          "dcatpfi_tools.service_dedicated_gate",
+          "dcatpfi_tools.service_dedicated_single",
+          "dcatpfi_tools.service_dedicated_worker",
+          "dcatpfi_tools.service_discovery",
+          "dcatpfi_tools.service_ep_commit",
+          "dcatpfi_tools.service_ep_inputs",
+          "dcatpfi_tools.service_ep_resident",
+          "dcatpfi_tools.service_ep_route",
+          "dcatpfi_tools.service_ep_stack_call",
+          "dcatpfi_tools.service_native",
+          "dcatpfi_tools.service_reload_control",
+          "dcatpfi_tools.service_replica_target",
+          "dcatpfi_tools.service_replicas",
+          "dcatpfi_tools.service_resident_recheck",
+          "dcatpfi_tools.service_socket",
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.environment",
+          "fault_injection.b3.service_admission",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_layers",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_expert_w13",
+          "fault_injection.b3.service_projection_snapshots",
+          "fault_injection.b3.service_snapshot_ballot",
+          "fault_injection.b3.service_snapshot_ownership",
+          "fault_injection.b3.service_v41_stack"
+        ],
+        "functions_in_catalogue_index": [
+          "dcatpfi_tools.service_dedicated.PairedControl.command",
+          "dcatpfi_tools.service_dedicated.PairedControl.terminal_columns"
+        ],
+        "root_count": 13,
+        "sha256": "b73cbe7d4d1640cf2050a507cf549c8252a277410ed903a6d0571371e392ee87"
+      },
+      "dcatpfi_tools/service_ep_stack_call.py": {
+        "also_indexed_by_paired_binding": [
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.bind_layers",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.finish",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.gather",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.projected"
+        ],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_dedicated",
+          "dcatpfi_tools.service_dedicated_worker"
+        ],
+        "direct_imports": [
+          "dcatpfi_tools",
+          "dcatpfi_tools.service_ep_gather_return",
+          "dcatpfi_tools.service_ep_gather_step",
+          "dcatpfi_tools.service_ep_route",
+          "dcatpfi_tools.service_ep_route_call",
+          "dcatpfi_tools.service_ep_scale",
+          "dcatpfi_tools.service_ep_temporary",
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.environment",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_exchange",
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_layers",
+          "fault_injection.b3.service_expert_ownership",
+          "fault_injection.b3.service_worker"
+        ],
+        "functions_in_catalogue_index": [
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.after",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.finish",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.gather",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.selector",
+          "dcatpfi_tools.service_ep_stack_call.review_step",
+          "dcatpfi_tools.service_ep_stack_call.stack_packets"
+        ],
+        "root_count": 13,
+        "sha256": "416e7666695110106ad3add51f3fba7bafe2698d84497ec2b6442b2132a27d0f"
+      },
+      "dcatpfi_tools/service_paired_commands.py": {
+        "also_indexed_by_paired_binding": [
+          "dcatpfi_tools.service_paired_commands._record",
+          "dcatpfi_tools.service_paired_commands._selection"
+        ],
+        "direct_imported_by": [
+          "dcatpfi_tools.b3_registry"
+        ],
+        "direct_imports": [
+          "dcatpfi_tools",
+          "dcatpfi_tools.b3_public_names",
+          "dcatpfi_tools.records",
+          "dcatpfi_tools.service_dedicated_worker",
+          "dcatpfi_tools.service_ep_resident",
+          "dcatpfi_tools.service_install",
+          "dcatpfi_tools.service_replicas",
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_quant_roles"
+        ],
+        "functions_in_catalogue_index": [],
+        "root_count": 2,
+        "sha256": "b1e97169110399c103fac82587afe065f51dd3f3e2047370d4bea813c999a94a"
+      },
+      "dcatpfi_tools/service_replica_target.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_dedicated",
+          "dcatpfi_tools.service_ep_code_preflight",
+          "dcatpfi_tools.service_ep_commit",
+          "dcatpfi_tools.service_ep_resident",
+          "dcatpfi_tools.service_ep_scale_preflight",
+          "dcatpfi_tools.service_replica_switch",
+          "dcatpfi_tools.service_replicas"
+        ],
+        "direct_imports": [
+          "dcatpfi_tools",
+          "dcatpfi_tools.service_ep_column_call",
+          "dcatpfi_tools.service_ep_gather_step",
+          "dcatpfi_tools.service_replicas",
+          "dcatpfi_tools.service_transition_evidence",
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.environment",
+          "fault_injection.b3.service_admission",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_expert_domain",
+          "fault_injection.b3.service_expert_exchange",
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_ownership",
+          "fault_injection.b3.service_expert_scale_write",
+          "fault_injection.b3.service_projection_binding",
+          "fault_injection.b3.service_projection_plan",
+          "fault_injection.b3.service_snapshot_budget",
+          "fault_injection.b3.service_snapshot_ownership",
+          "fault_injection.b3.service_tp_site",
+          "fault_injection.b3.service_v41_links",
+          "fault_injection.b3.service_visual_site"
+        ],
+        "functions_in_catalogue_index": [
+          "dcatpfi_tools.service_replica_target.ExpertWriteGroup.column_placement",
+          "dcatpfi_tools.service_replica_target.ExpertWriteGroup.reconcile_gather_calls",
+          "dcatpfi_tools.service_replica_target.ExpertWriteGroup.reconcile_step",
+          "dcatpfi_tools.service_replica_target.ExpertWriteGroup.stopped"
+        ],
+        "root_count": 13,
+        "sha256": "9050e08304ceec50cebd03be2fa12125bd0b9b6f12f39823b7418486f885736d"
+      },
+      "fault_injection/b3/primitives.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "fault_injection.b3.matmul",
+          "fault_injection.b3.pre_rope_observer",
+          "fault_injection.b3.pre_rope_sources",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.quant_squeeze",
+          "fault_injection.b3.runtime",
+          "fault_injection.b3.service_expert_encoding",
+          "fault_injection.b3.service_gate_ops",
+          "fault_injection.b3.service_nonfinite_ops",
+          "fault_injection.b3.service_persistent_write",
+          "fault_injection.b3.service_position_ops",
+          "fault_injection.b3.service_projection",
+          "fault_injection.b3.service_projection_grouped",
+          "fault_injection.b3.service_qsa_state",
+          "fault_injection.b3.service_shared_inputs",
+          "fault_injection.b3.service_swa_write",
+          "fault_injection.b3.service_visual_ops",
+          "fault_injection.b3.vision",
+          "fault_injection.b3.weight_trace",
+          "fault_injection.b3.weights"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.service_catalogue"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.primitives.activation_quant",
+          "fault_injection.b3.primitives.expand_peak",
+          "fault_injection.b3.primitives.fixed_floor",
+          "fault_injection.b3.primitives.key_quant",
+          "fault_injection.b3.primitives.mantissa",
+          "fault_injection.b3.primitives.norm_output",
+          "fault_injection.b3.primitives.offset_signed_codes",
+          "fault_injection.b3.primitives.transfer_scale",
+          "fault_injection.b3.primitives.weight_requant"
+        ],
+        "root_count": 13,
+        "sha256": "81fb94b853df93c54289b9be69cb0784220fceba61c432333341d7af396c9ec8"
+      },
+      "fault_injection/b3/service_catalogue.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.b3_public_names",
+          "dcatpfi_tools.service_control",
+          "dcatpfi_tools.service_dedicated",
+          "dcatpfi_tools.service_dedicated_worker",
+          "dcatpfi_tools.service_discovery",
+          "dcatpfi_tools.service_discovery_report",
+          "dcatpfi_tools.service_encoder",
+          "dcatpfi_tools.service_entry",
+          "dcatpfi_tools.service_ep_inputs",
+          "dcatpfi_tools.service_ep_reference",
+          "dcatpfi_tools.service_ep_route",
+          "dcatpfi_tools.service_ep_route_call",
+          "dcatpfi_tools.service_ep_stack_call",
+          "dcatpfi_tools.service_paired_commands",
+          "dcatpfi_tools.service_projection_measurement",
+          "dcatpfi_tools.service_replica_target",
+          "dcatpfi_tools.service_replicas",
+          "fault_injection.b3.primitives",
+          "fault_injection.b3.service_attention_replica",
+          "fault_injection.b3.service_cache_replica",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_domain",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_gdn",
+          "fault_injection.b3.service_head_replica",
+          "fault_injection.b3.service_local_roles",
+          "fault_injection.b3.service_matmul_site",
+          "fault_injection.b3.service_mlp",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_nonfinite_group",
+          "fault_injection.b3.service_nonfinite_shared",
+          "fault_injection.b3.service_position_ops",
+          "fault_injection.b3.service_projection",
+          "fault_injection.b3.service_projection_dispatch",
+          "fault_injection.b3.service_projection_plan",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_quant_roles",
+          "fault_injection.b3.service_reduction_site",
+          "fault_injection.b3.service_sampling",
+          "fault_injection.b3.service_sampling_site",
+          "fault_injection.b3.service_shared_prebound",
+          "fault_injection.b3.service_text",
+          "fault_injection.b3.service_text_replica",
+          "fault_injection.b3.service_tp_replica",
+          "fault_injection.b3.service_v41_alias",
+          "fault_injection.b3.service_v41_cache",
+          "fault_injection.b3.service_v41_prebound",
+          "fault_injection.b3.service_v41_rotary",
+          "fault_injection.b3.service_v41_text",
+          "fault_injection.b3.service_vocabulary",
+          "fault_injection.b3.service_vocabulary_site",
+          "fault_injection.b3.service_worker"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.catalogue",
+          "fault_injection.b3.service_quant_roles",
+          "fault_injection.b3.service_reader_bindings"
+        ],
+        "functions_in_catalogue_index": [],
+        "root_count": 13,
+        "sha256": "d0ea9449b5f1ce4af22c047a6b7c0892633e317d8f47905bf3d840a87bb61b6b"
+      },
+      "fault_injection/b3/service_expert_binding.py": {
+        "also_indexed_by_paired_binding": [
+          "fault_injection.b3.service_expert_binding.Inventory.resolve",
+          "fault_injection.b3.service_expert_binding.verify_group"
+        ],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_control",
+          "dcatpfi_tools.service_dedicated",
+          "dcatpfi_tools.service_dedicated_worker",
+          "dcatpfi_tools.service_ep_gather_step",
+          "dcatpfi_tools.service_ep_inputs",
+          "dcatpfi_tools.service_ep_reference",
+          "dcatpfi_tools.service_ep_resident",
+          "dcatpfi_tools.service_ep_scale",
+          "dcatpfi_tools.service_ep_stack_call",
+          "dcatpfi_tools.service_ep_temporary",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_expert_storage",
+          "fault_injection.b3.service_worker"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.environment",
+          "fault_injection.b3.service_admission",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_expert_storage",
+          "fault_injection.b3.service_expert_w13",
+          "fault_injection.b3.service_mlp",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_profiles",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_projection_plan",
+          "fault_injection.b3.service_qsa_input",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_reader_bindings",
+          "fault_injection.b3.service_reload_evidence",
+          "fault_injection.b3.service_worker"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_expert_binding.Inventory.__init__"
+        ],
+        "root_count": 13,
+        "sha256": "b0a1b357f198010f3cdd5f33357839bb0e60c5cd2ec058b2997e464cf0743ab7"
+      },
+      "fault_injection/b3/service_expert_packets.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_projection_grouped",
+          "fault_injection.b3.service_routed_inputs",
+          "fault_injection.b3.service_shared_inputs"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.quant_squeeze",
+          "fault_injection.b3.service_expert_shared",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_projection_plan"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+          "fault_injection.b3.service_expert_packets.previous_call"
+        ],
+        "root_count": 13,
+        "sha256": "aea809adaba977ea74f722ea16a01b872a86850efb0d174b76d106caffb0a649"
+      },
+      "fault_injection/b3/service_projection.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_ep_frames",
+          "dcatpfi_tools.service_ep_reference",
+          "dcatpfi_tools.service_ep_scale",
+          "fault_injection.b3.quant_squeeze_join",
+          "fault_injection.b3.quant_squeeze_v2",
+          "fault_injection.b3.service_expert_encoding",
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_layers",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_expert_w13",
+          "fault_injection.b3.service_expert_w8",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_projection_snapshots",
+          "fault_injection.b3.service_snapshot_ballot",
+          "fault_injection.b3.service_snapshot_ownership",
+          "fault_injection.b3.service_worker"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.primitives",
+          "fault_injection.b3.quant_squeeze",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_persistent_write",
+          "fault_injection.b3.service_snapshot_budget",
+          "fault_injection.b3.storage"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_projection.PersistentOperands._scale_target",
+          "fault_injection.b3.service_projection.PersistentOperands.before_write",
+          "fault_injection.b3.service_projection.PersistentOperands.install",
+          "fault_injection.b3.service_projection.PersistentOperands.verify_undo",
+          "fault_injection.b3.service_projection.transform_projection"
+        ],
+        "root_count": 13,
+        "sha256": "819f4396c9179aad617a8c8ad94f9d1037201a5bccb2ca3abef7603a0a382893"
+      },
+      "fault_injection/b3/service_projection_binding.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_discovery",
+          "dcatpfi_tools.service_replica_target",
+          "dcatpfi_tools.service_replicas",
+          "fault_injection.b3.service_expert_code_write",
+          "fault_injection.b3.service_expert_domain",
+          "fault_injection.b3.service_expert_scale_write",
+          "fault_injection.b3.service_projection_dispatch",
+          "fault_injection.b3.service_projection_snapshots",
+          "fault_injection.b3.service_reload_evidence"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.environment",
+          "fault_injection.b3.service_admission",
+          "fault_injection.b3.service_expert_storage",
+          "fault_injection.b3.service_profiles",
+          "fault_injection.b3.service_projection_plan"
+        ],
+        "functions_in_catalogue_index": [],
+        "root_count": 13,
+        "sha256": "4df50d7d0179bd0f510a0570f2b61ab560e9b9ff16eb460156f297d8641e1f0e"
+      },
+      "fault_injection/b3/service_projection_events.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_ep_inputs",
+          "dcatpfi_tools.service_ep_temporary",
+          "dcatpfi_tools.service_projection_measurement",
+          "dcatpfi_tools.service_routed_measurement",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_packets",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_expert_shared",
+          "fault_injection.b3.service_group_reference",
+          "fault_injection.b3.service_projection_dispatch",
+          "fault_injection.b3.service_projection_grouped",
+          "fault_injection.b3.service_projection_readers",
+          "fault_injection.b3.service_projection_snapshots",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_qsa_production",
+          "fault_injection.b3.service_qsa_replicas",
+          "fault_injection.b3.service_routed_inputs",
+          "fault_injection.b3.service_shared_inputs",
+          "fault_injection.b3.service_shared_prebound",
+          "fault_injection.b3.service_shared_projection",
+          "fault_injection.b3.service_shared_reference",
+          "fault_injection.b3.service_v41_prebound",
+          "fault_injection.b3.service_v41_production",
+          "fault_injection.b3.service_v41_rows",
+          "fault_injection.b3.service_v41_v2_rows"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.quant_squeeze",
+          "fault_injection.b3.service_projection",
+          "fault_injection.b3.service_projection_plan"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_projection_events.ProductionStep.consume",
+          "fault_injection.b3.service_projection_events.encode"
+        ],
+        "root_count": 13,
+        "sha256": "1ce003bb3157a311a4f639b58ae1bccfe60023d504fe97a8fe68a698f5467c4f"
+      },
+      "fault_injection/b3/service_projection_grouped.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_ep_route",
+          "dcatpfi_tools.service_ep_scale",
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_routed_inputs"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.primitives",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.service_dispatch_ops",
+          "fault_injection.b3.service_expert_packets",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_projection_plan"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+        ],
+        "root_count": 13,
+        "sha256": "8c53f51691926c6400f0787215f2509a292aa20ac7f2116d25504561a4f1234a"
+      },
+      "fault_injection/b3/service_projection_plan.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.b3_registry",
+          "dcatpfi_tools.service_discovery_report",
+          "dcatpfi_tools.service_replica_target",
+          "dcatpfi_tools.service_v41_replay",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_exchange",
+          "fault_injection.b3.service_expert_join",
+          "fault_injection.b3.service_expert_packets",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_expert_replica",
+          "fault_injection.b3.service_expert_scale_write",
+          "fault_injection.b3.service_persistent_plan",
+          "fault_injection.b3.service_projection_binding",
+          "fault_injection.b3.service_projection_dispatch",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_projection_grouped",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_routed_inputs",
+          "fault_injection.b3.service_v41_links",
+          "fault_injection.b3.service_v41_stack"
+        ],
+        "direct_imports": [
+          "dcatpfi_tools",
+          "dcatpfi_tools.b3_public_names",
+          "dcatpfi_tools.service_install",
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_quant_roles"
+        ],
+        "functions_in_catalogue_index": [],
+        "root_count": 13,
+        "sha256": "c42b8906d126824ad03e18a8aa9e3b033fe8dd1277ccd5ae5c2d9102a722c844"
+      },
+      "fault_injection/b3/service_qsa_input.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_ep_scale",
+          "fault_injection.b3.service_attention_survey",
+          "fault_injection.b3.service_destination_site",
+          "fault_injection.b3.service_expert_binding",
+          "fault_injection.b3.service_expert_reads",
+          "fault_injection.b3.service_gate",
+          "fault_injection.b3.service_gdn",
+          "fault_injection.b3.service_group_reference",
+          "fault_injection.b3.service_matmul_call",
+          "fault_injection.b3.service_matmul_site",
+          "fault_injection.b3.service_mlp",
+          "fault_injection.b3.service_moe",
+          "fault_injection.b3.service_nonfinite_shared",
+          "fault_injection.b3.service_qsa_cache",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_qsa_production",
+          "fault_injection.b3.service_qsa_replicas",
+          "fault_injection.b3.service_replay_site",
+          "fault_injection.b3.service_sampling_site",
+          "fault_injection.b3.service_text",
+          "fault_injection.b3.service_tp_site",
+          "fault_injection.b3.service_v41_rotary",
+          "fault_injection.b3.service_v41_rows",
+          "fault_injection.b3.service_v41_text",
+          "fault_injection.b3.service_v41_v2_rows",
+          "fault_injection.b3.service_visual_site",
+          "fault_injection.b3.service_vocabulary_site",
+          "fault_injection.b3.service_worker"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.quant_squeeze_join",
+          "fault_injection.b3.quant_squeeze_v2",
+          "fault_injection.b3.service_profiles"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_qsa_input.QsaInputSwap._guarded_pair"
+        ],
+        "root_count": 13,
+        "sha256": "bab084309fe9f2dfb0975f6c0e3cb1eb9f0a4dd10347fafe8f9e9c4f13130102"
+      },
+      "fault_injection/b3/service_qsa_production.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "fault_injection.b3.service_qsa_prebound"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.quant",
+          "fault_injection.b3.quant_squeeze_join",
+          "fault_injection.b3.quant_squeeze_v2",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_qsa_input"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+          "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+        ],
+        "root_count": 13,
+        "sha256": "dd9acbef1c59203d94e684a8cbdb8c3c6f5ade8df808ad91fb9c7dca41a8fe6e"
+      },
+      "fault_injection/b3/service_qsa_replicas.py": {
+        "also_indexed_by_paired_binding": [
+          "fault_injection.b3.service_qsa_replicas.Dispatch.produce",
+          "fault_injection.b3.service_qsa_replicas.Inventory.resolve",
+          "fault_injection.b3.service_qsa_replicas.ProducerBinding._weights",
+          "fault_injection.b3.service_qsa_replicas.ProducerBinding.step",
+          "fault_injection.b3.service_qsa_replicas.local_group",
+          "fault_injection.b3.service_qsa_replicas.verify_copies",
+          "fault_injection.b3.service_qsa_replicas.verify_sites",
+          "fault_injection.b3.service_qsa_replicas.weight_paths"
+        ],
+        "direct_imported_by": [
+          "dcatpfi_tools.service_dedicated_worker",
+          "fault_injection.b3.service_attention_replica",
+          "fault_injection.b3.service_cache_replica",
+          "fault_injection.b3.service_head_replica",
+          "fault_injection.b3.service_local_roles",
+          "fault_injection.b3.service_text_replica",
+          "fault_injection.b3.service_tp_replica"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.environment",
+          "fault_injection.b3.quant_squeeze_join",
+          "fault_injection.b3.service_admission",
+          "fault_injection.b3.service_expert_ownership",
+          "fault_injection.b3.service_profiles",
+          "fault_injection.b3.service_projection_events",
+          "fault_injection.b3.service_projection_snapshots",
+          "fault_injection.b3.service_qsa_input",
+          "fault_injection.b3.service_qsa_prebound",
+          "fault_injection.b3.service_reload_evidence",
+          "fault_injection.b3.service_worker",
+          "fault_injection.b3.target_filter"
+        ],
+        "functions_in_catalogue_index": [],
+        "root_count": 13,
+        "sha256": "340e2dea9f3779bd19e8b7bd948fabaee40cbe87c21829a908ae6c609afa4a7c"
+      },
+      "fault_injection/b3/service_quant_roles.py": {
+        "also_indexed_by_paired_binding": [],
+        "direct_imported_by": [
+          "dcatpfi_tools.b3_public_names",
+          "dcatpfi_tools.service_ep_resident",
+          "dcatpfi_tools.service_paired_commands",
+          "fault_injection.b3.service_catalogue",
+          "fault_injection.b3.service_expert_domain",
+          "fault_injection.b3.service_projection_plan"
+        ],
+        "direct_imports": [
+          "fault_injection",
+          "fault_injection.b3",
+          "fault_injection.b3.service_catalogue"
+        ],
+        "functions_in_catalogue_index": [
+          "fault_injection.b3.service_quant_roles.signed_offset"
+        ],
+        "root_count": 13,
+        "sha256": "18337d9fd5930433814258ebb4725542dfab9a036fbe53bde5db056d1a369a44"
+      }
+    },
+    "literal_dynamic": {
+      "fault_injection.b3.pre_rope_sources": [
+        "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope"
+      ],
+      "fault_injection.b3.storage": [
+        "torch"
+      ],
+      "fault_injection.b3.tp_execution_policy": [
+        "vllm.v1.worker.ubatching"
+      ],
+      "fault_injection.b3.weight_trace": [
+        "torch"
+      ],
+      "fault_injection.vision17_group": [
+        "demoncat.runtime.vllm_ascend.worker_extension.providers.tensor_natural",
+        "demoncat.runtime.vllm_ascend.worker_extension.providers.vision17_group",
+        "fault_injection.coverage",
+        "fault_injection.coverage_session"
+      ]
+    },
+    "outside_declared_roots": 134,
+    "reach_count": {
+      "dcatpfi_tools.service_dedicated:PairedControl": 397,
+      "dcatpfi_tools.service_dedicated_gate:Middleware": 397,
+      "dcatpfi_tools.service_dedicated_single:SingleDiscovery": 397,
+      "dcatpfi_tools.service_dedicated_worker:DedicatedWorker": 397,
+      "dcatpfi_tools.service_discovery:Discovery": 397,
+      "dcatpfi_tools.service_discovery:ReadOnlyWorker": 397,
+      "dcatpfi_tools.service_entry:dcat": 405,
+      "dcatpfi_tools.service_entry:registry": 405,
+      "dcatpfi_tools.service_ep_observer:ObserverWorker": 397,
+      "dcatpfi_tools.service_replica_checks:NativeReceipts": 398,
+      "dcatpfi_tools.service_replica_switch:DedicatedSwitch": 400,
+      "dcatpfi_tools.service_socket:LocalControl": 30,
+      "dcatpfi_tools.service_tp_observer:ObserverWorker": 397,
+      "fault_injection.b3.service_worker:ServiceExtension": 397
+    },
+    "unique_reachable": 408
+  },
+  "devices_used": false,
+  "distribution": {
+    "additional_resources": {
+      "fault_injection/b3/projection_targets.json": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "fault_injection/b3/v41_stack_034.json": "91bde7bb74c9a1ca920f46719826bce7978f96fbcaffc083439c11494c140b2f",
+      "fault_injection/native_adapters/batch_scale_group_core.h": "04a50643e4ca032531069a785b37bdbc30dad78032d5470555fe240ade8470ca",
+      "fault_injection/native_adapters/batch_scale_group_runtime.h": "837f47d9ad30118b051b6bf99bc6853dcb68840c698074656b8136b16863bafa",
+      "fault_injection/native_adapters/batch_scale_inventory.h": "03ed45f9d3495b501863520cd353976dfba6459ed0a034244cefec0cf726e82a",
+      "fault_injection/native_adapters/fia_input_journal.h": "9b27f0b347f1a47c5abe9f79dc03fff107b7d88ca74895673085237795e7c591",
+      "fault_injection/native_adapters/legacy20_bridge.inc": "fa835b729c78c0919bc3565f2a6a006d830d5356ed7ec16e1bd1250f363c4e57",
+      "fault_injection/native_adapters/legacy26_fia_bridge.inc": "57a71a9a07d18121f2d8961d79156531e785b5970bf85df77df30aeb5bbe3013",
+      "fault_injection/native_adapters/legacy26_qmm_bridge.inc": "efe6b842195c6bc5d4639b35a8f74f1f399c0d0f54cc91a73cb0141a3dac312f",
+      "fault_injection/native_adapters/matmul_auto.h": "4ffdc77a2fab9a1272e20a16c51a5fd533e6652c5f752d064b1c80e26ffd1526",
+      "fault_injection/native_adapters/qmm_auto.inc": "a05e7190aa78b7060f254c9f44ebb920d744afa81838143cf6550b5fa81c3b9f",
+      "fault_injection/native_adapters/qmm_current_call.h": "0c91aea103c67f3de98eb33ef5d332373ef07fd7001d8ef48001e096ae14bf61",
+      "fault_injection/native_adapters/qmm_current_call.inc": "d75bac87911203db4d29f63969439c83e477e33f313542689dbd37b283d200a5",
+      "fault_injection/native_adapters/qmm_pta_gate.h": "7f68937a0a006d5eecbe391c9c2cedd9d12f6d50d538c8cbbf98cc9b05bad667",
+      "fault_injection/native_adapters/quant_container_trace.h": "3b647583bb7f08ab4603b0ad846781579c6ca9af68c20133fce75f7b50c18e06",
+      "fault_injection/native_adapters/quant_gmm2_trace.h": "5a280539dcc786a9e8f89893f6e8915b56f333c399cf53724128dcb847c532d5",
+      "fault_injection/native_adapters/quant_gmm2_trace.inc": "c17fcdc865a932423f24fa52ca55106cd0df1d0b65386378eb3f1e4cf5c125a2",
+      "fault_injection/native_adapters/writer26_fia_typed_api.h": "5bcd7c811066aa59d20e439dfcb8e9d610a6c960f2898691f745ff1ac8e4bc56",
+      "fault_injection/native_adapters/writer26_group_core.h": "a3344e3480c4de3b9497c1f43570a237d422f6931a2f16a87a0ef542e24ff89d"
+    },
+    "dist_info": {
+      "METADATA": "f19ee90b5208ee51f225a82b2a63fa995b4e3a886ad239c1513f89e384c67cf8",
+      "RECORD": "3f1c9d3af6fde07b636e75899ac38057ad23a4f0df225d95edfe0cc66bcd9fc2",
+      "WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+      "entry_points.txt": "f4f14885d7f3e224142709eb06854859578d6b091f8b0eccefee29f5b310e0f0",
+      "top_level.txt": "fe21cf7bec9a521f7aad549c121cb12c69345e1d6bc2c606e0d99aebe6cd15e1"
+    },
+    "entry_points": {
+      "dcat": "dcatpfi_tools.service_entry:dcat",
+      "dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+    },
+    "extensions": {
+      ".h": 11,
+      ".inc": 6,
+      ".json": 2,
+      ".py": 542
+    },
+    "files": 561,
+    "members": 566,
+    "python": 542,
+    "record_nonself_validated": 565,
+    "roots": {
+      "dcatpfi_tools": 70,
+      "demoncat": 3,
+      "fault_injection": 488
+    }
+  },
+  "first_errors": [
+    {
+      "issue": "temporary dist without archived source files, missing primitives.py",
+      "resolution": "restored matching Git archive to disposable directory, index bytes identical",
+      "stage": "mechanism_check"
+    },
+    {
+      "issue": "seven missing torch import errors in -I -S environment",
+      "resolution": "CPU dependency directory, rechecked loaded product root before and after tests",
+      "stage": "test_contract_trace"
+    }
+  ],
+  "immutable": {
+    "archive": "00f8b639ceb18ed758a44899ae7749b0445eced55e68e24308c9c3c6ad6163bd",
+    "build_evidence": "c5aa5ee62702e8b728586a4b5288777cbbbdfd75e8be467703466576ce396840",
+    "causal_inputs": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
+    "client": "1c32cb98225d5a667c303b0bf88eb2a4f62637b5a3a5ce95cdf347049b5d9a92",
+    "client_commit": "ebeb2dfcae03485aecf462074e40822781b84764",
+    "implementation_py": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
+    "manifest_input": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+    "mechanisms": "f124e4d4d2732272635a70d455a2a18ae7662daf7b64a0783280e73e9f9621fa",
+    "modules": "3968f5e2c15e5d457c6cd3ded9478b4e22e1cc3aae8b3d42e6bfa8738401dff1",
+    "paired_binding": "d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf",
+    "provenance": "27d783bfd5c66c0588814cd51a2ad14bf4686a2aabbb097dc9287924ce8c0d13",
+    "record": "3f1c9d3af6fde07b636e75899ac38057ad23a4f0df225d95edfe0cc66bcd9fc2",
+    "source_tree": "30b30cf81062fbdc3fc3944a1121472c1e9e0a0911c9cdda067c265ebcca3f12",
+    "wheel": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1"
+  },
+  "inputs": {
+    "build_environment": {
+      "pip": "26.2.2",
+      "python": "3.12.14",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    },
+    "build_repetitions_previously_recorded": 2,
+    "build_tools": {
+      "pyproject.toml": "b9aeb8d42a476a6823c03d91883f39467da5c89fd43e75e552c69eeec0471fbb",
+      "setup.py": "6e53cf96e2058520bdc2c4ff1abe83d786f90027e9f3a9cc4118f0b4af3d7f6f",
+      "tests/product_tools/test_service_release.py": "355ec51502a1a2b43af1d41efe1ea7d352f9be70811a174b3e550e5fa50928d8",
+      "tools/service_release/__init__.py": "f589f2d19282e0926f0abfff39ad12b37165a747afa8bc2602ab30a2b8a3ec68",
+      "tools/service_release/build.py": "99b9fc19be64d6aa5f7f33445b96daf18f8737ff8441222cd11e2b1deafdf888",
+      "tools/service_release/gate.py": "e1759798fa58f83cb417f947d548e0939baef9b4b23398afec6e5d38a0f5e7e6",
+      "tools/service_release/inventory.py": "9911b400e53297f92ae2c4b35a6cb1c07af1e7e6d5a1897f56f562f46ca5ce95",
+      "tools/service_release/mechanism_check.py": "2eefc163414a24f7a7c6ce842327f2614525d6c738b27e6cb12bcbba9b7945f5",
+      "tools/service_validation/contract_trace.py": "ef9c9ae637c69397ff1bcea1a193110ce466f7fa198fe5702af3be5114eed9da",
+      "tools/service_validation/implementation_map.py": "21614f5e17964082d8f108b76b31760b3247770f4c266c01dd952d327ca3cbb5"
+    },
+    "rebuilds_this_review": 0
+  },
+  "inventory": {
+    "blocked": 3234,
+    "delta_to_review": {
+      "owners": {
+        "build": 9,
+        "tests": 24,
+        "validation": 24
+      },
+      "paths": [
+        "tests/product_tools/test_dedicated_profile.py",
+        "tests/product_tools/test_ep_resident.py",
+        "tests/product_tools/test_paired_binding.py",
+        "tests/product_tools/test_paired_client.py",
+        "tests/product_tools/test_paired_evidence.py",
+        "tests/product_tools/test_paired_expert_io.py",
+        "tests/product_tools/test_paired_hold_review.py",
+        "tests/product_tools/test_paired_images.py",
+        "tests/product_tools/test_paired_impact.py",
+        "tests/product_tools/test_paired_kit.py",
+        "tests/product_tools/test_paired_limits.py",
+        "tests/product_tools/test_paired_native_control.py",
+        "tests/product_tools/test_paired_operand_parity.py",
+        "tests/product_tools/test_paired_prior.py",
+        "tests/product_tools/test_paired_provenance.py",
+        "tests/product_tools/test_paired_reuse.py",
+        "tests/product_tools/test_paired_route_receipts.py",
+        "tests/product_tools/test_paired_scope.py",
+        "tests/product_tools/test_paired_text.py",
+        "tests/product_tools/test_paired_trace.py",
+        "tests/product_tools/test_paired_upgrades.py",
+        "tests/product_tools/test_text_execution.py",
+        "tests/product_tools/test_text_replica.py",
+        "tests/product_tools/test_v41_direct.py",
+        "tools/service_release/build_paired_accept.py",
+        "tools/service_release/check_upgrades.py",
+        "tools/service_release/image_paired_cfe.py",
+        "tools/service_release/install_check.py",
+        "tools/service_release/paired_evidence.py",
+        "tools/service_release/paired_kit.py",
+        "tools/service_release/paired_kit_check.py",
+        "tools/service_release/paired_provenance.py",
+        "tools/service_validation/build_dedicated.py",
+        "tools/service_validation/dedicated_entry.sh",
+        "tools/service_validation/dedicated_trial.py",
+        "tools/service_validation/ep_layer_review.py",
+        "tools/service_validation/paired_accept.py",
+        "tools/service_validation/paired_binding.py",
+        "tools/service_validation/paired_hold_review.py",
+        "tools/service_validation/paired_image_archive.py",
+        "tools/service_validation/paired_images.py",
+        "tools/service_validation/paired_impact.py",
+        "tools/service_validation/paired_limits.py",
+        "tools/service_validation/paired_native_control.py",
+        "tools/service_validation/paired_prior.py",
+        "tools/service_validation/paired_q4.py",
+        "tools/service_validation/paired_reuse.py",
+        "tools/service_validation/paired_routes.py",
+        "tools/service_validation/paired_scope.py",
+        "tools/service_validation/paired_text.py",
+        "tools/service_validation/paired_text_io.py",
+        "tools/service_validation/paired_trace.py",
+        "tools/service_validation/paired_trace_rows.py",
+        "tools/service_validation/qsa_plain.py",
+        "tools/service_validation/qsa_producer_review.py",
+        "tools/service_validation/v41_batch_review.py",
+        "tools/service_validation/visual_cases.py"
+      ],
+      "product_changes": 0,
+      "total": 57
+    },
+    "dispositions": {
+      "build": 19,
+      "development": 467,
+      "device_orchestration": 5,
+      "discovery": 6,
+      "historical": 1296,
+      "historical_packaging": 4,
+      "legacy_tools": 314,
+      "outside_wheel": 409,
+      "product": 561,
+      "separate_distribution": 4,
+      "tests": 1007,
+      "validation": 114
+    },
+    "excluded_product_sources": [
+      {
+        "in_commit": false,
+        "path": "fault_injection/b3/service_qsa.py",
+        "product_tree": true,
+        "sha256": "4a22c6dcb51db50b899e6a55c9398f30d3ec58e368fc9607315c0d916192a502",
+        "status": "untracked"
+      }
+    ],
+    "files": 4206,
+    "frozen": 798,
+    "original_exclusions": 10,
+    "prior_rows": 2917
+  },
+  "mapping": {
+    "binding_files": 22,
+    "checked_models": {
+      "q4": {
+        "rows": 41,
+        "variants": 35,
+        "with_variants": 30
+      },
+      "v41": {
+        "rows": 41,
+        "variants": 35,
+        "with_variants": 30
+      }
+    },
+    "paired_functions": 96,
+    "same_name_different_tasks": [
+      {
+        "name": "b3.row9.quant_saturation",
+        "public": "quant.saturation",
+        "reader": [
+          "fault_injection.b3.service_qsa_replicas.Inventory.resolve",
+          "fault_injection.b3.service_qsa_replicas.verify_sites",
+          "fault_injection.b3.service_qsa_replicas.Dispatch.produce",
+          "fault_injection.b3.service_qsa_replicas.ProducerBinding.step",
+          "fault_injection.b3.service_qsa_replicas.local_group"
+        ],
+        "recovery": "ONLINE_CHECK_REQUIRED",
+        "selection": {
+          "module_glob": "*.self_attn.*"
+        },
+        "task": "q4-dp-queries"
+      },
+      {
+        "name": "b3.row9.quant_saturation",
+        "public": "quant.saturation",
+        "reader": [
+          "fault_injection.b3.service_expert_binding.Inventory.resolve",
+          "fault_injection.b3.service_expert_binding.verify_group",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.bind_layers",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.gather",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.projected",
+          "dcatpfi_tools.service_ep_stack_call.ColumnLayerSession.finish"
+        ],
+        "recovery": "ONLINE_CHECK_REQUIRED",
+        "selection": {
+          "module_glob": "*.mlp.experts.routed_experts"
+        },
+        "task": "q4-ep-stack"
+      }
+    ],
+    "source_functions": 248,
+    "unique_functions": 326
+  },
+  "product_changed": false,
+  "qualification_granted": false,
+  "review_commit": "3c43f01829a932e87d2955ca3554b0bfdae73807",
+  "schema": "r0-build-review.1",
+  "scope": "Replayed existing artifacts and disposable extracted wheel only. No build, service, release, authorization or device change."
+}

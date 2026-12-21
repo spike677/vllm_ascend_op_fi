@@ -1,0 +1,435 @@
+{
+  "baseline": "dev179",
+  "implementation": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
+  "internal": "b3.row9.quant_saturation",
+  "kit_sha256": "00f8b639ceb18ed758a44899ae7749b0445eced55e68e24308c9c3c6ad6163bd",
+  "live_execution": false,
+  "operation": {
+    "gain": 0.00390625,
+    "mode": "saturation",
+    "primitive_id": "activation_scale_contraction",
+    "semantic_version": "2.0.0"
+  },
+  "qualification_granted": false,
+  "source": {
+    "file_guard_only": true,
+    "fixtures": {
+      "alternate_qsa": {
+        "commented": "e54faab5fe7600d3123aaf05cdffc565e37eb531f303a7c1e9b515ff91d9805c",
+        "dev179_result": "QSA_SOURCE_UNREVIEWED",
+        "module": "vllm_ascend.models.qwen4_exp.qsa",
+        "original": "7a442219c595c78d552626403cfa562022c88043d96d4d883a49116d0719476e",
+        "original_label": "module_call",
+        "unchanged_ast": true
+      },
+      "preparation": {
+        "commented": "c069a5157bc0bcf3ed81aeed5a7a69ac8050fc18cd9405cd0e421c40be41006c",
+        "dev179_result": "QSA_DEPENDENCY_CHANGED:vllm_ascend.models.qwen4_exp.qsa_projection_quant",
+        "module": "vllm_ascend.models.qwen4_exp.qsa_projection_quant",
+        "original": "e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622",
+        "original_label": "direct_apply",
+        "unchanged_ast": true
+      },
+      "qsa": {
+        "commented": "ac8fb9d05b75e43c12a16c6384d29f836afd7b93b7bd7abfe7ba37bd0d61a017",
+        "dev179_result": "QSA_SOURCE_UNREVIEWED",
+        "module": "vllm_ascend.models.qwen4_exp.qsa",
+        "original": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+        "original_label": "direct_apply",
+        "unchanged_ast": true
+      }
+    },
+    "stack": {
+      "vllm.models.qwen4_exp.amd.qsa": "e370279369fdcda929ccd92b0b5bc88d463e1790f52c17b3e2b0437221939389",
+      "vllm_ascend.device.hardware_profile": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+      "vllm_ascend.models.qwen4_exp.capabilities": "6f1130d47747a4db8909a955fdbcf1d4ac586e7b0f5709c426a7b5b35ece434d",
+      "vllm_ascend.models.qwen4_exp.qsa": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+      "vllm_ascend.models.qwen4_exp.qsa_projection_quant": "e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622",
+      "vllm_ascend.quantization.method_adapters": "ef51d0f5a15b59017ab802a0b3c2a77b79cc70490a4ff21ce341960947e74c42",
+      "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01"
+    }
+  },
+  "tasks": {
+    "q4-dp-queries": {
+      "archive_sha256": "b139180db3dcc6a70452fed2bed70b7ba0e66d5d7a155d526c98cfed7fe9020a",
+      "cycles": {
+        "dcat": {
+          "binding_coverage": 20,
+          "change_on_all_paths": true,
+          "changed": [
+            true
+          ],
+          "generation": 1,
+          "hit_waves": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "hits": [
+            380,
+            360
+          ],
+          "matched_request_effect": null,
+          "readers": [
+            380,
+            360
+          ],
+          "restored_equal": [
+            true
+          ],
+          "states_restored": true,
+          "workers": [
+            {
+              "changed_rows": 16640,
+              "producers": 190,
+              "reads": 380,
+              "routes": {
+                "shared": 190
+              },
+              "sizes": {
+                "shared/1": 50,
+                "shared/2-254": 140
+              },
+              "valid_rows": 16640
+            },
+            {
+              "changed_rows": 14560,
+              "producers": 180,
+              "reads": 360,
+              "routes": {
+                "shared": 180
+              },
+              "sizes": {
+                "shared/1": 70,
+                "shared/2-254": 110
+              },
+              "valid_rows": 14560
+            }
+          ]
+        },
+        "dcatpfi-registry": {
+          "binding_coverage": 20,
+          "change_on_all_paths": true,
+          "changed": [
+            true
+          ],
+          "generation": 2,
+          "hit_waves": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "hits": [
+            360,
+            360
+          ],
+          "matched_request_effect": null,
+          "readers": [
+            360,
+            360
+          ],
+          "restored_equal": [
+            true
+          ],
+          "states_restored": true,
+          "workers": [
+            {
+              "changed_rows": 14560,
+              "producers": 180,
+              "reads": 360,
+              "routes": {
+                "shared": 180
+              },
+              "sizes": {
+                "shared/1": 70,
+                "shared/2-254": 110
+              },
+              "valid_rows": 14560
+            },
+            {
+              "changed_rows": 16640,
+              "producers": 180,
+              "reads": 360,
+              "routes": {
+                "shared": 180
+              },
+              "sizes": {
+                "shared/1": 50,
+                "shared/2-254": 130
+              },
+              "valid_rows": 16640
+            }
+          ]
+        }
+      },
+      "filter": {
+        "module_glob": "*.self_attn.*"
+      },
+      "key_scope": {
+        "actual_84": null,
+        "boundaries": [
+          "qkv",
+          "qsa_index"
+        ],
+        "boundary_keys": 40,
+        "default": "all_applicable_positions",
+        "default_families": [
+          "qkv",
+          "qsa_index",
+          "experts"
+        ],
+        "default_keys": 30760,
+        "dynamic_checks": [
+          "separate_index",
+          "shared_or_independent_input",
+          "physical_aliases",
+          "ordered_reader_calls",
+          "fourth_slice_excluded"
+        ],
+        "excluded_keys": 0,
+        "excluded_layers": [],
+        "families": [
+          "qkv",
+          "qsa_index"
+        ],
+        "family_keys": 40,
+        "installation": null,
+        "live_authority": null,
+        "local_rule": "explicit_narrowing_only_no_implicit_fallback",
+        "opaque_down_projection_keys": 0,
+        "other_family_keys": 30720,
+        "selected_keys": 40,
+        "selected_layers": [
+          3,
+          7,
+          11,
+          15,
+          19,
+          23,
+          27,
+          31,
+          35,
+          39
+        ],
+        "unit": "checkpoint_weight_key"
+      },
+      "ranks": [
+        0,
+        1
+      ],
+      "reader": "npu_quant_matmul",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "report": "qprod179q-review.json",
+      "report_sha256": "c910d937c574c9deeec403c47d61741015fd4789b28cbf8deff3004124a7ae1f",
+      "topology": "DP2_TP1_EP2"
+    },
+    "q4-ep-stack": {
+      "archive_sha256": "6cb3729cddda01bf97217ace39bfaf093973c797590416f97074159a7c7ec3e8",
+      "cycles": {
+        "dcat": {
+          "active_source_tokens": [
+            416,
+            312
+          ],
+          "admitted_roles": [
+            "w13"
+          ],
+          "all_experts_observed": false,
+          "change_on_all_paths": true,
+          "changed": [
+            true
+          ],
+          "generation": 1,
+          "hit_waves": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hits": [
+            720,
+            720
+          ],
+          "layers": 40,
+          "matched_request_effect": null,
+          "readers": [
+            1440,
+            1440
+          ],
+          "remote_to_idle": 66693,
+          "restored_equal": [
+            true
+          ],
+          "routed_between_engines": 117342,
+          "states_restored": true,
+          "workers": [
+            {
+              "changed": {
+                "w13": 114032,
+                "w2": 0
+              },
+              "remote_to_idle": 16545,
+              "unseen_slots": 3081
+            },
+            {
+              "changed": {
+                "w13": 118928,
+                "w2": 0
+              },
+              "remote_to_idle": 50148,
+              "unseen_slots": 2944
+            }
+          ]
+        },
+        "dcatpfi-registry": {
+          "active_source_tokens": [
+            312,
+            416
+          ],
+          "admitted_roles": [
+            "w13"
+          ],
+          "all_experts_observed": false,
+          "change_on_all_paths": true,
+          "changed": [
+            true
+          ],
+          "generation": 2,
+          "hit_waves": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hits": [
+            720,
+            720
+          ],
+          "layers": 40,
+          "matched_request_effect": null,
+          "readers": [
+            1440,
+            1440
+          ],
+          "remote_to_idle": 49633,
+          "restored_equal": [
+            true
+          ],
+          "routed_between_engines": 115931,
+          "states_restored": true,
+          "workers": [
+            {
+              "changed": {
+                "w13": 114029,
+                "w2": 0
+              },
+              "remote_to_idle": 16346,
+              "unseen_slots": 3081
+            },
+            {
+              "changed": {
+                "w13": 118931,
+                "w2": 0
+              },
+              "remote_to_idle": 33287,
+              "unseen_slots": 2944
+            }
+          ]
+        }
+      },
+      "filter": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "key_scope": {
+        "actual_84": null,
+        "boundaries": [
+          "w13"
+        ],
+        "boundary_keys": 20480,
+        "default": "all_applicable_positions",
+        "default_families": [
+          "qkv",
+          "qsa_index",
+          "experts"
+        ],
+        "default_keys": 30760,
+        "dynamic_checks": [
+          "actual_ep_owners",
+          "local_slice",
+          "dispatch_and_return",
+          "live_expert_slots",
+          "physical_aliases"
+        ],
+        "excluded_keys": 0,
+        "excluded_layers": [],
+        "families": [
+          "experts"
+        ],
+        "family_keys": 30720,
+        "installation": null,
+        "live_authority": null,
+        "local_rule": "explicit_narrowing_only_no_implicit_fallback",
+        "opaque_down_projection_keys": 10240,
+        "other_family_keys": 40,
+        "selected_keys": 30720,
+        "selected_layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "unit": "checkpoint_weight_key"
+      },
+      "ranks": [
+        0,
+        1
+      ],
+      "reader": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "report": "qprod179e-review.json",
+      "report_sha256": "f247ac6e7e1e9f79ff8425313e2b053379bde3ab724ea618fe1e7c848ee0c461",
+      "topology": "DP2_TP1_EP2"
+    }
+  },
+  "wheel": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1"
+}
