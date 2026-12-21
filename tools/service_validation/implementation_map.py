@@ -22,7 +22,11 @@ class Sources:
 
 
 QUERY_READERS = {
-    'q4': 'qsa_production:QsaProduction.dq qsa_production:QsaProduction.qmm',
+    'q4': ('projection_plan:installed projection_plan:validate projection_binding:bind '
+           'projection_binding:BoundInventory.view projection_binding:Pinned.check_live '
+           'qsa_input:readers_at qsa_prebound:separate_layers projection_dispatch:selection '
+           'qsa_production:QsaProduction.project qsa_production:QsaProduction.dq '
+           'qsa_production:QsaProduction.qmm'),
     'v41': 'v41_production:V41Production.dq v41_production:V41Production.qmm',
 }
 
@@ -189,9 +193,7 @@ def selection_sources(model, protocol, mode):
         adapter.append(QUERY_READERS[model])
         if protocol.startswith('q4-dp-'):
             adapter += ['qsa_replicas:Dispatch.produce','qsa_replicas:Session.prepare',
-                        'qsa_prebound:separate_layers','qsa_replicas:verify_sites',
-                        'projection_binding:BoundInventory.view','projection_binding:Pinned.check_live',
-                        'projection_dispatch:selection','qsa_production:QsaProduction.project']
+                        'qsa_replicas:runner_signature','qsa_replicas:verify_sites']
         common += ['projection_dispatch:BoundDispatch.'+k for k in ('begin','produce','consume')]
         common += ['projection_events:ProductionStep.produce','projection_events:ProductionStep.consume']
         if snapshots:

@@ -61,6 +61,27 @@ class SelectedReaderTests(unittest.TestCase):
         self.assertNotIn('ScaleRead',q[1]+s[1])
         self.assertNotIn('ProductionStep.consume',v[1]+s[1])
 
+    def test_producer_dependencies_resolve_without_an_expert_or_swap_route(self):
+        from tools.service_validation.implementation_map import _path, selection_sources
+        from fault_injection.b3 import service_projection_plan as plan
+        root=Path(plan.__file__).resolve().parents[2]
+        ordinary=selection_sources('q4','q4-dp-queries','saturation')
+        expert=selection_sources('q4','q4-ep-stack','saturation')
+        self.assertEqual(ordinary[0],expert[0])
+        self.assertNotIn('QsaInputSwap',' '.join(ordinary))
+        self.assertNotIn('qsa_production:',expert[2])
+        self.assertNotIn('expert_packets:',ordinary[2])
+        for item in ('projection_plan:installed','projection_binding:bind','qsa_input:readers_at',
+                     'qsa_replicas:verify_sites','qsa_production:QsaProduction.qmm'):
+            self.assertIn(item,ordinary[2].split())
+        # Use only the two selected call chains. This is not a wheel attestation.
+        with ZipFile(io.BytesIO(),'w') as archive:
+            for path in sorted({_path(r.split(':')[0]) for r in ' '.join(ordinary+expert).split()}):
+                archive.writestr(path,(root/path).read_bytes())
+            index=Index(root,archive)
+            for refs in ordinary+expert:
+                self.assertTrue(index.references(refs))
+
     def test_only_matching_arithmetic_and_recovery(self):
         from tools.service_validation.implementation_map import selection_sources
         wp = selection_sources('q4','q4-ep-w13-snapshots','weight_scale')
