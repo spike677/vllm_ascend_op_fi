@@ -15,7 +15,7 @@ from tools.service_validation.q4_schedule_review import sources, _permutation
 OP=fingerprint(('boot','operation',7))
 
 
-def local(group,i,rows,name):
+def local(group,i,rows,name,*,limit=4096):
     rank=group.members[i]
     engine,shard=divmod(i,2)
     team=group.tp[engine]
@@ -24,12 +24,14 @@ def local(group,i,rows,name):
     replica=dict(profile='q4',run=group.service,rank=rank,engine=engine,tp=list(team),
                  ep=list(group.ep),dp=dp,world=list(group.world),worker_rank=shard)
     identity=dict(rank=rank,boot=group.boots[i],replica=replica,profile='q4',tp=list(team),
-                  ep=list(group.ep),capacity=32,runtime=dict(capacity=32))
+                  ep=list(group.ep),capacity=32,runtime=dict(capacity=32,max_batched_tokens=limit))
     frames=[rows[j]['frame'] for j in (shard,shard+2)]
     f=frames[engine]
     tokens=[(key,0,4095+j) for key,n in zip(f['requests'],f['counts'],strict=True) for j in range(n)]
     if f['dummy']:
         tokens=[None]*f['total']
+    else:
+        tokens.extend([None]*(f['total']-len(tokens)))
     col=NS(ranks=dp,rank_in_group=engine)
     cfg=NS(dp_group=col,dp_size=2,dp_rank=engine,tp_size=1,tp_rank=0,ep_size=4,ep_rank=idx,
            sp_size=1,is_sequence_parallel=False,pcp_size=1,num_local_experts=64)
@@ -121,9 +123,16 @@ def execute(h,alter=None):
     return combined
 
 
-def cycle(counts=((2,1), (1,)),name=OVERFLOW_NAME):
+def cycle(counts=((2,1), (1,)),name=OVERFLOW_NAME,*,limit=4096,pad=False):
     owners,_,rows=sources(counts)
-    handles=[local(owners,i,rows,name) for i in range(4)]
+    if pad:
+        for row in rows:
+            f=row['frame']
+            if not f['dummy'] and f['total']%2:
+                valid=f['total']
+                f.update(total=valid+1,runner_extent=dict(valid=valid,physical=valid+1,padding=1,
+                                                         mask='valid_prefix',tp_width=2))
+    handles=[local(owners,i,rows,name,limit=limit) for i in range(4)]
     parts=[execute(h) for h in handles]
     records=[]
     for i,h in enumerate(handles):
@@ -153,6 +162,47 @@ def audit(args,name=OVERFLOW_NAME,op=OP):
 
 
 class GatherRouteTest(unittest.TestCase):
+    def test_dynamic_engine_budget_and_physical_crop(self):
+        from dcatpfi_tools.service_ep_scale import step_layout
+        owners,_,rows=sources(((1,),()))
+        for limit in (4096,8192):
+            h=local(owners,1,rows,ROUTING_NAME,limit=limit)
+            for n in (2049,limit-1,limit):
+                w=n+n%2
+                f=dict(h.frames[0],total=w,counts=[n])
+                if n!=w:
+                    f.update(runner_extent=dict(valid=n,physical=w,padding=1,
+                                                 mask='valid_prefix',tp_width=2))
+                values=torch.empty((2*w,256))
+                self.assertEqual(step_layout(h.binding,h.site,w,frames=[f,h.frames[1]],
+                                            gathered=values),limit)
+                with self.assertRaisesRegex(ValueError,'EP_GATHER_LAYOUT'):
+                    step_layout(h.binding,h.site,w,gathered=values[:-1])
+            with self.assertRaisesRegex(ValueError,'EP_ENGINE_BUDGET'):
+                step_layout(h.binding,h.site,limit+1)
+            h.binding['runtime']['max_batched_tokens']=None
+            with self.assertRaisesRegex(ValueError,'EP_ENGINE_BUDGET'):
+                step_layout(h.binding,h.site,1)
+        for name in (OVERFLOW_NAME,ROUTING_NAME):
+            result=cycle(((3,), (1,4)),name,pad=True)
+            report=audit(result,name)
+            self.assertEqual(report['total'],64)
+            self.assertEqual(report['valid_by_engine'],[3,5])
+            item=result[-1][0]
+            self.assertIsNone(item['source'][-1])
+            item['runner_extent']=None
+            item['observation']=fingerprint({k:v for k,v in item.items() if k!='observation'})
+            with self.assertRaisesRegex(ValueError,'EP_GATHER_PAD_PROOF'):
+                audit(result,name)
+
+    def test_prefill_beyond_old_column_limit(self):
+        result=cycle(((2049,),()),ROUTING_NAME,limit=4096,pad=True)
+        report=audit(result,ROUTING_NAME)
+        self.assertEqual((report['total'],report['changed']),(2049*8,2049))
+        self.assertTrue(report['tp_reduction_observed'])
+        self.assertTrue(all(len(r['score_rows'])==4100 for r in result[2]))
+        self.assertGreater(report['remote_to_idle'],0)
+
     def test_only_dummy_nan_encoding_can_differ(self):
         from dcatpfi_tools.service_ep_route import merge_operand
         masked=torch.tensor([[float('nan'),0.0],[0.,0.5]])

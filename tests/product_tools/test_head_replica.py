@@ -110,8 +110,9 @@ class Runner(text.Runner):
     def compute(self,x):
         return self.processor._get_logits(x,self.head)
 
-    def sample(self,hidden,b):
-        logits=self.compute(hidden)
+    def sample(self,hidden_states,input_batch):
+        b=input_batch
+        logits=self.compute(hidden_states)
         if getattr(self,'copy',False):
             logits=logits.clone()
         return self.sampler.sample(logits,b.expanded_idx_mapping,b.idx_mapping,b.idx_mapping_np,
@@ -133,7 +134,7 @@ class Heads(unittest.TestCase):
         self.addCleanup(c.doCleanups)
         c.setUp()
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-head'))
-        self.enterContext(patch.object(h,'runner_signature',lambda r:inspect.signature(r.execute_model)))
+        self.enterContext(patch.object(h,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
         self.enterContext(patch.object(h.vocabulary,'_digest',lambda m:m.sha))
         c.runners=[]
         c.inv=[]

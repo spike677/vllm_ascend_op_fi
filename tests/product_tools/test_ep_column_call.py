@@ -2,7 +2,10 @@
 from contextlib import ExitStack
 from functools import partial
 import json
+import os
+from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch
@@ -12,6 +15,8 @@ import torch
 import test_expert_slots as slots
 from dcatpfi_tools import service_ep_scale as scale
 from dcatpfi_tools.service_ep_gather_step import ColumnReaders
+from dcatpfi_tools.service_ep_frames import RUNNER
+from dcatpfi_tools.service_ep_temporary import StepPages
 from fault_injection.b3.environment import fingerprint
 # Keep the fixture patch on the same binding module after sys.modules rollback.
 from fault_injection.b3 import service_expert_binding as binding
@@ -21,7 +26,7 @@ from dcatpfi_tools.service_transition_evidence import Transition
 
 class Replay:
     """A known all-gather column. Both source and idle owner execute the real hooks."""
-    def __init__(self,reader,stack,*,early=False):
+    def __init__(self,reader,stack,*,early=False,detail=True):
         owner=reader.owner
         g=owner.identity['replica']
         self.engine=g['engine']
@@ -80,10 +85,35 @@ class Replay:
         stack.enter_context(patch.object(torch.ops,'_C_ascend',NS(**{scale.GMM_GATE:self.first})))
         setattr(self.ops,scale.GMM,self.second)
         self.ops.npu_moe_token_unpermute=self.merge
+        # Workers replay serially. Publish the same counterpart frame that
+        # would have preceded the score gather, using real page/ack checks.
+        frames=[dict(runner=RUNNER,total=n,dummy=bool(i),profile=False,counts=[n],
+                     requests=[fingerprint('placeholder' if i else 'request')],slots=[] if i else [0])
+                for i,n in enumerate((3,1))]
+        peer_frame=frames[1-self.engine]
+        class Pages(StepPages):
+            def __init__(pages,root,epoch,column,rank,*,capacity):
+                root=Path(stack.enter_context(TemporaryDirectory()))
+                super().__init__(root,epoch,column,rank,capacity=capacity)
+                stack.callback(pages.close)
+                pages.peer=StepPages(root,epoch,column,column[1-self.engine],capacity=capacity)
+                stack.callback(pages.peer.close)
+
+            def publish(pages,step,frame):
+                super().publish(step,frame)
+                pages.peer.publish(step,peer_frame)
+
+            def consume(pages,step,local,extent):
+                result=super().consume(step,local,extent)
+                pages.peer.consume(step,peer_frame,extent)
+                return result
+
+        stack.enter_context(patch('dcatpfi_tools.service_ep_temporary.StepPages',Pages))
+        stack.enter_context(patch.dict(os.environ,DCAT_EP_DETAIL='acceptance' if detail else ''))
         def schedule(frame,runner,capacity):
             assert runner is owner.runner and capacity==32
             n=self.source_len
-            return dict(total=n,dummy=bool(self.engine),profile=False),(
+            return frames[self.engine],(
                 [None] if self.engine else [(fingerprint('request'),0,17+i) for i in range(n)])
         stack.enter_context(patch('dcatpfi_tools.service_ep_column_call.local_schedule',schedule))
         stack.enter_context(patch('fault_injection.b3.service_qsa_input._digest',return_value='fixture'))

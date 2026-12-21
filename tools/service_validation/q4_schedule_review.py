@@ -36,7 +36,7 @@ def sources(counts):
         replica=dict(profile='q4',run='fixture',rank=rank,engine=engine,tp=list(tp[engine]),
                      ep=list(ep),dp=peers,world=list(group.world),worker_rank=shard)
         x=dict(rank=rank,boot=group.boots[i],replica=replica,profile='q4',tp=replica['tp'],
-               ep=list(ep),capacity=32,runtime=dict(capacity=32))
+               ep=list(ep),capacity=32,runtime=dict(capacity=32,max_batched_tokens=4096))
         identities.append(x)
         slots=[(31-shard-i)%32 for i in range(len(sizes))]
         keys=[fingerprint((engine,index)) for index in range(len(sizes) or 1)]

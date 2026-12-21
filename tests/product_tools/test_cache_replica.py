@@ -195,7 +195,7 @@ def frame(pos=9,ids=('s',),pages=(1,),*,start=False,packed=False):
 
 def install(test,c):
     os.environ['DCAT_DEDICATED_TASK']='q4-dp-cache'
-    test.enterContext(patch.object(cache,'runner_signature',lambda runner:inspect.signature(runner.execute_model)))
+    test.enterContext(patch.object(cache,'runner_signature',lambda runner,**kw:inspect.signature(runner.execute_model)))
     test.enterContext(patch.object(q,'dispatch',side_effect=base.reviewed))
     for m in (q,g):
         test.enterContext(patch.object(m,'_digest',side_effect=lambda m:m.sha))

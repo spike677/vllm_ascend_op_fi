@@ -87,6 +87,7 @@ class Pages:
 
 class Stack(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ,DCAT_EP_DETAIL='acceptance'))
         case=slots.ExpertScaleReview('test_ep4_gather_tensor_receipts')
         self.addCleanup(case.doCleanups)
         case.setUp()
@@ -109,7 +110,7 @@ class Stack(unittest.TestCase):
         reader=NS(owner=NS(identity=inv.identity,runner=inv.runner,rank=inv.identity['rank']),
                   inventory=inv,sites={s.layer:s for s in inv.layers},column=inv.layers[0].module.moe_config.dp_group)
         with ExitStack() as stack:
-            fixture=Replay(reader,stack,early=early)
+            fixture=Replay(reader,stack,early=early,detail=os.getenv('DCAT_EP_DETAIL')=='acceptance')
             stack.enter_context(patch.object(stack_call,'local_schedule',
                     side_effect=lambda f,r,c:frame(fixture.engine,shared)))
             stack.enter_context(patch.object(torch.npu,'current_stream',return_value=NS(npu_stream=1),create=True))
@@ -207,7 +208,8 @@ class Stack(unittest.TestCase):
             self.assertFalse(r['first_failure'],r['first_failure'])
             self.assertEqual(len(r['column_returns']),len(controller.layer_paths))
             self.assertEqual(r['active_pairs'],6*len(controller.layer_paths))
-            self.assertTrue(all(e['sampled']['tp_sum_words'] for e in r['column_returns'].values()))
+            for e in r['column_returns'].values():
+                self.assertEqual(bool(e['sampled']['tp_sum_words']),bool(r['records']))
         self.assertEqual(output[-1]['report']['remote_to_idle'],6*len(controller.layer_paths))
         for item in output:
             r=item['report']
@@ -216,6 +218,21 @@ class Stack(unittest.TestCase):
             if CONTRACTS[name].mode=='transfer':
                 self.assertEqual(r['attempts']['hits'],len(controller.layer_paths))
         return rows,controller
+
+    def test_ordinary_rolling_counts_without_route_history(self):
+        name=next(n for n in binding.EP_ALL if CONTRACTS[n].mode=='saturation')
+        with patch.dict(os.environ,DCAT_EP_DETAIL=''):
+            rows,ctl=self.cycle(name)
+        ctl.join_ep(rows,'report')
+        for row in rows:
+            report=row['report']
+            self.assertFalse(report['first_failure'],report['first_failure'])
+            self.assertEqual(report['records'],[])
+            self.assertEqual(report['completed_steps'],1)
+            self.assertEqual(report['attempts']['attempts'],len(ctl.layer_paths))
+            self.assertFalse(report['sample_complete'])
+        self.assertEqual(sum(x['report']['active_pairs'] for x in rows),3*8*len(ctl.layer_paths))
+        self.assertGreater(sum(x['report']['remote_to_idle'] for x in rows),0)
 
     def test_transfer(self):
         name=next(n for n in binding.EP_ALL if CONTRACTS[n].mode=='transfer')

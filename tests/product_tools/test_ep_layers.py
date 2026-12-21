@@ -284,3 +284,105 @@ class CleanPrefix(unittest.TestCase):
                     else:
                         pre['frames'].pop()
                     self.assertIs(stack_clean_response(raw),raw)
+
+class RunningSteps(unittest.TestCase):
+    @staticmethod
+    def forward(steps, detail):
+        from test_ep_temporary import sample
+        from fault_injection.b3.service_expert_join import Stream
+        from fault_injection.b3.service_dispatch_ops import checked_dispatch
+        from fault_injection.b3.quant_squeeze import Span
+        import torch
+        reports, placement=sample()
+        frames=[r['records'][0]['frame'] for r in reports]
+        paths=['left','right']
+        for i,(rank,r) in enumerate(zip(placement.members,reports,strict=True)):
+            record,=r['records']
+            tracks=[]
+            states=[]
+            for path in paths:
+                ledger=Stream(rank,placement.members,placement,detail,generation=r['epoch'])
+                ids=torch.tensor(record['ids'])
+                plan=checked_dispatch(ids,ids,torch.tensor(record['expanded']),torch.tensor(record['sizes']),
+                                      [Span('physical',0,len(ids))],experts=2,local_start=i)
+                retained=[]
+                for step in range(1,steps+1):
+                    item=dict(record,step=step)
+                    if ledger.complete(item,frames,plan,step):
+                        retained.append(item)
+                tracks.append(retained)
+                states.append(ledger.snapshot())
+            r.update(steps=steps, completed_steps=steps, paths=paths, stream=states,
+                     **layers.encode_layers(r['epoch'],rank,paths,tracks))
+        return reports,placement
+
+    def test_more_than_256_steps_and_detail_cutoff(self):
+        for detail in (False,True):
+            reports,placement=self.forward(265,detail)
+            def joined():
+                return layers.layer_packets(reports,placement,placement.members,k=2,
+                                            epoch='a'*64,mode='transfer',paths=['left','right'])
+            a,b=joined()
+            self.assertEqual(a['attempts']['hits'],530)
+            self.assertEqual(a['remote_to_idle'],530)
+            self.assertEqual(b['remote_to_idle'],0)
+            self.assertEqual(a['retained_steps'],96 if detail else 0)
+            self.assertFalse(a['sample_complete'])
+            for r in (a,b):
+                r.update(pins=0,ticket='demo')
+                layers.check_prefix(r,r,placement.members[int(r is b)],referenced=False)
+            for key in ('schedule','selection','transfer','rank','slots','generation','retained','hits'):
+                old=reports[1]['stream'][0]
+                reports[1]['stream'][0]=dict(old,**{key:0 if key!='retained' else 2})
+                if key=='hits':
+                    reports[1]['stream'][0][key]=266
+                with self.assertRaises((ValueError,TypeError)):
+                    joined()
+                reports[1]['stream'][0]=old
+
+    def test_wire_budget_on_only_one_worker_keeps_totals(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace as Box
+        reports,placement=self.forward(6,True)
+        r=reports[0]
+        rank=placement.members[0]
+        tracks=layers.decode_layers(r,rank,r['paths'])
+        streams=[Box(state=s,detail=True) for s in r['stream']]
+        session=Box(tracks=tracks,streams=streams,paths=r['paths'],published=1,
+                    epoch=r['epoch'],inv=Box(identity={'rank':rank}),
+                    stream_report=lambda:dict(stream=[s.state for s in streams]))
+        with patch.object(layers,'RAW_PER_LAYER',max(f['size'] for f in r['frames'])-1):
+            layers.bounded_layers(session,r)
+        self.assertEqual((r['detail_limit'],len(r['records'])),('EP_LAYER_RAW',1))
+        self.assertFalse(any(s.detail for s in streams))
+        def joined():
+            return layers.layer_packets(reports,placement,placement.members,k=2,
+                                        epoch='a'*64,mode='transfer',paths=['left','right'])
+        a,b=joined()
+        self.assertEqual((a['attempts']['hits'],b['attempts']['hits']),(12,12))
+        self.assertTrue(all(x['replayed_steps']==1 and not x['sample_complete'] for x in (a,b)))
+        r.pop('detail_limit')
+        with self.assertRaisesRegex(ValueError,'EP_STACK_DETAIL_LENGTH'):
+            joined()
+
+    def test_start_step_is_a_real_step(self):
+        visits=[[dict(step=step,frame={'dummy':True},frame_hash='h',extent=1,returned=1)
+                 for step in (97,98)]]
+        report=layers.encode_layers('e',4,['p'],visits)
+        self.assertEqual(report['first_step'],97)
+        report.update(steps=98,completed_steps=98,epoch='e')
+        self.assertEqual(layers.decode_layers(report,4,['p']),visits)
+        with self.assertRaisesRegex(ValueError,'EP_LAYER_COMPLETION'):
+            layers.decode_layers(dict(report,first_step=96),4,['p'])
+        with self.assertRaisesRegex(ValueError,'EP_LAYER_BATCH'):
+            layers.encode_layers('e',4,['p'],[visits[0][::-1]])
+
+    def test_display_keeps_lower_bound_distinct(self):
+        from dcatpfi_tools.b3_display import service_query
+        for keep in (0,96):
+            r=dict(steps=300,retained_steps=keep,completed_steps=300,hits_lower_bound=True,
+                   changed_operand_read=True,attempts=dict(hits=keep,consumed=299))
+            msg=service_query('example',dict(ranks=[dict(rank=4,value=dict(owner='session',report=r))]))[-1]
+            self.assertIn('消费 299',msg)
+            self.assertIn('已消费改动槽',msg)
+            self.assertIn('命中至少 96' if keep else '未采样命中步数',msg)

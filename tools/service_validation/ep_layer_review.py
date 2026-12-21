@@ -6,6 +6,7 @@ from fault_injection.b3.service_expert_layers import decode_layers, layer_packet
 from .dedicated_review import require
 from .ep_packet_review import routes, canonical
 from .ep_scale_review import count_routes
+from .paired_q4 import require_ep_detail
 
 
 def replay(side, group, placement, k, *, paths, mode, epoch, columns=None, owners=None, name=None):
@@ -18,6 +19,7 @@ def replay(side, group, placement, k, *, paths, mode, epoch, columns=None, owner
     checked=join([dict(r,pending_join=True) for r in side],placement,group,
                  k=k,epoch=epoch,mode=mode,paths=paths,**opts)
     require(canonical(checked)==side,'EP_STACK_JOIN')
+    require_ep_detail(checked)
     return [decode_layers(r,member,paths) for member,r in zip(group,side,strict=True)]
 
 

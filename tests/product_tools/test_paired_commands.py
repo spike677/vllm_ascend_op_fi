@@ -113,11 +113,13 @@ class Commands(unittest.TestCase):
                             self.assertEqual(seen[-1][0],'enable')
                             self.assertEqual(seen[-1][1].get('target_filter',{}),item['target_filter'])
                             self.assertEqual(seen[-1][1]['name'],item['internal'])
+                            offset=len(seen)
                             reply=call(table['status'])
+                            self.assertEqual(seen[offset:],[('status',{})])
                             self.assertEqual(reply['active_key'],active)
                             self.assertEqual(reply['public_name'],item['public'])
                             self.assertEqual(call(table['disable'])['code'],'STOP_BEFORE_ADMISSION')
-                            self.assertEqual(seen[-1],('clean',dict(expected=active)))
+                            self.assertEqual(seen[offset+1:],[('status',{}),('clean',dict(expected=active))])
                             actions+=3
                         if item['target_filter']:
                             rejected=call(item['registry']['enable'][:3]+['--module-glob','*.wrong'])
@@ -233,6 +235,39 @@ class Commands(unittest.TestCase):
                     self.assertIn(f"rank {last['rank']} {reason or 'SERVICE_SITE_MISSING'}",label)
                     if reason=='SERVICE_TRIAL_SCOPE':
                         self.assertEqual(env['authorization'],'denied')
+
+    def test_read_only_candidate_marker_cannot_hide_a_worker_refusal(self):
+        for task in ('q4-dp-text','q4-dp-head','q4-dp-cache','q4-dp-queries'):
+            with self.subTest(task=task),patch.dict(os.environ,environment(task)):
+                ctl=point(self.view)
+                n=bound(task)[0]['internal']
+                rows=[dict(rank=r,sites={n:dict(candidate_only=True,reason='DP2_READ_ONLY')})
+                      for r in ctl.members]
+                if task!='q4-dp-queries':
+                    rows[-1]['sites'][n]['candidate_only']=False
+                with patch.object(ctl,'rpc',return_value=rows),patch.object(
+                        dedicated,'permit',side_effect=AssertionError):
+                    site=asyncio.run(ctl.resolve([n],catalogue=True))[n]
+                self.assertEqual(site['reason'],'SERVICE_SITE_UNPROVEN')
+                self.assertNotIn('permit',site)
+
+    def test_restart_marker_cannot_hide_a_worker_refusal(self):
+        for task in ('q4-dp-queries',names.RESIDENT_CODES,names.RESIDENT_SCALES):
+            with self.subTest(task=task),patch.dict(os.environ,environment(task)):
+                ctl=point(self.view)
+                n=bound(task)[0]['internal']
+                rows=[dict(rank=r,sites={n:dict(reason='EXPLICIT_RESTART_SCOPE_REQUIRED')})
+                      for r in ctl.members]
+                if ctl.resident:
+                    rows[-1]['sites'][n]['reason']='SERVICE_READ_ONLY'
+                with patch.object(ctl,'rpc',return_value=rows),patch.object(
+                        dedicated,'permit',side_effect=AssertionError),patch(
+                        'dcatpfi_tools.service_ep_resident.review_sites',side_effect=AssertionError):
+                    site=asyncio.run(ctl.resolve([n],catalogue=True))[n]
+                self.assertEqual(site['reason'],'SERVICE_SITE_UNPROVEN')
+                self.assertNotIn('permit',site)
+                self.assertEqual(site['candidates'][str(ctl.members[-1])]['reason'],
+                                 rows[-1]['sites'][n]['reason'])
 
     def test_reject_mixed_and_unresolved(self):
         with patch.dict(os.environ,environment('q4-dp-persistent')):

@@ -1,5 +1,6 @@
 """Offline audit of the named AllGather route variants, tied to the installed code."""
 from .dedicated_review import require
+from .paired_q4 import require_ep_detail
 
 
 def descriptions():
@@ -23,6 +24,7 @@ def _replay(reports,owners,layout,k,epoch,name,*,pending=False):
                          k=k,epoch=epoch,mode=CONTRACTS[name].mode,owners=owners,name=name)
     if not pending:
         require(actual==reports,'EP_ROUTE_REPLAY')
+    require_ep_detail(actual)
     return actual
 
 

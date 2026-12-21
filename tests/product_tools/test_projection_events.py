@@ -40,6 +40,49 @@ class Producers(unittest.TestCase):
         return step.consume(path,stream,op,packet[0][:rows],w.weight,w.weight_scale,
                             pertoken_scale=packet[1][:rows])
 
+    def test_saturation_common_prefix_keeps_padding_bits_and_reader_counts(self):
+        spec=next(r for r in RECIPES.values() if r.mode=='saturation')
+        x=torch.tensor([[127.,-1.],[2.5/256,127.],[3.5/256,127.],[float('nan'),0.]])
+        spans=(Span('a',0,1),Span('b',1,3))
+        edges=self.edges[0],Edge('B',self.b,3)
+        for dtype in (torch.float32,torch.float16,torch.bfloat16):
+            for column in (False,True):
+                codes,scales=dq(x)
+                if column:
+                    scales=scales[:,None]
+                original=codes.clone(),scales.view(torch.int32).clone()
+                result=[]
+                for compact in (False,True):
+                    step=ProductionStep(spec,self.modules,measure=True,contiguous_saturation=compact)
+                    pair=step.produce(x.to(dtype),(codes,scales),spans,edges,1)
+                    self.assertNotEqual(pair[0].data_ptr(),codes.data_ptr())
+                    self.assertNotEqual(pair[1].data_ptr(),scales.data_ptr())
+                    self.read(step,'A',pair,4)
+                    self.read(step,'B',pair,3)
+                    result.append((pair,step.finish(),step.readbacks))
+                self.assertEqual(result[0][1:],result[1][1:])
+                self.assertEqual(result[1][2]['B'],dict(valid=3,physical=3,changed=3,members=2))
+                for left,right in zip(result[0][0],result[1][0]):
+                    self.assertTrue(torch.equal(left.view(torch.uint8),right.view(torch.uint8)))
+                self.assertTrue(torch.equal(codes,original[0]))
+                self.assertTrue(torch.equal(scales.view(torch.int32),original[1]))
+
+    def test_saturation_rejects_unsafe_prefix_before_delivery(self):
+        spec=next(r for r in RECIPES.values() if r.mode=='saturation')
+        for issue in ('gap','short','alias','underflow','invalid'):
+            step=ProductionStep(spec,self.modules,contiguous_saturation=True)
+            spans=self.spans if issue=='gap' else (Span('a',0,1),Span('b',1,2))
+            edges=self.edges if issue!='short' else (self.edges[0],Edge('B',self.b,1))
+            q,s=dq(self.x)
+            if issue=='underflow': s[1]=1e-45
+            if issue=='invalid': s[1]=float('inf')
+            if issue=='alias': s=self.x.view(-1)[:4]
+            reason=dict(alias='ALIAS',underflow='INVALID_SCALE',invalid='INVALID_ACTIVE_VALUES')
+            with self.subTest(issue=issue), self.assertRaisesRegex(ValueError,reason.get(issue,'PREFIX_DOMAIN')):
+                step.produce(self.x,(q,s),spans,edges,1)
+            self.assertFalse(step.pending or step.consumed)
+            self.assertEqual(step.events['failed'],1)
+
     def test_interleaved_and_shared_prefix(self):
         step=self.case()
         ab=step.produce(self.x,self.raw,self.spans,self.edges,1)

@@ -235,6 +235,14 @@ class ResidentCases(unittest.TestCase):
     def test_registry_through_the_exclusive_controller(self):
         self.check_packed_cli(True)
 
+    def test_dcat_queries_after_detail_limit_and_restart_fence(self):
+        # Keep the full four-Worker, 40-layer path. Only shorten the detail
+        # budget; each new dispatch must still reach the real owner counters.
+        with patch('fault_injection.b3.service_expert_join.SAMPLE_STEPS',1):
+            data=self.through_cli(False,ep.W4_CODE,rollover=True)
+        self.assertTrue(data['stopped']['restart_required'])
+        self.assertFalse(data['stopped']['traffic_released'] or data['stopped']['recovery_proven'])
+
     def check_packed_cli(self,registry):
         from tools.service_validation import paired_resident as review
         data=self.through_cli(registry,ep.W4_CODE)
@@ -247,7 +255,7 @@ class ResidentCases(unittest.TestCase):
         data['show']['ranks'][1]['value']['recipe']['gain']=96
         self.assertRaisesRegex(ValueError,'COLUMN_PACKED_CONTRACT',review.replay,**data,variant=ep.W4_CODE)
 
-    def through_cli(self,registry,name=ep.SCALE_NAME,*,capture=None):
+    def through_cli(self,registry,name=ep.SCALE_NAME,*,capture=None,rollover=False):
         from types import SimpleNamespace as NS
         from copy import copy
         from test_dedicated_wide import in_process
@@ -388,6 +396,8 @@ class ResidentCases(unittest.TestCase):
             if verb in ('query','status'):
                 self.assertEqual(requests,['status'])
                 self.assertIn('逐层读者记录',captured.getvalue())
+            elif verb in ('clean','disable'):
+                self.assertEqual(requests,['status','clean'])
             out=captured.getvalue()
             receipt=Path(out.split('JSON_FILE=')[-1].strip())
             self.assertEqual(receipt.parent,(root/'ops'))
@@ -437,11 +447,13 @@ class ResidentCases(unittest.TestCase):
         no_calls=asyncio.run(status('status'))
         no_calls[-1]['report']['columns'][0]['boot']='old'
         self.assertRaisesRegex(ValueError,'EP_RESIDENT_STATUS',ep.summarize,controller.column_commit,no_calls)
-        for r,(replay,ops,schedule) in frames.items():
-            with patch.object(torch.ops,'_C_ascend',ops),patch.object(calls,'local_schedule',schedule):
-                for layer in replay.layers:
-                    layer.forward()
-            self.assertIsNone(by_rank[r].reader.session.first_failure)
+        def forward():
+            for r,(replay,ops,schedule) in frames.items():
+                with patch.object(torch.ops,'_C_ascend',ops),patch.object(calls,'local_schedule',schedule):
+                    for layer in replay.layers:
+                        layer.forward()
+                self.assertIsNone(by_rank[r].reader.session.first_failure)
+        forward()
         raw_query=wire(asyncio.run(status('status')))
         with patch('fault_injection.b3.service_expert_layers.RAW_PER_LAYER',1):
             limited=run('status')
@@ -481,6 +493,26 @@ class ResidentCases(unittest.TestCase):
         self.assertTrue(all(len(r['layer_reads'])==40 for r in traffic))
         self.assertTrue(all(len(set(x['orders'] for x in r['layer_reads']))==1 for r in traffic))
         self.assertTrue(all(r['value']['targets'][0]['applied']==40 for r in observed['ranks']))
+        if rollover:
+            for steps in (2,3):
+                forward()
+                observed=command(cli,'query')
+                self.assertEqual(observed['active_key'],reply['active_key'])
+                traffic=[r['value']['report'] for r in observed['ranks']]
+                self.assertEqual(len(traffic),4)
+                summary=traffic[0]['service_totals']
+                self.assertEqual((summary['steps'],summary['retained_steps'],summary['sampled_tokens']),
+                                 (steps,1,3))
+                self.assertEqual((summary['tokens'],summary['layer_pairs'],summary['remote_to_idle']),
+                                 (3*steps,960*steps,480*steps))
+                for row in traffic:
+                    self.assertTrue(row['joined'] and row['changed_operand_read'] and row['hits_lower_bound'])
+                    self.assertFalse(row['sample_complete'] or row['final_contribution_proven'])
+                    self.assertEqual((row['attempts']['hits'],row['attempts']['consumed'],
+                                      row['unobserved_hit_checks']),(40,40*steps,40*(steps-1)))
+                    self.assertEqual(row['owner_pairs']['actual_pairs'],240*steps)
+                self.assertTrue((root/'open').exists() and not gate.quarantined and not paused)
+            raw_query=wire(asyncio.run(status('status')))
         self.file.chmod(0o600)
         self.file.unlink()
         key=wire(controller.current)
@@ -501,3 +533,92 @@ class ResidentCases(unittest.TestCase):
         return dict(apis=wire([self.view]),expected=self.expected,installed='b'*64,run=self.ctx.service,
                     program='dcatpfi-registry' if registry else 'dcat',permit_bytes=permit_bytes,
                     show=shown,opened=reply,query=observed,stopped=end,raw_query=raw_query)
+
+
+class ReaderWindow(unittest.TestCase):
+    """One real CPU owner transaction per mode, with a simulated DP gather."""
+
+    def exercise(self,steps,keep,variant):
+        from test_ep_commit import FourOwners
+        setup=FourOwners()
+        self.addCleanup(setup.doCleanups)
+        setup.setUp()
+        tx,off,views,applied=setup.active(variant)
+        reports=[]
+        acks=[]
+        stops=[]
+        for view in views:
+            with ExitStack() as stack:
+                model=Replay(view,stack,detail=bool(keep))
+                acks.append(view.activate(wire(applied)))
+                for _ in range(steps):
+                    for layer in model.layers:
+                        layer.forward()
+                    self.assertIsNone(view.session.first_failure)
+                track=view.session.report()
+                self.assertEqual(len(track),1)
+                self.assertEqual(len(track[0]['records']),keep)
+                self.assertEqual(track[0]['stream']['physical_rows'],steps*6)
+                reports.append(dict(rank=view.owner.rank,boot=view.owner.boot,synchronized=True,
+                    report=dict(recovery=ep.POLICY,idle=False,steps=steps,pins=len(view.session.pins),
+                                columns=track)))
+                stops.append(view.stop(off,'close-1'))
+        tx.attached(wire(acks))
+        observations=wire(reports)
+        ep.summarize(tx,observations)
+        joined=[x['report'] for x in observations]
+        service=joined[0]['service_totals']
+        self.assertEqual((service['steps'],service['tokens'],service['layer_pairs'],
+                          service['remote_to_idle']),(steps,3*steps,24*steps,12*steps))
+        self.assertEqual((service['retained_steps'],service['sampled_tokens']),(keep,3*keep))
+        self.assertFalse(service['sample_complete'])
+        for row in joined:
+            self.assertTrue(row['joined'] and row['actual_consumption'] and row['changed_operand_read'])
+            self.assertTrue(row['hits_lower_bound'])
+            self.assertEqual(row['unobserved_hit_checks'],steps-keep)
+            self.assertEqual((row['attempts']['hits'],row['attempts']['consumed']),(keep,steps))
+            self.assertEqual(row['owner_pairs']['actual_pairs'],6*steps)
+            for counts in row['operand_pairs'].values():
+                self.assertEqual(sum(counts.values()),6*steps)
+            self.assertFalse(row['final_contribution_proven'])
+        tracks=[r['report']['columns'] for r in reports]
+        for key in ('reads','slots','column','schedule'):
+            bad=wire(tracks)
+            s=bad[-1][0]['stream']
+            if key=='reads':
+                s[key][0]['receipt']='0'*64
+            elif key=='slots':
+                s[key][0]+=1
+            elif key=='column':
+                s[key].reverse()
+            else:
+                s[key]='0'*64
+            self.assertRaises(ValueError,tx.group.reconcile_columns,tx.applied,bad)
+        for track in tracks:
+            track[0].pop('stream')
+        self.assertRaises(ValueError,tx.group.reconcile_columns,tx.applied,tracks)
+        pending=tx.stopped(off,'close-1',wire(stops))
+        self.assertTrue(pending['stop_proven'] and pending['restart_required'])
+        self.assertFalse(pending['release_allowed'] or pending['recovery_proven'])
+        return service
+
+    def test_ordinary_and_prefix_exhaustion_preserve_pair_counts(self):
+        with patch('fault_injection.b3.service_expert_join.SAMPLE_STEPS',1):
+            for variant in (ep.W4_CODE,ep.SCALE_NAME):
+                ordinary=self.exercise(3,0,variant)
+                sampled=self.exercise(3,1,variant)
+                self.assertEqual(ordinary['operand_pairs'],sampled['operand_pairs'])
+
+    def test_legacy_complete_reports_still_use_original_replay(self):
+        from test_ep_commit import FourOwners
+        setup=FourOwners()
+        self.addCleanup(setup.doCleanups)
+        setup.setUp()
+        tx,off,acks,rows,stops=setup.replay(ep.W4_CODE)
+        tx.attached(acks)
+        for track in rows:
+            del track[0]['stream']
+        result=tx.consumed(rows)
+        self.assertEqual(result['layer_pairs'],24)
+        self.assertNotIn('owner_layers',result)
+        self.assertTrue(tx.stopped(off,'close-1',stops)['restart_required'])

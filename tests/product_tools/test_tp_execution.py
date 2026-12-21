@@ -134,7 +134,7 @@ class Entry(common.Entry):
 
     def configure(self,c):
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-sum'))
-        self.enterContext(patch.object(tp,'runner_signature',lambda r:inspect.signature(r.execute_model)))
+        self.enterContext(patch.object(tp,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
         self.enterContext(patch.object(product,'SumReceipt',Scoped))
         self.enterContext(patch.object(product,'decide',votes))
         self.enterContext(patch.object(receipt,'sample',lambda *a:dict(sample(*a),stream=901)))

@@ -167,8 +167,8 @@ class Runner(text.Runner):
         self.c=third.mlp.experts.ascend_shared_experts
         self.loaded=modules(p)
 
-    def sample(self,hidden,b):
-        return self.sampler.sample(b)
+    def sample(self,hidden_states,input_batch):
+        return self.sampler.sample(input_batch)
 
     def execute_model(self,s,dummy_run=False,is_profile=False):
         b=self.prepare_inputs(s)
@@ -204,7 +204,7 @@ def modules(p):
     fn=lambda logits,mapping,t,seeds,pos,**kw:pos%16
     data[API].gumbel_sample=Kernel(fn)
     path='vllm.v1.worker.gpu.sample.gumbel.gumbel_sample'
-    data[Runner.__module__].NPUModelRunner=Runner
+    data[Runner.__module__]=NS(NPUModelRunner=Runner)
     cat=data['vllm_ascend.ops.triton.sample.categorical_sample']
     cat._categorical_sample_main=cat.categorical_sample=fn
     data['vllm.triton_utils.dispatcher'].KernelOverride=Kernel
@@ -216,7 +216,7 @@ def modules(p):
 
 def install(test,c):
     test.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-roles'))
-    test.enterContext(patch.object(roles,'runner_signature',lambda r:inspect.signature(r.execute_model)))
+    test.enterContext(patch.object(roles,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
     for mod in (m,g,a):
         test.enterContext(patch.object(mod,'_digest',lambda module:module.sha))
     c.runners=[]
@@ -277,6 +277,14 @@ class Roles(TestCase):
         tampered[-1]['witness']=roles._proof(c.ids[-1],tampered[-1])
         with self.assertRaisesRegex(ValueError,'LOCAL_GATE_MEMBER'):
             roles.verify_sites(tampered,c.owners,c.ids,roles.GATE_NAME)
+
+    def test_sampling_requires_the_real_sample_arguments(self):
+        c=self.setup_group()
+        runner=c.runners[0]
+        with patch.dict(sys.modules,runner.loaded), \
+                patch.object(Runner,'sample',lambda self,input_batch,hidden_states:None), \
+                self.assertRaisesRegex(ValueError,'SAMPLER_CALL'):
+            a.inspect_reader(runner,'q4')
 
     def test_scheduler(self):
         self.setup_group()

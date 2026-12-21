@@ -11,10 +11,12 @@ from test_gather_route import OP,local,execute
 from test_ep_route_session import Replay
 
 
-def sample(name):
+def sample(name, *, detail=True):
     owners,_,rows=sources(((),(1,4)))
     layout=Placement.contiguous(epoch=OP,members=owners.ep,experts=256)
     members=[Replay(local(owners,i,rows,name),layout) for i in range(4)]
+    for member in members:
+        member.s.streams[0].detail=detail
     parts=[execute(x) for x in members]
     for i,x in enumerate(members):
         e,j=divmod(i,2)
@@ -31,6 +33,10 @@ def sample(name):
 
 
 class Receipts(unittest.TestCase):
+    def test_query_without_detail_is_not_an_empty_route(self):
+        with self.assertRaisesRegex(ValueError,'EP_DETAIL_MISSING.*DCAT_EP_DETAIL=acceptance'):
+            sample(OVERFLOW_NAME,detail=False)
+
     def test_names_and_topology(self):
         archived,descriptions=review.descriptions()
         self.assertEqual({c['row'] for c in archived},{7,13})

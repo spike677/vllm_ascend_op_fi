@@ -204,8 +204,7 @@ def operator_path(index, manifest, row):
                      '~ep_route_call:GatherEdges.before_return ~ep_route_call:GatherEdges.after_return '
                      '~ep_route_call:GatherEdges.reduce_tp ~ep_route_call:GatherEdges.join '
                      'reader_bindings:grouped_readers')
-        else:
-            adapter+=' qsa_prebound:separate_layers qsa_production:QsaProduction.project'
+        # The linear selection already includes separate_layers and project.
         if journal:
             adapter+=' qsa_prebound:ProducerBinding.step qsa_replicas:snapshot_copies'
         if not expert and mode=='shared_int8':

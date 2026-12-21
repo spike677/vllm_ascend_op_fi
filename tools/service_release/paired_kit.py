@@ -111,6 +111,10 @@ def coverage(row, defaults, model):
 
 def environment(task, rows):
     out = dict(DCAT_SERVICE_PROFILE='q4', DCAT_DEDICATED_DP='isolated-q4-2x2', DCAT_DEDICATED_TASK=task)
+    if task == 'q4-dp-queries':
+        out['DCAT_QSA_AXIS'] = 'acceptance'
+    if task.startswith('q4-ep-'):
+        out['DCAT_EP_DETAIL'] = 'acceptance'
     layers = {r['target_filter']['layers'] for r in rows if 'layers' in r['target_filter']}
     if layers:
         out['DCAT_DP_WEIGHT_LAYERS'], = layers

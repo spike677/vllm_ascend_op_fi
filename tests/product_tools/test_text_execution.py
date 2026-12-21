@@ -211,6 +211,21 @@ class Entry(unittest.TestCase):
             self.assertFalse(review['qualification_granted'])
         self.assertEqual(self.calls.count('applied'),4*len(self.names))
 
+    def test_members_compare_binding_not_runner_file(self):
+        verify=dp.local_adapter().verify_sites
+        group,identity=self.case.owners,self.view['identity']
+        for name in self.names:
+            records=[wire(row['sites'][name]) for row in self.view['sites']]
+            self.assertIn('upstream',records[-1])
+            before=verify(records,group,identity,name)
+            module='vllm_ascend.worker.v2.model_runner'
+            records[-1]['upstream']=dict(measured={module:'a'*64},unverified=[module])
+            self.assertEqual(verify(records,group,identity,name),before)
+            bad=wire(identity)
+            bad[-1]['software']['sha256']='0'*64
+            with self.assertRaises(ValueError):
+                verify(records,group,bad,name)
+
     def test_rank_refuses_after_prepare(self):
         self.fail='applied'
         name=self.names[0]

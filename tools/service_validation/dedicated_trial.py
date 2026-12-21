@@ -211,6 +211,10 @@ def paired_control():
 def initialize():
     require(not os.environ.get('DCAT_TP_PROFILE') and not os.environ.get('DCAT_QUANT_SAMPLE'),
             'INHERITED_PROFILE')
+    if PROFILE.get('protocol')=='q4-dp-queries':
+        os.environ['DCAT_QSA_AXIS']='acceptance'
+    if DP_EXPERT:
+        os.environ['DCAT_EP_DETAIL']='acceptance'
     if NUMERIC:
         os.environ['DCAT_QUANT_SAMPLE']='isolated'
     if TRACE:

@@ -154,7 +154,7 @@ class Runner(fixture.Runner):
 class Entry(common.Entry):
     def configure(self,c):
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-attention'))
-        self.enterContext(patch.object(a,'runner_signature',lambda r:inspect.signature(r.execute_model)))
+        self.enterContext(patch.object(a,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
         self.enterContext(patch.object(a.destination,'_digest',lambda m:m.sha))
         for handler in (a.replay,a.destination):
             self.enterContext(patch.object(handler,'dispatch',fixture.reviewed))

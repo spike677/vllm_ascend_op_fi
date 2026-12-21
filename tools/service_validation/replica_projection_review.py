@@ -22,6 +22,7 @@ def check_axis(report, engine, paths, shared, prior, *, capacity=8):
     requests, fields, members, hits = {}, {}, Counter(), 0
     valid = multi = 0
     for step in steps:
+        require('requests' in step, 'DP_QUERY_ATTRIBUTION_REQUIRED')
         counts, keys, slots = step['counts'], step['requests'], step['slots']
         n = len(counts)
         require(0 < n <= capacity and all(natural(v) and v for v in counts)

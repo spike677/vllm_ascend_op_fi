@@ -102,8 +102,67 @@ class CommandGrammar(unittest.TestCase):
                 query = execute(verbs[1])
                 self.assertEqual([r['value']['targets'][0]['applied'] for r in query['ranks']], [2,2])
                 self.assertTrue(execute(verbs[2])['recovery_proven'])
-                self.assertEqual(seen, ['enable','status','status','status','clean'])
+                self.assertEqual(seen, ['enable','status','status','clean'])
                 self.assertTrue(all(w.audit()['idle_audit'] for w in pair.modules.values()))
+
+    @staticmethod
+    def snapshot(name=PATCH_CAST, owner='one', generation=7):
+        ranks=(6,2,9,4)
+        return dict(exit_code=0,service='run',identity=[dict(rank=r) for r in ranks],
+                    active_key=dict(name=name,owner=owner,key=['run',owner,generation,name]),
+                    ranks=[dict(rank=r,ok=True,value=dict(owner=owner,recipe=dict(name=name)))
+                           for r in ranks])
+
+    def test_named_query_cannot_return_a_later_binding(self):
+        first=self.snapshot()
+        for name in (PATCH_CAST,'another-recipe'):
+            later=self.snapshot(name,'two',8)
+            seen=[]
+            def transport(action,payload):
+                seen.append((action,payload))
+                return first if len(seen)==1 else later
+            reply=b3_cli.execute(b3_cli.parse(['query',PATCH_CAST]),transport)
+            self.assertIs(reply,first)
+            self.assertEqual(seen,[('status',{})])
+            # A subsequent query sees the new snapshot independently.
+            result=b3_cli.execute(b3_cli.parse(['query',PATCH_CAST]),transport)
+            if name==PATCH_CAST:
+                self.assertIs(result,later)
+            else:
+                self.assertEqual(result['code'],'B3_NAMED_ACTIVE_RECIPE_MISMATCH')
+            self.assertEqual(len(seen),2)
+
+    def test_named_status_requires_one_owner_and_ordered_group(self):
+        for change in (lambda s:s['ranks'].pop(),
+                       lambda s:s['ranks'].reverse(),
+                       lambda s:s['ranks'][-1].update(rank=6),
+                       lambda s:s['ranks'][-1].update(ok=False),
+                       lambda s:s['ranks'][-1]['value'].update(owner=None),
+                       lambda s:s['ranks'][-1]['value'].update(owner='two'),
+                       lambda s:s['active_key'].update(name='other'),
+                       lambda s:s['active_key']['key'].__setitem__(1,'two'),
+                       lambda s:s.pop('active_key'),
+                       lambda s:s.pop('identity')):
+            snapshot=self.snapshot()
+            change(snapshot)
+            reply=b3_cli.execute(b3_cli.parse(['query',PATCH_CAST]),lambda *_:snapshot)
+            self.assertEqual(reply['exit_code'],5)
+            self.assertTrue(reply['status_unknown'])
+
+    def test_clean_does_not_follow_an_intervening_reopen(self):
+        before=self.snapshot()
+        after=self.snapshot(generation=8)
+        seen=[]
+        def transport(action,payload):
+            seen.append(action)
+            if action=='status':
+                return before
+            self.assertEqual(payload,{'expected':before['active_key']})
+            self.assertNotEqual(payload['expected'],after['active_key'])
+            return dict(exit_code=4,code='SERVICE_CLEAN_GENERATION_MISMATCH')
+        result=b3_cli.execute(b3_cli.parse(['clean',PATCH_CAST]),transport)
+        self.assertEqual(result['code'],'SERVICE_CLEAN_GENERATION_MISMATCH')
+        self.assertEqual(seen,['status','clean'])
 
     def test_discovery_does_not_open_the_live_controller(self):
         engine = SimpleNamespace(vllm_config=SimpleNamespace(parallel_config=

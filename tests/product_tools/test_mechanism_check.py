@@ -17,6 +17,19 @@ class MechanismCheck(unittest.TestCase):
         cls.source=(base/'fault-contracts-41.source.json').read_bytes()
         cls.causal=json.loads((base/'v4-blue-20261214/service20/causal-inputs.json').read_bytes())
 
+    def test_product_tools_revision(self):
+        from unittest.mock import patch
+        from tools.service_release import build
+        p,t='1'*40,'2'*40
+        self.assertEqual(build.tool_revision(None,p,None),p)
+        with patch.object(build.inventory,'commit',return_value=t), \
+             patch.object(build.inventory,'git',return_value=b'') as compare:
+            self.assertEqual(build.tool_revision(None,p,t),t)
+            self.assertTrue(set(build.inventory.BUILD_INPUTS).issubset(compare.call_args.args))
+            compare.return_value=b'fault_injection/b3/service_expert_join.py'
+            with self.assertRaisesRegex(ValueError,'PRODUCT_INPUT_DRIFT'):
+                build.tool_revision(None,p,t)
+
     def test_reject_missing_mixed_or_repeated(self):
         for edit,reason in (('skip','ROW_SET'),('repeat','ROW_SET'),('original','REFERENCE'),
                             ('predicate','MISSING_principle'),('reader','MISSING_semantic_site'),

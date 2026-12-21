@@ -299,7 +299,7 @@ def column_fixture(runner,identity,experts):
     c.model_config.enforce_eager=True
     c.lora_config=c.kv_transfer_config=c.speculative_config=None
     c.cache_config=NS(enable_prefix_caching=True)
-    c.scheduler_config=NS(async_scheduling=True,max_num_seqs=32)
+    c.scheduler_config=NS(async_scheduling=True,max_num_seqs=32,max_num_batched_tokens=4096)
     identity['runtime']=deployment(r)
     column=NS(ranks=list(identity['replica']['dp']))
     comm=NS(token_dispatcher=NS(top_k=8,num_experts_local=64))
@@ -851,10 +851,20 @@ class ExpertScaleReview(unittest.TestCase):
                  (api.GROUP,api.RUNNER,'vllm.v1.worker.gpu.model_runner')}
         modules[api.GROUP].get_dp_group=lambda:reader.dp
         modules[api.PREFIX+'moe_comm_method']=NS(_EXTRA_CTX=NS(moe_comm_method=comm))
+        # These CPU hooks only attach and retire. Keep the discovery mock's
+        # actual capacity and never create Worker pages in the host /dev/shm.
+        from pathlib import Path
+        identity=reader.inv.identity
+        capacity=identity['capacity']
         with patch.dict(sys.modules,modules),patch.object(torch.ops,'_C_ascend',NS(**{api.GMM_GATE:original})), \
+             patch.dict(identity['runtime'],capacity=identity['runtime'].get('capacity',capacity)), \
+             patch('dcatpfi_tools.service_ep_temporary.StepPages',autospec=True) as pages, \
              patch.object(reader.inv,'check_observer'), \
              patch('fault_injection.b3.service_qsa_input._digest',side_effect=lambda m:m.test_sha):
             reader.attach()
+            pages.assert_called_once_with(Path('/dev/shm'),fingerprint([reader.group['run'],reader.decision,
+                                          reader.inv.placement.identity]),reader.group['dp'],
+                                          identity['rank'],capacity=capacity)
         return original
 
     def test_stopped_is_not_cleaned(self):
@@ -992,6 +1002,7 @@ class ExpertScaleReview(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'EP_LINK_INCOMPLETE'):
                     observer.report()
                 observer.tracks[1].extend(reports[1][i]['records'])
+                observer.rounds=1
                 observer.cursor=1
                 with self.assertRaisesRegex(ValueError,'EP_LINK_INCOMPLETE'):
                     observer.report()
@@ -1011,6 +1022,7 @@ class ExpertScaleReview(unittest.TestCase):
             self.assertIsNone(result['actual_consumption'])
             self.assertEqual(join([[proof(layer,i,True) for i in range(2)]
                                    for layer in layers])['business_pairs'],0)
+            self.check_unretained_readers(reports,table,join)
             for wrong,code in ((reports[::-1],'ORIGIN'),(reports[:-1],'LAYERS'),
                                ([reports[0][1:],reports[1]],'ROSTER')):
                 with self.assertRaisesRegex(ValueError,'EP_READ_'+code):
@@ -1039,6 +1051,44 @@ class ExpertScaleReview(unittest.TestCase):
             wrong[0][1]['boot']='previous-generation'
             with self.assertRaisesRegex(ValueError,'EP_READ_ORIGIN'):
                 join(wrong)
+
+    def check_unretained_readers(self,reports,table,join):
+        from fault_injection.b3.quant_squeeze import Span
+        from fault_injection.b3.service_dispatch_ops import checked_dispatch
+        from fault_injection.b3.service_expert_join import Stream
+        streamed=deepcopy(reports)
+        for layer in streamed:
+            group=[row['rank'] for row in layer]
+            frames=[row['records'][0]['frame'] for row in layer]
+            for row in layer:
+                rank=row['rank']
+                state=Stream(rank,group,table,False,generation=row['decision'])
+                event=row['records'].pop()
+                ids=torch.tensor(event['ids'])
+                plan=checked_dispatch(ids,ids,torch.tensor(event['expanded']),torch.tensor(event['sizes']),
+                        [Span('physical',0,len(ids))],experts=256,local_start=state.slots[0])
+                self.assertFalse(state.complete(event,frames,plan,1))
+                row['stream']=state.snapshot()
+        live=join(json.loads(json.dumps(streamed)))
+        self.assertEqual(live['business_pairs'],16)
+        for reader in live['readers']:
+            self.assertEqual((reader['dispatch_steps'],reader['routed_reads']),(1,2))
+            self.assertEqual((reader['retained_steps'],reader['read_steps'],reader['sample_complete']),
+                             (0,[],False))
+        for key,bad,reason in (('reads',None,'LINK'),('generation','old','GENERATION')):
+            wrong=deepcopy(streamed)
+            wrong[0][1]['stream'][key]=bad
+            with self.assertRaisesRegex(ValueError,'EP_READ_'+reason):
+                join(wrong)
+        wrong=deepcopy(streamed)
+        wrong[0][1]['stream']['reads'][1]['receipt']=fingerprint('other')
+        with self.assertRaisesRegex(ValueError,'EP_READ_LINK'):
+            join(wrong)
+        wrong=deepcopy(streamed)
+        for report in wrong[1]:
+            report['stream']['schedule']=fingerprint('another batch on both ranks')
+        with self.assertRaisesRegex(ValueError,'EP_READ_SCHEDULE'):
+            join(wrong)
 
     def test_bound_grouped_reads_are_not_routing_evidence(self):
         from fault_injection.b3.service_expert_domain import W4_CODE

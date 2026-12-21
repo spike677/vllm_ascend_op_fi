@@ -42,11 +42,11 @@ def json_bytes(payload):
     return (json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode()
 
 
-def check_mechanisms(root,commit,artifact):
+def check_mechanisms(root,commit,artifact,*,tools_commit=None):
     """Only reviewed, commit-bound provenance inputs. No device or experiment archives."""
     for path in ('tools/service_release/mechanism_check.py','tools/service_validation/implementation_map.py',
                  'tools/service_validation/contract_trace.py'):
-        check((root/path).read_bytes()==inventory.git(root,'show',commit+':'+path),
+        check((root/path).read_bytes()==inventory.git(root,'show',(tools_commit or commit)+':'+path),
               'UNCOMMITTED_AUDIT:'+path)
     folder='docs/v1.1-20261206/entry-audit-20261207/'
     inputs=inventory.git(root,'show',commit+':'+folder+'v4-blue-20261214/service20/causal-inputs.json')
@@ -64,14 +64,27 @@ def check_mechanisms(root,commit,artifact):
     return result
 
 
-def wheel(root,ref,dest,baseline):
+def tool_revision(root,commit,tools_ref):
+    """An acceptance revision may change tools but must see the same product."""
+    if tools_ref is None:
+        return commit
+    tools=inventory.commit(root,tools_ref)
+    check(not inventory.git(root,'diff','--no-ext-diff','--no-renames','--name-only',
+                            commit,tools,'--',*inventory.BUILD_INPUTS,
+                            'tools/service_release/build-dependencies.json'),
+          'PRODUCT_INPUT_DRIFT')
+    return tools
+
+
+def wheel(root,ref,dest,baseline,*,tools_ref=None):
     commit=inventory.commit(root,ref)
+    tools=tool_revision(root,commit,tools_ref)
     check(not dest.exists(),'OUTPUT_EXISTS')
     check(versions()==json.loads(inventory.git(root,'show',commit+':tools/service_release/build-dependencies.json')),
           'BUILD_DEPENDENCIES')
     for helper in ('__init__.py','build.py','gate.py','inventory.py'):
         path='tools/service_release/'+helper
-        check(Path(__file__).with_name(helper).read_bytes()==inventory.git(root,'show',commit+':'+path),
+        check(Path(__file__).with_name(helper).read_bytes()==inventory.git(root,'show',tools+':'+path),
               'UNCOMMITTED_BUILDER:'+path)
     blobs,prior,old_hash=inventory.snapshot(root,commit,baseline)
     tree=inventory.git(root,'archive','--format=tar',commit,'--',*inventory.BUILD_INPUTS)
@@ -82,7 +95,7 @@ def wheel(root,ref,dest,baseline):
         name,raw=first
         with ZipFile(io.BytesIO(raw)) as archive:
             rows,proof=verify(archive,blobs,prior)
-        provenance=check_mechanisms(root,commit,Path(tmp)/'a'/'dist'/name)
+        provenance=check_mechanisms(root,commit,Path(tmp)/'a'/'dist'/name,tools_commit=tools)
         proof['mechanisms']=dict(sha256=sha(json_bytes(provenance)),source=provenance['original'],
             inputs=provenance['inputs'],functions=len(provenance['functions']),models={
                 model:dict(rows=len(rows_),with_variants=sum(bool(x['variants']) for x in rows_),
@@ -93,7 +106,7 @@ def wheel(root,ref,dest,baseline):
               scope_counts=dict(Counter(x['disposition'] for x in rows)),
               change_counts=dict(Counter(x['change'] for x in rows)),
               previous_inventory=old_hash,qualification_granted=False)
-    result=dict(commit=commit,wheel=name,sha256=sha(raw),clean_builds=2,archive=sha(tree),
+    result=dict(commit=commit,tools_commit=tools,wheel=name,sha256=sha(raw),clean_builds=2,archive=sha(tree),
                 dependencies=proof,build_environment=versions(),verified_sources=proof['scanned'],
                 source_inventory=old_hash,working_copy_sha256=sha(json_bytes(work)),
                 qualification_granted=False)
@@ -112,11 +125,12 @@ def main():
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
     parser.add_argument('--commit',default='HEAD')
+    parser.add_argument('--tools-commit',help='Reviewed build and evidence tools, defaults to product commit')
     parser.add_argument('--inventory',type=Path,required=True)
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[2]
     baseline=args.inventory.resolve().relative_to(root).as_posix()
-    result=wheel(root,args.commit,args.output,baseline)
+    result=wheel(root,args.commit,args.output,baseline,tools_ref=args.tools_commit)
     print(result['wheel'],result['sha256'],result['commit'])
 
 

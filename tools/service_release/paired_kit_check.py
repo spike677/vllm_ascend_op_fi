@@ -68,7 +68,12 @@ def check_export(root, kit, task, sysinfo):
     entry = kit['tasks'][task]
     template = entry['environment']
     need(set(template) <= {'DCAT_SERVICE_PROFILE', 'DCAT_DEDICATED_DP', 'DCAT_DEDICATED_TASK',
-                           'DCAT_DP_WEIGHT_LAYERS', 'DCAT_DEDICATED_RECOVERY'} and
+                           'DCAT_DP_WEIGHT_LAYERS', 'DCAT_DEDICATED_RECOVERY',
+                           'DCAT_QSA_AXIS', 'DCAT_EP_DETAIL'} and
+         ('DCAT_EP_DETAIL' not in template or
+          (task.startswith('q4-ep-') and template['DCAT_EP_DETAIL'] == 'acceptance')) and
+         ('DCAT_QSA_AXIS' not in template or
+          (task == 'q4-dp-queries' and template['DCAT_QSA_AXIS'] == 'acceptance')) and
          template['DCAT_SERVICE_PROFILE'] == 'q4' and template['DCAT_DEDICATED_DP'] == 'isolated-q4-2x2'
          and template['DCAT_DEDICATED_TASK'] == task and all(k not in os.environ for k in template),
          'DIRTY_TASK')

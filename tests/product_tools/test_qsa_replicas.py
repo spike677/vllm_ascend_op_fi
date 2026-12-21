@@ -73,7 +73,12 @@ class Replicas(unittest.TestCase):
                    replica=g, plugin=False, measure=False, versions={}, hardware='cpu',
                    software={'sha256':'test'}, runtime=replica.deployment(runner))
         cache = BoundInventory(runner, env, env['boot'], digest, spec)
-        with patch.object(replica,'runner_signature',return_value=inspect.signature(execute)):
+        def bind(runner,*,evidence):
+            # A runner-only fingerprint change does not make the QSA readers unreviewed.
+            module=replica.RUNNERS[0][0]
+            evidence.update(measured={module:None},unverified=[module])
+            return inspect.signature(execute)
+        with patch.object(replica,'runner_signature',side_effect=bind):
             inv = replica.Inventory(runner, env, cache, rig.ops, names=names,weight_layers=weight_layers)
         return rig, inv
 
@@ -131,7 +136,7 @@ class Replicas(unittest.TestCase):
             def execute(self,scheduler_output,dummy_run=False,*,is_profile=False):
                 raise AssertionError('binding invoked the runner')
             execute.__module__=module
-            base=type(cls,(base,),dict(execute_model=execute,prepare_inputs=lambda self,x:None))
+            base=type(cls,(base,),dict(execute_model=execute,prepare_inputs=lambda self,scheduler_output:None))
             setattr(obj,cls,base)
         with patch.dict(sys.modules,modules):
             runner=base()
@@ -139,12 +144,54 @@ class Replicas(unittest.TestCase):
             self.assertEqual(replica.runner_signature(runner,evidence=evidence),
                              inspect.signature(runner.execute_model))
             self.assertEqual(set(evidence['unverified']),{r[0] for r in replica.RUNNERS})
+            self.assertEqual(replica.runner_signature(runner),inspect.signature(runner.execute_model))
+            # A comment-only patch must only change the recorded provenance.
+            import tempfile
+            from pathlib import Path
+            with tempfile.TemporaryDirectory() as td:
+                path=Path(td)/'model_runner.py'
+                module=replica.RUNNERS[0][0]
+                modules[module].__file__=str(path)
+                seen=[]
+                for data in (b'pass',b'pass  # patch'):
+                    path.write_bytes(data)
+                    facts={}
+                    self.assertEqual(replica.runner_signature(runner,evidence=facts),
+                                     inspect.signature(runner.execute_model))
+                    seen.append(facts['measured'][module])
+                    self.assertIn(module,facts['unverified'])
+                self.assertNotEqual(*seen)
+            with patch.object(runner,'execute_model',base().execute_model), \
+                    self.assertRaisesRegex(ValueError,'QSA_REPLICA_SCHEDULE'):
+                replica.runner_signature(runner)
+            with patch.object(base,'prepare_inputs',lambda self,*,scheduler_output:None), \
+                    self.assertRaisesRegex(ValueError,'QSA_REPLICA_SCHEDULE'):
+                replica.runner_signature(runner)
+            def reordered(self,metadata,scheduler_output,dummy_run=False,is_profile=False):
+                raise AssertionError('never invoked')
+            reordered.__module__=module
+            with patch.object(base,'execute_model',reordered), \
+                    self.assertRaisesRegex(ValueError,'QSA_REPLICA_SCHEDULE'):
+                replica.runner_signature(runner)
             with patch.object(base.execute_model,'__kwdefaults__',{'is_profile':True}), \
                     self.assertRaisesRegex(ValueError,'QSA_REPLICA_DUMMY'):
                 replica.runner_signature(runner,evidence={})
             with patch.object(base,'prepare_inputs',None), \
                     self.assertRaisesRegex(ValueError,'QSA_REPLICA_SCHEDULE'):
                 replica.runner_signature(runner,evidence={})
+
+    def test_runner_drift_does_not_reject_separately_reviewed_consumers(self):
+        rig,inventory=self.make(self.owners.members[0])
+        for name in replica.local.READERS:
+            target=inventory.targets[name]
+            self.assertIn(replica.RUNNERS[0][0],target.facts['upstream']['unverified'])
+            inventory.check_entry(target.scope)
+            with patch.object(rig.runner,'prepare_inputs',lambda *a:None), \
+                    self.assertRaisesRegex(ValueError,'QSA_REPLICA_CHANGED'):
+                inventory.resolve(name,self.rig.boots)
+            with patch.object(inventory,'reader_review_pending',True), \
+                    self.assertRaisesRegex(ValueError,'QSA_READER_REVIEW_REQUIRED'):
+                inventory.check_entry(target.scope)
 
     def test_fingerprint_independent_of_member_closure(self):
         pairs=[self.make(i) for i in self.owners.members]
@@ -216,6 +263,47 @@ class Replicas(unittest.TestCase):
             self.assertEqual(off['operands'],start['unmodified'])
             self.assertEqual(binding.snapshot(),dict(idle=True,pins=0))
 
+
+    def test_qsa_prefix_axis_and_bounded_attribution(self):
+        import json
+        import torch
+        from fault_injection.b3 import service_qsa_production as producer
+        from tools.service_validation.replica_projection_review import check_axis
+        rig,inv=self.make(1)
+        name='b3.row9.quant_saturation'
+        target=inv.targets[name]
+        def execute(detail):
+            with patch.dict(os.environ,DCAT_QSA_AXIS=detail):
+                session=replica.Session(rig.runner,target,rig.ops,replica.local.RECIPES[name],measure=False)
+            session.attach()
+            try:
+                with patch.object(producer,'local_spans',wraps=producer.local_spans) as parse:
+                    out=rig.runner.execute_model(NS(length=3,num_scheduled_tokens={'first':2,'second':1},
+                                                  total_num_scheduled_tokens=3))
+                    self.assertEqual([c.args[-1] for c in parse.call_args_list],[3,4])
+                    self.assertFalse(session._axes)
+                    first=json.loads(json.dumps(session.report()))
+                    for length in (3,5):
+                        rig.runner.execute_model(NS(length=length,
+                            num_scheduled_tokens={'first':length-1,'second':1},total_num_scheduled_tokens=length))
+                    self.assertEqual([c.args[-1] for c in parse.call_args_list],[3,4,3,4,5,6])
+                return out,first,session.report()
+            finally:
+                session.detach()
+                self.assertTrue(session.report()['idle'])
+        plain,first,live=execute('')
+        observed,full,review=execute('acceptance')
+        self.assertTrue(torch.equal(plain,observed))
+        self.assertNotIn('requests',first['replica_axis']['steps'][0])
+        self.assertEqual(live['replica_axis']['omitted'],1)
+        self.assertEqual(review['replica_axis']['omitted'],0)
+        self.assertEqual(live['attempts'],review['attempts'])
+        self.assertEqual(live['attempts']['consumed'],len(rig.layers)*6)
+        self.assertEqual(live['reader_routes'],review['reader_routes'])
+        paths=set(first['physical_reads'])
+        with self.assertRaisesRegex(ValueError,'DP_QUERY_ATTRIBUTION_REQUIRED'):
+            check_axis(first,1,paths,False,{})
+        self.assertEqual(len(check_axis(full,1,paths,False,{})[0]),2)
 
     def test_weight_selection_is_explicit_and_closed(self):
         for v in (None, '', '3,3','003,7', '7,3','3-7', '2,', '*'):

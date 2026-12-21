@@ -232,6 +232,21 @@ class Contract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify.loads(raw)
 
+    def test_capture_options_are_confined_to_their_own_acceptance_tasks(self):
+        rows=[dict(target_filter={},recovery='ONLINE')]
+        for task in ('q4-dp-queries','q4-ep-stack','q4-ep-routes','q4-ep-resident-codes',
+                     'q4-ep-resident-scales','q4-dp-text'):
+            env=kit.environment(task,rows)
+            self.assertEqual(env.get('DCAT_QSA_AXIS'),'acceptance' if task=='q4-dp-queries' else None)
+            self.assertEqual(env.get('DCAT_EP_DETAIL'),'acceptance' if task.startswith('q4-ep-') else None)
+            for k in ('DCAT_EP_DETAIL','DCAT_QSA_AXIS'):
+                for value in ('other','acceptance'):
+                    if env.get(k)==value:
+                        continue
+                    bad=dict(tasks={task:dict(environment=dict(env,**{k:value}))})
+                    with self.subTest(task=task,key=k,value=value), self.assertRaisesRegex(ValueError,'DIRTY_TASK'):
+                        verify.check_export(None,bad,task,{})
+
     def test_command_identity(self):
         record = dict(task='a', public='scale', alias='pfi_scale', internal='scope',
                       target_filter=dict(layers='3'), rows=[21], operation=dict(gain=64),

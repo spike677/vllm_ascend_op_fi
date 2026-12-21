@@ -140,6 +140,8 @@ def _readers(query,tx,api,key,raw,variant):
             and totals['steps']==reports[0]['steps'] and totals['tokens']>0
             and totals['final_contribution_proven'] is False,'COLUMN_COUNTS')
     return dict(steps=totals['steps'],tokens=totals['tokens'],pairs=totals['layer_pairs'],
+                retained_steps=totals.get('retained_steps',totals['steps']),
+                sample_complete=totals.get('sample_complete',True),
                 remote_to_idle=totals['remote_to_idle'],reader_records_replayed=raw is not None,
                 same_query_evidence=embedded,unavailable=query.get('resident_reads_unavailable'),
                 observations=reports[0]['observations'],final_contribution_proven=False)

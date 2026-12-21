@@ -10,6 +10,21 @@ from .dedicated_review import check_members, require, review_cycle
 SERVED = 'Qwen4-35B-A3B'
 
 
+def require_ep_detail(reports):
+    """Full replay needs the original steps, even when all runtime counters agree."""
+    for report in reports:
+        if 'stream' not in report:
+            continue  # Legacy reports already require a record per completed step.
+        done=report['completed_steps']
+        kept=len(report['records'])
+        if done and not kept:
+            raise ValueError('EP_DETAIL_MISSING 逐步验收缺少明细，请核实验收实例启动时 '
+                             'DCAT_EP_DETAIL=acceptance 及首步采样预算')
+        require(kept==done and report['sample_complete'] is True,
+                f'EP_DETAIL_TRUNCATED 逐步验收仅保留 {kept}/{done} 步，请使用 '
+                'DCAT_EP_DETAIL=acceptance 并将取证范围限制在采样预算内')
+
+
 def arguments(model,port):
     """Arguments for parsing inside a reference image, without any model load."""
     from dcatpfi_tools.service_dedicated_gate import ANOMALY,ENTRY

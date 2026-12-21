@@ -175,7 +175,7 @@ class Replica(unittest.TestCase):
             DCAT_DEDICATED_DP='isolated-q4-2x2',DCAT_DEDICATED_TASK='q4-dp-text',
             DCAT_SERVICE_TRIAL_FILE=str(self.temp)))
         self.enterContext(framework_modules({name:NS() for name in (text.QSA,text.CAPS,text.DEVICE)}))
-        self.enterContext(patch.object(adapter,'runner_signature',lambda runner:inspect.signature(runner.execute_model)))
+        self.enterContext(patch.object(adapter,'runner_signature',lambda runner,**kw:inspect.signature(runner.execute_model)))
         self.enterContext(patch.object(text,'capability_state',return_value=(None,False)))
         self.dispatch=self.enterContext(patch.object(text,'dispatch',side_effect=reviewed))
         self.group(2)
