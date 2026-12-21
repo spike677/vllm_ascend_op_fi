@@ -742,7 +742,7 @@ class PairedControl:
                                      target=layout.identity,readers=ordered[0]['dispatch']['readers'])
                     continue
                 require(all(x.get('candidate_only') is True for x in records.values()),'NO_CANDIDATE')
-                if getattr(self,'replicated_text',False) or selected_local(name):
+                if getattr(self,'replicated_text',False) or selected_local(name) not in (None,'visual'):
                     verify_sites=local_adapter(name).verify_sites
                     target=verify_sites([records[r] for r in self.members],self.owners,self.identity,name)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}

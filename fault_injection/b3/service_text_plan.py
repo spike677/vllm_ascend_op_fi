@@ -6,7 +6,7 @@ coordinator still owns all-member checks, draining and cache invalidation.
 from dataclasses import dataclass
 
 from .service_catalogue import (ALIAS, MAIN_CACHE, NORM, ROTARY, GATE, MLP, SAMPLING,
-                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, DESTINATION, KEY_MASS,
+                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, DESTINATION, KEY_MASS, PATCH,
                                 CONTRACTS, TEXT_CONTRACTS)
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
@@ -22,7 +22,14 @@ def _selection(name, binding):
     require(spec is not None and (not spec.persistent or name==VOCAB_NAME) and type(binding) is Binding
             and binding.role == spec.role and not binding.measure, 'TEXT_PLAN_SCOPE')
     inv = binding.ops
-    if spec.role in (ALIAS, MAIN_CACHE):
+    if spec.role==PATCH:
+        from . import service_visual_site as visual
+        require(type(inv) is visual.Inventory,'TEXT_PLAN_SCOPE')
+        facts,target,adapter=inv.target(name)
+        require(adapter is binding.adapter and facts['dispatch']['reset']=='local_encoder_cache',
+                'PATCH_PLAN_ADAPTER')
+        reader=facts['dispatch']['reader']
+    elif spec.role in (ALIAS, MAIN_CACHE):
         from . import service_cache_replica as cache
         require(name in cache.DECLARED and type(inv) is cache.Inventory
                 and binding.adapter is cache.adapter_for(spec.role), 'TEXT_PLAN_SCOPE')
@@ -76,6 +83,10 @@ class _TextPolicy:
     def live(self, session):
         active = session.branches[self.key].live
         identity = self.inventory.identity
+        if active.spec.role==PATCH:
+            return (active.ops is self.inventory and active.bound() and active.thread is active.pending is None
+                    and active.frame is None and identity['boot']==session.plan.boot
+                    and identity['rank']==session.plan.rank and identity['replica']['run']==session.service)
         if active.spec.role in (ALIAS, MAIN_CACHE):
             if (active.fresh or active.tail_lease is not None or active.positions is not None
                     or any(getattr(point, 'active', None) is not None or point.inside
@@ -117,7 +128,10 @@ def text_plan(name, binding):
     facts = _selection(name, binding)
     inv = binding.ops
     slots = [(id(inv.runner), 'execute_model'), (id(inv.runner), 'prepare_inputs')]
-    if binding.role in (ALIAS, MAIN_CACHE):
+    if binding.role==PATCH:
+        slots=inv.slots
+        reader_key='reader'
+    elif binding.role in (ALIAS, MAIN_CACHE):
         slots.extend(inv.writers(binding.role))
         reader_key = 'reader'
     elif binding.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS):

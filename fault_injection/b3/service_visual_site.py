@@ -166,3 +166,63 @@ def validate_group(sites,members,spec):
                 and s['ownership']==dict(layout='replicated_patch',rank=rank,ordinal=i)
                 and s['operands']==s['replica']==sites[0]['operands'] and s['replica'],
                 'PATCH_SHARD_OR_REPLICA')
+
+
+class Inventory:
+    """One declared image tower and first reader per Worker, shared across variants."""
+
+    def __init__(self,runner,identity):
+        from .environment import fingerprint
+        from .service_catalogue import PATCH
+        from .service_qsa_replicas import local_group
+        self.members=local_group(identity)
+        self.runner,self.identity=runner,identity
+        self.boot=fingerprint(identity)
+        self.record,self.module,self.adapter=candidate(runner,identity,PATCH)
+        require(self.adapter is Q4Visual,'PATCH_DECLARED_MODEL')
+        self.pins=self._pins()
+        root=runner.model
+        self.slots=((id(root),'_process_image_input'),(id(root.visual),'forward'),
+                    (id(self.module),'forward'),(id(root.visual),'prepare_encoder_metadata'))
+
+    def _pins(self):
+        from vllm.distributed.parallel_state import get_tp_group
+        root=self.runner.model
+        tower=root.visual
+        patch=tower.patch_embed
+        m=self.module
+        tp=get_tp_group()
+        require(patch.proj is m and root.get_submodule(self.record['site']) is m
+                and not tower.training and not m.training and not root.language_model_only
+                and not root.use_data_parallel and m._forward_method==m.forward_oot
+                and list(tp.ranks)==self.identity['tp'] and tp.ranks[tp.rank_in_group]==self.identity['rank']
+                and tp.world_size==len(tp.ranks),'PATCH_BINDING_DRIFT')
+        return (id(tp),id(root),id(tower),id(patch),root._process_image_input,
+                tower.forward,tower.prepare_encoder_metadata,patch.forward,m.forward,
+                m.forward_oot,m._forward_conv,m.stride,m.padding,m.dilation,m.groups,
+                patch.patch_size,patch.temporal_patch_size,patch.hidden_size,
+                self.runner.vllm_config.model_config.multimodal_config.get_limit_per_prompt('image'),
+                tuple((id(t),t.data_ptr(),tuple(t.shape),t.stride(),t.dtype,t.device) for t in (m.weight,m.bias)))
+
+    def target(self,name):
+        from .environment import fingerprint
+        from .service_catalogue import PATCH_NAMES
+        require(name in PATCH_NAMES and fingerprint(self.identity)==self.boot
+                and self.pins==self._pins(),'PATCH_BINDING_DRIFT')
+        return self.record,self.module,self.adapter
+
+    def discovery(self,names):
+        # No trial ticket is read here. The controller checks every replica.
+        try:
+            return {n:dict(self.target(n)[0],candidate_only=True,reason='DP2_READ_ONLY') for n in names}
+        except (ValueError,RuntimeError,LookupError,TypeError,AttributeError) as exc:
+            return {n:dict(candidate_only=False,reason=str(exc)[:160]) for n in names}
+
+    def resolve(self,name,boots):
+        from .service_admission import permit
+        from .service_worker import PROFILES, check_local_variant
+        x=self.identity
+        rec,module,adapter=self.target(name)
+        check_local_variant(self.runner,PROFILES[x['profile']],name,module,x['runtime'],rec)
+        token=permit(name,rec['witness'],x['rank'],self.members,boots)
+        return dict(rec,permit=token),module,adapter
