@@ -47,7 +47,7 @@ def _selection(name):
     if worker.ep_resident():
         from .service_ep_resident import FILTER
         return dict(FILTER)
-    if not worker.producers():
+    if worker.combined() or not worker.producers():
         return {}
     impl=worker.projection_adapter()
     if worker.dp_persistent() and name in impl.WEIGHTS:
@@ -89,6 +89,8 @@ def _record(task,public,entry):
 
 def records(names,*,resident_task=None):
     task=os.environ.get('DCAT_DEDICATED_TASK')
+    if task is None and worker.combined():
+        task='q4-combined'
     require(task and worker.paired_layout()==('q4',2)
             and os.environ.get('DCAT_SERVICE_PROFILE')=='q4'
             and (task=='visual' or worker.dp_text() or worker.dp_queries() or

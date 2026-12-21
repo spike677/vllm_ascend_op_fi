@@ -177,8 +177,28 @@ def record_result(values,result):
     return db.display(bindings,name)
 
 def render(values,result):
-    if result.get('ledger_view') is not None:return result['ledger_view']
-    lines=_render(values,result)
+    lines=list(result['ledger_view']) if result.get('ledger_view') is not None else _render(values,result)
+    combined=result.get('combined_startup')
+    if combined and values.verb in ('show','inject'):
+        coverage=combined.get('scope',{})
+        causes=', '.join(dict.fromkeys(str(x.get('reason')) for x in combined.get('missing',())))
+        if coverage:
+            lines.append(f"启动绑定覆盖 {len(coverage['qsa'])} 对 QSA 读者和 {len(coverage['w13'])} 个专家层。")
+        if combined.get('execution_scope')=='bound_visible_producers':
+            lines.append('普通与专家生产者按同一代际启用和清理。')
+            if causes:
+                lines.append('未覆盖的生产端 '+causes+'。融合 W2 的浮点源不可见，不能计为已改变。')
+        else:
+            lines.append('全位置注入未开放。'+(causes or combined['reason'])+'。局部验收结果只覆盖所选范围。')
+    report=result.get('combined') or (result.get('evidence') or {}).get('combined')
+    if report and values.verb in ('query','clean'):
+        lines.append(f"组合会话有效位置 {report['effective_tokens']}，TP 副本已去重。")
+        for member in report['members']:
+            lines.append(f"rank {member['rank']} 的 QSA 读取 {member['qsa_reads']} 次，"
+                         f"专家读取 {member['expert_reads']} 次，空载侧接收 {member['remote_to_idle']} 条路由。")
+        if report['missing']:
+            lines.append('融合 W2 浮点源不可见，覆盖缺口见 missing。')
+    if result.get('ledger_view') is not None:return lines
     if (result.get('source_metadata') or {}).get('alias_of'):
         lines.append('兼容名 '+values.name+' 仅按指数噪声开启。查询和清理沿用已有绑定。')
         if result.get('applicable_command'):lines.append('当前机理入口 '+result['applicable_command'])
@@ -376,6 +396,9 @@ def main(argv=None, *, transport=None, names=None):
         if values.verb=='list':
             result['public_catalogue']={n:e for n,e in catalogue.items() if 'alias_of' not in e
                                         and (values.row is None or values.row in e['source_rows'])}
+            combined=result.get('combined_startup')
+            if combined and not any(e['internal_name']==combined['name'] for e in result['public_catalogue'].values()):
+                result.pop('combined_startup')
     try:
         if discovery is None and not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
             result['ledger_view']=record_result(values,result)

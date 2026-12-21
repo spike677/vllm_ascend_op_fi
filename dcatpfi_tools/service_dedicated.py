@@ -15,7 +15,7 @@ from .service_dedicated_gate import (Middleware, PairGate, bind_ingress, declare
                                      check_registrations, lease,
                                      read_record, registered_apis, save)
 from .service_dedicated_worker import (
-    check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
+    check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine, combined,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
     dp_persistent, ep_resident, dp_text, local_adapter,
@@ -216,6 +216,9 @@ def stack_clean_response(reply, *, members=None):
         return reply
     # Keep the original socket limit and failure behavior if proof is incomplete.
     try:
+        if 'combined' in reply['evidence']:
+            from .service_combined import compact
+            return dict(reply, evidence=compact(reply['evidence'], members))
         return dict(reply, evidence=reference_clean(reply['evidence'],members=members))
     except (KeyError, TypeError, IndexError, ValueError, OverflowError):
         return reply
@@ -254,13 +257,25 @@ class PairedControl:
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
-        if producers() and action=='enable':
+        require(getattr(self,'combined',False)==combined(),'COMBINED_TASK_DRIFT')
+        if combined() and action=='enable':
+            # A filtered command must never acquire the union's permission.
+            if type(payload) is not dict or 'target_filter' in payload:
+                from .service_control import reject
+                return reject('COMBINED_PARTIAL_SELECTION')
+        elif producers() and action=='enable':
             impl=projection_adapter()
             FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() and not ep_layers() else impl.FILTER
             if dp_persistent() and type(payload) is dict and payload.get('name') in impl.WEIGHTS:
                 FILTER=impl.weight_filter(self.weight_layers)
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
+                summary=getattr(self,'combined_startup',None)
+                if (summary and type(payload) is dict and 'target_filter' not in payload
+                        and payload.get('name')==summary['name']):
+                    # The caller asked for the default. Never silently run the
+                    # local fixture as a substitute for all producer edges.
+                    return reject(summary['reason'],combined_startup=summary)
                 return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if v41_queries() and
                               projection_adapter().ProducerBinding.replica_field=='down_scale_sha256' else
                               'EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() or ep_inputs() else
@@ -270,6 +285,8 @@ class PairedControl:
             from .service_reload_control import command as reference
             return await reference(self,action,payload)
         reply=await Controller.command(self,action,payload)
+        if action=='enable' and combined() and type(payload) is dict and payload.get('name') in scope() and getattr(self,'combined_startup',None):
+            reply['combined_startup']=self.combined_startup
         if action=='clean' and getattr(self,'ep_layers',False):
             return stack_clean_response(reply,members=self.members if getattr(self,'pair',None) else None)
         return reply
@@ -277,7 +294,11 @@ class PairedControl:
     async def inspect(self,action,payload):
         # Controller.command serializes operations, including this complete read.
         if action!='status' or not self.current:
-            return await Controller.inspect(self,action,payload)
+            reply=await Controller.inspect(self,action,payload)
+            summary=getattr(self,'combined_startup',None)
+            if summary and (action=='list' or action=='inspect' and payload.get('name')==summary['name']):
+                reply['combined_startup']=summary
+            return reply
         samples=getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)
         if samples:
             self._ep_samples=[]
@@ -289,6 +310,8 @@ class PairedControl:
                 reply.update(self._resident_query)
             if samples:
                 reply['ep_status_samples']=self._ep_samples
+            if getattr(self,'combined',False):
+                reply['combined']=self._combined_summary
             # Count completed HTTP responses since this activation, not TP
             # copies, submitted requests, tokens or scheduler iterations.
             origin=getattr(self,'completed_at_enable',None)
@@ -299,7 +322,8 @@ class PairedControl:
                     request_count_source='api_completed_since_enable' if known else 'unknown')
             return reply
         except Exception as exc:
-            if not (getattr(self,'ep_routing',False) or getattr(self,'resident',False)):
+            if not (getattr(self,'ep_routing',False) or getattr(self,'resident',False)
+                    or getattr(self,'combined',False)):
                 raise
             # A missing rank or uncertain binding is not an aborted observer
             # step. Keep this generation closed. Do not repeat the status RPC.
@@ -345,6 +369,11 @@ class PairedControl:
             steps=[]
             for i,(row,rank,boot,held) in enumerate(zip(rows,self.members,self.owners.boots,self.held,strict=True)):
                 r=row['report']
+                if getattr(self,'combined',False):
+                    require(r['key']==self.current['key'] and r['operation']==held['operation']
+                            and r['rank']==rank and r['boot']==boot, 'COMBINED_STATUS_OWNER')
+                    r=r['branches']['expert']
+                    held=dict(held,unmodified=held['branches']['expert']['unmodified'])
                 require(row['ok'] is True and row['rank']==rank and row['boot']==boot
                         and row['binding']==self.current['key'] and row['synchronized'] is True
                         and row['run']==self.service and type(row['engine']) is int
@@ -400,6 +429,7 @@ class PairedControl:
         self.ep_temporary=ep_packets()
         self.ep_routing=ep_routes()
         self.ep_layers=ep_layers()
+        self.combined=combined()
         from .service_resident_recheck import declared
         self.recheck_reference=declared()
         self.resident=ep_resident()
@@ -422,7 +452,7 @@ class PairedControl:
         registered_apis(self.d.front,census)
         self.single=isinstance(self.d,single.SingleDiscovery)
         self.pair=paired_layout()
-        if self.replicated_text:
+        if self.replicated_text or self.combined:
             require(not self.single and census['apis']==[0] and census['api_count']==1
                     and self.d.front['api_count']==1,'TEXT_SINGLE_API')
         if self.pair:
@@ -447,6 +477,7 @@ class PairedControl:
                 checked_replica(identity,self.pair)
                 require(identity['async_scheduling'] is census['async_scheduling'], 'PAIRED_SCHEDULER')
             self.v41=self.pair[0]=='v41'
+            self._describe_combination()
             return
         self.v41=self.single and census['profile']=='v41'
         if self.single:
@@ -471,6 +502,16 @@ class PairedControl:
             from fault_injection.b3.service_snapshot_ownership import Owners
             self.owners=Owners.bind(census,self.identity)
             require(self.owners.members==self.members,'EP_CONTROL_MEMBERS')
+            self._describe_combination()
+
+    def _describe_combination(self):
+        reports=getattr(self.d,'combined_startup',None)
+        if reports is not None:
+            from .service_combined import assess
+            self.combined_startup=assess(reports,self.owners,self.identity)
+            if self.combined and self.combined_startup.get('binding'):
+                self.combined_startup.update(execution_scope='bound_visible_producers',
+                                             reason='COMBINED_REQUIRES_CURRENT_GRANT')
 
     def join_ep(self,rows,key):
         """Missing read evidence never takes the cleanup path away."""
@@ -539,7 +580,11 @@ class PairedControl:
                 and all(r['binding']==self.current['key'] for r in rows)):
             if getattr(self,'_ep_samples',None) is not None:
                 rows=await self._sample_ep(rows)
-            self.join_ep(rows,'report')
+            if getattr(self,'combined',False):
+                from .service_combined import reconcile
+                self._combined_summary=reconcile(self,[r['report'] for r in rows])
+            else:
+                self.join_ep(rows,'report')
         return rows
 
     async def catalogue_sites(self,names):
@@ -605,6 +650,10 @@ class PairedControl:
                 sites[name]=dict(reason='DP2_READ_ONLY',candidates={str(r):v for r,v in records.items()})
                 continue
             try:
+                if getattr(self,'combined',False):
+                    from .service_combined import selection
+                    sites[name]=selection(self,records)
+                    continue
                 if getattr(self,'resident',False):
                     from .service_ep_resident import review_sites
                     result=review_sites(self.census,self.identity,rows,name)
@@ -763,7 +812,9 @@ class PairedControl:
             pinned=dict(site=site,witnesses=witnesses,permit=ev['permit'])
             if getattr(self,'resident',False):
                 pinned['physical_readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
-            if self.grouped:
+            if getattr(self,'combined',False):
+                pinned['readers']=ev['readers']
+            elif self.grouped:
                 pinned['readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
         else:
             require(self.current['key']==key and self.pinned['site']==site,'STALE_CLEAN')
@@ -890,9 +941,12 @@ class PairedControl:
         ep=getattr(self,'ep_snapshots',False)
         placement=None
         transient=getattr(self,'ep_temporary',False)
+        paired_producers=getattr(self,'combined',False)
         if transient and enable:
             from fault_injection.b3.service_expert_replica import verify_inputs
             sites=[ev['discovery'][str(rank)] for rank in self.members]
+            if paired_producers:
+                sites=[s['expert'] for s in sites]
             placement=verify_inputs(sites,self.owners,name,layered=ep_layers())
             ev['placement']=placement.identity
         async def barrier(phase,label,*,prepared=None):
@@ -942,6 +996,13 @@ class PairedControl:
             if not projection_adapter().prepared_shards(prepared,ev['discovery'],self.members):
                 admitted=False
                 ev['first_refusal']=dict(error='EP_INPUT_SHARD_DRIFT')
+        elif admitted and enable and paired_producers:
+            from .service_combined import verify_prepared
+            try:
+                verify_prepared(prepared,ev['discovery'],self.owners)
+            except (ValueError,RuntimeError,TypeError,KeyError) as exc:
+                admitted=False
+                ev['first_refusal']=dict(error='COMBINED_PREPARATION '+str(exc)[:120])
         elif admitted and enable and getattr(self,'grouped',False):
             from fault_injection.b3.service_expert_binding import prepared_shards
             opts={'route_owners':self.owners} if getattr(self,'ep_routing',False) else {}
@@ -1005,7 +1066,10 @@ class PairedControl:
                 outcome='applied'
                 if scaled and not enable:
                     self.owners.clean(self.held,applied)
-                if (ep or transient) and not enable:
+                if paired_producers and not enable:
+                    from .service_combined import finish
+                    ev['combined']=finish(self,applied)
+                elif (ep or transient) and not enable:
                     if ep:
                         self.owners.clean(self.held,applied)
                     else:
@@ -1059,6 +1123,11 @@ class PairedControl:
             self.topk=sites[0]['dispatch']['k'] if armed else None
             if getattr(self,'ep_layers',False):
                 self.layer_paths=tuple(sites[0]['dispatch']['paths']) if armed else None
+        if paired_producers and armed:
+            from .service_combined import joined_status
+            ev['combined']=joined_status([r['report'] for r in confirmed],
+                [ev['discovery'][str(r)] for r in self.members],self.owners,self.identity,
+                key=key,operation=op)
         self.pinned=pinned if armed else None
         # For list/show only. Neither the clean token nor Worker RPC payload
         # may acquire extra fields from the activation's discovery.

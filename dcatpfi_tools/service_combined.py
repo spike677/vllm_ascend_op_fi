@@ -1,0 +1,264 @@
+"""Compose the installed saturation candidates at dedicated Worker startup.
+
+Startup is a description, never a grant. Each activation revalidates both
+bindings, including the boot-specific authorization, and holds both for
+one generation. A local acceptance command retains its separate scope.
+"""
+from dataclasses import dataclass
+
+from fault_injection.b3.service_catalogue import CONTRACTS
+from fault_injection.b3.service_projection_events import require
+
+
+def saturation():
+    name, = (n for n, c in CONTRACTS.items() if c.mode == 'saturation')
+    return name
+
+
+@dataclass(frozen=True)
+class Pair:
+    linear: object
+    expert: object
+
+    def receipt(self):
+        from fault_injection.b3.service_combined_scope import capture
+        return capture(self.linear, self.expert, saturation())
+
+    def session(self, receipt):
+        """Construct unarmed local adapters. No step or grant is issued here."""
+        from fault_injection.b3.service_combined_session import CombinedSession
+        from fault_injection.b3.service_qsa_replicas import ProducerBinding
+        from fault_injection.b3.service_expert_binding import GroupedBinding
+        name = saturation()
+        require(receipt == self.receipt(), 'COMBINED_STALE')
+        return CombinedSession(ProducerBinding(self.linear.runner, self.linear.targets[name], self.linear.ops),
+                               GroupedBinding(self.expert.runner, self.expert.targets[name], self.expert.ops))
+
+
+def bind(primary):
+    """Reuse the already pinned model and the primary inventory on this Worker."""
+    from fault_injection.b3 import service_qsa_replicas as qsa, service_expert_binding as ep
+    from .service_ep_temporary import LayerSession
+    from .service_ep_stack_call import ColumnLayerSession
+    args = primary.runner, primary.identity, primary.cache, primary.ops
+    columns = len(primary.identity['tp']) > 1
+    reader = ColumnLayerSession if columns else LayerSession
+    require(saturation() in primary.targets, 'COMBINED_NAME')
+    if type(primary) is qsa.Inventory:
+        return Pair(primary, ep.Inventory(*args, names=ep.EP_ALL, ep_reader=reader, ep_layers=True))
+    require(type(primary) is ep.Inventory and primary.adapter is reader, 'COMBINED_PRIMARY')
+    return Pair(qsa.Inventory(*args, names=qsa.TRANSIENT), primary)
+
+
+def startup(worker):
+    """Never make one unavailable companion disable a valid independent site."""
+    inv = worker._dcat_producers
+    if saturation() not in inv.targets:
+        return None
+    if not hasattr(worker, '_dcat_combined'):
+        try:
+            pair = bind(inv)
+            report = pair.receipt()
+            worker._dcat_combined = (pair, report)
+        except (ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ImportError, OSError) as exc:
+            worker._dcat_combined = (None, dict(rank=inv.identity['rank'], boot=inv.epoch,
+                reason=type(exc).__name__ + ' ' + str(exc)[:150]))
+    return worker._dcat_combined[1]
+
+
+def assess(rows, owners, identities):
+    from fault_injection.b3.service_combined_scope import preflight
+    name = saturation()
+    result = dict(name=name, stage='startup', declared='all_applicable_positions',
+                  calls_observed=False, qualification_granted=False, executable=False)
+    try:
+        require(len(rows) == len(owners.members) == len(identities) and all(
+            type(v) is dict and v.get('rank') == x['rank'] and v.get('boot') == x['boot']
+            for v, x in zip(rows, identities, strict=True)), 'COMBINED_MEMBERS')
+        gaps = [dict(rank=r['rank'], reason=r['reason']) for r in rows if r.get('reason')]
+        if gaps:
+            return dict(result, missing=gaps, reason='COMBINED_BINDING_INCOMPLETE')
+        census = preflight(rows, owners, identities, name)
+        # Only the reviewed binding set belongs in the API response. Omit
+        # individual Worker identities, storage descriptors and tickets.
+        return dict(result, binding=census['binding'], recovery=census['recovery'],
+                    scope=census['scope'], missing=census['missing'], version=census['version'],
+                    reason='COMBINED_SOURCE_INCOMPLETE' if census['missing'] else 'COMBINED_EXECUTION_UNVERIFIED')
+    except (ValueError, RuntimeError, KeyError, IndexError, AttributeError, TypeError) as exc:
+        return dict(result, reason='COMBINED_BINDING_INCOMPLETE', missing=[dict(reason=str(exc)[:150])])
+
+def _linear_status(report, readers, engine):
+    """Read only live producer counters. Detail retention is independent of work."""
+    axis, events = report['replica_axis'], report['events']
+    steps = report['steps']
+    paths = {entry[key] for entry in readers for key in ('qkv','index')}
+    require(axis['engine'] == engine and type(steps) is int and steps >= 0
+            and steps == len(axis['steps']) + axis['omitted'] == events.get('steps',0)
+            and type(axis['omitted']) is int and axis['omitted'] >= 0, 'COMBINED_AXIS')
+    qrows = report['valid_rows']
+    seen = sum(sum(t['counts']) for t in axis['steps'])
+    valid = next(iter(qrows.values()),0)
+    require(type(valid) is int and valid >= seen + axis['omitted']
+            and (valid == seen if not axis['omitted'] else True)
+            and len(paths) == len(readers)*2 and len(readers)>0
+            and qrows == {p:valid for p in paths if steps}
+            and report['physical_reads'] == {p:steps for p in paths if steps},
+            'COMBINED_READER_PREFIX')
+    count = steps*len(paths)
+    hits = events.get('changed_reads',0)
+    require(type(hits) is int and 0<=hits<=count
+            and count == report['readers'] == events.get('readers',0) == events.get('declared_reads',0)
+            and count == events.get('producers',0) + report['routes'].get('shared',0)
+            and events.get('producers',0) == events.get('closed_producers',0)
+            and events.get('valid_rows_read',0) == valid*len(paths)
+            and report['attempts'] == dict(attempts=count,hits=hits,consumed=count,skips=count-hits,failed=0),
+            'COMBINED_READER_COUNTS')
+    return valid,steps
+
+
+def joined_status(rows, sites, owners, identities, *, key, operation, details=None):
+    """Reconcile both branches under a single binding, without expanding TP copies.
+
+    Called after collecting Worker snapshots. A bad report must not prevent
+    independent rollback. The caller retains the service lease until the
+    original binding has been cleaned or isolated.
+    """
+    from fault_injection.b3.environment import fingerprint
+    from fault_injection.b3.service_combined_scope import preflight
+    from fault_injection.b3.service_expert_replica import verify_inputs
+    from fault_injection.b3.service_expert_layers import layer_packets
+    name = saturation()
+    require(len(key)==4 and key[0]==owners.service and key[1] and type(key[2]) is int and key[2]>0
+            and key[3]==name and type(operation) is str and operation
+            and len(rows)==len(owners.members), 'COMBINED_STATUS_SCOPE')
+    census = preflight(sites, owners, identities, name)
+    experts = [site['expert'] for site in sites]
+    placement = verify_inputs(experts, owners, name, layered=True)
+    raw = []
+    grouped = {}
+    for row, site, identity in zip(rows, sites, identities, strict=True):
+        require(row['rank']==site['rank'] and row['boot']==site['boot'] and row['key']==list(key)
+                and row['operation']==operation and set(row['branches'])=={'qsa','expert'},
+                'COMBINED_STATUS_MEMBER')
+        for branch, report in row['branches'].items():
+            require(report['ticket']==site[branch]['ticket'] and not report['idle'] and report['pins']>0
+                    and not report['open_step'] and not report['recovery_required']
+                    and not report['first_failure'] and not report['rejected']
+                    and not report['attempts']['failed'], 'COMBINED_STATUS_UNRESOLVED')
+        ep = row['branches']['expert']
+        engine = identity['replica']['engine']
+        local = _linear_status(row['branches']['qsa'], census['scope']['qsa'], engine)
+        require(grouped.setdefault(engine, local)==local and len(ep['stream'])==len(census['scope']['w13'])
+                and all(s['local_tokens']==local[0] for s in ep['stream']), 'COMBINED_SOURCE_DRIFT')
+        raw.append(ep)
+    epoch = fingerprint([list(key),operation,placement.identity])
+    join, opts = layer_packets, {}
+    if len(owners.tp[0])>1:
+        from fault_injection.b3.service_expert_join import GatherColumns
+        from .service_ep_stack_call import stack_packets
+        join, opts = stack_packets, dict(columns=GatherColumns(owners,identities),owners=owners,name=name)
+    joined = join(raw,placement,owners.members,epoch=epoch,k=experts[0]['dispatch']['k'],
+                  paths=census['scope']['w13'],mode=CONTRACTS[name].mode,**opts)
+    if details is not None:
+        details.extend(joined)
+    totals = []
+    for row, routed in zip(rows,joined,strict=True):
+        linear = row['branches']['qsa']
+        require(not routed['pending_join'] and not routed['attempts']['failed'], 'COMBINED_EXPERT_JOIN')
+        # These are different counting units. Never label their sum as tokens.
+        totals.append(dict(rank=row['rank'],qsa_reads=linear['readers'],
+                           qsa_changed_reads=linear['attempts']['hits'],
+                           expert_changed_calls=routed['attempts']['hits'],
+                           expert_reads=routed['readers'], remote_to_idle=routed['remote_to_idle'],
+                           expert_pairs=routed['active_pairs']))
+    return dict(key=list(key),operation=operation,binding=census['binding'],members=totals,
+                effective_tokens=sum(x[0] for x in grouped.values()), missing=census['missing'],
+                qualification_granted=False)
+
+def selection(controller, records):
+    """Revalidate the pinned pair and the one grant for its union."""
+    from fault_injection.b3.service_admission import permit
+    from fault_injection.b3.service_combined_scope import preflight
+    from .service_dedicated_worker import COMBINED_SITE
+    members = controller.members
+    name = saturation()
+    require(tuple(records) == members, 'COMBINED_MEMBERS')
+    sites = [records[r] for r in members]
+    census = preflight(sites, controller.owners, controller.identity, name)
+    require(controller.combined_startup.get('binding') == census['binding']
+            and all(s['site'] == COMBINED_SITE and s['witness'] == s['binding'] for s in sites),
+            'COMBINED_STALE')
+    grants = {permit(name, s['binding'], s['rank'], members, controller.boots) for s in sites}
+    require(len(grants) == 1 and all(s['permit'] in grants for s in sites), 'COMBINED_PERMIT')
+    return dict(site=COMBINED_SITE, permit=grants.pop(), target=census['binding'],
+                discovery={str(r): s for r, s in records.items()},
+                readers=dict(qsa=census['scope']['qsa'], expert=sites[0]['expert']['dispatch']['readers'],
+                             missing=census['missing']))
+
+
+def verify_prepared(rows, sites, owners):
+    """Check replicated QSA data and rank-local expert shards, never compare one to the other."""
+    from fault_injection.b3.service_qsa_replicas import verify_copies
+    from fault_injection.b3.service_expert_binding import prepared_shards
+    def branch(label):
+        return [dict(r['branches'][label], rank=r['rank'], boot=r['boot']) for r in rows]
+    require(len(rows) == len(owners.members) and all(
+        set(r['branches']) == {'qsa', 'expert'} and all(v['ready'] is True for v in r['branches'].values())
+        for r in rows), 'COMBINED_DRAIN')
+    verify_copies(branch('qsa'), owners)
+    args = dict(route_owners=owners, column_name=saturation()) if len(owners.tp[0]) > 1 else {}
+    require(prepared_shards(branch('expert'), {r: s['expert'] for r, s in sites.items()},
+                            owners.members, **args), 'COMBINED_EXPERT_SHARDS')
+
+
+def reconcile(controller, samples):
+    sites = [controller.active_discovery[str(r)] for r in controller.members]
+    details = []
+    summary = joined_status(samples, sites, controller.owners, controller.identity,
+                            key=controller.current['key'], operation=controller.held[0]['operation'],
+                            details=details)
+    for sample, routed in zip(samples, details, strict=True):
+        # Keep raw Worker reports replayable. Only copy aggregate fields, never
+        # duplicate the wire payload or count a TP replica as a business request.
+        linear = sample['branches']['qsa']
+        sample['expert_totals'] = {k: routed[k] for k in (
+            'readers', 'active_pairs', 'changed', 'per_engine', 'from_peer',
+            'remote_to_idle', 'adjacent', 'experts_seen', 'dispatch_steps',
+            'attempts', 'pending_join', 'orders_sha256')}
+        sample['steps'] = routed['steps']
+        sample['attempts'] = {k: linear['attempts'][k] + routed['attempts'].get(k, 0)
+                              for k in linear['attempts']}
+        sample['count_unit'] = 'reader_events'
+    return summary
+
+
+def finish(controller, applied):
+    """Validate the original two operands on every member after detaching both hooks."""
+    from .service_dedicated import require_idle
+    for row, original in zip(applied, controller.held, strict=True):
+        require(row['rank'] == original['rank'] and row['boot'] == original['boot']
+                and set(row['branches']) == {'qsa','expert'}, 'COMBINED_CLEAN_OWNER')
+        for label, proof in row['branches'].items():
+            require_idle(proof)
+            require(proof['operands'] == original['branches'][label]['unmodified']
+                    and proof['scope'] == controller.active_discovery[str(row['rank'])][label]['ticket'],
+                    'COMBINED_CLEAN_OPERANDS')
+    return reconcile(controller, [r['final'] for r in applied])
+
+
+def compact(evidence, members):
+    """Reuse verified frame prefixes only within one clean response."""
+    from fault_injection.b3.service_expert_layers import reference_clean
+    prepared, applied = evidence['prepared_workers'], evidence['applied']
+    def expert(row):
+        return dict(row['branches']['expert'], **row['expert_totals'])
+    reduced = reference_clean(dict(
+        prepared_workers=[dict(x, report=expert(x['report'])) for x in prepared],
+        applied=[dict(x, final=expert(x['final'])) for x in applied]), members=members)
+    out = []
+    for row, ref in zip(prepared, reduced['prepared_workers'], strict=True):
+        report = row['report']
+        ep = dict(report['branches']['expert'], frames=ref['report']['frames'],
+                  frame_source=ref['report']['frame_source'])
+        out.append(dict(row, report=dict(report, branches=dict(report['branches'], expert=ep))))
+    return dict(evidence, prepared_workers=out)

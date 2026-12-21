@@ -11,6 +11,7 @@ from .service_replicas import launch, observe, observed_groups, require
 # Only these two larger single-host layouts have a dedicated test path.
 # Declaring the layout does not approve a stack, target or transaction.
 _PAIRED = {'isolated-q4-2x2': ('q4', 2), 'isolated-v41-2x8': ('v41', 8)}
+COMBINED_SITE = 'q4.saturation.combined.1'
 
 
 def paired_layout():
@@ -72,8 +73,16 @@ def ep_resident():
     return os.environ.get('DCAT_DEDICATED_TASK') in (RESIDENT_CODES,RESIDENT_SCALES)
 
 
+def combined():
+    task = os.environ.get('DCAT_DEDICATED_TASK')
+    if task is not None:
+        return task == 'q4-combined'
+    return (os.environ.get('DCAT_SERVICE_PROFILE') == 'q4'
+            and os.environ.get('DCAT_DEDICATED_DP') in ('isolated-q4-2x1', 'isolated-q4-2x2'))
+
+
 def ep_layers():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-stack'
+    return combined() or os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-stack'
 
 
 def ep_routes():
@@ -171,6 +180,12 @@ def producers():
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
+    if combined():
+        from .service_combined import saturation
+        check_paired_mode()
+        require(pair==('q4',2) or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1',
+                'COMBINED_LAYOUT')
+        return (saturation(),)
     if dp_text():
         check_paired_mode()
         if task=='q4-dp-head':
@@ -262,6 +277,13 @@ def ready(binding, runner):
     if binding is None:
         return dict(idle=True, pins=0)
     require(binding.owns_target(runner), 'TARGET_REPLACED')
+    if combined():
+        from fault_injection.b3.service_combined_session import CombinedSession
+        require(type(binding) is CombinedSession, 'COMBINED_BINDING')
+        if binding.live is None:
+            binding.audit()
+            return dict(idle=True, pins=0)
+        return binding.worker_status()
     if binding.live is None:
         binding.audit()
     else:
@@ -279,6 +301,58 @@ def ready(binding, runner):
             if not v41():
                 require(obj.active is None and not obj.inside, 'QSA_ADDRESS_READER')
     return binding.snapshot()
+
+
+def _combined_site(worker, name, boots):
+    """Revalidate the two startup selections. Only the union may be authorized."""
+    from fault_injection.b3.service_qsa_replicas import local_group
+    identity = worker._dcat_service_identity
+    pair, receipt = worker._dcat_combined
+    require(pair is not None, receipt.get('reason', 'COMBINED_UNAVAILABLE'))
+    require(pair.expert is worker._dcat_producers and pair.expert.identity is identity
+            and pair.expert.runner is worker.model_runner and receipt['name'] == name
+            and pair.receipt() == receipt, 'COMBINED_STALE')
+    members = local_group(identity)
+    for label, inventory in (('qsa',pair.linear), ('expert',pair.expert)):
+        sw.check_local_variant(worker.model_runner, sw.PROFILES['q4'], name,
+                               inventory.targets[name], identity['runtime'], receipt[label])
+    site = dict(receipt, site=COMBINED_SITE, witness=receipt['binding'])
+    try:
+        site['permit'] = sw.permit(name, site['witness'], identity['rank'], members, boots)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        site['reason'] = type(exc).__name__ + ' ' + str(exc)[:150]
+    return site
+
+
+def _combined_step(worker, stage, data, row):
+    """Check authorization before both enable steps, never to undo a prior write."""
+    from fault_injection.b3.service_combined_session import CombinedSession
+    obj = getattr(worker, '_dcat_binding', None)
+    stamp, name, operation = data['stamp'], data['name'], data['operation']
+    enabling = stamp['action']=='enable'
+    require(data['site']==COMBINED_SITE and (obj is None or type(obj) is CombinedSession),
+            'COMBINED_BINDING')
+    try:
+        if enabling and stage in ('drained','applied'):
+            facts = _combined_site(worker, name, data['boots'])
+            require(facts.get('permit') and facts['permit']==data['permit']
+                    and set(data['witnesses']) == set(data['boots'])
+                    and facts['witness']==data['witnesses'][str(row['rank'])],
+                    facts.get('reason','COMBINED_SELECTION_DRIFT'))
+            pair, receipt = worker._dcat_combined
+            if stage=='drained' and obj is None:
+                obj = worker._dcat_binding = pair.session(receipt)
+            require(obj is not None and obj.branches['qsa'].target is pair.linear.targets[name]
+                    and obj.branches['expert'].target is pair.expert.targets[name],
+                    'COMBINED_TARGET_DRIFT')
+            row.update(permit=facts['permit'], witness=facts['witness'])
+        require(obj is not None and obj.owns_target(worker.model_runner), 'TARGET_NOT_PINNED')
+        row.update(obj.worker_step(stage, stamp, name, operation=operation))
+    except Exception as exc:
+        if not enabling or stage=='rolled_back' or (obj is not None and obj.isolated):
+            raise
+        row.update(ok=False, error=str(exc)[:200], refused=True)
+    return obj
 
 
 def trial(runner, identity, name, data, members):
@@ -317,6 +391,9 @@ class DedicatedWorker:
         from .service_discovery import ALLOWED
         environment()
         require(stage in ALLOWED and set(data)==ALLOWED[stage], 'READ_STAGE')
+        if stage=='identity' and not hasattr(self, '_dcat_combined_mode'):
+            self._dcat_combined_mode = combined()
+        require(getattr(self,'_dcat_combined_mode',False)==combined(), 'COMBINED_MODE_DRIFT')
         obj = getattr(self,'_dcat_binding',None)
         if stage != 'status':
             require(obj is None or obj.key is None, 'ACTIVE')
@@ -410,9 +487,21 @@ class DedicatedWorker:
                     elif ep_routes():
                         from .service_ep_route_call import RouteSession
                         options.update(ep_reader=RouteSession)
-                    self._dcat_producers=projection_adapter().Inventory(
-                        self.model_runner,row['identity'],cache,torch_npu,names=scope(),**options)
-                if stage=='resolve':
+                    adapter=projection_adapter()
+                    self._dcat_producers=adapter.Inventory(
+                        self.model_runner,row['identity'],cache,torch_npu,
+                        names=adapter.EP_ALL if combined() else scope(),**options)
+                if stage=='identity' and (ep_layers() or (dp_queries() and not snapshot_task())):
+                    from .service_combined import startup
+                    row['combined_startup']=startup(self)
+                if stage=='resolve' and combined():
+                    name, = scope()
+                    try:
+                        facts = _combined_site(self, name, data['boots'])
+                    except (ValueError, RuntimeError, TypeError, AttributeError, KeyError, IndexError) as exc:
+                        facts = dict(reason=type(exc).__name__ + ' ' + str(exc)[:150])
+                    row['sites']={name:facts}
+                elif stage=='resolve':
                     row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
             else:
                 row = observe(self,stage,data)
@@ -467,6 +556,7 @@ class DedicatedWorker:
         from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group
         from .service_dedicated_gate import read_record
         directory = environment()
+        require(getattr(self,'_dcat_combined_mode',False)==combined(), 'COMBINED_MODE_DRIFT')
         runner = self.model_runner
         x = self._dcat_service_identity
         pc = runner.vllm_config.parallel_config
@@ -513,7 +603,9 @@ class DedicatedWorker:
             journal=enabling and snapshot_task()
             previous=getattr(self,'_dcat_dp_sequence',None)
             self._dcat_dp_sequence=transition(previous,stage,data['operation'],journal)
-            if stage in ('budget','drained','reserved','applied'):
+            if combined() and stage in ('drained','applied','rolled_back'):
+                obj = _combined_step(self, stage, data, row)
+            elif stage in ('budget','drained','reserved','applied'):
                 if enabling:
                     # A returned admission refusal is definite. Transport errors
                     # and identity loss propagate without a second dispatch.
