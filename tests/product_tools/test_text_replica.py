@@ -99,14 +99,17 @@ class Runner:
         self.model=nn.Module()
         parent=self.model
         for attr in text.OWNER.split('.')[:-1]:
-            nextmod=nn.Module()
-            parent.add_module(attr,nextmod)
-            parent=nextmod
+            if attr=='layers':
+                parent.add_module(attr,nn.ModuleList(nn.Module() for _ in range(4)))
+            elif not hasattr(parent,attr):
+                parent.add_module(attr,nn.Module())
+            parent=getattr(parent,attr)
         self.owner=Owner(width)
         parent.add_module(text.OWNER.split('.')[-1],self.owner)
         mc=NS(enforce_eager=True,max_model_len=1048576,
             hf_config=NS(model_type='qwen4_exp',architectures=['Qwen4MoeForConditionalGeneration']),
-            hf_text_config=NS(model_type='qwen4_exp_text',num_attention_heads=16,num_key_value_heads=2,head_dim=256))
+            hf_text_config=NS(model_type='qwen4_exp_text',num_attention_heads=16,num_key_value_heads=2,head_dim=256,
+                layer_types=['linear_attention']*3+['indexed_attention'],num_hidden_layers=4))
         self.vllm_config=NS(model_config=mc,parallel_config=parallel(width,dp),lora_config=None,
             kv_transfer_config=None,speculative_config=None,cache_config=NS(enable_prefix_caching=True),
             scheduler_config=NS(async_scheduling=True,max_num_seqs=32,max_num_batched_tokens=4096))
@@ -133,7 +136,27 @@ class Runner:
             if self.joint=='probe':
                 self.owner._main_fused_norm_rope_eligible(x,p)
             return self.owner._project_qkv_indexer_gate(x,p,None)
+        if hasattr(self,'calls'):
+            for owner in self.calls:
+                owner.rotary_emb._prepared_cos_sin=self.actual
+            return [owner._project_qkv_gate(x,p) for owner in self.calls]
         return self.owner._project_qkv_gate(x,p)
+
+
+def bind_many(case, indexes=(0,2,3)):
+    """Non-periodic effective layer types. The three attention owners share one rotary reader."""
+    for i,r in enumerate(case.runners):
+        cfg=r.vllm_config.model_config.hf_text_config
+        owners=[]
+        for k in indexes:
+            cfg.layer_types[k]='indexed_attention'
+            layer=r.model.language_model.model.layers[k]
+            if not hasattr(layer,'self_attn'):
+                layer.self_attn=Owner(2)
+                layer.self_attn.rotary_emb=r.owner.rotary_emb
+            owners.append(layer.self_attn)
+        r.calls=owners
+        case.inv[i]=adapter.Inventory(r,case.ids[i])
 
 
 def batch(key='seq',positions=(4095,4096,4097),slot=31):
@@ -202,6 +225,13 @@ class Replica(unittest.TestCase):
             DCAT_DEDICATED_DP='isolated-q4-2x2',DCAT_DEDICATED_TASK='q4-dp-text',
             DCAT_SERVICE_TRIAL_FILE=str(self.temp)))
         self.enterContext(framework_modules(framework()))
+        # Use the checked installed resource off-repo, or the development copy in source tests.
+        if Path(adapter.__file__).resolve() == (Path(__file__).resolve().parents[2] /
+                                                 'fault_injection/b3/service_text_replica.py'):
+            resource=Path(adapter.__file__).with_name('layer_roles.json').read_bytes()
+            from hashlib import sha256
+            self.enterContext(patch.object(adapter.roles,'rules',return_value=(
+                sha256(resource).hexdigest(),json.loads(resource)['models'])))
         self.enterContext(patch.object(adapter,'runner_signature',lambda runner,**kw:inspect.signature(runner.execute_model)))
         self.enterContext(patch.object(text,'capability_state',return_value=(None,False)))
         self.dispatch=self.enterContext(patch.object(text,'dispatch',wraps=text.dispatch))
@@ -281,6 +311,141 @@ class Replica(unittest.TestCase):
                 self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
                 self.assertTrue(b.audit()['idle_audit'])
         self.assertEqual(self.dispatch.call_count,8)
+
+    def test_scope_has_one_runner_one_shared_reader_and_audit_per_writer(self):
+        bind_many(self)
+        name='b3.row18.norm_output'
+        rows=self.grant(name)
+        paths=rows[0]['dispatch']['paths']
+        self.assertEqual(len(paths),3)
+        self.assertEqual([p.split('.')[3] for p in paths],['0','2','3'])
+        r=self.runners[0]
+        from fault_injection.b3.service_text_plan import TextSession
+        inv=self.inv[0]
+        facts,target,cls=inv.resolve(name,self.boots)
+        b=Binding(r,target,cls,inv,role=adapter.NORM)
+        b.site=facts['site']
+        session=TextSession.select(name,b)
+        stamp=dict(service=self.owners.service,owner='dcat-'+'a'*32,generation=1,action='enable')
+        session.step('drained',stamp,name,operation='on')
+        session.step('applied',stamp,name,operation='on')
+        try:
+            slots=session.plan.branches[0].writers
+            self.assertEqual(sum(1 for k in slots if k[0]==id(r)),2)
+            self.assertEqual(sum(1 for k in slots if k[0]==id(r.owner.rotary_emb)),1)
+            with patch.object(text,'dispatch',side_effect=AssertionError('rediscovery')):
+                for _ in range(adapter.MAX_STEPS+2):
+                    r.execute_model(batch())
+            state=session.worker_status()
+            self.assertEqual(state['replica_axis']['omitted'],2)
+            self.assertEqual([p['site'] for p in state['points']],paths)
+            self.assertEqual([p['reads'] for p in state['points']],[adapter.MAX_STEPS+2]*3)
+            self.assertEqual(state['attempts']['hits'],3*(adapter.MAX_STEPS+2))
+            self.assertFalse(state['first_failure'])
+        finally:
+            result=session.step('rolled_back',stamp,name,operation='on')
+        self.assertTrue(result['bytes_verified'])
+        self.assertEqual(len(result['operands']['by_site']),3)
+        self.assertNotIn('forward',vars(r.owner.rotary_emb))
+        for a in r.calls:
+            self.assertNotIn('forward',vars(a.q_norm))
+            self.assertNotIn('_project_qkv_gate',vars(a))
+
+    def test_single_point_permit_cannot_follow_expansion_in_same_boot(self):
+        name='b3.row18.norm_output'
+        old=self.grant(name)
+        bind_many(self)
+        new=self.review(name)
+        for inv,r,old_row,new_row in zip(self.inv,self.runners,old,new,strict=True):
+            self.assertEqual(old_row['boot'],new_row['boot'])
+            self.assertNotEqual(old_row['witness'],new_row['witness'])
+            with self.assertRaisesRegex(ValueError,'SERVICE_TRIAL_TARGET'):
+                inv.resolve(name,self.boots)
+            self.assertNotIn('execute_model',vars(r))
+            for a in r.calls:
+                self.assertNotIn('forward',vars(a.q_norm))
+        self.grant(name)
+        for inv,row in zip(self.inv,new,strict=True):
+            facts,target,_=inv.resolve(name,self.boots)
+            self.assertEqual(len(target),3)
+            self.assertEqual(facts['witness'],row['witness'])
+
+    def test_missing_layer_changed_role_or_duplicate_owner(self):
+        bind_many(self)
+        name='b3.row18.norm_output'
+        rows=self.grant(name)
+        broken=deepcopy(rows)
+        for point in broken:
+            point['dispatch']['paths'].pop()
+        with self.assertRaisesRegex(ValueError,'TEXT_SCOPE'):
+            adapter.verify_sites(broken,self.owners,self.ids,name)
+        r=self.runners[0]
+        cfg=r.vllm_config.model_config.hf_text_config
+        with patch.object(cfg,'layer_types',['linear_attention']*4):
+            with self.assertRaisesRegex(ValueError,'TEXT_BINDING_DRIFT'):
+                self.inv[0].resolve(name,self.boots)
+        with patch.object(r.model.language_model.model.layers[0],'self_attn',r.owner):
+            new=adapter.Inventory(r,self.ids[0])
+            self.assertIn('TEXT_OWNER_ALIAS',new.discovery([name])[name]['reason'])
+        with patch.object(r.calls[0],'k_norm',r.calls[1].q_norm):
+            with self.assertRaisesRegex(ValueError,'TEXT_BINDING_DRIFT'):
+                self.inv[0].resolve(name,self.boots)
+        with patch.object(cfg,'layer_types',['qwen_sparse_attention','linear_attention',
+                                             'indexed_attention','indexed_attention']):
+            other=adapter.Inventory(r,self.ids[0])
+            self.assertEqual(other.target(name)[0]['dispatch']['paths'],rows[0]['dispatch']['paths'])
+            with self.assertRaisesRegex(ValueError,'SERVICE_TRIAL_TARGET'):
+                other.resolve(name,self.boots)
+        with patch.object(cfg,'layer_types',['linear_attention','unknown','indexed_attention','indexed_attention']):
+            other=adapter.Inventory(r,self.ids[0])
+            self.assertIn('LAYER_TYPES',other.discovery([name])[name]['reason'])
+
+    def test_distinct_rotary_wrappers_share_tensor_only_within_one_audit(self):
+        bind_many(self)
+        r=self.runners[0]
+        base=r.owner.rotary_emb
+        for owner in r.calls[:-1]:
+            wrapper=_Qwen4ExpPreparedRotaryEmbedding()
+            wrapper.cos_sin_cache=base.cos_sin_cache
+            wrapper.fail=False
+            owner.rotary_emb=wrapper
+        self.inv[0]=adapter.Inventory(r,self.ids[0])
+        name='b3.row22.position_row_swap'
+        self.grant(name)
+        targets=self.inv[0].target(name)[1]
+        with patch.object(text,'_hash',wraps=text._hash) as audit:
+            before=adapter.ReplicaText.operands(targets)
+            self.assertEqual(audit.call_count,1)
+            self.assertEqual(len(before['by_site']),3)
+            self.assertEqual(adapter.ReplicaText.operands(targets),before)
+            self.assertEqual(audit.call_count,2)
+        b,stop=self.bind(name,0)
+        with patch.object(adapter,'local_spans',wraps=adapter.local_spans) as spans:
+            r.execute_model(batch())
+            self.assertEqual(spans.call_count,1)
+        self.assertEqual(b.snapshot()['readers'],3)
+        for wrapper in targets:
+            self.assertIs(wrapper._prepared_cos_sin,r.actual)
+            self.assertFalse(torch.equal(wrapper.actual,r.actual))
+        self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
+        self.assertTrue(all('_forward_prepared' not in vars(w) for w in targets))
+
+    def test_missing_and_duplicate_calls_do_not_pass(self):
+        bind_many(self)
+        name='b3.row18.norm_output'
+        self.grant(name)
+        for index,why in enumerate(('TEXT_REPLICA_NO_READER','TEXT_DUPLICATE_PROJECTION',
+                                    'TEXT_PROJECTION_ORDER')):
+            r=self.runners[index]
+            b,stop=self.bind(name,index)
+            calls=(r.calls[:2],r.calls+[r.calls[1]],r.calls[::-1])[index]
+            with patch.object(r,'calls',calls):
+                r.execute_model(batch())
+            self.assertEqual(b.snapshot()['first_failure'],why)
+            if index==2:
+                self.assertEqual(b.snapshot()['readers'],0)
+            self.assertEqual(b.snapshot()['attempts']['failed'],1)
+            self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
 
     def test_version_evidence_is_local_to_the_member_and_outside_the_permit(self):
         for name in ('b3.row18.norm_output','b3.row22.position_row_swap'):

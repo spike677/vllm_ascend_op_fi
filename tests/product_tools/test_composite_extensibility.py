@@ -133,6 +133,7 @@ class Extensibility(unittest.TestCase):
         self.addCleanup(case.doCleanups)
         case.setUp()
         case.grant(NORMALIZE)
+        self.norm_boots = case.boots
         inv = case.inv[0]
         record, target, adapter = inv.resolve(NORMALIZE, case.boots)
         self.assertIs(adapter, service_text_replica.ReplicaText)
@@ -185,7 +186,14 @@ class Extensibility(unittest.TestCase):
         obj, stamp = self._norm()
         binding = obj.branches['norm']
         with self.assertRaisesRegex(ValueError, 'TEXT_PLAN_SCOPE'):
-            text_plan('b3.row30.norm_variance_over', binding)
+            text_plan('b3.row22.position_row_swap', binding)
+        other='b3.row30.norm_variance_over'
+        # A shared candidate cannot authorize a different command.
+        self.assertEqual(text_plan(other,binding).name,other)
+        with self.assertRaisesRegex(ValueError, 'SERVICE_TRIAL_TARGET'):
+            binding.ops.resolve(other, self.norm_boots)
+        with self.assertRaisesRegex(ValueError, 'COMBINED_OWNER'):
+            obj.step('drained',stamp,other,operation='op')
         with patch.dict(binding.ops.records[binding.role][-1]['dispatch'], consumer='different'):
             with self.assertRaisesRegex(ValueError, 'TEXT_PLAN_TARGET'):
                 text_plan(NORMALIZE, binding)

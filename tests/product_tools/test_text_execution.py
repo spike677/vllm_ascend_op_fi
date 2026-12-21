@@ -242,6 +242,22 @@ class Entry(unittest.TestCase):
         self.assertEqual(self.files[label+'-open']['outcome'],'rolled_back')
 
 
+class LayeredEntry(unittest.TestCase):
+    def test_all_declared_layers_both_entries(self):
+        class Many(Entry):
+            def configure(self,c):
+                fixture.bind_many(c)
+                return super().configure(c)
+        case=Many()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.test_entries()
+        for h in case.hosts.values():
+            for a in h.model_runner.calls:
+                self.assertNotIn('forward',vars(a.rotary_emb))
+                self.assertNotIn('_forward_prepared',vars(a.rotary_emb))
+
+
 class StaleTextEntry(unittest.TestCase):
     def test_unrecovered_method_keeps_service_isolated(self):
         c=Entry()

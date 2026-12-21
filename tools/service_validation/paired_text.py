@@ -38,7 +38,7 @@ def _mapping(spec,step):
     return found
 
 
-def summarize(owners,identities,name,reports,previous=None):
+def summarize(owners,identities,name,reports,previous=None,*,sites=None):
     from fault_injection.b3.service_catalogue import TEXT_CONTRACTS
     owners.verify_identities(identities)
     spec=TEXT_CONTRACTS[name]
@@ -69,6 +69,12 @@ def summarize(owners,identities,name,reports,previous=None):
             if prior:
                 require(steps[:start]==prior['steps'] and a['dummy']>=prior['dummy']
                         and a['no_forward']>=prior['no_forward'],'TEXT_STEP_HISTORY')
+            paths=sites[str(rank)]['dispatch'].get('paths') if sites is not None else None
+            if paths is not None:
+                require(paths and [p['site'] for p in r['points']]==paths and
+                        r.get('joint_steps')==0,'TEXT_READER_SITES')
+            count=len(paths) if paths else 1
+            totals=[0]*count
             readers=padding=hits=0
             axis=[]
             entries=defaultdict(list)
@@ -82,18 +88,29 @@ def summarize(owners,identities,name,reports,previous=None):
                 physical=step['physical']
                 changed=step['changed_rows']
                 require(natural(physical) and physical>=valid and natural(changed)
-                        and natural(step['changed']) and 0<=changed<=valid and changed<=step['changed']
-                        and bool(changed)==bool(step['changed']),'TEXT_PADDING')
+                        and natural(step['changed']),'TEXT_PADDING')
+                edges=step.get('edges',[[0,step['changed'],changed]])
+                require(len(edges)==count and all(natural(j) and j==k and natural(nval)
+                        and natural(nrow) and nrow<=valid and nrow<=nval and bool(nrow)==bool(nval)
+                        for k,(j,nval,nrow) in enumerate(edges))
+                        and changed==sum(edge[2] for edge in edges)
+                        and step['changed']==sum(edge[1] for edge in edges),'TEXT_PADDING')
+                for j,_,nrow in edges:
+                    totals[j]+=nrow
+                    hits+=int(nrow>0)
                 pairs=_mapping(spec,step)
                 if i>=start:
                     for k,c in zip(keys,counts):
                         entries[k].append((c,pairs.get(k,[])))
                 axis.append((keys,counts,slots,physical,pairs))
-                readers+=n
-                padding+=physical-valid
-                hits+=int(changed>0)
-            require(r['attempts']==dict(attempts=len(steps),consumed=len(steps),hits=hits,
-                    skips=len(steps)-hits,failed=0) and r['readers']==readers and r['padding']==padding,
+                readers+=n*count
+                padding+=(physical-valid)*count
+            if paths:
+                require(all(p['reads']==len(steps) and p['changed_rows']==t
+                            for p,t in zip(r['points'],totals,strict=True)),'TEXT_READER_TOTAL')
+            calls=len(steps)*count
+            require(r['attempts']==dict(attempts=calls,consumed=calls,hits=hits,
+                    skips=calls-hits,failed=0) and r['readers']==readers and r['padding']==padding,
                     'TEXT_COUNTERS')
             logical=(axis,start,r['membership_sha256'])
             if layout is not None:
@@ -173,7 +190,7 @@ def _wave(owners,ids,name,reports,previous,sites):
     if name not in NAMES:
         from .paired_roles import summarize as local_summary
         return local_summary(owners,ids,name,reports,previous,sites)
-    return summarize(owners,ids,name,reports,previous)
+    return summarize(owners,ids,name,reports,previous,sites=sites)
 
 
 def bindings(apis,owners,name,permit,*,wire=None):

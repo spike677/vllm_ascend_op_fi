@@ -158,3 +158,48 @@ def attach(root,manifest,commands,rows,mapping):
                          required_runtime= ['bound_once_per_generation','recheck_dispatch',
                                             'unique_writer','every_effective_reader','restore_and_audit'])
     return dict(model=mapping,defaults=defaults,actual_84=None,qualification_granted=False)
+
+def layer_extent(history, model='q4'):
+    """Cross-reference original, single-layer receipts against a recorded decoder axis.
+
+    This is an offline review. Only the Worker can attest a live axis, readers and authorization.
+    """
+    from fnmatch import fnmatchcase
+    from fault_injection.b3 import service_layer_roles as roles
+    from fault_injection.b3.service_catalogue import CONTRACTS, describe
+    from fault_injection.b3.service_projection_binding import effective_geometry
+    from fault_injection.b3.service_projection_plan import installed
+
+    digest, declared = installed()
+    plans = declared['models'][model]
+    axis = effective_geometry(model, plans['geometry'], 'qwen4_exp_text')['layer_types']
+    need(history['model'] == model and history['qualification_granted'] is False, 'LAYER_HISTORY')
+    seen = set()
+    coverage = {}
+    for i, item in enumerate(history['observations']):
+        name = item['variant']
+        spec = CONTRACTS[name]
+        contract = describe(name, model)
+        meta = history['windows'][item['window']]
+        key = item['window'], item['entry'], item['generation']
+        need(key not in seen and all(item[k] == contract[k] for k in (
+             'row', 'primitive_id', 'semantic_version', 'role', 'mode', 'consumer')), 'LAYER_IDENTITY')
+        seen.add(key)
+        point = coverage.setdefault(name, dict(row=contract['row'], role=spec.role.key,
+            reader=spec.role.reader(model), unit='candidate_module_only', candidates=list(roles.paths(
+                model, spec.role, axis)), historical_sites=[], observations=[], authorized=None,
+            current_consumption=None, qualification_granted=False))
+        layer = item['layer']
+        need(type(layer) is int and 0 <= layer < len(axis) and item['state_restored'] is True
+             and [p['rank'] for p in item['per_rank']] == meta['members'], 'LAYER_ORIGIN')
+        target = item.get('target_filter', {}).get('module_glob', item['site'])
+        sites = [s for s in point['candidates'] if fnmatchcase(s, target)]
+        need(len(sites) == 1 and sites[0].startswith(
+            f"{roles.rules()[1][model]['root']}.{layer}."), 'LAYER_POSITION')
+        if sites[0] not in point['historical_sites']:
+            point['historical_sites'].append(sites[0])
+        point['observations'].append(i)
+    for point in coverage.values():
+        point['outside_historical_sites'] = [s for s in point['candidates'] if s not in point['historical_sites']]
+    return dict(manifest=digest, roles=roles.rules()[0], deployment=plans['scope'], variants=coverage,
+                historical_only=True, qualification_granted=False, devices_used=False)
