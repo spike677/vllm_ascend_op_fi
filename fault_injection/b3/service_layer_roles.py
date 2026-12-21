@@ -65,3 +65,34 @@ def display(model, paths):
         return first
     root = rules()[1][model]['root']
     return root + '.*.' + first[len(root)+1:].split('.', 1)[1]
+
+
+def pack_points(records, kinds, geometry):
+    """Group homogeneous TP sites without erasing their per-path ownership."""
+    check(records,'LAYER_EMPTY')
+    first=records[0]
+    paths=[r['site'] for r in records]
+    check(len(set(paths))==len(paths),'LAYER_DUPLICATE')
+    result=dict(first,site=display('q4',paths),
+                dispatch=dict(first['dispatch'],axis=list(kinds),paths=paths,geometry=geometry,
+                              manifest=rules()[0],additional=[r['dispatch'] for r in records[1:]]))
+    if len(records)>1:
+        for key in ('operands','ownership'):
+            result[key]=dict(by_site=[r[key] for r in records])
+    result['replica']=result['operands']
+    return result
+
+
+def unpack_points(record, role, text_type):
+    plan=record['dispatch']
+    reviewed(plan,'q4',text_type)
+    paths_expected=paths('q4',role,plan['axis'])
+    check(paths_expected and list(paths_expected)==plan['paths']
+          and record['site']==display('q4',paths_expected) and plan['manifest']==rules()[0]
+          and record['replica']==record['operands'],'LAYER_SCOPE')
+    def field(key):
+        return record[key]['by_site'] if len(paths_expected)>1 else [record[key]]
+    first={k:v for k,v in plan.items() if k not in ('axis','paths','manifest','geometry','additional')}
+    return [dict(site=path,dispatch=branch,ownership=ownership,operands=operands,replica=operands,
+                 method=record['method'],role=record['role']) for path,branch,ownership,operands in
+            zip(paths_expected,(first,*plan['additional']),field('ownership'),field('operands'),strict=True)]
