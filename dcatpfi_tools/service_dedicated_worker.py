@@ -608,7 +608,7 @@ class DedicatedWorker:
         text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text'
         if text_task:
             from fault_injection.b3.service_text_plan import TextSession
-        planned = text_task and CONTRACTS[name].mode == 'norm_output'
+        planned = text_task
         enabling = stamp['action']=='enable'
         row = dict(**stamp,rank=rank,engine=group['engine'],boot=x['boot'],stage=stage,
                    operation=data['operation'],name=name,site=data['site'],ok=True)
@@ -656,6 +656,7 @@ class DedicatedWorker:
                         else:
                             facts,module,adapter = trial(runner,x,name,data,members)
                         if stage == ('budget' if journal else 'drained'):
+                            prior_text = obj if text_task and isinstance(obj, TextSession) else None
                             if obj is not None:
                                 obj.audit()
                             if bound is None or bound.target is not module or bound.adapter is not adapter:
@@ -668,6 +669,8 @@ class DedicatedWorker:
                                 bound=obj
                             if text_task:
                                 obj = TextSession.select(name, obj)
+                                if prior_text is not None and obj.binding is not prior_text.binding:
+                                    prior_text.transfer_idle(obj,stamp['generation'])
                             self._dcat_binding=obj
                         require(bound is not None and bound.target is module and bound.adapter is adapter,
                                 'BINDING_CHANGED')

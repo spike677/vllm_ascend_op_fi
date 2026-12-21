@@ -93,22 +93,28 @@ def validate(doc):
     return doc
 
 
-@lru_cache(maxsize=1)
-def installed():
-    """The distribution RECORD pins the resource just as it pins product code."""
+def checked_resource(filename):
+    """The distribution RECORD pins each declaration just as it pins product code."""
     from dcatpfi_tools.service_install import check_owners
-    from dcatpfi_tools.b3_public_names import service_public_names
 
-    rel = 'fault_injection/b3/'+RESOURCE
+    rel = 'fault_injection/b3/'+filename
     item, = (f for f in check_owners().files or () if f.as_posix()==rel)
     path = Path(item.locate())
-    check(not path.is_symlink() and path.resolve()==Path(__file__).resolve().with_name(RESOURCE), 'ROOT')
+    check(not path.is_symlink() and path.resolve()==Path(__file__).resolve().with_name(filename), 'ROOT')
     raw = path.read_bytes()
     digest = sha256(raw)
     check(item.hash and item.hash.mode=='sha256' and item.hash.value==
           base64.urlsafe_b64encode(digest.digest()).decode().rstrip('='), 'RECORD')
-    doc = validate(json.loads(raw))
+    return digest.hexdigest(), json.loads(raw)
+
+
+@lru_cache(maxsize=1)
+def installed():
+    from dcatpfi_tools.b3_public_names import service_public_names
+
+    digest, doc = checked_resource(RESOURCE)
+    validate(doc)
     names = service_public_names()
     check(all(names[r['public']]['internal_name']==r['name'] and names[r['public']]['source_rows']==[r['row']]
               for r in doc['contracts']), 'PUBLIC_MAP')
-    return digest.hexdigest(),doc
+    return digest,doc

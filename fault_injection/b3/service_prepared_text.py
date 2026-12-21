@@ -75,7 +75,10 @@ class TextOperand:
     def frame(self,n):
         x=self.live
         rows,planned=x.frame
-        spans=local_spans(rows,planned,n)
+        return self.frame_info(local_spans(rows,planned,n))
+
+    def frame_info(self,spans):
+        x=self.live
         count=len(spans)
         valid=sum(t.stop-t.start for t in spans)
         key=(str(count) if count<=8 else '9+')+('-single' if count==valid else '-multi')

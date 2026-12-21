@@ -721,8 +721,11 @@ class PairedControl:
                     target=verify_sites([records[r] for r in self.members],self.owners,self.identity,name)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1,'TEXT_TRIAL_DRIFT')
-                    sites[name]=dict(site=records[self.members[0]]['site'],permit=grants.pop(),
+                    first=records[self.members[0]]
+                    sites[name]=dict(site=first['site'],permit=grants.pop(),
                                      discovery={str(r):v for r,v in records.items()},target=target)
+                    if getattr(self,'local_task',None)=='q4-dp-text':
+                        sites[name]['bound_paths']=first['dispatch']['paths']
                     continue
                 target=visual_target(self.census,ids,records,name,software=self.identity[0]['software']['sha256'])
                 grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}

@@ -1,0 +1,79 @@
+{
+  "schema": "semantic-layers.1",
+  "models": {
+    "q4": {
+      "root": "language_model.model.layers",
+      "layer_types": {
+        "indexed_attention": "attention",
+        "qwen_sparse_attention": "attention",
+        "linear_attention": "linear"
+      },
+      "branches": {
+        "attention": [
+          "_project_qkv_gate",
+          "_project_qkv_indexer_gate"
+        ],
+        "linear": [
+          "causal_conv1d_update"
+        ]
+      },
+      "roles": {
+        "norm": {
+          "family": "attention",
+          "path": "self_attn.q_norm",
+          "reader": "rotary_emb.forward"
+        },
+        "rotary": {
+          "family": "attention",
+          "path": "self_attn.rotary_emb",
+          "reader": "_forward_prepared"
+        },
+        "main_cache": {
+          "family": "attention",
+          "path": "self_attn",
+          "reader": "generic_block_sparse_attention"
+        },
+        "alias": {
+          "family": "linear",
+          "path": "linear_attn",
+          "reader": "causal_conv1d_update"
+        },
+        "residual_destination": {
+          "family": "attention",
+          "path": "self_attn",
+          "reader": "mlp_hyper_connection.combine_and_mix"
+        },
+        "attention_key_mass": {
+          "family": "attention",
+          "path": "self_attn",
+          "reader": "qsa.gate.o_proj"
+        },
+        "tp_local_quant_sum": {
+          "family": "attention",
+          "path": "self_attn.o_proj",
+          "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output"
+        },
+        "shared_gate": {
+          "family": "decoder",
+          "path": "mlp.shared_expert",
+          "reader": "npu_swiglu"
+        },
+        "mlp_output": {
+          "family": "decoder",
+          "path": "mlp",
+          "reader": "attn_hyper_connection"
+        },
+        "expert_capacity": {
+          "family": "decoder",
+          "path": "mlp.experts.routed_experts",
+          "reader": "npu_moe_token_unpermute"
+        },
+        "expert_routing": {
+          "family": "decoder",
+          "path": "mlp.experts.routed_experts",
+          "reader": "npu_moe_token_unpermute"
+        }
+      }
+    }
+  }
+}
