@@ -119,7 +119,8 @@ class LocalControl:
                 routing=(getattr(self.controller,'ep_routing',False) is True
                          and getattr(self.controller,'ep_layers',False) is False)
                 if ((getattr(self.controller,'ep_layers',False) is True or held or routing)
-                        and getattr(self.controller,'pair',None)==('q4',2)
+                        and (getattr(self.controller,'pair',None)==('q4',2)
+                             or getattr(self.controller,'combined',False) is True)
                         and body['action'] in ('status','clean') and reply.get('exit_code')==0):
                     from .service_ep_wire import segments
                     try:

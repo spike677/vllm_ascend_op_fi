@@ -18,9 +18,52 @@ def _check(ok):
         raise ValueError('SERVICE_INCOMPLETE_REPLY_CHECK_STATUS')
 
 
+def _combined_reports(action, result, summary):
+    """Only page the expert frames of one already reconciled activation."""
+    from .service_combined import saturation
+    key = summary['key']
+    _check(key[3]==saturation() and type(key[2]) is int and key[2]>0 and key[1]
+           and summary['operation'] and summary['binding'] and summary['qualification_granted'] is False)
+    if action=='status':
+        rows=result['ranks']
+        events=[x['value']['report'] for x in rows]
+        _check(result['active_key']['key']==key)
+        identities=result['identity']
+    else:
+        _check(action=='clean' and result['outcome']=='applied' and result['recovery_proven'] is True)
+        rows=result['evidence']['applied']
+        events=[x['final'] for x in rows]
+        identities=result['evidence']['prepared_workers']
+        for old, row in zip(identities, rows, strict=True):
+            _check(old['binding']==key and old['report']['operation']==summary['operation']
+                   and old['report']['branches']['expert']['frame_source']=='applied.final.prefix.v1'
+                   and row['binding'] is None and row['boot']==old['boot']
+                   and [row[k] for k in ('service','owner','generation','name')]==key)
+    _check(len(rows)==len({x['rank'] for x in rows})==len({x['boot'] for x in identities})
+           and len(rows) in (2,4))
+    reports=[]
+    for row, event, identity, item in zip(rows,events,identities,summary['members'],strict=True):
+        ep=event['branches']['expert']
+        totals=event['expert_totals']
+        _check(row['rank']==identity['rank']==event['rank']==item['rank'] and row['ok'] is True
+               and event['boot']==identity['boot'] and event['key']==key
+               and event['operation']==summary['operation'] and set(event['branches'])=={'qsa','expert'}
+               and ep['pending_join'] is True and totals['pending_join'] is False
+               and not ep['first_failure'] and not ep['recovery_required']
+               and totals['readers']==item['expert_reads']
+               and event['branches']['qsa']['readers']==item['qsa_reads']
+               and len(ep['paths'])==len(ep['frames'])>1
+               and (not reports or ep['epoch']==reports[0]['epoch'] and ep['paths']==reports[0]['paths']))
+        reports.append(ep)
+    return reports
+
+
 def _reports(action, result):
     _check(result['exit_code']==0 and not result.get('status_unknown') and
            not result.get('recovery_required'))
+    summary = result.get('combined') if action=='status' else result.get('evidence',{}).get('combined')
+    if summary is not None:
+        return _combined_reports(action,result,summary)
     if 'resident_reads' in result:
         _check(action=='status' and 'resident_reads_unavailable' not in result)
         return _resident_reports(result)
@@ -197,7 +240,7 @@ def read_pages(stream, action, header, limit):
             return result
         reports=_reports(action,result)
         sizes=header['lengths']
-        _check(isinstance(sizes,list) and 4<=len(sizes)<=4*MAX_PAGES)
+        _check(isinstance(sizes,list) and len(reports)<=len(sizes)<=len(reports)*MAX_PAGES)
         page=0
         for report in reports:
             frames=report['frames']
