@@ -14,12 +14,12 @@ from .service_catalogue import CONTRACTS, PROJECTION, OVERFLOW_NAME, ROUTING_NAM
 from .service_projection_plan import UNITS, ROUTED_MODULE
 from .service_expert_reads import GroupedSession
 from .service_expert_storage import LEAVES, OFFSETS
-from .service_reader_bindings import grouped_readers
+from .service_reader_bindings import GMM, GMM_GATE, grouped_readers
 from .service_expert_w13 import FIELD, KIND, DOMAIN, Journal
 from .service_mlp import unsharded
-from .service_moe import PREFIX, gather_for, inspect_path, shape, sources
+from .service_moe import PREFIX, check_call, gather_for, inspect_path as _moe_path, shape, sources
 from .service_projection_events import require
-from .service_qsa_input import _digest
+from .service_text import _method
 from .service_qsa_prebound import Inventory as LinearInventory, Target, ProducerBinding
 
 
@@ -122,6 +122,35 @@ def dimensions(pin,experts,hidden,local,fmt,*,mapping=None):
                 t.numel()*t.element_size()==t.untyped_storage().nbytes(),'GROUP_LAYOUT_'+key)
 
 
+def inspect_path(mlp, fused):
+    """Bind the selected W13/W2 call boundary. Actual operand checks run inside the reader."""
+    comm = _moe_path(mlp, 'q4')
+    module = mlp.experts.routed_experts
+    scheme = module.quant_method.quant_method
+    _method(comm, 'fused_experts', getattr(type(comm), 'fused_experts', None))
+    check_call(comm.fused_experts, keywords=('fused_experts_input', 'quant_method'))
+    compute = getattr(sys.modules.get(PREFIX+'moe_comm_method'), 'apply_moe_mlp', None)
+    impl = sys.modules.get(PREFIX+'moe_mlp')
+    require(callable(compute) and compute is getattr(impl, 'apply_moe_mlp', None), 'GROUP_MLP_OWNER')
+    check_call(compute, ('mlp_compute_input', 'quant_method'))
+    for method, args in (
+            ('apply_gmm1_act_quant' if fused else 'apply_gmm1', ('mlp_compute_input',)),
+            ('apply_gmm2', ('mlp_compute_input', 'hidden_states', 'act_out_scale'))):
+        _method(scheme, method, getattr(type(scheme), method, None))
+        check_call(getattr(scheme, method), args)
+    ops = sys.modules.get('torch_npu')
+    for name in (GMM, 'npu_dynamic_quant'):
+        require(callable(getattr(ops, name, None)), 'GROUP_OPERATOR:'+name)
+    if fused:
+        require(callable(getattr(torch.ops._C_ascend, GMM_GATE, None)), 'GROUP_OPERATOR:'+GMM_GATE)
+    else:
+        check_call(getattr(impl, '_unified_apply_activation', None),
+                   ('mlp_compute_input', 'hidden_states', 'quant_method'))
+        _method(scheme, 'apply_act_quant', getattr(type(scheme), 'apply_act_quant', None))
+        check_call(scheme.apply_act_quant, ('mlp_compute_input', 'hidden_states'))
+    return comm
+
+
 class Inventory(LinearInventory):
     """Local reference generation. Revalidate on use without looking for new targets."""
     def __init__(self,runner,identity,cache,ops,*,names,ep_reader=None,ep_layers=False):
@@ -170,7 +199,7 @@ class Inventory(LinearInventory):
                 {(x['role'],x['layer']) for x in plan['records']}=={('experts',i) for i in ids},
                 'GROUP_SCOPE')
         layers=[]
-        source=None
+        self.expert_sources={}
         types=None
         stores=set()
         first_placement=None
@@ -204,20 +233,17 @@ class Inventory(LinearInventory):
                 stores.add(info[:2])
             scheme=module.quant_method.quant_method
             current=tuple(type(x) for x in (module.router,module.quant_method,scheme))
-            if source is None:
+            if types is None:
                 types=current
-                source=sources(mlp,'q4')
-                require(all(_digest(sys.modules.get(k))==v for k,v in SOURCES.items()),
-                        'GROUP_SOURCE')
-                source.update(SOURCES)
+                sources(mlp,'q4',evidence=self.expert_sources,extra=SOURCES)
             require(current==types and type(scheme).__name__=='AscendW4A8DynamicFusedMoEMethod'
                     and not scheme.use_expert_weight_list and scheme.is_per_channel_weight
                     and getattr(module.activation,'value',module.activation)=='silu',
                     'GROUP_METHOD')
-            comm=inspect_path(mlp,'q4')
+            fused=bool(scheme.supports_fused_activation(module.activation))
+            comm=inspect_path(mlp,fused)
             require(comm.token_dispatcher.top_k==k and comm.token_dispatcher.num_experts_local==owned,
                     'GROUP_TOPOLOGY')
-            fused=bool(scheme.supports_fused_activation(module.activation))
             layers.append(Site(i,pin.path,module,scheme,comm,k,experts,hidden,local,fused))
         self.layers=tuple(layers)
         self.objects={id(x.module):x for x in layers}
@@ -228,7 +254,7 @@ class Inventory(LinearInventory):
         self.methods=tuple((x.scheme.apply_gmm1_act_quant if x.fused else x.scheme.apply_gmm1,
                             x.scheme.apply_gmm2) for x in layers)
         common=dict(manifest=plan['manifest'],selection=plan['selection'],
-                      sources=source,filter=selected,partial_scope=True,paths=[x.path for x in layers],
+                      filter=selected,partial_scope=True,paths=[x.path for x in layers],
                       fused=[x.fused for x in layers],experts=experts,k=k,
                       intermediate=cfg.moe_intermediate_size,hidden=hidden,
                       required='AllGather/count',adapter=ADAPTER,protected_offsets=list(OFFSETS),
@@ -276,7 +302,8 @@ class Inventory(LinearInventory):
             ticket=fingerprint(dict(binding=plan['binding'],name=name,dispatch=dispatch,owner=owner))
             witness=location_identity(identity,self.site,method,owner,dict(ticket=ticket,dispatch=dispatch))
             facts=dict(site=self.site,role=spec.role.key if routing else 'projection',method=method,dispatch=dispatch,
-                       tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket)
+                       tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket,
+                       upstream=self.expert_sources)
             self.targets[name]=Target(self,GroupScope(name,ticket,physical),facts)
 
     def current(self,scope):
