@@ -380,3 +380,133 @@ class QsaInputSwap(SqueezeV2):
         if self.plan.upstream is not None:
             result['upstream']=self.plan.upstream
         return result
+
+
+_JOINT_OP = 'triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out'
+
+
+def _joint_entry(obj, key, *, wrapped=False):
+    fn = getattr(obj, key)
+    if wrapped and getattr(fn, '_d032_v2', False):
+        # The active session separately checks ownership of the wrapper.
+        fn = fn.__wrapped__
+    require(callable(fn) and not getattr(fn, '_d032_v2', False), 'QSA_JOINT_BUSY')
+    return fn
+
+
+def _joint_pins(owner, main, reviewed, *, wrapped=False):
+    qsa, _, (cap, prep, hw, quant, methods, upstream) = reviewed
+    hotpath, hot = capability_state(qsa, cap, hw)
+    indexer, method = owner.indexer, main.quant_method
+    scheme = method.quant_method
+    require(hot and owner.fuse_indexer_projection is True and owner.attn_output_gate is True
+            and owner.qkv_proj is main and getattr(indexer, 'index_qk_proj', None) is None
+            and main.custom_op is None and main.gather_output is False and main.return_bias is True
+            and main.bias is None and scheme.act_quant_type == torch.int8
+            and qsa.upstream_qsa is upstream and qsa.torch is torch
+            and qsa.can_share_qsa_quant_input is prep.can_share_qsa_quant_input,
+            'QSA_JOINT_DISPATCH')
+    entries = []
+    for obj, cls, key in (
+            (owner, qsa.AscendQwen4ExpQSAAttention, 'forward'),
+            (owner, qsa.AscendQwen4ExpQSAAttention, '_run_qsa'),
+            (owner, qsa.AscendQwen4ExpQSAAttention, '_project_qkv_indexer_gate'),
+            (indexer, qsa.AscendQSAIndexer, 'forward'),
+            (main, qsa.AscendQwen4ExpQSAQKVIndexerLinear, 'forward'),
+            (method, methods.AscendLinearMethod, 'apply')):
+        fn = _joint_entry(obj, key, wrapped=wrapped and key == '_project_qkv_indexer_gate')
+        require(type(obj) is cls and fn.__self__ is obj and fn.__func__ is getattr(cls, key),
+                'QSA_JOINT_ENTRY')
+        entries.append(fn.__func__)
+    require(type(scheme) is quant.AscendW8A8DynamicLinearMethod
+            and entries[2].__globals__ is vars(qsa), 'QSA_JOINT_METHOD')
+    # scheme.apply is pinned and wrapped by the producer, not the joint reader.
+    ops = torch.ops.vllm
+    return (*entries, owner.q_norm.weight, owner.k_norm.weight, indexer.q_layernorm.weight,
+            indexer, method, scheme, hotpath, qsa.can_share_qsa_quant_input,
+            qsa._qsa_shared_dynamic_quant_with_output, ops, _joint_entry(ops, _JOINT_OP, wrapped=wrapped))
+
+
+def _joint_partition(owner, main):
+    return (main.tp_rank, main.tp_size, main.num_kv_head_replicas, tuple(main.output_partition_sizes),
+            owner.main_qkv_size, owner.index_qk_size, owner.num_heads, owner.num_kv_heads,
+            owner.head_dim, owner.indexer.index_n_heads, owner.indexer.index_head_dim)
+
+
+@dataclass(frozen=True)
+class FusedReaders:
+    """One W8 QMM, followed by the joint main and index preparation."""
+    owner: object
+    main: object
+    joint: object
+    ops: object
+    operator: object
+    reviewed: tuple
+    pins: tuple
+    partition: tuple
+    hot = True
+    reusable = False
+
+    @property
+    def index(self):
+        return self.main
+
+    def current(self):
+        try:
+            live = _joint_pins(self.owner, self.main, self.reviewed, wrapped=True)
+            require(_joint_partition(self.owner, self.main) == self.partition, 'QSA_JOINT_PARTITION')
+        except AttributeError as exc:
+            raise ValueError('QSA_JOINT_ENTRY') from exc
+        require(all(a is b for a, b in zip(self.pins, live, strict=True)), 'QSA_JOINT_CHANGED')
+
+
+def _joint_call(fn, positional, keywords=''):
+    args, keys = positional.split(), keywords.split()
+    bound = inspect.signature(fn).bind(*([None] * len(args)), **dict.fromkeys(keys))
+    require(not inspect.iscoroutinefunction(fn) and list(bound.arguments)[:len(args)] == args
+            and set(keys) <= bound.arguments.keys(), 'QSA_JOINT_CALL')
+
+
+def fused_at(runner, main, path, reviewed, widths, tp, rank):
+    """Check the widened reader ABI without running a projection or granting a write."""
+    owner = runner.model.get_submodule(path)
+    try:
+        pins = _joint_pins(owner, main, reviewed)
+        partition = _joint_partition(owner, main)
+        ops, operator = pins[-2:]
+        joint = owner._project_qkv_indexer_gate
+        _joint_call(owner.forward, 'positions hidden_states')
+        _joint_call(owner._run_qsa, 'hidden_states positions query key value output', 'gate fused_projection')
+        _joint_call(joint, 'projection positions gate_out index_projection')
+        _joint_call(owner.indexer.forward, 'hidden_states positions out',
+                    'attn prepared_input main_key main_value main_key_cache main_value_cache '
+                    'main_slot_mapping main_source_row_map projected_index_query projected_index_key '
+                    'indexer_pcp_payload')
+        _joint_call(main.forward, 'input_')
+        _joint_call(main.quant_method.apply, 'layer x', 'bias')
+        scheme = main.quant_method.quant_method
+        require(scheme.apply.__self__ is scheme and scheme.apply.__func__ is type(scheme).apply,
+                'QSA_JOINT_METHOD')
+        _joint_call(scheme.apply, 'layer x bias tp_rank')
+        _joint_call(reviewed[0]._qsa_shared_dynamic_quant_with_output,
+                    'hidden_states positions output gate layer_name')
+        _joint_call(reviewed[0].can_share_qsa_quant_input, 'hidden_states')
+        # OpOverloadPacket.__call__ is variadic. Check the actual registration.
+        schema = operator.default._schema
+        operands = 'projection q_weight k_weight index_q_weight cos_sin positions gate_output'.split()
+        keys = set(operands + ('num_q_heads num_kv_heads head_size index_num_q_heads index_head_size '
+                               'eps index_eps mrope_section rope_dim index_projection').split())
+        types = {a.name: str(a.type) for a in schema.arguments}
+        require(schema.name == 'vllm::' + _JOINT_OP and operator.default.has_kernel_for_dispatch_key('PrivateUse1')
+                and {a.name for a in schema.arguments if not a.has_default_value()} <= keys
+                and keys <= types.keys() and all(types[key] == 'Tensor' for key in operands)
+                and types['index_projection'] == 'Optional[Tensor]'
+                and {a.name for a in schema.arguments if a.alias_info and a.alias_info.is_write}
+                == {'gate_output'} and [str(r.type) for r in schema.returns] == ['Tensor'] * 5,
+                'QSA_JOINT_OPERATOR')
+    except (AttributeError, ValueError, TypeError):
+        return None
+    require((owner.main_qkv_size, owner.index_qk_size) == widths and
+            main.tp_size == len(tp) and main.tp_rank == tp.index(rank)
+            and main.num_kv_head_replicas == 1, 'QSA_JOINT_PARTITION')
+    return FusedReaders(owner, main, joint, ops, operator, reviewed, pins, partition)

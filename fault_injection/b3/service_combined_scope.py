@@ -20,15 +20,15 @@ TEMPORARY_MODES = ('saturation', 'previous', 'requant')
 
 
 
-def projected_axes(plan, prefix, excluded):
+def projected_axes(plan, prefix, excluded, fused=()):
     """Independent logical expectation. A missing Worker report never reduces the scope."""
     axes=branch_axes(plan)
-    if not excluded:
+    if not excluded and not fused:
         return axes
     group,=[g for g in plan['binding_groups'] if g.get('exclude')]
     keys=axes[group['adapter']]
     omitted=set()
-    for row in excluded:
+    for row in (*excluded,*fused):
         layer=row['layer']
         require(type(layer) is int and layer not in omitted and set(row)=={'layer','path','widths'}
                 and all((r,layer) in keys for r in group['roles'])
@@ -36,7 +36,9 @@ def projected_axes(plan, prefix, excluded):
                 and type(row['widths']) is list and len(row['widths'])==len(group['roles'])
                 and all(type(n) is int and n>0 for n in row['widths']),'COMBINED_EXCLUSION')
         omitted.add(layer)
-    require([r['layer'] for r in excluded]==sorted(omitted),'COMBINED_EXCLUSION_ORDER')
+    require(all([r['layer'] for r in pairs]==sorted(r['layer'] for r in pairs)
+                for pairs in (excluded,fused)),'COMBINED_EXCLUSION_ORDER')
+    omitted={r['layer'] for r in excluded}
     axes[group['adapter']]=tuple(k for k in keys if k[1] not in omitted)
     remaining={k:v for k,v in axes.items() if v}
     require(remaining,'COMBINED_NO_TARGET')
@@ -51,10 +53,12 @@ def service_plan(name, owners, sites, *, profile=None):
     first=sites[0]
     excluded=first.get('excluded_pairs',[])
     declared=set(branch_axes(plan))
-    roles=tuple(projected_axes(plan,first['prefix'],excluded))
+    fused=first.get('fused_pairs',[])
+    require(not fused or spec['mode'] in ('saturation','requant'),'COMBINED_FUSED_MODE')
+    roles=tuple(projected_axes(plan,first['prefix'],excluded,fused))
     require(len(sites)==len(owners.members) and all(
             s['rank']==rank and s['boot']==boot and s['name']==name and s['prefix']==first['prefix']
-            and s.get('excluded_pairs',[])==excluded
+            and s.get('excluded_pairs',[])==excluded and s.get('fused_pairs',[])==fused
             and all(s[role]['ticket'] for role in roles) and (set(s)&declared)==set(roles)
             for s,rank,boot in zip(sites, owners.members, owners.boots, strict=True)),
             'COMBINED_PLAN_MEMBERS')
@@ -100,12 +104,13 @@ def _proof(row, identity, roles=None):
     content=dict(identity=stamp(identity),name=row['name'],prefix=row['prefix'])
     for role in roles:
         content[role]=row[role]['witness']
-    if 'excluded_pairs' in row:
-        content['excluded_pairs']=row['excluded_pairs']
+    for key in ('excluded_pairs','fused_pairs'):
+        if key in row:
+            content[key]=row[key]
     return fingerprint(content)
 
 
-def _same_instance(qsa, expert, digest, plan, *, excluded=()):
+def _same_instance(qsa, expert, digest, plan, *, excluded=(),fused=()):
     require(isinstance(qsa, QsaInventory) and isinstance(expert, ExpertInventory)
             and qsa.cache is expert.cache and qsa.runner is expert.runner and qsa.ops is expert.ops
             and qsa.identity == expert.identity, 'COMBINED_INSTANCE')
@@ -116,11 +121,15 @@ def _same_instance(qsa, expert, digest, plan, *, excluded=()):
             and deployment(runner) == identity['runtime'], 'COMBINED_GENERATION')
     paths = _sites(plan, cache.prefix)
     require(cache.logical == paths and set(cache.pins) == set(paths), 'COMBINED_INCOMPLETE')
-    if excluded:
+    if excluded or fused:
         from .service_qsa_prebound import fused_exclusions
-        require(fused_exclusions(cache)==excluded,'COMBINED_EXCLUSION_DRIFT')
+        physical=sorted([*excluded,*fused],key=lambda r:r['layer'])
+        require(fused_exclusions(cache)==physical,'COMBINED_EXCLUSION_DRIFT')
         paths=_sites(plan,cache.prefix,excluded)
+    aliases={(role,row['layer']) for row in fused for role in ('qkv','qsa_index')}
     for key, path in paths.items():
+        if key in aliases:
+            continue  # both pins were checked as one complete physical pair above
         pin = cache.pins[key]
         require(pin.path == path and pin.split is None and cache.aliases[key] == {key},
                 'COMBINED_SHARED_OR_FUSED_STORAGE')
@@ -140,14 +149,16 @@ def _site(inventory, name):
 def capture(qsa, expert, name):
     """Capture both live bindings before attach, without invoking resolve/permit."""
     digest, plan, _ = _declaration(name,qsa.cache.profile)
-    excluded=qsa.exclusions
-    _same_instance(qsa,expert,digest,plan,excluded=excluded)
+    excluded,fused=qsa.omitted_pairs(name),qsa.visible_pairs(name)
+    _same_instance(qsa,expert,digest,plan,excluded=excluded,fused=fused)
     identity = qsa.identity
     row = dict(name=name, rank=identity['rank'], boot=identity['boot'], prefix=qsa.cache.prefix)
     if excluded:
         row['excluded_pairs']=deepcopy(excluded)
+    if fused:
+        row['fused_pairs']=deepcopy(fused)
     sources=dict(qsa=qsa,expert=expert)
-    roles=projected_axes(plan,row['prefix'],excluded)
+    roles=projected_axes(plan,row['prefix'],excluded,fused)
     for kind in roles:
         row[kind]=_site(sources[kind],name)
     row['binding'] = _proof(row, identity, roles)
@@ -160,7 +171,7 @@ def _selection(plan, digest, paths, info, *, experts):
     require(info['manifest'] == digest and info['selection'] == expected, 'COMBINED_SELECTION')
 
 
-def _linear(plan, digest, paths, qsa):
+def _linear(plan, digest, paths, qsa, fused=()):
     _selection(plan, digest, paths, qsa, experts=False)
     cfg = plan['geometry']
     layers = sorted(i for role, i in paths if role == 'qkv')
@@ -169,18 +180,26 @@ def _linear(plan, digest, paths, qsa):
                 index=(cfg['indexer_n_heads'] + cfg['indexer_kv_heads']) * cfg['indexer_head_dim'])
             and layers == sorted(i for role, i in paths if role == 'qsa_index'),
             'COMBINED_QSA_GEOMETRY')
+    merged={p['layer'] for p in fused}
     for pair in qsa['readers']:
-        i = pair['layer']
-        require(pair['share_eligible'] is True and type(pair['hot']) is bool
-                and pair['qkv'] == paths['qkv', i] and pair['index'] == paths['qsa_index', i],
-                'COMBINED_QSA_READER')
+        i=pair['layer']
+        if i in merged:
+            path=paths['qkv',i]
+            require(pair.get('fused') is True and pair['hot'] is True
+                    and pair['share_eligible'] is False and pair['qkv']==pair['index']==path,
+                    'COMBINED_FUSED_READER')
+        else:
+            require('fused' not in pair and pair['share_eligible'] is True and type(pair['hot']) is bool
+                    and pair['qkv'] == paths['qkv', i] and pair['index'] == paths['qsa_index', i],
+                    'COMBINED_QSA_READER')
 
 
-def _closure(plan, digest, prefix, qsa, expert, spec, excluded=()):
+def _closure(plan, digest, prefix, qsa, expert, spec, excluded=(),fused=()):
     paths = _sites(plan, prefix, excluded)
     if qsa is not None:
         require(qsa.get('excluded_pairs',[])==list(excluded),'COMBINED_EXCLUSION_DRIFT')
-        _linear(plan, digest, paths, qsa)
+        require(qsa.get('fused_pairs',[])==list(fused),'COMBINED_FUSED_DRIFT')
+        _linear(plan, digest, paths, qsa, fused)
     require(expert['mode'] == spec['mode'] and expert['unit'] == spec['unit']
             and expert['variant'] == spec['version'], 'COMBINED_VARIANT')
     if qsa is None:
@@ -209,10 +228,12 @@ def preflight(rows, owners, identities, name):
     require(rows and len(rows) == len(owners.members), 'COMBINED_MEMBERS')
     prefix = rows[0]['prefix']
     excluded=rows[0].get('excluded_pairs',[])
-    axes=projected_axes(plan,prefix,excluded)
+    fused=rows[0].get('fused_pairs',[])
+    require(not fused or spec['mode'] in ('saturation','requant'),'COMBINED_FUSED_MODE')
+    axes=projected_axes(plan,prefix,excluded,fused)
     declared=set(branch_axes(plan))
     qsa, expert = [], []
-    if excluded:
+    if excluded or fused:
         # Only an entire fourth-slice alias group can be skipped. Check its
         # column geometry independently of the local adapter's two widths.
         cfg=plan['geometry']
@@ -222,9 +243,9 @@ def preflight(rows, owners, identities, name):
             n=len(group)
             require(n and q%n==0 and (kv%n==0 or n%kv==0),'COMBINED_EXCLUSION_SHARD')
             main=2*d*(q//n+max(1,kv//n))
-            require(all(r['widths']==[main,index] for r in excluded),'COMBINED_EXCLUSION_WIDTHS')
+            require(all(r['widths']==[main,index] for r in (*excluded,*fused)),'COMBINED_EXCLUSION_WIDTHS')
     for row, identity in zip(rows, identities, strict=True):
-        require(row.get('excluded_pairs',[])==excluded and
+        require(row.get('excluded_pairs',[])==excluded and row.get('fused_pairs',[])==fused and
                 (set(row)&declared)==set(axes) and 'binding' in row and
                 row['rank'] == identity['rank'] and row['boot'] == identity['boot']
                 and row['name'] == name and row['prefix'] == prefix
@@ -244,7 +265,7 @@ def preflight(rows, owners, identities, name):
     if qsa:
         verify_sites(qsa,owners,identities,name)
     placement = verify_inputs(expert, owners, name, layered=True)
-    scope=_closure(plan,digest,prefix,qsa[0]['dispatch'] if qsa else None,expert[0]['dispatch'],spec,excluded)
+    scope=_closure(plan,digest,prefix,qsa[0]['dispatch'] if qsa else None,expert[0]['dispatch'],spec,excluded,fused)
     missing=[]
     if excluded:
         group,=[g for g in plan['binding_groups'] if g.get('exclude')]

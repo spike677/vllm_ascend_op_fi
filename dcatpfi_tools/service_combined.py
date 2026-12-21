@@ -43,10 +43,10 @@ class Pair:
     linear: object
     expert: object
 
-    def inventories(self):
+    def inventories(self,name):
         from fault_injection.b3.service_combined_scope import projected_axes
         cache=self.linear.cache
-        expected=projected_axes(cache.declaration,cache.prefix,self.linear.exclusions)
+        expected=projected_axes(cache.declaration,cache.prefix,self.linear.omitted_pairs(name),self.linear.visible_pairs(name))
         available=dict(qsa=self.linear,expert=self.expert)
         require(expected.keys()<=available.keys(),'COMBINED_ADAPTER')
         return {k:available[k] for k in expected}
@@ -65,7 +65,7 @@ class Pair:
         name = receipt.get('name')
         require(name in names() and receipt == self.receipt(name), 'COMBINED_STALE')
         qsa=(ProducerBinding(self.linear.runner,self.linear.targets[name],self.linear.ops)
-             if 'qsa' in self.inventories() else None)
+             if 'qsa' in self.inventories(name) else None)
         return CombinedSession(qsa,GroupedBinding(self.expert.runner,self.expert.targets[name],self.expert.ops),
                                inventory=self.linear)
 
@@ -148,6 +148,10 @@ def _linear_status(report, readers, engine, *, mode=None):
     axis, events = report['replica_axis'], report['events']
     steps = report['steps']
     paths = {entry[key] for entry in readers for key in ('qkv','index')}
+    joint={entry['qkv'] for entry in readers if entry.get('fused')}
+    require(report.get('joint_reads',{})=={p:steps for p in joint}
+            and all(type(n) is int for n in report.get('joint_reads',{}).values())
+            and (not joint or mode in ('saturation','requant')), 'COMBINED_JOINT_READS')
     require(axis['engine'] == engine and type(steps) is int and steps >= 0
             and steps == len(axis['steps']) + axis['omitted'] == events.get('steps',0)
             and type(axis['omitted']) is int and axis['omitted'] >= 0, 'COMBINED_AXIS')
@@ -156,7 +160,7 @@ def _linear_status(report, readers, engine, *, mode=None):
     valid = next(iter(qrows.values()),0)
     require(type(valid) is int and valid >= seen + axis['omitted']
             and (valid == seen if not axis['omitted'] else True)
-            and len(paths) == len(readers)*2 and len(readers)>0
+            and len(paths)+len(joint) == len(readers)*2 and len(readers)>0
             and qrows == {p:valid for p in paths if steps}
             and report['physical_reads'] == {p:steps for p in paths if steps},
             'COMBINED_READER_PREFIX')

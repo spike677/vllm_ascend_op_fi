@@ -30,7 +30,7 @@ PERSISTENT = tuple(k for k,spec in CONTRACTS.items() if spec.role==PROJECTION an
 METHOD = 'QsaProduction'
 
 
-def fused_exclusions(cache):
+def fused_exclusions(cache, *, live=()):
     """Exclude only an intact, isolated fourth-slice pair, never unknown storage."""
     from .service_projection_plan import reviewed_groups
     require(cache.binding_groups==reviewed_groups(cache.profile),'QSA_BINDING_GROUPS')
@@ -49,10 +49,55 @@ def fused_exclusions(cache):
                 and main.path==side.path==cache.logical['qkv',layer]
                 and main.methods[0] is side.methods[0]
                 and all(cache.aliases[k]==pair for k in pair),'QSA_FUSED_CLOSURE')
-        for item in (main,side):
-            item.check_live(cache.model,cache.prefix)
+        if layer not in live:
+            for item in (main,side):
+                item.check_live(cache.model,cache.prefix)
         result.append(dict(layer=layer,path=main.path,widths=list(widths)))
     return result
+
+
+def joint_layers(runner,identity,cache,ops,evidence,pairs):
+    """Bind a merged producer only with the original downstream joint preparation."""
+    if not pairs:
+        return ()
+    from .service_qsa_input import fused_at
+    reviewed=review_sources(evidence)
+    if not reviewed:
+        return ()
+    result=[]
+    tp,rank=identity['tp'],identity['rank']
+    cfg=cache.geometry
+    n=len(tp)
+    q,kv,d=cfg['num_attention_heads'],cfg['num_key_value_heads'],cfg['head_dim']
+    require(n and q%n==kv%n==0,'FUSED_QSA_SHARD')
+    h=q//n
+    k=kv//n
+    index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim']
+    cols=[2*h*d,k*d,k*d]
+    shard=tp.index(rank)
+    for pair in pairs:
+        i,path=pair['layer'],pair['path']
+        widths=tuple(pair['widths'])
+        require(widths==(sum(cols),index),'FUSED_QSA_WIDTHS')
+        main=cache.pins['qkv',i].methods[0]
+        plan=fused_at(runner,main,path.rsplit('.',1)[0],reviewed,widths,tp,rank)
+        if plan is None:
+            continue
+        owner=plan.owner
+        require(plan.main is plan.index is owner.qkv_proj is main and plan.hot is True
+                and owner.attn_output_gate is True and owner.num_heads==h and owner.num_kv_heads==k
+                and owner.head_dim==d and owner.indexer.index_n_heads==cfg['indexer_n_heads']
+                and owner.indexer.index_head_dim==cfg['indexer_head_dim']
+                and main.tp_size==n and main.tp_rank==shard
+                and list(main.output_partition_sizes)==[*cols,index],'FUSED_QSA_PARTITION')
+        verify_layout(main,(cfg['hidden_size'],sum(widths)),ops.get_npu_format)
+        if main.weight.device.type!='cpu' and not callable(getattr(ops,'npu_format_cast',None)):
+            continue
+        local=dict(layout='q_gate_k_v',q=[shard*h,(shard+1)*h],kv=[shard*k,(shard+1)*k],columns=cols)
+        owners=dict(layer=i,main=local,index=dict(layout='replicated',columns=index))
+        route=dict(layer=i,hot=True,share_eligible=False,qkv=path,index=path,fused=True)
+        result.append((plan,owners,route))
+    return tuple(result)
 
 
 def paths(cache, *, omit=()):
@@ -163,10 +208,15 @@ class Inventory:
         omit=tuple(row['layer'] for row in self.exclusions)
         self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format,evidence,
                                      **(dict(omit=omit) if omit else {}))
+        self.joint=joint_layers(runner,identity,cache,ops,evidence,self.exclusions)
+        visible={o['layer'] for _,o,_ in self.joint}
+        self.fusions=[p for p in self.exclusions if p['layer'] in visible]
+        self.production_layers=tuple(sorted(self.layers+self.joint,key=lambda w:w[1]['layer'])) if visible else self.layers
         # Restart inventories also support a metadata-only comparison. The
         # restart writer has a separate device/reader fence. Snapshot sessions
         # must prove their ordinary QMM hooks before permit and before attach.
         self.entry_methods=None if resident else producer_methods(self.layers,cache.producer_binding['framework'])
+        self.joint_methods=producer_methods(self.joint,cache.producer_binding['framework']) if self.joint else ()
         self.qsa_entry=True
         self.reader_review_pending=not self.layers or any(not plan.reusable or plan.main is plan.index
                                                          for plan,_,_ in self.layers)
@@ -179,14 +229,15 @@ class Inventory:
                     and type(weight_layers) is tuple and weight_layers
                     and all(type(i) is int and i>=0 for i in weight_layers)
                     and weight_layers==tuple(sorted(set(weight_layers))), 'QSA_WEIGHT_SELECTION')
-        if self.exclusions and not self.layers:
-            return
-        producer=None
+        producer={}
         for name in names:
             # Select complete physical pairs only. Resolve the full geometry once
             # so that omitted or aliased logical layers fail before admission.
             wanted=weight_layers if CONTRACTS[name].mode=='weight' else None
-            layers=self.layers
+            merged=self.visible_pairs(name)
+            layers=self.production_layers if merged else self.layers
+            if self.exclusions and not layers:
+                continue
             if self.exclusions:
                 wanted=tuple(sorted(x[1]['layer'] for x in layers))
             criteria=FILTER
@@ -194,13 +245,13 @@ class Inventory:
                 layers=tuple(rec for rec in layers if rec[1]['layer'] in wanted)
                 if resident:
                     criteria=dict(FILTER,layers=','.join(map(str,wanted)))
-            if name in NAMES and producer is not None:
-                scope=producer.for_producer(name)
+            if name in NAMES and bool(merged) in producer:
+                scope=producer[bool(merged)].for_producer(name)
             else:
                 scope=selection(cache,runner,identity,self.epoch,name,layers=wanted,module_glob=FILTER['module_glob'])
                 if name in NAMES:
-                    producer=scope
-            require(len(scope.separate)==len(layers) and CONTRACTS[name].persistent==resident,
+                    producer[bool(merged)]=scope
+            require(len(scope.separate)+len(merged)==len(layers) and CONTRACTS[name].persistent==resident,
                     'PHYSICAL_CLOSURE')
             cfg=cache.geometry
             geometry=dict(layers=sorted(record[1]['layer'] for record in layers),
@@ -208,8 +259,11 @@ class Inventory:
                           index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim'])
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,geometry=geometry,
                           filter=criteria,readers=[x[2] for x in layers],partial_scope=True)
-            if self.exclusions:
-                dispatch['excluded_pairs']=self.exclusions
+            omitted=self.omitted_pairs(name)
+            if omitted:
+                dispatch['excluded_pairs']=omitted
+            if merged:
+                dispatch['fused_pairs']=merged
             if name in NAMES:
                 # The bound structure is shared. Which call produced the packet
                 # is established per event by QsaProduction.project/dq/qmm.
@@ -226,6 +280,13 @@ class Inventory:
             facts['upstream']=evidence
             self.targets[name]=Target(self,scope,facts)
 
+    def visible_pairs(self,name):
+        return self.fusions if name in NAMES and CONTRACTS[name].mode in ('saturation','requant') else []
+
+    def omitted_pairs(self,name):
+        visible=self.visible_pairs(name)
+        return [p for p in self.exclusions if p not in visible]
+
     def check_entry(self,scope,*,install=False):
         # Other adapters supply their own admission and share only resolve().
         # Readiness to install new hooks is not a precondition for rollback.
@@ -239,7 +300,10 @@ class Inventory:
             if not install:
                 return
             self.entry_methods=producer_methods(self.layers,framework)
-        for scheme,key,fn in self.entry_methods:
+        methods=self.entry_methods
+        if getattr(self,'joint_methods',()) and self.visible_pairs(scope.name):
+            methods+=self.joint_methods
+        for scheme,key,fn in methods:
             current=getattr(scheme,key,None)
             require(callable(current) and not hasattr(current,'_d032_v2'),'D032_BUSY')
             require(current==fn,'QSA_PRODUCER_CHANGED')
@@ -251,7 +315,7 @@ class Inventory:
         self.cache.check_generation(self.runner,self.identity,self.epoch)
         if self.exclusions:
             require(fused_exclusions(self.cache)==self.exclusions,'QSA_EXCLUSION_DRIFT')
-        for plan,_,_ in self.layers:
+        for plan,_,_ in self.production_layers if self.visible_pairs(scope.name) else self.layers:
             plan.current()
         for _,owners in scope.physical:
             for role,layer,_ in owners:
@@ -348,6 +412,71 @@ class ProducerBinding(Binding):
     def _replica(self,role,label):
         return role==self.replica_role
 
+    def _fused_readbacks(self,originals):
+        """Only a reviewed temporary producer can have two owners of one QMM."""
+        from .service_snapshot_budget import OBJECT
+        scope,inv=self.target.scope,self.target.inventory
+        declared=self.target.facts.get('dispatch',{}).get('fused_pairs',[])
+        groups=[(p,g) for p,g in scope.physical if len(g)!=1 or g[0][2] is not None]
+        if not groups and not declared:
+            return {}
+        cache=inv.cache
+        require(originals is None and cache.profile=='q4' and scope.name in NAMES
+                and CONTRACTS[scope.name].mode in ('saturation','requant')
+                and type(declared) is list and len(declared)==len(groups)>0,
+                'QSA_FUSED_READBACK_SCOPE')
+        result={}
+        for path,owners in groups:
+            require(len(owners)==2,'QSA_FUSED_READBACK_PAIR')
+            role,layer,split=owners[0]
+            require(role=='qkv' and type(split) is tuple and len(split)==2
+                    and all(type(x) is int and x>0 for x in split)
+                    and owners==(('qkv',layer,split),('qsa_index',layer,split))
+                    and path not in result and dict(layer=layer,path=path,widths=list(split)) in declared,
+                    'QSA_FUSED_READBACK_PAIR')
+            pair={('qkv',layer),('qsa_index',layer)}
+            main,side=(cache.pins[r,layer] for r in ('qkv','qsa_index'))
+            require(main.path==side.path==path==cache.logical['qkv',layer]
+                    and main.split==side.split==split and main.methods[0] is side.methods[0]
+                    and all(cache.aliases[key]==pair for key in pair),'QSA_FUSED_READBACK_ALIAS')
+            for pin in (main,side):
+                pin.check_live(cache.model,cache.prefix)
+            width=sum(split)
+            seen=set()
+            formats={'weight':torch.int8,'weight_scale':torch.bfloat16,
+                     'weight_offset':torch.bfloat16,'weight_scale_fp32':torch.float32}
+            for label,t,desc in main.pointers:
+                shape=(cache.geometry['hidden_size'],width) if label=='weight' else (width,)
+                require(formats.get(label)==t.dtype and tuple(t.shape)==shape
+                        and t.device==main.methods[0].weight.device and t.device.type in ('cpu','npu')
+                        and not t.requires_grad and t.is_contiguous() and t.storage_offset()==0
+                        and desc[2]==t.numel()*t.element_size(),'QSA_FUSED_READBACK_LAYOUT')
+                require(desc[:2] not in seen,'QSA_FUSED_READBACK_ALIAS')
+                seen.add(desc[:2])
+                require(desc[2]<=OBJECT['weight' if label=='weight' else 'weight_scale'],
+                        'QSA_FUSED_READBACK_BUDGET')
+            result[path]=split[0]
+        return result
+
+    def _index_copy(self,label,tensor,start):
+        """The replicated index is a logical column suffix, never a raw NZ suffix."""
+        from .service_reload_evidence import bytes_of
+        nd=tensor
+        if tensor.device.type=='npu':
+            fmt=self.ops.get_npu_format(tensor)
+            if label=='weight':
+                require(fmt==Q4.storage_format,'QSA_FUSED_READBACK_FORMAT')
+                nd=self.ops.npu_format_cast(tensor,2)
+                require(isinstance(nd,torch.Tensor) and nd.device==tensor.device
+                        and nd.dtype==tensor.dtype and nd.shape==tensor.shape
+                        and self.ops.get_npu_format(nd)==2 and nd.is_contiguous()
+                        and nd.storage_offset()==0 and nd.untyped_storage().nbytes()==tensor.numel()
+                        and nd.untyped_storage().data_ptr()!=tensor.untyped_storage().data_ptr(),
+                        'QSA_FUSED_READBACK_CAST')
+            else:
+                require(fmt==2,'QSA_FUSED_READBACK_FORMAT')
+        return bytes_of(nd[...,start:].contiguous().cpu())
+
     def _weights(self,originals=None):
         # Only at the two drained boundaries. No model scan or digest on status,
         # list, show, permit resolution or the second admission check.
@@ -355,15 +484,18 @@ class ProducerBinding(Binding):
         inv=self.target.inventory
         fields={}
         replicas={}
+        fused=self._fused_readbacks(originals)
         for path,owners in self.target.scope.physical:
-            (role,layer,_),=owners
+            role,layer,_=owners[0]
             for label,tensor,_ in inv.cache.pins[role,layer].pointers:
                 proof=bytes_of(tensor)
                 require(proof['nbytes']==tensor.untyped_storage().nbytes(),'READER_STORAGE')
                 fields[path+'.'+label]=proof
                 if originals is not None:
                     originals[path+'.'+label]={k:proof[k] for k in ('nbytes','sha256')}
-                if self._replica(role,label):
+                if path in fused:
+                    replicas[path+'.'+label]=self._index_copy(label,tensor,fused[path])
+                elif self._replica(role,label):
                     replicas[path+'.'+label]=proof
         require(fields,'NO_OPERANDS')
         require(replicas,'INDEX_REPLICA_MISSING')
