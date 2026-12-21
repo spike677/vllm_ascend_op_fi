@@ -20,7 +20,7 @@ def _check(ok):
 
 def _combined_reports(action, result, summary):
     """Only page the expert frames of one already reconciled activation."""
-    from .service_combined import SUPPORTED
+    from .service_combined import DECLARED
     key = summary['key']
     # Old summaries only supported the full pair. A reduced plan is fixed
     # by the controller before enable, never inferred from returned frames.
@@ -32,7 +32,7 @@ def _combined_reports(action, result, summary):
         for g in summary.get('missing',[])))
     # The CLI may be running outside the serving environment. Validate the
     # returned activation rather than reselecting a task in the client.
-    _check(type(key) is list and len(key)==4 and key[3] in SUPPORTED
+    _check(type(key) is list and len(key)==4 and key[3] in DECLARED
            and type(key[2]) is int and key[2]>0 and key[1]
            and summary['operation'] and summary['binding'] and summary['qualification_granted'] is False)
     if action=='status':
