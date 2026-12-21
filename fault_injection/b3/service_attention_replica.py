@@ -109,6 +109,7 @@ class Inventory(LocalInventory):
             aliases[id(obj)].append(path)
         self.provenance={}
         self.records={}
+        self.writers={}
         self.errors={}
         for name,(select,adapter,original,_) in _variants().items():
             try:
@@ -118,6 +119,12 @@ class Inventory(LocalInventory):
                 records=[]
                 targets=[]
                 owners=set()
+                slots=[(id(runner),'execute_model'),(id(runner),'prepare_inputs')]
+                if name==DESTINATION_NAME:
+                    slots.extend((id(sys.modules[destination.HC]),k) for k in destination.COMBINE)
+                else:
+                    slots.extend((id(sys.modules[k]),'generic_block_sparse_attention')
+                                 for k in (replay.GBSA,replay.NATIVE))
                 for path in paths:
                     point,obj,cls=select(runner,identity,spec,site=path,evidence=evidence,aliases=aliases)
                     require(cls is original and point['site']==path,'PAIRED_ATTENTION_METHOD')
@@ -130,6 +137,10 @@ class Inventory(LocalInventory):
                         require(id(target) not in owners and len(aliases.get(id(target),()))<=1,
                                 'PAIRED_ATTENTION_ALIAS')
                         owners.add(id(target))
+                    enter=layer.attn_hyper_connection if name==DESTINATION_NAME else obj
+                    close=reader if name==DESTINATION_NAME else obj.o_proj
+                    method='combine_and_mix' if name==DESTINATION_NAME else 'forward'
+                    slots.extend(((id(enter),method),(id(impl),'_dispatch_qsa'),(id(close),method)))
                     records.append(point)
                     targets.append(obj)
                 self.provenance[name]=dict(
@@ -142,6 +153,7 @@ class Inventory(LocalInventory):
                           semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode))
                 info['witness']=_proof(identity,info)
                 pins=tuple(_pins(runner,m,name,identity,p) for p,m in zip(paths,module,strict=True))
+                self.writers[name]=tuple(dict.fromkeys(slots))
                 self.records[name]=(info,module,adapter,pins)
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError,OSError,ImportError) as exc:
                 self.errors[name]=str(exc)[:150] or type(exc).__name__

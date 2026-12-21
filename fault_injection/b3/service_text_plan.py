@@ -6,7 +6,8 @@ coordinator still owns all-member checks, draining and cache invalidation.
 from dataclasses import dataclass
 
 from .service_catalogue import (ALIAS, MAIN_CACHE, NORM, ROTARY, GATE, MLP, SAMPLING,
-                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, CONTRACTS, TEXT_CONTRACTS)
+                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, DESTINATION, KEY_MASS,
+                                CONTRACTS, TEXT_CONTRACTS)
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
 from .service_text import JOINT
@@ -28,9 +29,11 @@ def _selection(name, binding):
         facts, target, adapter = inv.target(name)
         require(binding.adapter is adapter, 'CACHE_PLAN_ADAPTER')
         reader = facts['dispatch']['reader']
-    elif spec.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE):
+    elif spec.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS):
         if spec.role in (VOCAB,ORDER,NONFINITE,RANGE):
             from . import service_head_replica as local
+        elif spec.role in (DESTINATION,KEY_MASS):
+            from . import service_attention_replica as local
         else:
             from . import service_local_roles as local
         require(type(inv) is local.Inventory and name in local.NAMES,'TEXT_PLAN_SCOPE')
@@ -78,7 +81,7 @@ class _TextPolicy:
                     or any(getattr(point, 'active', None) is not None or point.inside
                            for point in active.points)):
                 return False
-        elif active.spec.role in (GATE,MLP,SAMPLING):
+        elif active.spec.role in (GATE,MLP,SAMPLING,DESTINATION,KEY_MASS):
             if active.inventory is not self.inventory:
                 return False
             if active.spec.role!=SAMPLING and (active.current is not None or active._rows is not None
@@ -117,7 +120,7 @@ def text_plan(name, binding):
     if binding.role in (ALIAS, MAIN_CACHE):
         slots.extend(inv.writers(binding.role))
         reader_key = 'reader'
-    elif binding.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE):
+    elif binding.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS):
         slots=inv.writers[name]
         reader_key='consumer'
     else:
