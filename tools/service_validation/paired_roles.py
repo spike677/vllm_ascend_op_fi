@@ -53,6 +53,8 @@ def _shared(step,dispatch,index,width,totals):
             physical==((total+width-1)//width if split else total)
             and proof['reader']=='npu_swiglu' and proof['down'] is True and
             proof['returned'] is split and proof['width']*2==dispatch['gate_up_width'],'LOCAL_GATE_DOWN')
+    if 'physical' in step:
+        require(proof.get('gathered')==(physical*width if split else None),'LOCAL_GATE_GATHER')
     start=index*physical if split else 0
     lengths=[min(physical,max(0,real-(i*physical if split else 0))) for i in range(width)]
     valid=lengths[index]
@@ -83,7 +85,71 @@ def _mlp(step,period,positions):
     return proof['changed'],len(step['counts']),proof['physical']-valid
 
 
+def _points(report,plan,name):
+    from fault_injection.b3.environment import fingerprint
+    paths=plan['paths']
+    entries=report.get('points')
+    require(entries and [e['site'] for e in entries]==paths and report['first_failure'] is None
+            and report['membership_sha256']==fingerprint([e['membership_sha256'] for e in entries]),
+            'LOCAL_LAYER_SCOPE')
+    require(all(report[k]==sum(e[k] for e in entries) for k in ('readers','padding')) and
+            report['attempts']==dict(sum_counts(entries)),'LOCAL_LAYER_TOTALS')
+    axis=report['replica_axis']
+    columns=[[] for _ in paths]
+    for step in axis['steps']:
+        require(len(step['receipt'])==len(paths) and natural(step['physical']),'LOCAL_LAYER_AXES')
+        for i,(col,proof) in enumerate(zip(columns,step['receipt'],strict=True)):
+            require(proof['point']==i and step['physical']==proof['total' if name==GATE_NAME else 'physical'],
+                    'LOCAL_LAYER_ORDER')
+            if name==MLP_NAME:
+                require(proof['first']==step['receipt'][0]['first'],'LOCAL_MLP_AXIS')
+            if name==MLP_NAME and i==len(columns)-1:
+                require(proof['reader']=='combine_and_mix','LOCAL_MLP_TERMINAL')
+            col.append(dict(step,receipt=proof))
+    return [dict(report,**p,replica_axis=dict(axis,steps=col))
+            for p,col in zip(entries,columns,strict=True)]
+
+
+def sum_counts(entries):
+    result=Counter()
+    for p in entries:
+        result.update(p['attempts'])
+    return result
+
+
 def summarize(owners,identities,name,reports,previous,sites):
+    plan=sites[str(owners.members[0])]['dispatch']
+    paths=plan.get('paths',[])
+    if name==SAMPLING_NAME or len(paths)<2:
+        require(not any('points' in r for r in reports.values()),'LOCAL_READER_SCOPE')
+        return _one(owners,identities,name,reports,previous,sites)
+    owners.verify_identities(identities)
+    require(set(reports)==set(owners.members) and (previous is None or set(previous)==set(reports)),
+            'LOCAL_WORKERS')
+    dispatch=(plan,*plan['additional'])
+    require(len(paths)==len(dispatch) and all(sites[str(r)]['dispatch']==plan for r in owners.members),
+            'LOCAL_LAYER_BINDINGS')
+    if previous:
+        for rank,x in reports.items():
+            before=previous[rank]['replica_axis']['steps']
+            require(x['replica_axis']['steps'][:len(before)]==before,'LOCAL_STEP_HISTORY')
+    current={r:_points(x,plan,name) for r,x in reports.items()}
+    old={r:_points(x,plan,name) for r,x in previous.items()} if previous else {}
+    by_site=[]
+    for i,d in enumerate(dispatch):
+        by_site.append(_one(owners,identities,name,{r:x[i] for r,x in current.items()},
+                            {r:x[i] for r,x in old.items()} if old else None,
+                            {r:dict(s,dispatch=d) for r,s in sites.items()}))
+    result=[]
+    for group in zip(*by_site,strict=True):
+        counts=[list(row) for row in zip(*(g['changed_by_shard'] for g in group),strict=True)]
+        result.append(dict(group[0],changed_by_shard=list(map(sum,counts)),
+                           changed_and_read=all(g['changed_and_read'] for g in group),
+                           reads_by_shard_and_site=counts,sites=paths))
+    return result
+
+
+def _one(owners,identities,name,reports,previous,sites):
     owners.verify_identities(identities)
     require(set(reports)==set(owners.members) and (previous is None or set(previous)==set(reports)),
             'LOCAL_WORKERS')
@@ -96,6 +162,10 @@ def summarize(owners,identities,name,reports,previous,sites):
         changes=[]
         for index,rank in enumerate(team):
             x=reports[rank]
+            if name==GATE_NAME and 'points' in x:
+                site=sites[str(rank)]['dispatch']
+                require(x['layout']==site['layout'] and x['path']==site['path'] and
+                        x['tp']==len(team) and x['member']==index,'LOCAL_GATE_OWNER')
             axis=x['replica_axis']
             steps=axis['steps']
             require(axis['engine']==engine and axis['omitted']==0 and natural(axis['no_forward'])
@@ -130,6 +200,11 @@ def summarize(owners,identities,name,reports,previous,sites):
                     require(name==SAMPLING_NAME,'LOCAL_VARIANT')
                     delta,read,pad=_counter(step,spec.gain,states,collision,totals)
                     shape=step
+                if name!=SAMPLING_NAME and 'physical' in step:
+                    n=sum(lens)
+                    actual=step['receipt']['total' if name==GATE_NAME else 'physical']
+                    require(step['physical']==actual and actual in (n,((n+len(team)-1)//len(team))*len(team)),
+                            'LOCAL_RUNNER_ROWS')
                 order.append((keys,slots,lens,shape))
                 reads+=read
                 padding+=pad

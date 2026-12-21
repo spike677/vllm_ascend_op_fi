@@ -63,11 +63,11 @@ class Shared:
         act=self.layer.act_fn.forward_oot(s.gate_up)
         return self.part2(self._prepare_linear_input_for_overlap(self.layer.down_proj,act))
 
-    def _finish_shared_mlp(self,s,events):
-        return self._finish_linear_wrapped_mlp(s)
+    def _finish_shared_mlp(self,submitted_gate_up,milestones):
+        return self._finish_linear_wrapped_mlp(submitted_gate_up)
 
-    def _finalize_local_dp_output(self,x,meta):
-        return self.moe_config.tp_group.all_gather(x,dim=0)[:meta[0]]
+    def _finalize_local_dp_output(self,shared_out,metadata):
+        return self.moe_config.tp_group.all_gather(shared_out,dim=0)[:metadata[0]]
 
     def forward(self,x):
         meta=None
@@ -79,7 +79,7 @@ class Shared:
         return y if meta is None else self._finalize_local_dp_output(y,meta)
 
 
-class Experts:
+class Experts(nn.Module):
     pass
 
 
@@ -94,6 +94,8 @@ class Expert(nn.Module):
         shared.gate_up_proj=Linear(True)
         shared.down_proj=Linear(False)
         self.experts=Experts()
+        self.experts._shared_experts=nn.Module()
+        self.experts._shared_experts._layer=shared
         c=self.experts.ascend_shared_experts=Shared()
         c.layer=shared
         c.mode=g.LAYOUTS[int(p.world_size>1)]
@@ -108,11 +110,12 @@ class Residual(nn.Module):
     hc_count=2
     hyper_hidden_size=8
 
-    def combine(self,x,y):
-        return x+y.repeat(1,2)
+    def combine(self,hidden_states,block_output,injection):
+        return hidden_states+block_output.repeat(1,2)
 
-    def combine_and_mix(self,x,y):
-        return self.combine(x,y)
+    def combine_and_mix(self,hidden_states,prev_block_output,prev_injection):
+        mixed=self.combine(hidden_states,prev_block_output,prev_injection)
+        return mixed,mixed[:,:4],prev_injection
 
 
 class Decoder(nn.Module):
@@ -152,20 +155,35 @@ class Sampler:
 class Runner(text.Runner):
     __module__='vllm_ascend.worker.v2.model_runner'
 
-    def __init__(self,p,engine):
+    def __init__(self,p,engine,kinds):
         super().__init__(p.world_size,engine)
         self.vllm_config.model_config.hf_text_config.hidden_size=4
         self.sampler=Sampler()
-        self.third=third=Decoder()
-        self.fourth=fourth=nn.Module()
-        fourth.layer_idx=4
-        fourth.use_hc_sequence_parallel=False
-        fourth.attn_hyper_connection=Residual()
-        third.mlp=Expert(p)
-        self.model.language_model.model.layers.add_module('3',third)
-        self.model.language_model.model.layers.add_module('4',fourth)
-        self.c=third.mlp.experts.ascend_shared_experts
+        cfg=self.vllm_config.model_config.hf_text_config
+        cfg.num_hidden_layers=len(kinds)
+        cfg.layer_types=kinds
+        model=self.model.language_model.model
+        model.layers=nn.ModuleList()
+        for i in range(len(kinds)):
+            layer=Decoder()
+            layer.layer_idx=i
+            layer.mlp=Expert(p)
+            layer.attn_hyper_connection=Residual()
+            model.layers.append(layer)
+        model.hyper_connection_mixer=Residual()
+        self.third=model.layers[0]
+        self.c=self.third.mlp.experts.ascend_shared_experts
         self.loaded=modules(p)
+        self.padded=False
+
+    def prepare_inputs(self,s):
+        batch=super().prepare_inputs(s)
+        n=batch.num_tokens
+        batch.num_tokens_after_padding=n+n%2 if self.padded else n
+        batch.is_padding=torch.arange(batch.num_tokens_after_padding)>=n
+        if getattr(self,'bad_mask',False):
+            batch.is_padding[0]=True
+        return batch
 
     def sample(self,hidden_states,input_batch):
         return self.sampler.sample(input_batch)
@@ -174,10 +192,15 @@ class Runner(text.Runner):
         b=self.prepare_inputs(s)
         if not s.total_num_scheduled_tokens:
             return
-        p=torch.tensor(s.positions)
+        p=torch.tensor(list(s.positions)+[0]*(b.num_tokens_after_padding-b.num_tokens))
         x=torch.full((len(p),4),1.875,dtype=torch.bfloat16)
-        y=self.third(x,positions=p)
-        z=self.fourth.attn_hyper_connection.combine_and_mix(x.repeat(1,2),y)
+        model=self.model.language_model.model
+        for i,layer in enumerate(model.layers):
+            if i:
+                mixed,_,_=layer.attn_hyper_connection.combine_and_mix(x.repeat(1,2),y,None)
+                x=mixed[:,:4].clamp(1.25,1.875)
+            y=layer(x,positions=p)
+        z,_,_=model.hyper_connection_mixer.combine_and_mix(x.repeat(1,2),y,None)
         b.discard=getattr(s,'discard',False)
         b.positions=p
         b.logits_indices=torch.tensor(b.query_start_loc_np[1:])-1
@@ -214,7 +237,10 @@ def modules(p):
     return data
 
 
-def install(test,c):
+def install(test,c,kinds=None):
+    if kinds is None:
+        kinds=['indexed_attention']
+        c.review_axis(kinds)
     test.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-roles'))
     test.enterContext(patch.object(roles,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
     for mod in (m,g,a):
@@ -228,7 +254,7 @@ def install(test,c):
             shards[p.rank_in_group]=x
             return torch.cat(shards,dim)
         p.all_gather=gather
-        r=Runner(p,x['replica']['engine'])
+        r=Runner(p,x['replica']['engine'],kinds)
         x["runtime"]=roles.deployment(r)
         c.runners.append(r)
         with patch.dict(sys.modules,r.loaded):
@@ -236,13 +262,15 @@ def install(test,c):
         test.assertFalse(c.inv[-1].errors)
 
 class Roles(TestCase):
-    def setup_group(self,width=2):
+    def setup_group(self,width=2,kinds=None):
         c=self.c=text.Replica()
         self.addCleanup(c.doCleanups)
         c.setUp()
         if width!=2:
             c.group(width)
-        install(self,c)
+        if kinds is not None:
+            c.review_axis(kinds)
+        install(self,c,kinds)
         return c
 
     def rows(self,name):
@@ -303,7 +331,7 @@ class Roles(TestCase):
         self.rows(roles.GATE_NAME)
         r,obj=self.live(roles.GATE_NAME,1)
         r.execute_model(text.batch())
-        self.assertEqual(obj.coverage['changed'],3)
+        self.assertEqual(obj.points[0].coverage['changed'],3)
         r.c.copy=True
         r.execute_model(text.batch())
         self.assertEqual(obj.first_failure,'GATE_DOWN_OPERAND')
@@ -314,6 +342,118 @@ class Roles(TestCase):
         r.execute_model(text.batch(positions=(11,12,13)))
         event,=obj.entries
         self.assertEqual(event['receipt'],dict(selected=1,changed=1,physical=3,valid=3,first=[11],reader='combine_and_mix'))
+
+    def test_all_layers_share_one_wrapper_and_continue_after_sampling(self):
+        c=self.setup_group(kinds=['linear_attention','indexed_attention','linear_attention'])
+        r,obj=self.live(roles.GATE_NAME,3)
+        r.padded=True
+        for target in ('npu_swiglu','all_gather','prepare_inputs','execute_model'):
+            self.assertEqual(sum(k==target for _,k,*_ in obj.pins),1)
+        for i in range(100):
+            r.execute_model(text.batch(positions=range(3 if i else 1)))
+        self.assertIsNone(obj.first_failure)
+        self.assertEqual(obj.omitted,4)
+        self.assertEqual(len(obj.entries),96)
+        self.assertEqual(obj.report()['attempts']['consumed'],300)
+        for point in obj.report()['points']:
+            self.assertEqual(point['gate']['empty'],1)
+            self.assertEqual(point['gate']['valid'],99)
+            self.assertEqual(point['gate']['changed'],99)
+        for point in obj.entries[0]['receipt']:
+            self.assertEqual(point['valid'],0)
+            self.assertEqual(point['gathered'],2)
+            self.assertTrue(point['returned'])
+
+    def test_tp_merge_cannot_be_replaced_by_equal_local_values(self):
+        self.setup_group(kinds=['linear_attention','indexed_attention'])
+        r,obj=self.live(roles.GATE_NAME)
+        # A local copy can retain the entire valid slice but bypass the group.
+        group=obj.points[0].group
+        with patch.object(group,'all_gather',lambda x,dim:torch.cat((x,x))):
+            r.execute_model(text.batch(positions=[1,2]))
+        self.assertEqual(obj.first_failure,'GATE_RETURN_SLICE')
+
+    def test_alias_and_generation_changes_are_local(self):
+        c=self.setup_group(kinds=['linear_attention','indexed_attention'])
+        r=c.runners[0]
+        with patch.dict(sys.modules,r.loaded):
+            with patch.object(r.model,'duplicate',r.third.mlp,create=True):
+                inv=roles.Inventory(r,c.ids[0])
+                self.assertEqual(inv.errors[roles.MLP_NAME],'LOCAL_ALIAS')
+                self.assertIn(roles.SAMPLING_NAME,inv.records)
+            model=r.model.language_model.model
+            shared=r.third.mlp.shared_expert
+            with patch.object(r.model,'foreign',shared,create=True):
+                inv=roles.Inventory(r,c.ids[0])
+                self.assertEqual(inv.errors[roles.GATE_NAME],'LOCAL_ALIAS')
+            with patch.object(r.third.mlp.experts._shared_experts,'_layer',nn.Module()):
+                with self.assertRaisesRegex(ValueError,'LOCAL_SHARED_OWNER'):
+                    c.inv[0].target(roles.GATE_NAME)
+            with patch.object(model,'hyper_connection_mixer',Residual()):
+                with self.assertRaisesRegex(ValueError,'LOCAL_CHANGED'):
+                    c.inv[0].target(roles.MLP_NAME)
+                c.inv[0].target(roles.GATE_NAME)
+
+    def test_incompatible_consumer_abi_only_blocks_the_changed_role(self):
+        c=self.setup_group(kinds=['linear_attention','indexed_attention'])
+        r=c.runners[0]
+        def wrong(self,hidden_states,prev_injection,prev_block_output):
+            raise AssertionError
+        def extra(self,submitted_gate_up,milestones,required):
+            raise AssertionError
+        with patch.dict(sys.modules,r.loaded):
+            for cls,attr,func,bad,ok in (
+                (Residual,'combine_and_mix',wrong,roles.MLP_NAME,roles.GATE_NAME),
+                (Shared,'_finish_shared_mlp',extra,roles.GATE_NAME,roles.MLP_NAME)):
+                with patch.object(cls,attr,func):
+                    inv=roles.Inventory(r,c.ids[0])
+                    self.assertIn('TEXT_CALL',inv.errors[bad])
+                    self.assertIn(ok,inv.records)
+
+    def test_aliased_or_unread_last_layer_cannot_complete(self):
+        self.setup_group(kinds=['linear_attention','indexed_attention'])
+        r,obj=self.live(roles.MLP_NAME)
+        mixer=r.model.language_model.model.hyper_connection_mixer
+        with patch.object(mixer,'combine_and_mix',lambda a,b,c:(a,b,c)):
+            r.execute_model(text.batch())
+        self.assertEqual(obj.first_failure,'LOCAL_READER_MISSING')
+        self.assertFalse(obj.entries)
+
+    def test_active_member_replacement_is_not_a_valid_return(self):
+        self.setup_group(kinds=['indexed_attention','linear_attention'])
+        r,obj=self.live(roles.GATE_NAME)
+        group=obj.points[0].group
+        with patch.object(group,'ranks',[group.ranks[0],777]):
+            self.assertFalse(obj.bound())
+            r.execute_model(text.batch())
+            self.assertEqual(obj.first_failure,'GATE_PATH_DRIFT')
+            self.assertFalse(obj.entries)
+
+    def test_mid_install_failure_restores_shared_and_layer_callbacks(self):
+        c=self.setup_group(kinds=['indexed_attention','linear_attention','indexed_attention'])
+        r=c.runners[0]
+        with patch.dict(sys.modules,r.loaded):
+            _,targets,cls=c.inv[0].target(roles.GATE_NAME)
+            obj=cls(r,targets,c.inv[0],roles.CONTRACTS[roles.GATE_NAME])
+            bind=obj._bind
+            def fail(owner,method,fn):
+                if owner is targets[1].down_proj:
+                    raise ValueError('TEST_PARTIAL_INSTALL')
+                return bind(owner,method,fn)
+            with patch.object(obj,'_bind',fail),self.assertRaisesRegex(ValueError,'TEST_PARTIAL_INSTALL'):
+                obj.attach()
+            self.assertFalse(obj.pins)
+            c.inv[0].target(roles.GATE_NAME)
+            obj.attach()
+            obj.detach()
+            c.inv[0].target(roles.GATE_NAME)
+
+    def test_wrong_mask_is_not_a_live_token(self):
+        self.setup_group(kinds=['linear_attention','indexed_attention'])
+        r,obj=self.live(roles.GATE_NAME)
+        r.bad_mask=True
+        with self.assertRaisesRegex(ValueError,'Q4_PHYSICAL_ROWS'):
+            r.execute_model(text.batch())
 
     def test_cdf(self):
         self.setup_group()
@@ -329,9 +469,9 @@ class Roles(TestCase):
         self.assertEqual(obj.report()['sampling']['changed'],2)
         self.assertNotEqual(obj.entries[0]['requests'],obj.entries[4]['requests'])
 
-    def check_group(self,name):
+    def check_group(self,name,kinds=None):
         from tools.service_validation import paired_roles as pr
-        c=self.setup_group()
+        c=self.setup_group(kinds=kinds)
         records=self.rows(name)
         sites={str(s['rank']):s for s in records}
         reports={}
@@ -352,6 +492,30 @@ class Roles(TestCase):
         with self.assertRaisesRegex(ValueError,'LOCAL_DP_OWNERS'):
             validate(duplicate)
         return validate,reports,c.owners.tp[0][1]
+
+    def test_receipts_cannot_swap_layers_or_omit_the_terminal_consumer(self):
+        validate,reports,k=self.check_group(roles.MLP_NAME,['linear_attention','indexed_attention','linear_attention'])
+        last=reports[k]['replica_axis']['steps'][-1]['receipt']
+        last.reverse()
+        with self.assertRaisesRegex(ValueError,'LOCAL_LAYER_ORDER'):
+            validate(reports)
+        last.reverse()
+        last[1]['first'][0]+=1
+        with self.assertRaisesRegex(ValueError,'LOCAL_MLP_AXIS'):
+            validate(reports)
+        last[1]['first'][0]-=1
+        last[-1]['reader']='combine'
+        with self.assertRaisesRegex(ValueError,'LOCAL_MLP_TERMINAL'):
+            validate(reports)
+        reports[k]['points'].pop()
+        with self.assertRaisesRegex(ValueError,'LOCAL_LAYER_SCOPE'):
+            validate(reports)
+
+    def test_gate_layer_cannot_change_its_tp_column(self):
+        validate,reports,k=self.check_group(roles.GATE_NAME,['linear_attention','indexed_attention'])
+        reports[k]['points'][1]['member']=8
+        with self.assertRaisesRegex(ValueError,'LOCAL_GATE_OWNER'):
+            validate(reports)
 
     def test_gate_proof(self):
         validate,reports,k=self.check_group(roles.GATE_NAME)

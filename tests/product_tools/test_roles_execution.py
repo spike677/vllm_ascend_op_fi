@@ -48,6 +48,8 @@ class Entry(common.Entry):
                 result=paired_text.execute_entry(self,**self.variant(name),program=program)
                 self.assertTrue(result['triggered'] and result['changed_all_workers'] and result['state_restored'])
                 self.assertFalse(self.blocked or self.paused)
+                if name!=local.roles.SAMPLING_NAME and len(self.case.runners[0].model.language_model.model.layers)>1:
+                    self.assertTrue(result['all_sites_read'],result['missing_site_reads'][:1])
                 if name==local.roles.SAMPLING_NAME:
                     self.assertEqual(sum(g['repeated_sequences'] for w in result['waves'] for g in w['groups']),4)
                     self.assertEqual(result['stats']['on_changed'],4)

@@ -175,6 +175,17 @@ def references(row, index=None):
     if task=='q4-dp-roles':
         if key!='sampling.noise_bias':
             refs.append('local_roles:_Scheduled.prepare')
+            local='fault_injection/b3/service_local_roles.py'
+            if index is not None and hasattr(index,'archive') and local in index.archive.namelist() and any(
+                    getattr(n,'name',None)=='_DecoderSession' for n in index.module(local)[0].body):
+                refs.append('local_roles:Inventory._bind_layers local_roles:_DecoderSession._begin '
+                            'local_roles:_DecoderSession.attach local_roles:_DecoderSession.prepare '
+                            'local_roles:_DecoderSession.execute layer_roles:paths layer_roles:axis_review '
+                            'q4_row_extent:row_extent')
+                refs.append('local_roles:ReplicaGate._group_read local_roles:ReplicaGate._finish_shared '
+                            'gate_call:GateCall.finish_shared gate_ops:dispatch_rows'
+                            if key=='activation.swiglu_precision' else
+                            'local_roles:ReplicaMLP._produce local_roles:ReplicaMLP._read mlp:owners')
         refs.append({'activation.swiglu_precision':('local_roles:_GateRead.activation local_roles:_GateRead.down '
                                                   'local_roles:_GateRead.gathered'),
                      'sampling.noise_bias':'local_roles:ReplicaSampling.invoke local_roles:ReplicaSampling.consume',

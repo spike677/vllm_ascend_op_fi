@@ -13,6 +13,8 @@ import test_cache_execution as cache_io
 import test_cache_replica as cache
 import test_text_execution as text_io
 import test_text_replica as text
+import test_roles_execution as roles_io
+import test_local_roles as local
 
 
 class LayerAxis(unittest.TestCase):
@@ -71,6 +73,17 @@ class LayerAxis(unittest.TestCase):
         for label,doc in io.files.items():
             if isinstance(doc,dict) and 'exit_code' in doc:
                 self.assertLess(len(json.dumps(doc).encode())+1,MAX_RESPONSE,label)
+
+    def test_shared_and_mlp_programs_on_all_decoder_layers(self):
+        outer=self
+        class Full(roles_io.Entry):
+            def configure(self,c):
+                self.enterContext(patch.object(roles,'reference',outer.reference))
+                local.install(self,c,outer.kinds)
+                for r in c.runners:
+                    r.padded=True
+                return local.roles.GATE_NAME,local.roles.MLP_NAME
+        self._run(Full,lambda name:len(self.kinds))
 
     def test_full_cache_programs(self):
         outer=self
