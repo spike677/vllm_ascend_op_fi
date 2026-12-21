@@ -10,6 +10,34 @@ from .environment import fingerprint
 from .service_projection_plan import check
 
 
+def check_ranges(regions):
+    """Check local half-open backing ranges. Distinct bases can still overlap.
+
+    Non-writers may share storage. Keep both high-water marks so a short
+    protected view cannot hide an overlap with an earlier, longer view.
+    """
+    ends = {}
+    for device, start, size, writer in sorted(regions):
+        stop, written = ends.get(device, (0, 0))
+        check(start >= (stop if writer else written), 'PERSISTENT_RANGE_ALIAS')
+        ends[device] = max(stop, start+size), start+size if writer else written
+
+
+def check_write_scope(pins, writers):
+    """Compare selected fields to all pinned roles, including omitted layers.
+
+    Per-module checks own exact aliases (e.g. verified MegaMoE slot views).
+    Collapse identical ranges only within that owner, never across layers.
+    """
+    regions = {}
+    for owner, pin in pins.items():
+        for label, _, layout in pin.pointers:
+            if layout[2]:
+                key = owner, layout[:3]
+                regions[key] = regions.get(key, False) or (owner,label) in writers
+    check_ranges((*span, writable) for (_,span),writable in regions.items())
+
+
 @dataclass(frozen=True)
 class Position:
     role: str

@@ -10,7 +10,7 @@ from dataclasses import replace
 from hashlib import sha256
 
 from .environment import fingerprint
-from .service_expert_domain import owner_domains, storage_proof, proposal_spec, verify_sizes
+from .service_expert_domain import check_owner_ranges, owner_domains, storage_proof, proposal_spec, verify_sizes
 from .service_expert_ownership import natural, require
 from .service_projection_binding import slot_layout
 
@@ -241,6 +241,7 @@ class OwnerWrites:
             require(cache.aliases.get(key)=={key},'EP_SCALE_SHARED')
             self.work.append(writer(cache.pins[key],declared[r['layer']],name=name,
                                     encoding=expected['encoding'],payload_limit=payload_limit,proposal=r))
+        check_owner_ranges(cache,selected,spec.mode)
         self.by_layer={w.pin.layer:w for w in self.work}
         self.phase='ready'
 
