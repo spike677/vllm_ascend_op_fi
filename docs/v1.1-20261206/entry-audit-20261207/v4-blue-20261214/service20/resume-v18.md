@@ -1,5 +1,9 @@
 # 跨会话接续
 
+## 2026-12-21 23:27 · dev211 离库分页修复
+
+[构建](dev211-offline.json) · [原件传输复核](dev211-route-transport.json)。dev211 55fa6f845 / 9c6740659，独立 wheel f2553536。离库 104/104，21 个名称、63 个动作。保留每页 3 MiB、每秩编码 24 MiB、每秩解码 48 MiB 和单层 2 MiB 上限，分派回执与列分片回执禁止混用。原件前 13 步缩小测试页后 status 6 页、clean 12 页，复原字节一致。合成 39 步仅限载荷容量，各秩 3 页。全步判据保留。新输入 d401b5e6 仅在本地，从指定提交导出。没有新设备窗，也未补签 qprod208x。下一项为四成员词表的接线和离库核验。
+
 ## 2026-12-21 23:20 · qprod208x 首错后停止续窗
 
 [失败索引](qprod208x-index.json) · [局部回放](qprod208x-review.json) · [41 行](declared-blue-41.csv)。dev208 产品 77b71c568、工具 b7409708a、安装包 cd224052、客户端 035235b6、外置清单 d4ae4a8f。23:03:18 至 23:16:14，卡 2/5 守卫结束，无停用他人容器。23:16:37 两卡 OK、无进程和设备句柄、端口无监听，/home 余 66 GiB。归档 `.codex-tmp/dcat-blue-1215-service-qprod208x/evidence.tar.gz`，SHA256 `a2e3515cf975a44be0abe211085e925b6af8d778c2a9075a2c22fb5f20b99acb`。
