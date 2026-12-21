@@ -264,7 +264,7 @@ def location(definition, rank_values):
                  'image_patches':'图块投影', 'attention_key_mass':'注意力分母', 'residual_destination':'残差实参', 'matmul_inputs':'矩阵乘操作数',
                  'projection_output':'投影输出', 'vocabulary':'词表投影', 'head_reduction':'词表投影', 'shared_gate':'共享专家门控',
                  'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置',
-                 'sampler':'采样器'
+                 'sampler':'采样器', 'tp_local_quant_sum':'TP 数据求和前的本秩量化'
                  }.get(definition.get('role'),'量化投影')
     else:
         label = SCOPES[definition['scope']]
