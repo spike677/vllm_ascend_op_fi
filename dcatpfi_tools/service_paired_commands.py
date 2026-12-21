@@ -57,6 +57,7 @@ def _selection(name):
 
 def _record(task,public,entry):
     from fault_injection.b3.service_catalogue import CONTRACTS, model_contract, variant
+    from fault_injection.b3.service_persistent_spec import command_recovery
     from fault_injection.b3.service_quant_roles import W4_CODE, semantics
     name=entry['internal_name']
     if name==W4_CODE:
@@ -81,8 +82,7 @@ def _record(task,public,entry):
     # encoded public name, including for status and disable.
     return dict(task=task,alias=alias(public),public=public,internal=name,
                 rows=entry['source_rows'],operation=spec,target_filter=target,
-                recovery=('RESTART_REQUIRED' if worker.ep_resident() else 'BOUNDED_SNAPSHOT'
-                          if worker.dp_persistent() or worker.dp_scales() else 'ONLINE_CHECK_REQUIRED'),
+                recovery=command_recovery(name,resident=worker.ep_resident(),snapshot=worker.snapshot_task()),
                 dcat=actions('dcat',public,('inject','query','clean')),
                 registry=actions('dcatpfi-registry',section(public),('enable','status','disable')))
 

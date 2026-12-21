@@ -72,11 +72,12 @@ def site_recipe(controller, name, identity, selected):
     """Report the resolved reader plan. A generic name alone is not a dispatch."""
     site=selected.get('site')
     if getattr(controller,'resident',False):
-        from .service_ep_resident import POLICY, METHOD, W4_CODE, packed_recipe
+        from .service_ep_resident import METHOD, W4_CODE, packed_recipe
+        from fault_injection.b3.service_persistent_spec import command_recovery
         check(controller.resident_names==(name,),'EP_RESIDENT_RECIPE')
         result=packed_recipe(site) if name==W4_CODE else recipe(name,identity,site)
         result.update(restore='停用后保持整服隔离，需单独授权重启并核验新实例。不能在线恢复。',
-                      recovery=POLICY,requires_restart_authorization=True,
+                      recovery=command_recovery(name,resident=True,snapshot=False),requires_restart_authorization=True,
                       execution_scope='all_routed_w4_only', counts_as_online_clean=False,
                       consumer=None)
         if site:
@@ -88,14 +89,28 @@ def site_recipe(controller, name, identity, selected):
         return result
     result=recipe(name,identity,site)
     joint=getattr(controller,'combined_by_name',{}).get(name,{})
-    if joint.get('execution_scope') in ('joint_scales', 'joint_codes'):
-        check(joint['recovery']=='RESTART_REQUIRED' and not site, 'COMBINED_SCALE_RECIPE')
-        result.update(recovery=joint['recovery'], requires_restart_authorization=True,
+    if joint and result.get('mode') in ('weight','weight_scale'):
+        from fault_injection.b3.service_persistent_spec import persistent_spec
+        spec=persistent_spec(name)
+        variant=spec.describe()
+        check(not site and joint['name']==name and joint['execution_scope']==spec.execution_scope
+              and joint['variant']==variant and joint['recovery']==variant['recovery']
+              and joint['executable'] is False and joint['restart_authorized'] is False,
+              'COMBINED_SCALE_RECIPE')
+        result.update(recovery=variant['recovery'], requires_restart_authorization=True,
+                      physical_operands={k:variant[k] for k in ('linear','routed')},
                       execution_scope=joint['execution_scope'], counts_as_online_clean=False,
                       restore='停写后保持整服隔离。须另获授权重启并核实新实例、原始权重、缓存及正常推理。',
                       metric=('W8 与 W4 尺度读回、权重码保持' if joint['execution_scope']=='joint_scales'
                               else 'W8 与 W4 码值读回、尺度保持') + '、实际消费与停写回执', consumer=None)
+        if spec.mode=='weight':
+            result.update(relation='、'.join(f'{b.encoding} 码值加 {b.gain} 并饱和到 INT{b.bits}'
+                                           for b in (spec.linear,spec.routed)), gain_scope='linear')
         return result
+    if name in getattr(controller,'snapshot_names',()):
+        from fault_injection.b3.service_persistent_spec import command_recovery
+        result.update(recovery=command_recovery(name,resident=False,snapshot=True),
+                      restore='排空后按已绑定的局部范围原址恢复快照，核对派生对象、读回及缓存。')
     if not grouped_recipe(controller) or not site:
         return result
     from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION

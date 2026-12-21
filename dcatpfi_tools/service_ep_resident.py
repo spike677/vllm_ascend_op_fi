@@ -12,6 +12,7 @@ from fault_injection.b3.service_expert_binding import FILTER, Inventory
 from fault_injection.b3.service_expert_domain import inspect_owner, W4_CODE
 from fault_injection.b3.service_expert_ownership import require
 from fault_injection.b3.service_expert_scale_write import OwnerWrites, SCALE_NAME
+from fault_injection.b3.service_persistent_spec import RESTART_POLICY as POLICY
 from fault_injection.b3.service_quant_roles import semantics, signed_offset
 from fault_injection.b3.service_reader_bindings import grouped_readers
 from .service_ep_gather_step import ColumnReaders
@@ -19,7 +20,6 @@ from .service_replica_target import ExpertWriteGroup, expert_inventory
 from .service_transition_evidence import Transition
 
 
-POLICY='RESTART_REQUIRED'
 METHOD='w4.gmm.allgather.columns.1'
 NAMES=(W4_CODE,SCALE_NAME)
 LIMIT=65536

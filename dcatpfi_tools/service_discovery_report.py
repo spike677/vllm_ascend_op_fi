@@ -47,6 +47,7 @@ def _site(rank, fact, report, tp):
 
 def _recovery_options(census, variants):
     """Return pre-write constraints only. Startup has no drained owner or permission."""
+    from fault_injection.b3.service_persistent_spec import RESTART_POLICY
     from fault_injection.b3.service_projection_plan import contract_rows
     from fault_injection.b3.service_snapshot_budget import BUDGET, OBJECT
 
@@ -70,7 +71,7 @@ def _recovery_options(census, variants):
         # Use the profile only to explain the reference policy. A matching profile,
         # an inventory or a size estimate cannot establish a live stack identity.
         if census['profile']=='q4':
-            full = dict(reference='q4', strategy='RESTART_REQUIRED',
+            full = dict(reference='q4', strategy=RESTART_POLICY,
                         requires_restart_authorization=True, dedicated_only=True,
                         release_after_clean=False, counts_as_online_clean=False,
                         proof=['new_engine_and_worker_boots','original_load_source',

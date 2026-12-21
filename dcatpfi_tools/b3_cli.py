@@ -83,6 +83,7 @@ def _named_status(name,status):
     ranks=[r['rank'] for r in rows]
     owner=rows[0]['value'].get('owner')
     resident=any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in rows)
+    declaration=rows[0]['value'].get('recipe',{})
     key=status.get('active_key') or {}
     ordered=resident or 'service' in status or 'identity' in status
     bound=resident or 'service' in status or 'active_key' in status
@@ -90,7 +91,8 @@ def _named_status(name,status):
             or ordered and ranks!=[x['rank'] for x in status.get('identity',())]
             or bound and (key.get('name')!=name or key.get('owner')!=owner)
             or any(r.get('ok',True) is not True or r['value'].get('owner')!=owner
-                   or (resident and r['value'].get('recipe',{}).get('recovery')!='RESTART_REQUIRED')
+                   or any(r['value'].get('recipe',{}).get(k)!=declaration.get(k)
+                          for k in ('recovery','execution_scope','counts_as_online_clean'))
                    for r in rows)):
         return dict(exit_code=5,code='EP_RESIDENT_STATUS' if resident else 'SERVICE_STATUS_MISMATCH',
                     status_unknown=True)
@@ -203,7 +205,7 @@ def render(values,result):
             field='尺度' if combined['execution_scope']=='joint_scales' else '权重码'
             if combined.get('binding'):
                 lines.append(f"启动核对了 {combined['linear_fields']} 个普通{field}字段和 {combined['expert_layers']} 个专家层。")
-            lines.append('整服恢复策略为 RESTART_REQUIRED。停写后须保持隔离，新实例通过验证后才能放流。')
+            lines.append(f"整服恢复策略为 {combined['recovery']}。停写后须保持隔离，新实例通过验证后才能放流。")
             lines.append('当前未开放联合写入。'+(causes or combined['reason'])+'。')
         elif combined.get('execution_scope')=='bound_borrowed_inputs':
             lines.append('同一请求的相邻有效输入按实际读者借用，用后原址归还。')
@@ -336,7 +338,7 @@ def _render(values,result):
         suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
         if metadata.get('limits'):effect+='；最多 '+str(metadata['limits']['max_actual_token_rows'])+' 个有效 token 行，超出整次拒绝'
         lines=[name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
-        if first['recipe'].get('recovery')=='RESTART_REQUIRED':
+        if first['recipe'].get('recovery') in ('RESTART_REQUIRED','BOUNDED_SNAPSHOT'):
             lines.append(first['recipe']['restore'])
         return lines
     if values.verb=='query':
@@ -344,6 +346,9 @@ def _render(values,result):
         if result.get('service') and any(r.get('owner') for r in rows):
             lines=service_query(name,result)
             if any(r.get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in rows):
+                if first['recipe'].get('execution_scope')!='all_routed_w4_only':
+                    lines.append('整服停写后仍须隔离。恢复需单独授权重启及新实例核验。')
+                    return lines
                 reports=[row['report'] for row in rows]
                 if all(r.get('joined') is True for r in reports):
                     limited=any(r.get('hits_lower_bound') for r in reports)
@@ -353,7 +358,7 @@ def _render(values,result):
                         lines.append('命中按实际读到变更操作数的持有者、层和步计数。最终输出影响需另核。')
                     if 'resident_reads' in result:
                         lines.append('本次查询已附逐层读者记录的累计摘要，缺少部分或全部逐步明细。'
-                                     if limited else '本次查询已附四名 Worker 的逐层读者记录。')
+                                     if limited else f'本次查询已附 {len(rows)} 名 Worker 的逐层读者记录。')
                     else:
                         lines.append('本次仅有汇总，无法独立复核读者。原因 '+str(
                             result.get('resident_reads_unavailable','NO_RESIDENT_EVIDENCE')))
@@ -368,7 +373,9 @@ def _render(values,result):
                 '算子调用 '+str(sum(t['applied'] for t in first.get('targets',[])))+
                 '；失败 '+str(sum(t['failed'] for r in rows for t in r.get('targets',[])))]
     if values.verb=='inject' and result.get('recovery')=='RESTART_REQUIRED':
-        return [f'[已开启] {name}', '仅覆盖声明的路由专家，实际消费请用 query 核实。',
+        coverage=('仅覆盖声明的路由专家' if result.get('execution_scope')=='all_routed_w4_only'
+                  else '请核对本次部署绑定的作用范围')
+        return [f'[已开启] {name}', coverage+'，实际消费请用 query 核实。',
                 '清理会停止改写并隔离实例。恢复服务仍需单独授权重启及新实例核验。']
     elapsed=result.get('elapsed_seconds',0)
     return [f'[已完成] {name} · {elapsed:.3f} 秒',
