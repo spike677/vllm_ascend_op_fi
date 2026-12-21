@@ -287,7 +287,10 @@ def summarize(tx,rows):
                 and record['group']==tx.digest and record['decision']==tx.ready
                 and record['placement']==placement and record['open_step'] is False
                 and record['pending_join'] is True and record['first_failure'] is None
-                and n==record['steps']==record['completed_steps']==len(record['records'])
+                and n==record['steps']==record['completed_steps']
+                and (len(record['records'])==n if 'stream' not in record else
+                     len(record['records'])<=n and record['stream']['completed']==n and
+                     record['stream']['retained']==len(record['records']))
                 for layer,record in zip(layers,track,strict=True)),'EP_RESIDENT_STATUS')
     steps=[r['steps'] for r in reports]
     complete=len(set(steps))==1
@@ -308,26 +311,43 @@ def summarize(tx,rows):
             who,=(r for r in event['owners'] if r['rank']==rank)
             held.append(who)
             by_layer[event['layer']].append(who)
-        totals={k:sum(r[k] for r in held) for k in ('actual_pairs','remote','remote_idle','excluded')}
         def counts(values):
             return {role:{key:sum(r['operands'][role][key] for r in values)
                           for key in ('changed','unchanged','unresolved')} for role in ('w13','w2')}
-        operands=counts(held)
-        report['layer_reads']=[dict(layer=k,operands=counts(v),calls=len(v),
-                orders=fingerprint([r['ordered_pairs'] for r in v])) for k,v in by_layer.items()]
+        current=held
+        if 'owner_layers' in proof:
+            current=proof['owner_layers'][i]
+            detail=proof['sample_complete']
+            report.update(retained_steps=proof['retained_steps'],sample_complete=detail,
+                          hits_lower_bound=not detail,
+                          unobserved_hit_checks=(proof['steps']-proof['retained_steps'])*len(layers))
+            report['layer_reads']=[dict(layer=r['layer'],operands=r['operands'],calls=proof['steps'],
+                    dispatch_steps=r['dispatch_steps'],orders=r['ordered_pairs']) for r in current]
+            calls=sum(r['dispatch_steps'] for r in current)
+        else:
+            report['layer_reads']=[dict(layer=k,operands=counts(v),calls=len(v),
+                    orders=fingerprint([r['ordered_pairs'] for r in v])) for k,v in by_layer.items()]
+            calls=sum(r['actual_pairs']>0 for r in held)
+        totals={k:sum(r[k] for r in current) for k in ('actual_pairs','remote','remote_idle','excluded')}
+        operands=counts(current)
+        # Aggregate slot counts identify changed pairs but not the number
+        # of distinct steps that touched one. Count only replayed hit steps.
         changed=sum(any(r['operands'][k]['changed'] for k in operands) for r in held)
-        calls=sum(r['actual_pairs']>0 for r in held)
         # One layer in one dispatch counts at most once, even if both products
         # read changed fields. A read does not establish a changed final output.
         report.update(joined=True,observations=proof['observations'],owner_pairs=totals,
-                      actual_consumption=bool(calls),changed_operand_read=bool(changed),
+                      actual_consumption=bool(calls),
+                      changed_operand_read=any(v['changed'] for v in operands.values()),
                       operand_pairs=operands,readback_owner=tx.applied[i]['applied_binding'],
-                      attempts=dict(attempts=len(held),consumed=calls,hits=changed,
+                      attempts=dict(attempts=proof['steps']*len(layers),consumed=calls,hits=changed,
                                     skips=len(held)-changed,failed=0),
                       unit='owner_layer_step',final_contribution_proven=False)
         if i==0:
             report['service_totals']={k:proof[k] for k in ('steps','tokens','layer_pairs',
                     'remote_pairs','remote_to_idle','operand_pairs','final_contribution_proven')}
+            if 'owner_layers' in proof:
+                report['service_totals'].update({k:proof[k] for k in (
+                    'retained_steps','sample_complete','sampled_tokens')})
 
 
 def capture_resident(tx, rows, reports):

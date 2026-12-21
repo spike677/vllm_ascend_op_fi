@@ -175,6 +175,9 @@ def summarize(reports,placement,group,*,k,columns=None):
     else:
         require(tuple(group)==columns.members and placement.members==columns.ep, 'EP_SUMMARY_MEMBERS')
     require(len(reports)==len(group),'EP_INCOMPLETE')
+    if any('stream' in r for r in reports):
+        return stream_join(reports,placement,group,k,
+                lambda selected:summarize(selected,placement,group,k=k,columns=columns),columns=columns)
     n=reports[0]['steps']
     require(natural(n) and
             all(r['pending_join'] is True and r['placement']==placement.identity
@@ -216,6 +219,10 @@ def packets(reports,placement,group,*,k,epoch,mode,columns=None):
     require(unit in ('producer','consumer_scale','borrowed_input')
             and len(epoch)==64 and all(r['epoch']==epoch and r['recovery_required'] is False
                                       for r in reports),'EP_PACKET_SESSION')
+    if any('stream' in r for r in reports):
+        return stream_join(reports,placement,group,k,
+                lambda selected:packets(selected,placement,group,k=k,epoch=epoch,mode=mode,columns=columns),
+                mode=mode,columns=columns)
     base=summarize(reports,placement,group,k=k,columns=columns)
     totals=[Counter() for _ in group]
     for records in zip(*(r['records'] for r in reports),strict=True):
@@ -299,3 +306,256 @@ def shared_read(records,*,sources=None):
                 'EP_SHARED_TOTAL')
     for ds in zip(*(r['reads'][0]['domains'] for r in records),strict=True):
         require(len({d['scale_bits'] for d in ds})==1,'EP_SHARED_SCALE')
+
+# Only per-call resource limits are safety limits. The prefix is optional
+# acceptance evidence and is never a source of scheduler step numbers.
+SAMPLE_STEPS = 96
+SAMPLE_ROWS = 4096
+
+
+class Stream:
+    """One ordered AllGather site. Fold only *completed* physical dispatches.
+
+    The runtime already checked the signed inverse, both GMM arguments,
+    return and crop. Keep the actual source domain and compact join keys
+    even after detailed observations have stopped. Never count dummy rows.
+    """
+    def __init__(self, rank, column, placement, detail, *, generation):
+        self.rank, self.column = rank, tuple(column)
+        self.engine = self.column.index(rank)
+        self.slots = placement.slots[placement.members.index(rank)]
+        self.detail = detail
+        require(generation, 'EP_STREAM_GENERATION')
+        self.state = dict(rank=rank, generation=generation, column=list(column), placement=placement.identity,
+            completed=0, retained=0, physical_rows=0, tokens=0, local_tokens=0,
+            dispatch_steps=0, selector_reads=0, active_pairs=0, from_peer=0, remote_to_idle=0,
+            excluded=0, hits=0, adjacent=0, last_business=0,
+            slots=[0]*len(self.slots), per_engine=[0]*len(column),
+            changed=dict(w13=0,w2=0), bad={}, reads=None,
+            orders_sha256='', schedule='', selection='', transfer='', samples='')
+
+    def complete(self, row, frames, plan, step):
+        s=self.state
+        extent=row['extent']
+        require(natural(step) and step==s['completed']+1==row['step'] and
+                natural(extent) and extent>0 and len(frames)==len(self.column)==2 and
+                len(plan.logical)==2*extent and tuple(range(plan.local_start,plan.local_end))==self.slots,
+                'EP_STREAM_STEP')
+        sizes=[0 if f['dummy'] else f['total'] for f in frames]
+        require(all(natural(n) and n<=extent for n in sizes) and
+                max(f['total'] for f in frames)==extent and
+                row['part']==row['parts'][self.engine], 'EP_STREAM_SOURCE')
+        # DP columns may use different state slots. The same scheduling
+        # domain, effective selections and actual gathered parts must agree.
+        axis=[(f['dummy'],f['total'],f['counts'],f['requests']) for f in frames]
+        require(not all(sizes) or set(axis[0][-1]).isdisjoint(axis[1][-1]),'EP_STREAM_DUPLICATE')
+        logical=[plan.logical[i*extent:i*extent+n] for i,n in enumerate(sizes)]
+        edge=row.get('edges',row)
+        frame=frames[self.engine]
+        if 'frame' in row:
+            require(row['frame']==frame and row['returned']==frame['total']
+                    and row['calls']==['w13','w2','combine','reduce_scatter'],'EP_STREAM_DISPATCH')
+        for key in ('bad_scores','bad_prob','bad_input','bad_output'):
+            bad=row[key]
+            require(all(natural(i) and (sizes[self.engine]<=i<frames[self.engine]['total']
+                    if key=='bad_output' else i<2*extent and i%extent>=sizes[i//extent])
+                    for i in bad), 'EP_STREAM_BUSINESS_'+key)
+            s['bad'][key]=s['bad'].get(key,0)+len(bad)
+        if 'source' in edge:
+            source=edge['source']
+            keys=[] if frame['dummy'] else [key for key,n in zip(
+                    frame['requests'],frame['counts'],strict=True) for _ in range(n)]
+            # Persistent GatherStep proves local slots from its ballot and
+            # the signed dispatch above. Transient route packets also name them.
+            if 'decision' in edge:
+                require(edge['decision']==s['generation'], 'EP_STREAM_BALLOT')
+            else:
+                require(edge['operation']==s['generation'] and tuple(edge['local'])==self.slots,
+                        'EP_STREAM_OPERATION')
+            require(edge['rank']==self.rank and edge['column']==list(self.column) and
+                    [v[0] for v in source if v is not None]==keys and
+                    len(source)==frame['total'] and
+                    all((v is not None)==(i<sizes[self.engine]) for i,v in enumerate(source)) and
+                    all(v is None or v[-1]==edge['score_rows'][self.engine*extent+i]
+                        for i,v in enumerate(source)) and
+                    edge['final']==edge['local_reader'], 'EP_STREAM_RETURN')
+        by=[0,0]
+        for i,j in plan.local_order:
+            source,offset=divmod(i,extent)
+            if offset<sizes[source]:
+                by[source]+=1
+                slot=plan.mapping[plan.logical[i][j]]-plan.local_start
+                require(0<=slot<len(self.slots),'EP_STREAM_SLOT')
+                s['slots'][slot]+=1
+        count=sum(by)
+        require(edge.get('valid_local_pairs',count)==count,'EP_STREAM_PAIRS')
+        if 'valid_by_engine' in edge:
+            require(edge['valid_by_engine']==sizes, 'EP_STREAM_DOMAIN')
+        changed=0
+        scales=[]
+        if 'reads' in row and 'slots' in row:
+            require(len(row['reads'])==2,'EP_PACKET_READER')
+            if 'domains' in row['reads'][0]:
+                shared_read([row],sources=[dict(frame=f) for f in frames])
+            for role,read in zip(('w13','w2'),row['reads'],strict=True):
+                delta=read['changed']
+                require(read['role']==role and read['valid']==count and read['consumer_reads']==1
+                        and read['source_intact'] is True and natural(delta) and delta<=count,
+                        'EP_STREAM_OPERAND')
+                if 'restored' in read:
+                    require(read['restored']==delta,'EP_PACKET_RESTORE')
+                s['changed'][role]+=delta
+                changed+=delta
+                if 'domains' in read:
+                    for d in read['domains']:
+                        require(d['local']==by[d['engine']], 'EP_SHARED_OWNER')
+                        scales.append([d['engine'],d['tokens'],d['members'],d['scale_bits']])
+            s['adjacent']+=row['adjacent']
+        elif 'overflow' in row or 'rounding' in row:
+            changed=row.get('overflow',row.get('rounding'))['changed']
+        else:
+            reads=row.get('physical_reads',row.get('reads'))
+            if reads is not None:
+                if not s['completed']:
+                    s['reads']=reads
+                require(s['reads']==reads and len(reads)==2,'EP_STREAM_READ_DRIFT')
+        selector=None
+        if 'selector_input' in edge:
+            selector=[edge[key] for key in ('before_scores','selector_input','logical',
+                                              'logical_sets','selected_weights')]
+            if 'rounding' in edge:
+                rr=edge['rounding']
+                require(rr['valid_rows']==sum(sizes)>0 and natural(rr['changed']) and
+                        rr['changed']==rr['changed_rows']<=sum(sizes) and
+                        bool(rr['changed'])==(selector[0]!=selector[1]),'EP_STREAM_SELECTOR')
+                # A replicated selector consumes scores even on an EP owner
+                # which receives no dispatched pairs in this step.
+                s['selector_reads']+=1
+                selector.append(rr)
+            else:
+                require(selector[0]==selector[1],'EP_STREAM_SCORES')
+        s['selection']=fingerprint([s['selection'],step,logical,scales,selector])
+        s['transfer']=fingerprint([s['transfer'],step,row['parts']])
+        s['schedule']=fingerprint([s['schedule'],step,axis,extent])
+        s['orders_sha256']=fingerprint([s['orders_sha256'],step,plan.local_order])
+        s['completed']=step
+        s['physical_rows']+=2*extent
+        s['tokens']+=sum(sizes)
+        s['local_tokens']+=sizes[self.engine]
+        if sizes[self.engine]:
+            s['last_business']=step
+        s['dispatch_steps']+=int(count>0)
+        s['hits']+=int(changed>0)
+        s['excluded']+=len(plan.local_order)-count
+        s['active_pairs']+=count
+        for i,n in enumerate(by):
+            s['per_engine'][i]+=n
+        s['from_peer']+=count-by[self.engine]
+        if not sizes[self.engine]:
+            s['remote_to_idle']+=count
+        if self.detail and step<=SAMPLE_STEPS and s['physical_rows']<=SAMPLE_ROWS:
+            s['samples']=fingerprint([s['samples'],row])
+            s['retained']+=1
+            return True
+        return False
+
+    def snapshot(self):
+        from copy import deepcopy
+        return deepcopy(self.state)
+
+
+def sample_count(report):
+    count=len(report['records'])
+    stream=report.get('stream')
+    if stream is None:
+        return report['completed_steps']
+    all_streams=stream if isinstance(stream,list) else [stream]
+    require(all_streams and all(s['completed']==report['completed_steps'] and
+            s['retained']==count<=min(SAMPLE_STEPS,s['completed']) for s in all_streams),
+            'EP_STREAM_LENGTH')
+    return count
+
+
+def validate_streams(rows,placement,members,k,steps):
+    """Join every completed step by ordered reader, column and selector."""
+    require(len(rows)==len(members)==len(set(members)) and set(members)==set(placement.members)
+            and natural(steps) and natural(k) and k>0, 'EP_STREAM_ROSTER')
+    require(all(row.get('stream') and row['pending_join'] is True and
+                not row['first_failure'] and not row['open_step']
+                and not row.get('recovery_required') for row in rows),'EP_STREAM_INCOMPLETE')
+    states=[row['stream'] for row in rows]
+    peers=dict(zip(members,states,strict=True))
+    require(len({(s['schedule'],s['selection'],s['retained'],s['tokens'],s['physical_rows'],s['selector_reads'])
+                 for s in states})==1,'EP_STREAM_DRIFT')
+    for rank,report,s in zip(members,rows,states,strict=True):
+        col=s['column']
+        slots=placement.slots[placement.members.index(rank)]
+        require(s['generation']==(report.get('epoch') or report.get('decision') or report.get('ticket'))
+                and s['rank']==rank and s['placement']==placement.identity and
+                report['steps']==report['completed_steps']==s['completed']==steps and
+                len(col)==len(set(col))==2 and rank in col and all(p in peers and
+                peers[p]['column']==col and peers[p]['transfer']==s['transfer'] for p in col)
+                and sum(peers[p]['local_tokens'] for p in col)==s['tokens'],'EP_STREAM_COLUMN')
+        count=sample_count(report)
+        require(count==s['retained'] and len(s['slots'])==len(slots) and
+                len(s['per_engine'])==len(col) and
+                all(natural(z) for z in [*s['slots'],*s['per_engine'],s['hits'],s['dispatch_steps'],s['selector_reads'],
+                    s['tokens'],s['local_tokens'],s['remote_to_idle'],s['last_business'],s['excluded']])
+                and sum(s['slots'])==s['active_pairs']==sum(s['per_engine'])
+                and s['remote_to_idle']<=s['from_peer']==s['active_pairs']-s['per_engine'][col.index(rank)]
+                and max(s['hits'],s['dispatch_steps'],s['last_business'],s['selector_reads'])<=steps,
+                'EP_STREAM_COUNTS')
+        digest=''
+        for i,row in enumerate(report['records'],1):
+            require(row['step']==i,'EP_STREAM_SAMPLE_STEP')
+            digest=fingerprint([digest,row])
+        require(digest==s['samples'],'EP_STREAM_SAMPLE')
+    require(sum(s['active_pairs'] for s in states)==states[0]['tokens']*k and
+            all(sum(s['per_engine'][e] for s in states)==peers[r]['local_tokens']*k
+                for e,r in enumerate(states[0]['column'])), 'EP_STREAM_PAIRS')
+    return states
+
+
+def stream_join(reports,placement,group,k,join,*,mode=None,columns=None,owners=None):
+    """Replay the bounded prefix only. Streaming totals refer to the whole run."""
+    streams=validate_streams(reports,placement,group,k,reports[0]['steps'])
+    if owners is not None:
+        expected={r:[t[i] for t in owners.tp] for team in owners.tp for i,r in enumerate(team)}
+    elif columns is not None:
+        expected={r:list(columns.column[r]) for r in group}
+    else:
+        expected={r:list(group) for r in group}
+    require(all(s['column']==expected[r] for s,r in zip(streams,group,strict=True)),
+            'EP_STREAM_MEMBERS')
+    selected=[]
+    for row in reports:
+        n=sample_count(row)
+        clipped=dict(row,steps=n,completed_steps=n)
+        del clipped['stream']
+        selected.append(clipped)
+    results=join(selected)
+    for row,report,s,rank in zip(results,reports,streams,group,strict=True):
+        n=s['completed']
+        seen=placement.slots[placement.members.index(rank)]
+        dispatch=s['dispatch_steps']
+        hits=s['hits'] if mode else dispatch
+        selector=s['selector_reads']
+        require(hits<=selector if mode=='router_round' else selector==0 and hits<=dispatch,
+                'EP_STREAM_CONSUMPTION')
+        require(row['active_pairs']<=s['active_pairs'] and row['attempts']['hits']<=hits,
+                'EP_STREAM_SAMPLE_COUNTS')
+        if n==s['retained']:
+            require((row['active_pairs'],row['from_peer'],row['remote_to_idle'],row['attempts']['hits'])
+                    ==(s['active_pairs'],s['from_peer'],s['remote_to_idle'],hits),
+                    'EP_STREAM_LIVE_COUNTS')
+        row.update(steps=n,completed_steps=n,stream=s,retained_steps=s['retained'],
+                   sample_complete=n==s['retained'],active_pairs=s['active_pairs'],
+                   from_peer=s['from_peer'],remote_to_idle=s['remote_to_idle'],
+                   readers=2*dispatch+selector,selector_reads=selector,
+                   attempts=dict(attempts=n,hits=hits,consumed=hits,skips=n-hits,failed=0),
+                   dispatch_steps=dispatch,nonbusiness_exceptions=s['bad'],orders_sha256=s['orders_sha256'],
+                   per_engine={str(i):c for i,c in enumerate(s['per_engine']) if c},
+                   experts_seen=sorted(x for x,v in zip(seen,s['slots'],strict=True) if v))
+        if mode and owners is None:
+            row.update(changed=s['changed'],adjacent=s['adjacent'])
+    return results

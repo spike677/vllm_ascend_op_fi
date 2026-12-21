@@ -225,8 +225,19 @@ def service_query(name, result):
         targets = value.get('targets',[])
         fails = [t.get('failed') for t in targets]
         failed = sum(fails) if fails and all(type(v) is int and v>=0 for v in fails) else None
+        hit='命中 '+number(attempts.get('hits'))
+        if report.get('hits_lower_bound'):
+            hit=('命中至少 '+number(attempts.get('hits')) if report.get('retained_steps')
+                 else '未采样命中步数')
+            if report.get('changed_operand_read') is True:
+                hit+='（已消费改动槽）'
+        detail=''
+        if 'retained_steps' in report:
+            detail='，保留明细 '+number(report['retained_steps'])+' 步'
+        if 'completed_steps' in report:
+            detail='，完成 '+number(report['completed_steps'])+' 步'+detail
         lines.append('rank '+number(row.get('rank'))+'  调度帧 '+number(report.get('steps'))+
-                     '，命中 '+number(attempts.get('hits'))+'，消费 '+number(attempts.get('consumed'))+
+                     detail+'，'+hit+'，消费 '+number(attempts.get('consumed'))+
                      '，失败 '+number(failed))
     return lines
 

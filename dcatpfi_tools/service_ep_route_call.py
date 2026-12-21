@@ -4,7 +4,6 @@ Reuses the approved binding, local frame log and hook lifetime. Never adds
 a collective, retries an operator, or substitutes an entire dispatch result.
 """
 from functools import partial
-import hashlib
 import threading
 
 import torch
@@ -14,7 +13,7 @@ from fault_injection.b3.quant import same
 from fault_injection.b3.service_catalogue import CONTRACTS, OVERFLOW_NAME, ROUTING_NAME
 from fault_injection.b3.service_expert_ownership import require
 from .service_ep_frames import frame_for, RUNNER
-from .service_ep_gather_step import from_v2, schedule, _hash
+from .service_ep_gather_step import schedule, _hash
 from .service_ep_scale import MAX_ROWS
 from .service_ep_route import GatherRoute
 from .service_ep_temporary import PacketSession
@@ -22,7 +21,8 @@ from .service_ep_temporary import PacketSession
 
 def local_schedule(frame,runner,capacity):
     """One runner id is one generated sequence, not a multi-choice API id."""
-    facts=frame_for(frame,runner,capacity=capacity)
+    axis=[]
+    facts=frame_for(frame,runner,capacity=capacity,axis=axis)
     n=facts['total']
     require(0<n<=MAX_ROWS//2,'EP_ROUTE_BUDGET')
     if facts['dummy']:
@@ -33,8 +33,9 @@ def local_schedule(frame,runner,capacity):
             batch=frame.f_locals['input_batch']
             require(batch.positions.ndim==1 and batch.positions.dtype in (torch.int32,torch.int64)
                     and len(batch.positions)>=n,'EP_ROUTE_POSITION_AXIS')
-            ids={rid:(hashlib.sha256(rid.encode()).hexdigest(),0) for rid in batch.req_ids}
-            tokens=from_v2(runner,batch,batch.positions[:n].detach().cpu().tolist(),ids,local=n)
+            rows,=axis
+            ids={rid:(key,0) for rid,key in zip(rows['request_ids'],facts['requests'],strict=True)}
+            tokens=schedule(rows,batch.positions[:n].detach().cpu().tolist(),ids,dummy=False,local=n)
             return facts,tokens
         frame=frame.f_back
     raise ValueError('EP_ROUTE_RUNNER')
@@ -272,7 +273,7 @@ class RouteSession(GatherEdges,PacketSession):
             return
         dim=args[1] if len(args)>1 else kw.get('dim',0)
         require(dim==0 and 'gathered' not in self.call and 'gate' in self.call
-                and self.total+len(out)<=MAX_ROWS and out.shape==(2*len(value),self.site.experts),
+                and 0<len(out)<=MAX_ROWS and out.shape==(2*len(value),self.site.experts),
                 'EP_ROUTE_GATHER')
         self.total+=len(out)
         # Read the published metadata only after the real gather has completed.
@@ -282,7 +283,7 @@ class RouteSession(GatherEdges,PacketSession):
                           extent=len(value),layer=self.site.layer,step=self.steps,name=self.module.scope.name,
                           operation=self.epoch)
         route.record.update(producer=self.call['method'],path=self.site.path)
-        self.call.update(route=route,padded=value,gathered=out,prepared=proof)
+        self.call.update(frames=frames,route=route,padded=value,gathered=out,prepared=proof)
 
     def selector(self,args,kw):
         t=self.call

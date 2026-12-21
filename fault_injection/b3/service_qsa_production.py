@@ -20,6 +20,7 @@ class QsaProduction(SqueezeV2):
     def __init__(self, dispatch, ops):
         self.dispatch=dispatch
         self.scope=None
+        self._axes={}
         require(dispatch.cache.profile=='q4' and all(
             role in ('qkv','qsa_index') for _,owners in dispatch.scope.physical
             for role,_,_ in owners), 'QSA_DOMAIN')
@@ -55,6 +56,19 @@ class QsaProduction(SqueezeV2):
             raise
         finally:
             self.thread=self.frame=self.scope=None
+            self._axes.clear()
+
+    def _spans(self, rows):
+        # prepare_inputs owns one CPU snapshot per execute_model. Recheck
+        # each distinct physical extent, e.g. QKV padding vs. index prefix.
+        if rows not in self._axes:
+            spans=local_spans(*self.frame,rows)
+            require(spans[0].start==0 and all(a.stop==b.start for a,b in zip(spans,spans[1:])),
+                    'QSA_GAPPED_ROWS')
+            self._axes[rows]=(self.frame,spans)
+        frame,spans=self._axes[rows]
+        require(frame is self.frame,'QSA_AXIS_CHANGED')
+        return spans
 
     def project(self,prepared,base,*args,**kwargs):
         module=args[0] if args else kwargs.get('layer')
@@ -73,12 +87,10 @@ class QsaProduction(SqueezeV2):
             return base(x,*args,**kwargs)
         obj,source,shared=self.scope
         require(same(source,x) and not args and kwargs=={'dst_type':torch.int8},'QUANT_ARGUMENTS')
-        spans=local_spans(*self.frame,len(x))
+        spans=self._spans(len(x))
         # The checked no-PCP QSA indexer slices a shared packet to the
         # actual-token prefix. Confirm that prefix again at the indexer QMM.
         prefix=spans[-1].stop if shared else None
-        require(spans[0].start==0 and all(a.stop==b.start for a,b in zip(spans,spans[1:])),
-                'QSA_GAPPED_ROWS')
         stream=_stream()
         raw=base(x,*args,**kwargs)
         require(_stream()==stream,'STREAM_CHANGED')

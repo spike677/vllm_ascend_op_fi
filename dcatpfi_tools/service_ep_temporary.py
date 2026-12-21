@@ -13,7 +13,7 @@ from fault_injection.b3.service_projection_events import storage,require
 from fault_injection.b3.service_routed_inputs import RoutedInput
 from fault_injection.b3.service_v41_prebound import stream
 from .service_ep_frames import FrameLog,frame_for
-from .service_ep_scale import ExpertScaleSession,MAX_STEPS,LayerHooks
+from .service_ep_scale import ExpertScaleSession,LayerHooks
 
 
 class PacketSession(ExpertScaleSession):
@@ -43,7 +43,7 @@ class PacketSession(ExpertScaleSession):
         capacity=identity['runtime']['capacity']
         require(type(identity['capacity']) is int and identity['capacity']==capacity,'EP_SOURCE_CAPACITY')
         self.pages=self.page_class(Path('/dev/shm'),self.epoch,self.group['dp'],identity['rank'],
-                                   MAX_STEPS,capacity=capacity)
+                                   capacity=capacity)
         try:
             super().attach()
         except BaseException:
@@ -81,6 +81,7 @@ class PacketSession(ExpertScaleSession):
             # therefore followed BOTH workers' publications, even on dummy steps.
             frames,t['origins'],t['spans']=self.pages.consume(self.steps,t['frame'],t['extent'])
             require(t['parts'][self.group['engine']]==t['part'],'EP_SCORE_SOURCE')
+            t['frames']=frames
             t['frame_hash']=fingerprint(frames)
             valid={i for i,o in enumerate(t['origins']) if o is not None}
             require(valid.isdisjoint(t['bad_scores']),'EP_ACTIVE_SCORE')
@@ -215,15 +216,14 @@ class LayerSession(LayerHooks,PacketSession):
         self.selection(args, kw, out)
 
     def report(self):
-        from fault_injection.b3.service_expert_layers import encode_layers
+        from fault_injection.b3.service_expert_layers import bounded_layers
         # Reporting never blocks clean. A partial forward has no usable proof.
         row = super().report()
         row.update(paths=self.paths, records=[], frames=[])
         if not self.first_failure:
             try:
                 require(not self.active and self.cursor == 0, 'EP_LAYER_SHORT_STEP')
-                row.update(encode_layers(self.epoch, self.inv.identity['rank'], self.paths, self.tracks,
-                                         columns=getattr(self,'column_packets',False)))
+                bounded_layers(self,row)
             except (ValueError, KeyError, TypeError, IndexError) as exc:
                 self.fail(exc)
                 row['first_failure'] = self.first_failure

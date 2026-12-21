@@ -411,6 +411,11 @@ def route_packets(reports,placement,group,*,k,epoch,mode,owners,name):
     require(tuple(group)==owners.members and tuple(owners.ep)==placement.members
             and len(group)==len(reports) and mode==CONTRACTS[name].mode and
             name in (OVERFLOW_NAME,ROUTING_NAME),'EP_ROUTE_GROUP')
+    if any('stream' in r for r in reports):
+        from fault_injection.b3.service_expert_join import stream_join
+        return stream_join(reports,placement,group,k,lambda selected:route_packets(
+                selected,placement,group,k=k,epoch=epoch,mode=mode,owners=owners,name=name),
+                mode=mode,owners=owners)
     n=reports[0]['steps']
     require(natural(n) and all(r['pending_join'] is True and r['epoch']==epoch and
             r['placement']==placement.identity and not r['first_failure'] and

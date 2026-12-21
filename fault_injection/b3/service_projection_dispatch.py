@@ -207,7 +207,11 @@ class BoundDispatch:
             require(callable(self.current_stream),'READ_STREAM')
             self.step=ReaderStep(self.spec,self.modules,measure=self.measure,current_stream=self.current_stream)
         else:
-            self.step=self.step_type(self.spec,self.modules,measure=self.measure)
+            # Only a complete, separate main/index closure has the checked
+            # common prefix. Other adapters retain their own span semantics.
+            compact = self.spec.mode=='saturation' and len(self.modules)==2*len(self.shared)
+            self.step=self.step_type(self.spec,self.modules,measure=self.measure,
+                                     contiguous_saturation=compact)
 
     def produce(self,module,source,pair,spans,stream,*,prepared=False,prefix=None):
         """prepared means that the *actual* prepared-input path was taken."""

@@ -1,7 +1,7 @@
 """Bounded lossless receipts for a stack of AllGather readers.
 
 The step number belongs to the scheduler. A step can visit multiple
-independent expert modules. Retain the signed inverse map for each visit.
+independent expert modules. Retain the signed inverse only for sampled visits.
 Only metadata is serialized. No tensors, token IDs or weight data.
 """
 import base64
@@ -10,6 +10,7 @@ import json
 import zlib
 
 from .service_projection import require
+from .service_expert_join import SAMPLE_STEPS as STEP_LIMIT, sample_count
 from .service_expert_pages import PAGE_BYTES, partition
 
 
@@ -19,7 +20,6 @@ from .service_expert_pages import PAGE_BYTES, partition
 WIRE_PER_WORKER = PAGE_BYTES
 RAW_PER_LAYER = 2 * 1024 * 1024
 RAW_PER_WORKER = 48 * 1024 * 1024
-STEP_LIMIT = 96
 
 
 def _natural(value):
@@ -32,7 +32,7 @@ def _payload(epoch, rank, paths, rows):
 
 
 def _check_step(paths, rows, step):
-    require(0 < step <= STEP_LIMIT and len(paths) == len(set(paths)) == len(rows)
+    require(_natural(step) and 0 < step and len(paths) == len(set(paths)) == len(rows)
             and paths and all(type(k) is str and k for k in paths), 'EP_LAYER_SET')
     first = rows[0]
     require(all(rec['step'] == step and rec['frame'] == first['frame']
@@ -54,8 +54,10 @@ def encode_frame(raw):
 def encode_layers(epoch, rank, paths, layers, *, columns=False):
     """Use one compression stream per module. A late dummy only extends step hashes."""
     require(0 < len(paths) == len(layers) and len(layers[0]) <= STEP_LIMIT, 'EP_LAYER_COUNT')
+    # A retained window has its own origin. Never reset the scheduler sequence.
+    start = layers[0][0]['step'] if layers[0] else 1
     records = [step_digest(epoch, rank, paths, rows, i)
-               for i, rows in enumerate(zip(*layers, strict=True), 1)]
+               for i, rows in enumerate(zip(*layers, strict=True), start)]
     frames = []
     for path, visits in zip(paths, layers, strict=True):
         raw = _payload(epoch, rank, path, visits)
@@ -66,6 +68,8 @@ def encode_layers(epoch, rank, paths, layers, *, columns=False):
                 'EP_PAGE_SCOPE')
         extra['column_pages'] = partition(frames)
     bounds(frames, **extra)
+    if start != 1:
+        extra['first_step'] = start
     return dict(records=records, frames=frames, **extra)
 
 
@@ -100,22 +104,63 @@ def decode_frame(receipt):
 def decode_layers(report, rank, paths):
     frames = report['frames']
     bounds(frames, column_pages=report.get('column_pages'))
-    require(len(frames) == len(paths) > 0 and
-            len(report['records']) == report['steps'] == report['completed_steps'] <= STEP_LIMIT,
+    start = report.get('first_step', 1)
+    # A suffix can be decoded for diagnostics but never joined as a full run.
+    count = sample_count(report) if start == 1 else len(report['records'])
+    require(len(frames) == len(paths) > 0 and _natural(start) and start>0 and
+            report['steps']==report['completed_steps'] and len(report['records'])==count<=STEP_LIMIT and
+            (start==1 or count>0 and start+count-1==report['steps']),
             'EP_LAYER_COMPLETION')
     out = []
     for path, receipt in zip(paths, frames, strict=True):
         raw = decode_frame(receipt)
         epoch, contributor, target, visits = json.loads(raw)
         require(epoch == report['epoch'] and contributor == rank and target == path and
-                len(visits) == report['steps'], 'EP_LAYER_BINDING')
+                len(visits) == count, 'EP_LAYER_BINDING')
         if 'column_pages' in report:
             require(visits and all('edges' in visit for visit in visits), 'EP_PAGE_SCOPE')
         out.append(visits)
     for i, rows in enumerate(zip(*out, strict=True), 1):
-        require(step_digest(report['epoch'], rank, paths, rows, i) == report['records'][i-1],
+        require(step_digest(report['epoch'], rank, paths, rows, start+i-1) == report['records'][i-1],
                 'EP_LAYER_SEQUENCE')
     return out
+
+
+def sampled(stream, visits):
+    """Recompute only a detail prefix. Never change counters for completed work."""
+    from .environment import fingerprint
+    digest=''
+    for i,visit in enumerate(visits,1):
+        require(visit['step']==i,'EP_STREAM_SAMPLE_STEP')
+        digest=fingerprint([digest,visit])
+    return dict(stream,retained=len(visits),samples=digest)
+
+
+def bounded_layers(session, report):
+    """On payload exhaustion, keep the last published prefix for this generation."""
+    def encode():
+        return encode_layers(session.epoch,session.inv.identity['rank'],session.paths,
+                             session.tracks,columns=getattr(session,'column_packets',False))
+    try:
+        encoded=encode()
+    except ValueError as exc:
+        # Reject corrupt or mismatched receipts. Only size limits are optional.
+        if str(exc) not in ('EP_LAYER_RAW','EP_LAYER_BUDGET','EP_PAGE_DATA','EP_PAGE_BUDGET'):
+            raise
+        previous=getattr(session,'published',0)
+        require(previous<len(session.tracks[0]),'EP_LAYER_MINIMUM')
+        for visits,ledger in zip(session.tracks,session.streams,strict=True):
+            require(len(visits)==ledger.state['retained'],'EP_STREAM_LENGTH')
+            del visits[previous:]
+            ledger.detail=False
+            ledger.state=sampled(ledger.state,visits)
+        session.sample_limit=str(exc)
+        report.update(session.stream_report())
+        encoded=encode()
+    session.published=len(encoded['records'])
+    report.update(encoded)
+    if hasattr(session,'sample_limit'):
+        report['detail_limit']=session.sample_limit
 
 
 def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=None, review_edges=None):
@@ -133,9 +178,27 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
     if any('column_pages' in r for r in reports):
         require(columns is not None and len(group)==4 and review_edges is not None, 'EP_PAGE_SCOPE')
     decoded = [decode_layers(r, rank, paths) for r, rank in zip(reports, group, strict=True)]
+    for report in reports:
+        require(report.get('first_step',1)==1,'EP_STACK_PREFIX')
+        if 'stream' in report:
+            streams=report['stream']
+            require(len(streams)==len(paths) and len({s['schedule'] for s in streams})==1,
+                    'EP_STACK_STREAM')
+    # A byte limit can be reached on only one owner. Preserve all original
+    # receipts, but replay only the prefix present on every member.
+    lengths=[len(r['records']) for r in reports]
+    common=min(lengths)
+    if common!=max(lengths):
+        require(all('stream' in r and (n==max(lengths) or r.get('detail_limit') in
+                    ('EP_LAYER_RAW','EP_LAYER_BUDGET','EP_PAGE_DATA','EP_PAGE_BUDGET'))
+                    for n,r in zip(lengths,reports,strict=True)),'EP_STACK_DETAIL_LENGTH')
+        for report,tracks in zip(reports,decoded,strict=True):
+            for stream,visits in zip(report['stream'],tracks,strict=True):
+                require(sampled(stream,visits)==stream,'EP_STREAM_SAMPLE')
     summaries = [{} for _ in reports]
     edge_proofs = {}
     for layer, (path, sides) in enumerate(zip(paths, zip(*decoded, strict=True), strict=True)):
+        sides=[side[:common] for side in sides]
         if review_edges is not None:
             checks = review_edges(layer, path, sides)
             edge_proofs[path] = dict(steps=len(checks), digest=fingerprint(checks),
@@ -145,6 +208,10 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
         else:
             require(not any('edges' in row for visits in sides for row in visits), 'EP_STACK_UNCHECKED')
         selected = [dict(report, records=visits) for report, visits in zip(reports, sides, strict=True)]
+        for entry in selected:
+            if 'stream' in entry:
+                stream=entry['stream'][layer]
+                entry['stream']=(sampled(stream,entry['records']) if stream['retained']>common else stream)
         observed = packets(selected, placement, group, k=k, epoch=epoch, mode=mode, columns=columns)
         for dst, proof in zip(summaries, observed, strict=True):
             dst[path] = {key:proof[key] for key in (
@@ -164,6 +231,7 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
 
         seen = sorted({expert for item in by_path.values() for expert in item['experts_seen']})
         result.append(dict(report, pending_join=False, by_path=by_path,
+            retained_steps=len(report['records']),replayed_steps=common,sample_complete=report['steps']==common,
             attempts=counts('attempts'), readers=total('readers'), active_pairs=total('active_pairs'),
             per_engine=counts('per_engine'), from_peer=total('from_peer'),
             remote_to_idle=total('remote_to_idle'), experts_seen=seen,
@@ -182,14 +250,21 @@ def check_prefix(before, final, rank, *, referenced):
     Compression is only a wire format. Never depend on a particular zlib
     stream, or reuse a query result from a different operation.
     """
-    count = before['steps']
+    count = sample_count(before)
+    if 'stream' in before or 'stream' in final:
+        require(len(before['stream'])==len(final['stream'])==len(final['paths']) and
+                all(a['completed']<=b['completed'] and a['last_business']==b['last_business']
+                    and all(a[k]==b[k] for k in ('active_pairs','slots','tokens','hits','changed',
+                        'dispatch_steps','remote_to_idle','from_peer','local_tokens'))
+                    and (a['completed']!=b['completed'] or a==b)
+                    for a,b in zip(before['stream'],final['stream'],strict=True)), 'EP_CLEAN_STREAM')
     paths = final['paths']
     require(all(before[k] == final[k] for k in (
         'epoch', 'ticket', 'paths', 'readers', 'active_pairs', 'changed',
         'per_engine', 'from_peer', 'remote_to_idle', 'adjacent', 'experts_seen',
         'dispatch_steps', 'pins')) and not before['first_failure'] and not final['first_failure']
-        and _natural(count) and count == before['completed_steps'] == len(before['records'])
-        and count <= final['steps'] and before['records'] == final['records'][:count]
+        and _natural(count) and count==len(before['records']) and
+        before['steps']==before['completed_steps']<=final['steps'] and count<=sample_count(final) and before['records'] == final['records'][:count]
         and len(before['frames']) == len(paths), 'EP_CLEAN_PREFIX')
     if referenced:
         require(before['frame_source'] == PREFIX_SOURCE and

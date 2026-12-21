@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import torch
 
+from .primitives import activation_quant
 from .quant import same
 from .quant_squeeze import Squeeze, transform, validate_spans, _layout
 from .service_projection import Projection, transform_projection
@@ -39,6 +40,7 @@ class Packet:
     changed: tuple
     reference: tuple | None
     source: torch.Tensor | None = None
+    prefix_counts: tuple | None = None
 
 
 def storage(tensor):
@@ -50,12 +52,17 @@ def live_prefix(tensor, original, rows):
             and same(tensor, original[:rows]))
 
 
-def validate_pair(source, raw, spans):
+def _pair_layout(source, raw, spans):
     require(isinstance(raw, (tuple, list)) and len(raw) == 2, 'PAIR')
     q, scales = raw
     _layout(source, q, scales)
     validate_spans(spans, len(q))
     require(len({storage(source), storage(q), storage(scales)}) == 3, 'ALIAS')
+
+
+def validate_pair(source, raw, spans):
+    _pair_layout(source, raw, spans)
+    _, scales = raw
     finite=[]
     for span in spans:
         region=slice(span.start,span.stop)
@@ -84,10 +91,13 @@ class ProductionStep:
     def _transform(self, source, raw, spans):
         return encode(self.spec, source, raw, spans)
 
-    def __init__(self, spec, modules, *, measure=False):
+    def __init__(self, spec, modules, *, measure=False, contiguous_saturation=False):
         require(type(spec) in (Squeeze, Projection) and UNITS.get(spec.mode) in self.units,
                 'NOT_PRODUCER')
         require(modules and all(isinstance(key, str) and key for key in modules), 'PATHS')
+        require(not contiguous_saturation or (type(self) is ProductionStep and spec.mode == 'saturation'),
+                'PREFIX_MODE')
+        self.contiguous_saturation = contiguous_saturation
         self.spec = spec
         self.measure = measure
         self.targets = {key:(module, module.weight, module.weight_scale)
@@ -114,6 +124,28 @@ class ProductionStep:
     def _ready(self):
         require(not self.closed and self.first_error is None, 'CLOSED')
 
+    def _saturate_prefix(self, source, raw, spans, readers):
+        """One per-row operation, with a common valid interval for every read."""
+        _pair_layout(source, raw, spans)
+        end = spans[-1].stop
+        require(spans[0].start == 0 and all(a.stop == b.start for a,b in zip(spans,spans[1:]))
+                and all(r.rows >= end for r in readers), 'PREFIX_DOMAIN')
+        q, scale = raw
+        x, s = source[:end], scale[:end]
+        require(bool((torch.isfinite(x).all() & (torch.isfinite(s) & (s>0)).all()).item()),
+                'INVALID_ACTIVE_VALUES')
+        codes, scales = activation_quant(x, s, self.spec.mode, gain=self.spec.gain)
+        valid = (torch.isfinite(scales) & (scales>0)).all()
+        changed = ((codes != q[:end]).any(dim=1) | (scales != s).reshape(-1)).sum()
+        count = int(torch.where(valid, changed, -1).item())
+        require(count >= 0, 'INVALID_SCALE')
+        # Neither finite checks nor arithmetic see padding. Preserve its bits
+        # for a longer physical read, without borrowing either source tensor.
+        if end < len(source):
+            codes = torch.cat((codes, q[end:]))
+            scales = torch.cat((scales, scale[end:]))
+        return codes, scales, (end, count)
+
     def produce(self, source, raw, spans, readers, stream):
         self._ready()
         try:
@@ -129,17 +161,22 @@ class ProductionStep:
                         weight.shape[0]==source.shape[1], 'OBJECT_CHANGED')
                 require(type(r.rows) is int and 0 < r.rows <= len(source), 'INVALID_PREFIX')
             require(any(r.rows == len(source) for r in readers), 'NO_FULL_READER')
-            codes, scales, skip = self._transform(source, raw, spans)
-            for span in spans:
-                s=scales[span.start:span.stop]
-                require(bool((torch.isfinite(s) & (s>0)).all().item()),'INVALID_SCALE')
+            prefix_counts = skip = None
+            if self.contiguous_saturation:
+                codes, scales, prefix_counts = self._saturate_prefix(source, raw, spans, readers)
+            else:
+                codes, scales, skip = self._transform(source, raw, spans)
+                for span in spans:
+                    s=scales[span.start:span.stop]
+                    require(bool((torch.isfinite(s) & (s>0)).all().item()),'INVALID_SCALE')
             changed = []
-            for s in (() if self.retain_input else spans):
+            for s in (() if self.retain_input or prefix_counts else spans):
                 rows=slice(s.start,s.stop)
                 changed.append(((codes[rows]!=raw[0][rows]).any(dim=1) |
                                 (scales[rows]!=raw[1][rows]).reshape(-1)))
             reference=(codes.clone(),scales.clone()) if self.measure or self.retain_input else None
-            packet=Packet(codes,scales,stream,{r.path:r.rows for r in readers},spans,tuple(changed),reference)
+            packet=Packet(codes,scales,stream,{r.path:r.rows for r in readers},spans,tuple(changed),
+                          reference,prefix_counts=prefix_counts)
             if self.retain_input:
                 packet.source=source
             for other in self.pending.values():
@@ -204,7 +241,7 @@ class ProductionStep:
             del self.pending[path]
             del p.pending[path]
             self.events['readers'] += 1
-            valid,changed=self._statistics(counts)
+            valid,changed=p.prefix_counts or self._statistics(counts)
             self.events['valid_rows_read'] += valid
             self.readbacks[path]=dict(valid=valid,physical=rows,
                                       changed=changed,members=len(counts))
@@ -221,6 +258,8 @@ class ProductionStep:
         return sum(len(c) for c in counts),int(torch.cat(counts).sum().item()) if counts else 0
 
     def _deliver(self,p,rows,obj,op,args,kwargs):
+        if p.prefix_counts is not None:
+            return op(*args,**kwargs),p.spans
         counts=[c[:min(rows,r.stop)-r.start] for r,c in zip(p.spans,p.changed,strict=True)
                 if rows>r.start]
         return op(*args,**kwargs),counts

@@ -64,7 +64,7 @@ class ColumnLayerSession(GatherEdges,LayerSession):
             return
         dim=args[1] if len(args)>1 else kw.get('dim',0)
         t=self.call
-        require(dim==0 and 'gate' in t and 'route' not in t and self.total+len(out)<=MAX_ROWS
+        require(dim==0 and 'gate' in t and 'route' not in t and 0<len(out)<=MAX_ROWS
                 and out.shape==(2*len(value),self.site.experts),'EP_STACK_GATHER')
         self.total+=len(out)
         # Synchronize the real gather before consuming both published frames.
@@ -76,7 +76,7 @@ class ColumnLayerSession(GatherEdges,LayerSession):
         require(route.origins==origins and self.local==route.local and route.spec.mode==self.spec.mode,
                 'EP_STACK_PLACEMENT')
         route.record.update(producer=t['method'],path=self.site.path)
-        t.update(route=route,padded=value,gathered=out,prepared=proof,frame_hash=route.schedule,
+        t.update(frames=frames,route=route,padded=value,gathered=out,prepared=proof,frame_hash=route.schedule,
                  origins=origins,spans=spans)
 
     def selector(self,args,kw):

@@ -886,6 +886,7 @@ class ExpertWriteGroup:
         opaque physical order. No numerical effect is inferred from an edit.
         """
         from fault_injection.b3.service_expert_join import summarize, read_link
+        from fault_injection.b3.service_expert_exchange import _digest
         from fault_injection.b3.service_expert_ownership import natural
         writes=self.reconcile(applied,phase='applied')
         placement=self.gather_placement()
@@ -913,10 +914,25 @@ class ExpertWriteGroup:
                 for r in report['records']:
                     require(fingerprint(r['physical_reads'])==fingerprint(expected)
                             and r['read_link']==read_link(r),'EP_READ_LINK')
+                # Detailed records are an optional prefix. Bind the live pair
+                # of GMM readers to this ballot even when no sample was kept.
+                if 'stream' in report:
+                    state=report['stream']
+                    require(isinstance(state,dict) and state.get('generation')==writes['ballot'],
+                            'EP_READ_GENERATION')
+                    if report['steps']:
+                        require(fingerprint(state.get('reads'))==fingerprint(expected),'EP_READ_LINK')
+                        require(_digest(state.get('schedule')),'EP_READ_SCHEDULE')
+                    else:
+                        require(state.get('reads') is None,'EP_READ_LINK')
             # Recheck the signed destination order, mask, both source
             # frames, final combine and the return to each local engine.
             summary=summarize(reports,placement,group,k=k)
-            frames=fingerprint([[r['frame'] for r in x['records']] for x in reports])
+            # Compare the full per-source axis across layers, not the selected
+            # expert IDs or dispatch counts, which may differ by layer.
+            frames=fingerprint([([r['frame'] for r in x['records']],
+                    [x['stream'][k] for k in ('completed','schedule','tokens','local_tokens','physical_rows')]
+                    if 'stream' in x else None) for x in reports])
             require(sources is None or sources==frames,'EP_READ_SCHEDULE')
             sources=frames
             from fault_injection.b3.service_expert_ownership import slot_coverage,operand_slots
@@ -934,6 +950,8 @@ class ExpertWriteGroup:
                                     active_pairs=row['active_pairs'],from_peer=row['from_peer'],
                                     remote_to_idle=row['remote_to_idle'],experts_seen=row['experts_seen'],
                                     orders=row['orders_sha256'],read_steps=row['active_steps'],
+                                    retained_steps=len(row['records']),sample_complete=len(row['records'])==row['steps'],
+                                    dispatch_steps=row.get('dispatch_steps',len(row['active_steps'])),
                                     bound_reads=2*row['completed_steps'],
                                     routed_reads=row['readers'],changed_slots=changed))
         return dict(writes,readers=results,placement=placement.identity,

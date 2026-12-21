@@ -366,13 +366,16 @@ class PairedControl:
                          and failure.get('inactive') is True and r['recovery_required'] is False
                          and not r['rejected'] and bool(r['first_failure'])
                          and r['attempts']==dict(attempts=1,hits=0,consumed=0,skips=0,failed=1))
-                require(type(n) is type(done) is int and len(r['records'])==done
+                from fault_injection.b3.service_expert_join import sample_count
+                require(type(n) is type(done) is int and len(r['records'])==sample_count(r)
                         and (stopped or (n==done and failure is None))
                         and r['pending_join'] is True and r['open_step'] is False
                         and r['idle'] is False and r['pins']>0, 'EP_STATUS_INCOMPLETE')
                 if previous is not None:
                     old=previous[i]
-                    require(r['records'][:old['steps']]==old['records'] and r['pins']==old['pins'],
+                    require(n>=old['steps'] and r['records'][:len(old['records'])]==old['records']
+                            and (n!=old['steps'] or r.get('stream')==old.get('stream'))
+                            and r['pins']==old['pins'],
                             'EP_STATUS_DRIFT')
                 steps.append(n)
                 current.append(r)
@@ -582,9 +585,12 @@ class PairedControl:
                         not entries.get(rank) for rank in self.members):
                     sites[name]=self._catalogue_refusal(entries,'SERVICE_MEMBER_UNPROVEN')
                     continue
-                # A negative Worker result is useful discovery evidence.
-                # Do not try to obtain a host grant for an unapproved group.
-                if any(item.get('reason') for item in entries.values()):
+                # Resident descriptions carry a scope requirement even on
+                # success. Only the unanimous resident marker can proceed to
+                # review_sites (full inventory, bindings) and the usual grant.
+                restart_scope = getattr(self,'resident',False) and all(
+                    item.get('reason')=='EXPLICIT_RESTART_SCOPE_REQUIRED' for item in entries.values())
+                if not restart_scope and any(item.get('reason') for item in entries.values()):
                     sites[name]=self._catalogue_refusal(entries,'SERVICE_SITE_UNPROVEN')
                     continue
             records={r['rank']:r['sites'][name] for r in rows}

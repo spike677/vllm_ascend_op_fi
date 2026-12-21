@@ -75,6 +75,33 @@ def call(base,action,payload):
     with urllib.request.urlopen(request,timeout=600) as response:return json.loads(response.read())
 
 
+def _named_status(name,status):
+    # A second status call could return a different owner, recipe or generation.
+    # Legacy B.3 has rank rows only. The service also supplies its ordered
+    # identity and the controller key already checked against Worker bindings.
+    rows=status['ranks']
+    ranks=[r['rank'] for r in rows]
+    owner=rows[0]['value'].get('owner')
+    resident=any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in rows)
+    key=status.get('active_key') or {}
+    ordered=resident or 'service' in status or 'identity' in status
+    bound=resident or 'service' in status or 'active_key' in status
+    if (not owner or len(set(ranks))!=len(ranks)
+            or ordered and ranks!=[x['rank'] for x in status.get('identity',())]
+            or bound and (key.get('name')!=name or key.get('owner')!=owner)
+            or any(r.get('ok',True) is not True or r['value'].get('owner')!=owner
+                   or (resident and r['value'].get('recipe',{}).get('recovery')!='RESTART_REQUIRED')
+                   for r in rows)):
+        return dict(exit_code=5,code='EP_RESIDENT_STATUS' if resident else 'SERVICE_STATUS_MISMATCH',
+                    status_unknown=True)
+    if 'service' in status:
+        binding=key.get('key')
+        if (not isinstance(binding,list) or len(binding)!=4 or type(binding[2]) is not int
+                or binding!=[status['service'],owner,binding[2],name]):
+            return dict(exit_code=5,code='SERVICE_STATUS_MISMATCH',status_unknown=True)
+    return status
+
+
 def execute(values,request):
     action={'list':'list','show':'inspect','inject':'enable','query':'status','clean':'clean'}[values.verb]
     if values.verb in ('query','clean') and values.name:
@@ -82,19 +109,8 @@ def execute(values,request):
         if status['exit_code']!=0:return status
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
-        # Keep the four column receipts and the name check at one boundary.
-        # Re-reading this active generation could instead describe a later step.
-        if values.verb=='query' and any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED'
-                                       for r in status['ranks']):
-            key=status.get('active_key') or {}
-            ranks=[r['rank'] for r in status['ranks']]
-            if (key.get('name')!=values.name or not key.get('owner') or len(set(ranks))!=len(ranks)
-                    or ranks!=[x['rank'] for x in status.get('identity',())]
-                    or any(r['value'].get('owner')!=key['owner']
-                           or r['value'].get('recipe',{}).get('recovery')!='RESTART_REQUIRED'
-                           for r in status['ranks'])):
-                return dict(exit_code=5,code='EP_RESIDENT_STATUS',status_unknown=True)
-            return status
+        if values.verb=='query':
+            return _named_status(values.name,status)
     payload=dict(name=values.name) if values.verb in ('show','inject') else {}
     if values.verb=='clean' and status.get('active_key'):
         payload['expected']=status['active_key']
@@ -239,9 +255,14 @@ def _render(values,result):
             if any(r.get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in rows):
                 reports=[row['report'] for row in rows]
                 if all(r.get('joined') is True for r in reports):
-                    lines.append('命中按实际读到变更操作数的持有者、层和步计数。最终输出影响需另核。')
+                    limited=any(r.get('hits_lower_bound') for r in reports)
+                    if limited:
+                        lines.append('累计消费按实际专家槽统计，命中步数仅为采样下界。最终输出影响需另核。')
+                    else:
+                        lines.append('命中按实际读到变更操作数的持有者、层和步计数。最终输出影响需另核。')
                     if 'resident_reads' in result:
-                        lines.append('本次查询已附四名 Worker 的逐层读者记录。')
+                        lines.append('本次查询已附逐层读者记录的累计摘要，缺少部分或全部逐步明细。'
+                                     if limited else '本次查询已附四名 Worker 的逐层读者记录。')
                     else:
                         lines.append('本次仅有汇总，无法独立复核读者。原因 '+str(
                             result.get('resident_reads_unavailable','NO_RESIDENT_EVIDENCE')))

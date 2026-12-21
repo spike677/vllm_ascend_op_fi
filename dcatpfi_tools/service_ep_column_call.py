@@ -79,9 +79,10 @@ class ColumnSession(GatherEdges,PhysicalSession):
             return
         dim=args[1] if len(args)>1 else kw.get('dim',0)
         require(dim==0 and 'gathered' not in self.call and 'gate' in self.call
-                and self.total+len(out)<=MAX_ROWS,'EP_COLUMN_GATHER')
+                and 0<len(out)<=MAX_ROWS,'EP_COLUMN_GATHER')
         self.total+=len(out)
         self.call.update(padded=value,gathered=out,prepared=_hash(out))
+        self.call['frames'],_,_=self.account_pages.consume(self.steps,self.call['frame'],len(value))
 
     def selector(self,args,kw,out):
         t=self.call
@@ -134,6 +135,7 @@ class ColumnSession(GatherEdges,PhysicalSession):
         endpoint=tail['next_read'] if 'shared_dp' in r.record else tail['consumer']
         require(capture(out)==endpoint,'EP_COLUMN_OUTPUT_DRIFT')
         r.record.update(gate_method=t['method'],merge_method=t['method_add'],mlp=endpoint['sha256'])
+        t['plan']=r.call['plan']
         receipt=r.returned(column=self.dp,scatter_input=r.call['combined'],
                            received=r.call['receive'],crop=t['final'],reader=t['reader'])
         self.columns.complete(receipt)
@@ -159,7 +161,7 @@ def reconcile_columns(group,applied,workers):
     from fault_injection.b3.environment import fingerprint
     from fault_injection.b3.service_expert_exchange import _digest
     from fault_injection.b3.service_expert_ownership import natural
-    from .service_ep_scale import MAX_STEPS
+    from fault_injection.b3.service_expert_join import SAMPLE_ROWS, SAMPLE_STEPS
 
     placement=group.column_placement()
     proof=group.reconcile(applied,phase='applied')
@@ -167,7 +169,10 @@ def reconcile_columns(group,applied,workers):
     require(group.restart_key is not None and len(workers)==len(group.bindings)
             and all(len(rows)==len(layers) for rows in workers),'EP_COLUMN_MEMBERS')
     steps=workers[0][0]['steps']
-    require(natural(steps) and 0<steps<=MAX_STEPS,'EP_COLUMN_STEPS')
+    streamed='stream' in workers[0][0]
+    kept=len(workers[0][0]['records'])
+    require(natural(steps) and steps>0 and kept<=min(steps,SAMPLE_STEPS)
+            and (streamed or steps==kept),'EP_COLUMN_STEPS')
     for binding,rows in zip(group.bindings,workers,strict=True):
         for layer,row in zip(layers,rows,strict=True):
             require(natural(row['layer']) and layer==row['layer'] and natural(row['rank'])
@@ -176,11 +181,12 @@ def reconcile_columns(group,applied,workers):
                     and row['decision']==proof['ballot'] and row['pending_join'] is True
                     and row['open_step'] is False and row['first_failure'] is None
                     and natural(row['steps']) and natural(row['completed_steps'])
-                    and row['steps']==row['completed_steps']==len(row['records'])==steps
-                    and sum(2*v['extent'] for v in row['records'])<=MAX_ROWS,
+                    and row['steps']==row['completed_steps']==steps
+                    and streamed==('stream' in row) and len(row['records'])==kept
+                    and sum(2*v['extent'] for v in row['records'])<=SAMPLE_ROWS,
                     'EP_COLUMN_REPORT')
     samples=[]
-    for i in range(steps):
+    for i in range(kept):
         axis=None
         for j,layer in enumerate(layers):
             records=[rows[j]['records'][i] for rows in workers]
@@ -200,15 +206,27 @@ def reconcile_columns(group,applied,workers):
                     and sample['business_pairs']==sample['tokens']*group.routing[3],
                     'EP_COLUMN_RETURN')
             samples.append(sample)
-    owners=[row for sample in samples for row in sample['owners']]
+    tokens=sum(sample['tokens'] for sample in samples if sample['layer']==layers[0])
+    if streamed:
+        from .service_ep_commit import column_summary
+        cumulative,observations=column_summary(group,placement,applied,proof['ballot'],
+                                                workers,layers,samples,steps)
+        proof.update(retained_steps=kept,sample_complete=kept==steps,sampled_tokens=tokens,
+                     owner_layers=cumulative)
+        tokens=cumulative[0][0]['tokens']
+        owners=[row for stats in cumulative for row in stats]
+    else:
+        # Historical reports contain a complete bounded trace and no stream.
+        owners=[row for sample in samples for row in sample['owners']]
+        observations=fingerprint(samples)
     totals={role:{k:sum(row['operands'][role][k] for row in owners)
                   for k in ('changed','unchanged','unresolved')} for role in ('w13','w2')}
-    pairs=sum(sample['business_pairs'] for sample in samples)
+    pairs=tokens*group.routing[3]*len(layers)
     require(all(sum(row.values())==pairs for row in totals.values()),'EP_COLUMN_PAIRS')
     return dict(proof,steps=steps,layers=layers,placement=placement.identity,branch='AllGather',
-                tokens=sum(sample['tokens'] for sample in samples if sample['layer']==layers[0]),
+                tokens=tokens,
                 layer_pairs=pairs,remote_pairs=sum(x['remote'] for x in owners),
                 remote_to_idle=sum(x['remote_idle'] for x in owners),
-                operand_pairs=totals,observations=fingerprint(samples),
+                operand_pairs=totals,observations=observations,
                 by_layer_step=samples,final_contribution_proven=False,
                 restart_required=True,traffic_released=False,qualification_granted=False)

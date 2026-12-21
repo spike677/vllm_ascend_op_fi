@@ -4,6 +4,7 @@ Observe the original calls. No forward-time RPC, extra reduction or replay.
 Keep the local source and destination counts separate until the controller
 receives both engine reports. Never infer an active row from a padded size.
 """
+import os
 import sys
 from functools import partial
 import threading
@@ -20,10 +21,9 @@ from fault_injection.b3.service_moe import PREFIX
 from fault_injection.b3.service_projection import require
 from fault_injection.b3.service_projection_grouped import RoutedRows, ScaleRead
 from fault_injection.b3.service_reader_bindings import GMM, GMM_GATE
-from .service_ep_observer import widths, MODULES, GROUP, RUNNER
+from .service_ep_observer import MODULES, GROUP, RUNNER
 
-# Private bounded evidence for the short, dedicated test. No token IDs or weights.
-MAX_STEPS=96
+# Physical rows in a single gather, including padding. Never an uptime budget.
 MAX_ROWS=4096
 
 
@@ -154,6 +154,7 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         self.check_pair()
         d=self.site.comm.token_dispatcher
         self.extra=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX
+        self._start_streams()
         try:
             self.bind_layers()
             for obj,name,fn in (
@@ -173,6 +174,9 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
     def detach(self):
         require(not self.active and self.call is None,'EP_READER_BUSY')
         super().detach()
+        if getattr(self,'account_pages',None) is not None:
+            self.account_pages.close()
+            self.account_pages=None
 
     def fail(self,exc):
         if self.first_failure is None:
@@ -194,7 +198,47 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         self.persistent.pair.verify()
 
     def source(self,frame):
-        return widths(frame,self.runner)
+        from .service_ep_frames import frame_for
+        return frame_for(frame,self.runner,capacity=self.inv.identity['capacity'])
+
+    def _start_streams(self):
+        from pathlib import Path
+        from fault_injection.b3.service_expert_join import Stream
+        from .service_ep_temporary import StepPages
+        identity=self.inv.identity
+        detail=os.getenv('DCAT_EP_DETAIL')=='acceptance'
+        generation=getattr(self,'epoch',None) or getattr(self,'decision',None) or self.module.scope.ticket
+        self.streams=[Stream(identity['rank'],self.group['dp'],self.inv.placement,detail,generation=generation)
+                      for _ in getattr(self,'sites',(self.site,))]
+        # PacketSession already exchanges the two scheduler axes. Persistent
+        # readers need them too: an idle rank may own remote business rows.
+        self.account_pages=None
+        if getattr(self,'pages',None) is None:
+            if hasattr(self,'decision'):
+                epoch=fingerprint([self.group['run'],self.decision,self.inv.placement.identity])
+            else:
+                from .service_dedicated_worker import environment
+                from .service_dedicated_gate import read_record
+                hold=read_record(environment()/'hold')
+                require(hold['key'][0]==self.group['run']==hold['service'] and
+                        hold['key'][-1]==self.module.scope.name and hold['action']=='enable'
+                        and hold['stage']=='applied' and hold['operation'],'EP_STREAM_HOLD')
+                epoch=fingerprint([hold['key'],hold['operation'],self.inv.placement.identity])
+            cap=identity['capacity']
+            require(identity['runtime']['capacity']==cap,'EP_SOURCE_CAPACITY')
+            self.account_pages=StepPages(Path('/dev/shm'),epoch,self.group['dp'],identity['rank'],capacity=cap)
+
+    def _finish_stream(self):
+        t=self.call
+        index=getattr(self,'cursor',0)
+        stream=self.streams[index]
+        require(len(self.records)==stream.state['retained']+1 and
+                self.steps==self.completed,'EP_STREAM_FINISH')
+        plan=t.get('plan')
+        if plan is None:
+            plan=t['route'].plan
+        if not stream.complete(self.records[-1],t['frames'],plan,self.steps):
+            self.records.pop()
 
     def begin(self):
         self.persistent.reader(self.site.path,self.site.module)
@@ -213,9 +257,11 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         try:
             try:
                 frame=self.source(sys._getframe(1))
-                require(self.steps<=MAX_STEPS and frame and not frame['profile']
+                require(frame and not frame['profile']
                         and not self.extra.in_profile_run,'EP_SCHEDULE')
                 self.call['frame']=frame
+                if getattr(self,'account_pages',None) is not None:
+                    self.account_pages.publish(self.steps,frame)
                 self.begin()
             except Exception as exc:
                 self.fail(exc)
@@ -223,6 +269,7 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
             if not self.first_failure:
                 try:
                     self.finish(out)
+                    self._finish_stream()
                 except Exception as exc:
                     self.fail(exc)
             return out
@@ -238,11 +285,14 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         require('parts' not in t and len(x)>0 and len(out)==len(x)*2 and
                 out.shape[1]==self.site.experts and list(self.dp.ranks)==self.group['dp'],
                 'EP_GATHER')
-        require(self.total+len(out)<=MAX_ROWS,'EP_RECEIPT_LIMIT')
+        require(0<len(out)<=MAX_ROWS,'EP_RECEIPT_LIMIT')
         self.total+=len(out)
-        parts=out.detach().cpu().chunk(2,0)
+        cpu=out.detach().cpu()
+        parts=cpu.chunk(2,0)
+        if getattr(self,'account_pages',None) is not None:
+            t['frames'],_,_=self.account_pages.consume(self.steps,t['frame'],len(x))
         t.update(scores=out,extent=len(x),part=digest(x),parts=[digest(v) for v in parts],
-                 bad_scores=bad_rows(out.detach().cpu()))
+                 bad_scores=bad_rows(cpu))
 
     def selection(self,args,kw,out):
         t=self.call
@@ -294,7 +344,15 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
                     open_step=self.active,recovery_required=self.recovery_required,pins=len(self.pins),rejected=0,
                     idle=not self.pins and not self.active and self.call is None and self.thread is None,
                     attempts=dict(attempts=self.failures,hits=0,consumed=0,skips=0,failed=self.failures),
-                    pending_join=True,records=list(self.records))
+                    pending_join=True,records=list(self.records),
+                    **self.stream_report())
+
+    def stream_report(self):
+        if not hasattr(self,'streams'):
+            return {}
+        states=[s.snapshot() for s in self.streams]
+        return dict(stream=states if getattr(self,'layer_scope',False) else states[0],
+                    retained_steps=len(self.records),sample_complete=len(self.records)==self.completed)
 
 
 def bits(a,b):
@@ -322,11 +380,22 @@ class LayerHooks:
         self.site = self.sites[index]
         self.records = self.tracks[index]
         self.total = self.totals[index]
-        self.steps = self.completed = len(self.records)
-        result = super().run(base, *args, **kw)
+        self.steps = self.completed = getattr(self,'rounds',0)
+        from .service_ep_frames import STEP_AXIS
+        if index==0:
+            self._axis={}
+        token=STEP_AXIS.set(self._axis)
+        try:
+            result = super().run(base, *args, **kw)
+        finally:
+            STEP_AXIS.reset(token)
+            if self.first_failure or index+1==len(self.sites) or sys.exc_info()[0] is not None:
+                self._axis.clear()
         self.totals[index] = self.total
         if not self.first_failure:
             self.cursor = (index + 1) % len(self.sites)
+            if self.cursor == 0:
+                self.rounds = getattr(self,'rounds',0)+1
         return result
 
 
@@ -436,8 +505,10 @@ class PhysicalSession(LayerHooks,ExpertScaleSession):
                 and not self.cursor and not self.thread and owner.phase=='applied'
                 and self.decision==owner.ballot and len(set(map(len,self.tracks)))==1,
                 'EP_LINK_INCOMPLETE')
+        count=getattr(self,'rounds',0)
         return [dict(placement=self.inv.placement.identity,rank=owner.rank,boot=owner.boot,
                      group=owner.group,decision=self.decision,layer=site.layer,
-                     steps=len(records),completed_steps=len(records),pending_join=True,
-                     open_step=False,first_failure=None,records=list(records))
-                for site,records in zip(self.sites,self.tracks,strict=True)]
+                     steps=count,completed_steps=count,pending_join=True,
+                     open_step=False,first_failure=None,records=list(records),
+                     **(dict(stream=self.streams[i].snapshot()) if hasattr(self,'streams') else {}))
+                for i,(site,records) in enumerate(zip(self.sites,self.tracks,strict=True))]

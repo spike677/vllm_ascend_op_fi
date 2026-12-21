@@ -80,3 +80,67 @@ def attached_record(local, readbacks):
     return dict(rank=local['rank'],boot=local['boot'],group=local['group'],
                 ballot=local['ballot'],readback=fingerprint(local),readbacks=readbacks,
                 installed=True,actual_consumption=None)
+
+
+def column_summary(group,placement,applied,ballot,workers,layers,samples,steps):
+    """Join cumulative physical reads without inferring dispatches from capacity."""
+    from fault_injection.b3.service_expert_domain import proposal_spec
+    from fault_injection.b3.service_expert_exchange import _digest, _read
+    from fault_injection.b3.service_expert_join import validate_streams
+    from fault_injection.b3.service_expert_ownership import slot_coverage
+    from fault_injection.b3.service_projection_plan import UNITS
+
+    tp,ep,experts,k,_=group.routing
+    members=tuple(b[0] for b in group.bindings)
+    columns={rank:[g[i] for g in tp] for team in tp for i,rank in enumerate(team)}
+    local=experts//len(ep)
+    unit=UNITS[proposal_spec(group.name,group.encoding)[0].mode]
+    axis=None
+    summary=[[] for _ in members]
+    stamp=[]
+    for j,layer in enumerate(layers):
+        rows=[w[j] for w in workers]
+        streams=validate_streams(rows,placement,members,k,steps)
+        # Axis and member order must match across layers. Selections need not.
+        current=[(s['schedule'],s['tokens'],s['local_tokens'],s['physical_rows']) for s in streams]
+        require(axis is None or current==axis,'EP_COLUMN_SCHEDULE')
+        axis=current
+        stamp.append(fingerprint(streams))
+        events=samples[j::len(layers)]
+        complete=len(events)==steps
+        def covers(total,seen):
+            return total==seen if complete else total>=seen
+        require(covers(streams[0]['tokens'],sum(a['tokens'] for a in events)),'EP_COLUMN_TOKENS')
+        for i,(rank,s) in enumerate(zip(members,streams,strict=True)):
+            require(s['column']==columns[rank] and _digest(s['orders_sha256'])
+                    and _digest(s['schedule']) and type(s['reads']) in (list,tuple)
+                    and all(r['reads']==s['reads'] for r in rows[i]['records']),
+                    'EP_COLUMN_STREAM')
+            layout=group.writers[i][j]
+            write=applied[i]['layers'][j]
+            coverage=slot_coverage(layout,write,local)
+            flags=_read(dict(reads=s['reads'],encoding=group.encoding),group.bindings[i],
+                        layout,coverage,'AllGather',unit,layer,j,rank,ballot,local,
+                        fingerprint(write['slot_deltas']))
+            # A changed storage cell only counts when a real token reached
+            # that slot. Unknown packing order stays unresolved, not changed.
+            operands={}
+            for role,states in flags.items():
+                operands[role]={key:sum(n for n,flag in zip(s['slots'],states,strict=True)
+                                        if flag is expected)
+                                for key,expected in (('changed',True),('unchanged',False),
+                                                     ('unresolved',None))}
+            totals=dict(actual_pairs=s['active_pairs'],remote=s['from_peer'],
+                        remote_idle=s['remote_to_idle'],excluded=s['excluded'])
+            seen=[o for event in events for o in event['owners'] if o['rank']==rank]
+            calls=s['dispatch_steps']
+            require(len(seen)==len(events) and bool(calls)==bool(totals['actual_pairs'])
+                    and calls<=totals['actual_pairs']
+                    and covers(calls,sum(o['actual_pairs']>0 for o in seen))
+                    and all(covers(n,sum(o[key] for o in seen)) for key,n in totals.items())
+                    and all(covers(n,sum(o['operands'][role][key] for o in seen))
+                            for role,counts in operands.items() for key,n in counts.items()),
+                    'EP_COLUMN_STREAM_COUNTS')
+            summary[i].append(dict(rank=rank,layer=layer,tokens=s['tokens'],dispatch_steps=calls,
+                ordered_pairs=s['orders_sha256'],operands=operands,**totals))
+    return summary,fingerprint([samples,stamp])

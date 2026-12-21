@@ -5,13 +5,13 @@ No expert communication or TP broadcast is added to the forward path.
 """
 import hashlib
 import inspect
+import os
 
 from . import service_qsa_prebound as local
 from .environment import fingerprint
 from .service_admission import deployment, location_identity, permit
 from .service_projection_events import require
 from .service_qsa_input import _digest, observe_source
-from .quant_squeeze_join import local_spans
 
 FILTER = local.FILTER
 TRANSIENT = local.NAMES + local.READERS
@@ -280,6 +280,10 @@ class Session(local.Session):
         super().__init__(*args, **kwargs)
         self.dummy = self.empty = self.omitted = 0
         self.sources = []
+        # This flag only enables bounded request attribution in acceptance
+        # runs. It cannot change the selected rows, producer or permissions.
+        self.request_detail = (self.spec.mode != 'saturation'
+                               or os.environ.get('DCAT_QSA_AXIS') == 'acceptance')
 
     def execute(self, base, scheduler_output, *args, **kwargs):
         inv = self.module.inventory
@@ -308,18 +312,20 @@ class Session(local.Session):
         batch = super().prepare(base, scheduler_output, *args, **kwargs)
         if self.frame is None:
             return batch
-        rows, scheduled = self.frame
-        spans = local_spans(rows, scheduled, scheduler_output.total_num_scheduled_tokens)
+        rows, _ = self.frame
+        spans = self._spans(scheduler_output.total_num_scheduled_tokens)
         capacity=self.module.inventory.identity['runtime']['capacity']
         require(type(capacity) is int and 0 < len(spans) <= capacity and
                 sum(s.stop-s.start for s in spans) == scheduler_output.total_num_scheduled_tokens,
                 'QSA_REPLICA_SOURCE_BOUND')
-        if len(self.sources) >= 96:
+        if len(self.sources) >= (96 if self.request_detail else 2):
             self.omitted += 1
             return batch
-        self.sources.append(dict(counts=[s.stop-s.start for s in spans],
-            requests=[hashlib.sha256(s.sequence.encode()).hexdigest() for s in spans],
-            slots=[rows['request_to_state_slot'][s.sequence] for s in spans]))
+        sample=dict(counts=[s.stop-s.start for s in spans],
+                    slots=[rows['request_to_state_slot'][s.sequence] for s in spans])
+        if self.request_detail:
+            sample['requests']=[hashlib.sha256(s.sequence.encode()).hexdigest() for s in spans]
+        self.sources.append(sample)
         return batch
 
     def report(self):
