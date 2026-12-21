@@ -129,7 +129,13 @@ def inspect_readers(runner, target):
 
 
 def _binding(owner, qsa):
-    return (getattr(owner.forward,'__func__',None), qsa.can_reuse_qsa_dynamic_quant,
+    # The same function rebound to another layer would pass a function-only
+    # check, yet run with a different projection pair and reader prefix.
+    main = getattr(owner,'forward',None)
+    index = getattr(owner.indexer,'forward',None)
+    require(callable(main) and getattr(main,'__self__',None) is owner and
+            callable(index) and getattr(index,'__self__',None) is owner.indexer,'QSA_ENTRY_CHANGED')
+    return (main.__func__, owner.indexer, index.__func__, qsa.can_reuse_qsa_dynamic_quant,
             qsa.prepare_qsa_dynamic_quant, qsa.can_share_qsa_quant_input)
 
 

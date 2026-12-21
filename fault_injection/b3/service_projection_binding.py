@@ -87,7 +87,7 @@ def layer_root(model, count):
     return roots[0][0]
 
 
-def path_for(model, prefix, layer, role):
+def _projection_path(model, prefix, layer, role):
     base = f"{prefix}.{layer}"
     if role in ('qkv','qsa_index'):
         owner = model.get_submodule(base+'.self_attn')
@@ -98,8 +98,19 @@ def path_for(model, prefix, layer, role):
                   and type(owner.main_qkv_size) is int and owner.main_qkv_size>0
                   and type(owner.index_qk_size) is int and owner.index_qk_size>0,
                   'QSA_FUSED_GEOMETRY')
-            return base+'.'+SUFFIX['qkv'], (owner.main_qkv_size,owner.index_qk_size)
-    return base+'.'+SUFFIX[role], None
+            return base+'.'+SUFFIX['qkv'], (owner.main_qkv_size,owner.index_qk_size), (owner,owner.indexer)
+        return base+'.'+SUFFIX[role], None, (owner,getattr(owner,'indexer',None))
+    return base+'.'+SUFFIX[role], None, ()
+
+
+def path_for(model, prefix, layer, role, *, parents=None):
+    # Reuse the fusion lookup. A new parent can keep both physical tensors
+    # while changing which entry prepares or consumes the shared packet.
+    path,split,current=_projection_path(model,prefix,layer,role)
+    if current and parents is not None:
+        check(len(parents)==len(current) and all(a is b for a,b in zip(parents,current)),
+              'QSA_OWNER_CHANGED')
+    return path,split
 
 
 def method_stamp(obj):
@@ -162,9 +173,10 @@ class Pinned:
     split: tuple | None
     methods: tuple
     pointers: tuple
+    parents: tuple = ()
 
     def check_live(self,model,prefix):
-        path,split = path_for(model,prefix,self.layer,self.role)
+        path,split = path_for(model,prefix,self.layer,self.role,parents=self.parents)
         check((path,split)==(self.path,self.split),'FUSION_CHANGED')
         module = model.get_submodule(path)
         check(all(a is b for a,b in zip(self.methods,method_stamp(module),strict=True)), 'METHOD_CHANGED')
@@ -174,7 +186,7 @@ class Pinned:
 
 
 def pin(model,prefix,layer,role):
-    path,split = path_for(model,prefix,layer,role)
+    path,split,parents = _projection_path(model,prefix,layer,role)
     module=model.get_submodule(path)
     methods=method_stamp(module)
     check(methods[2] is not None and callable(methods[3]),'QUANT_METHOD')
@@ -188,7 +200,7 @@ def pin(model,prefix,layer,role):
         check({'weight','weight_scale'}<=fields, 'LINEAR_LAYOUT')
         if split:
             check(module.weight.ndim==2 and module.weight.shape[1]==sum(split), 'QSA_FOURTH_SLICE')
-    return Pinned(role,layer,path,split,methods,entries)
+    return Pinned(role,layer,path,split,methods,entries,parents)
 
 
 def stamp(identity):
