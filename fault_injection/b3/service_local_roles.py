@@ -171,6 +171,7 @@ class Inventory:
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
         self.records={}
+        self.writers={}
         self.errors={}
         self.provenance={}
         try:
@@ -203,9 +204,38 @@ class Inventory:
                 info=dict(facts,binding_method=adapter.__name__,rank=identity['rank'],boot=identity['boot'],
                           semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode))
                 info['witness']=_proof(identity,info)
-                self.records[name]=(info,target,adapter,_pins(runner,name,target))
+                pins=_pins(runner,name,target)
+                self.writers[name]=tuple(dict.fromkeys(self._writers(name,target)))
+                self.records[name]=(info,target,adapter,pins)
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError,OSError,ImportError) as exc:
                 self.errors[name]=str(exc)[:150] or type(exc).__name__
+
+    def _writers(self,name,target):
+        """Expected hook owners from this inventory, before any wrapper is installed."""
+        if name==SAMPLING_NAME:
+            root,leaf,_,_=self.categorical
+            yield id(root),'sample'
+            yield id(leaf),Q4Sampling.leaf_name
+            return
+        yield id(self.runner),'execute_model'
+        yield id(self.runner),'prepare_inputs'
+        if name==GATE_NAME:
+            yield id(sys.modules['torch_npu']),'npu_swiglu'
+        for i,obj in enumerate(target):
+            if name==GATE_NAME:
+                ctl=self.layers[i].mlp.experts.ascend_shared_experts
+                yield id(ctl),'_finish_shared_mlp'
+                yield id(obj.down_proj),'forward'
+                if ctl.parallel_mode().name==gate.LAYOUTS[1]:
+                    yield id(ctl),'_finalize_local_dp_output'
+                    yield id(ctl.moe_config.tp_group),'all_gather'
+            else:
+                require(name==MLP_NAME,'LOCAL_LAYER')
+                reader=self.runner.model.get_submodule(reader_path(i,len(target)))
+                yield id(self.layers[i]),'forward'
+                yield id(obj),'forward'
+                for method in ('combine','combine_and_mix'):
+                    yield id(reader),method
 
     def _bind_layers(self,name,select,original,evidence,uses):
         from .service_text import _call
