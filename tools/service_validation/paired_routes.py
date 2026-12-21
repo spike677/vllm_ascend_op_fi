@@ -83,8 +83,8 @@ def shared_result(doc,label,result):
 def check_requests(doc,label,*,seen=None,name=None,task=None):
     from hashlib import sha256
     from . import paired_images
-    samples=paired_images.waves(task) if task else _waves(name)
-    bodies=request_bytes(doc('route-images'),name=None if task else name)
+    samples=paired_images.waves(task,name) if task else _waves(name)
+    bodies=request_bytes(doc('route-images'),name=name if not task or task=='q4-combined' else None)
     used=set() if seen is None else seen
     names=['base']+['wave-'+str(n) for n in range(len(samples))]+['restored']
     ids=[]
@@ -201,7 +201,7 @@ def replay_entry(doc,api,permit,name,public,program,waves):
     return dict(label=label,argv=argv,queries=waves,verified_members=api['members'])
 
 
-def check_active(status,api,active,*,visual=False):
+def check_active(status,api,active,*,visual=False,combined=False):
     """Tie a last read to the exact active key before invoking compare-and-clean."""
     require(status.get('exit_code')==0 and not status.get('status_unknown')
             and not status.get('recovery_required')
@@ -212,7 +212,10 @@ def check_active(status,api,active,*,visual=False):
     for item in status['ranks']:
         value=item['value']
         report=value['report']
-        if visual:
+        if combined:
+            from .paired_combined import active_report
+            active_report(report,active,item['rank'],closing=True)
+        elif visual:
             # Visual.forward uses the same thread as the reader. Its report
             # has no deferred queue. Never ignore an explicit unsafe flag.
             require('visual' in report and report.get('open_step',False) is False and
@@ -253,13 +256,14 @@ def _entry(io,*,run,installed,expected,variant,public,program):
         label,argv=case.commands(program)
         require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'PAIRED_IMAGE_LIST')
         case.listing(doc('catalogue'),'list')
-        samples=paired_images.waves(io.task)
+        samples=paired_images.waves(io.task,variant)
         refs=paired_images.references(variant,samples)
     require(permit['expires']>time.time(),'ROUTE_PERMIT_EXPIRED')
     require(not io.started(label),'ROUTE_CHECKPOINT_EXISTS')
 
     from .visual_cases import ENDPOINT
-    bodies=request_bytes(doc('route-images'),name=None if case else variant)
+    combined=case if case and case.combined else None
+    bodies=request_bytes(doc('route-images'),name=variant if not case or combined else None)
     seen=set()
 
     def infer(tag,indices):
@@ -308,6 +312,10 @@ def _entry(io,*,run,installed,expected,variant,public,program):
                 verify_listing(reply,apis[0],permit,variant,public,phase='query',active=active)
             for row in reply['ranks']:
                 r=row['value']['report']
+                if combined:
+                    from .paired_combined import active_report
+                    active_report(r,active,row['rank'])
+                    continue
                 if case is None:
                     require(not r['pending_join'],'ROUTE_REPORT_FAILED')
                 elif case.visual:
@@ -323,7 +331,8 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     finally:
         try:
             io.status(label+'-before-clean')
-            check_active(doc(label+'-before-clean'),apis[0],active,visual=bool(case and case.visual))
+            check_active(doc(label+'-before-clean'),apis[0],active,visual=bool(case and case.visual),
+                         combined=bool(combined))
             result=command('clean','clean')
             switch(result,key,apis,'disable',permit)
             idle('idle')
@@ -334,7 +343,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     reference('restored')
     idle('final')
     result=paired.cycle(doc,apis,permit,variant=variant,program=program,public=public,
-                        owners=members,weight_layers=case.layers if case else None)
+                        owners=members,weight_layers=case.layers if case else None,combined=combined)
     if case:
         case.replay(doc,program,result,members)
     return result

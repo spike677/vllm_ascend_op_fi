@@ -27,6 +27,10 @@ def selected(directory,implementation,version):
         rows=export.records(names,resident_task=task)
     else:
         rows=export.records(set(service_public_names(model='q4')))
+    # The installed product resolves absent task selectors. Never set the
+    # variable here: doing so can change the set of public names.
+    require(rows and all(r['task']==rows[0]['task'] for r in rows),'COLLECT_TASK')
+    task=rows[0]['task']
     parsed=paired_commands.read(Path(directory),installed=implementation,records=rows)
     raw=(Path(directory)/'paired.cfe').read_bytes()
     record=(Path(directory)/'commands.json').read_bytes()
@@ -121,6 +125,9 @@ def run(ns):
 def failure(operation,error):
     label=str(error) if isinstance(error,ValueError) else ''
     guard=label if re.fullmatch('[A-Z][A-Z0-9_]{2,79}',label) else None
+    # Keep the bounded, public diagnostic. Never serialize free-form errors.
+    if label.partition(' ')[0] in ('EP_DETAIL_MISSING','EP_DETAIL_TRUNCATED'):
+        guard=label.partition(' ')[0]
     advice={'check':'verify_installed_artifact_and_export',
             'collect':'keep_isolated_reconcile_all_workers_before_retry',
             'audit':'verify_original_receipts_and_service_identity',

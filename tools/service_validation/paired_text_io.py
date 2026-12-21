@@ -58,9 +58,10 @@ def _write(path,value):
 
 class _Local:
     def __init__(self,*,run,installed,expected,variant,public,program):
-        self.task=os.environ.get('DCAT_DEDICATED_TASK')
+        self.requested_task=os.environ.get('DCAT_DEDICATED_TASK')
+        self.task='q4-combined' if worker.combined() else self.requested_task
         self.expert=_expert(self.task)
-        self.imaged=self.task in paired_images.SCOPES
+        self.imaged=paired_images.handles(self.task)
         self.image_binding=None
         self.warm=program is None
         require(not (self.expert or self.imaged) or not self.warm,'PAIRED_WARM_SCOPE')
@@ -96,7 +97,7 @@ class _Local:
     def _check(self):
         self._same()
         check_registrations(self.root,[0])
-        require(os.environ.get('DCAT_DEDICATED_TASK')==self.task
+        require(os.environ.get('DCAT_DEDICATED_TASK')==self.requested_task
                 and worker.paired_layout()==('q4',2) and self.variant in worker.scope()
                 and read_record(self.root/'open')['run']==self.run
                 and not any((self.root/k).exists() for k in ('isolated','hold'))
@@ -187,7 +188,7 @@ class _Local:
                 require(paired_q4.grant_bytes(self.doc)==raw,'PAIRED_GRANT_DRIFT')
                 if self.expert or self.imaged:
                     images=visual_cases.images()
-                    self.frames=_frames(self.variant if self.expert else None,images)
+                    self.frames=_frames(self.variant if self.expert or self.task=='q4-combined' else None,images)
                     if not self.started('route-images'):
                         self._save('route-images',images)
                     require(self.doc('route-images')==images,'PAIRED_IMAGE_DRIFT')
@@ -316,13 +317,13 @@ def replay(directory,*,run,installed,expected,variant,public,records):
                 'PAIRED_EXPERT_TARGET')
         _frames(variant,doc('route-images'))
     case=None
-    if row['task'] in paired_images.SCOPES:
+    if paired_images.handles(row['task']):
         apis=doc('startup')
         census=paired_q4.startup(apis,run=run,installed=installed,expected=expected)
         owners=Owners.bind(census,apis[0]['identity'])
         case=paired_images.bind(apis[0],census,owners,row,doc('permit-scope'),
                                 wire=doc('permit-wire')['text'].encode())
-        waves=paired_images.waves(row['task'])
+        waves=paired_images.waves(row['task'],variant)
         refs=paired_images.references(variant,waves)
     else:
         waves=paired_routes._waves(variant) if expert else visual_cases.text_waves(variant)
@@ -342,7 +343,8 @@ def replay(directory,*,run,installed,expected,variant,public,records):
                     check(prefix+('paired-'+key+'-'+str(i) if i else key))
             check(prefix+'wave-'+str(i))
     result=paired_q4.review(doc,run=run,installed=installed,expected=expected,variant=variant,public=public,
-                            weight_layers=case.layers if case else None)
+                            weight_layers=case.layers if case else None,
+                            combined=case if case and case.combined else None)
     if case:
         for cycle in result['cycles']:
             case.replay(doc,cycle['program'],cycle,owners)

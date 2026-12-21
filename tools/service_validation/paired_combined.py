@@ -1,0 +1,211 @@
+"""Audit one visible QSA + expert binding on the four-Worker Qwen4 profile.
+
+The startup declaration, grant and both physical branches must agree. No
+independent projection or expert task can stand in for this generation.
+"""
+from dataclasses import dataclass
+from types import SimpleNamespace
+
+from dcatpfi_tools import service_combined as product
+from fault_injection.b3.service_combined_scope import preflight, temporary_contract
+from fault_injection.b3.service_expert_layers import check_prefix, decode_layers, encode_layers
+from . import paired_images, paired_q4, saturation_review
+from .dedicated_review import require, switch
+from .replica_projection_review import check_routing, engine_rows
+
+
+@dataclass(frozen=True)
+class Pair(paired_images.Binding):
+    readers: dict
+
+
+def bind(view, owners, row, grant):
+    """Called only after the collector checked the original grant bytes and census."""
+    name = row['internal']
+    require(len(owners.members) == 4 and tuple(map(len, owners.tp)) == (2, 2)
+            and row['task'] == 'q4-combined' and name in product.names()
+            and row['target_filter'] == {} and row['recovery'] == 'ONLINE_CHECK_REQUIRED',
+            'PAIRED_COMBINED_SCOPE')
+    records = [entry['sites'].get(name) for entry in view['sites']]
+    require(all(s and s.get('reason') == 'ValueError SERVICE_READ_ONLY'
+                and 'permit' not in s and s.get('site') == product.site(name)
+                and s.get('witness') == s.get('binding') for s in records),
+            'PAIRED_COMBINED_DISCOVERY')
+    proof = preflight(records, owners, view['identity'], name)
+    spec = temporary_contract(name)
+    require(row['operation']['mode'] == spec['mode']
+            and row['operation']['semantic_version'] == proof['version']
+            and grant['targets'][name] == {str(s['rank']): s['binding'] for s in records},
+            'PAIRED_COMBINED_TARGET')
+    sites = {str(s['rank']): dict({k: v for k, v in s.items() if k != 'reason'}, permit=grant['sha256'])
+             for s in records}
+    readers = dict(qsa=proof['scope']['qsa'], expert=records[0]['expert']['dispatch']['readers'],
+                   missing=proof['missing'])
+    return Pair(row, view, sites, proof['binding'], grant, None, readers)
+
+
+def active_report(report, active, rank, *, closing=False):
+    # The raw EP packet is pending until reconciled across the actual TP columns.
+    require(report['key'] == active['key'] and report['rank'] == rank
+            and set(report['branches']) == {'qsa', 'expert'} and report['idle'] is False
+            and report['pins'] > 0 and report['expert_totals']['pending_join'] is False and all(
+                b['idle'] is False and b['pins'] > 0 and b['open_step'] is False
+                and b['recovery_required'] is False
+                for b in report['branches'].values()), 'PAIRED_COMBINED_UNRESOLVED')
+    # A failed observation without an outstanding call must not suppress the
+    # ordinary compare-and-clean attempt. The original error remains terminal.
+    if not closing:
+        require(not report['attempts']['failed'] and not any(
+                b['first_failure'] or b['rejected'] or b['attempts']['failed']
+                for b in report['branches'].values()), 'PAIRED_COMBINED_FAILED')
+
+
+def replay_status(controller, rows, summary):
+    """Replay raw per-column calls, DP crop, TP reduction and both sets of reads."""
+    require(len(rows) == len(controller.members)
+            and all(set(r.get('branches', ())) == {'qsa', 'expert'} for r in rows),
+            'PAIRED_COMBINED_REPORTS')
+    reports = [r['branches']['expert'] for r in rows]
+    paired_q4.require_ep_detail(reports)
+    copies = [dict(r) for r in rows]
+    actual = product.reconcile(controller, copies)
+    require(actual == summary and copies == rows, 'PAIRED_COMBINED_COUNTERS')
+    return actual
+
+
+def _axis(row, old, identity, paths):
+    qsa, ep = (row['branches'][k] for k in ('qsa', 'expert'))
+    axis = qsa['replica_axis']
+    require(axis['omitted'] == 0 and all('requests' in t for t in axis['steps']),
+            'PAIRED_COMBINED_AXIS_DETAIL_MISSING')
+    if old:
+        prefix = old['branches']['expert']['records']
+        require(ep['records'][:len(prefix)] == prefix, 'PAIRED_COMBINED_HISTORY')
+    observed = saturation_review.qsa_reads(qsa, old['branches']['qsa'] if old else None,
+                                            identity, paths)
+    # The installed stack join already checks each layer against the common
+    # source positions. Match the actual local requests, including slot order.
+    tracks = decode_layers(ep, identity['rank'], ep['paths'])
+    for visits in tracks:
+        frames = [v['frame'] for v in visits if not v['frame']['dummy']]
+        require(len(frames) == len(axis['steps']) and all(
+            not frame['profile'] and all(frame[k] == step[k] for k in ('counts', 'slots', 'requests'))
+            for frame, step in zip(frames, axis['steps'], strict=True)), 'PAIRED_COMBINED_LOCAL_AXIS')
+    return observed
+
+
+def wave(controller, rows, summary, previous, count):
+    live = replay_status(controller, rows, summary)
+    ids, owners = controller.identity, controller.owners
+    name = controller.current['key'][3]
+    first = controller.active_discovery[str(owners.members[0])]
+    paths = {pair[k] for pair in first['qsa']['dispatch']['readers'] for k in ('qkv', 'index')}
+    seen = [_axis(r, previous[i] if previous else None, ids[i], paths)
+            for i, r in enumerate(rows)]
+    axes = [r['branches']['qsa']['replica_axis'] for r in rows]
+    groups = engine_rows(owners, [s[0] for s in seen], axes)
+    check_routing(groups, count)
+    routes = [r['branches']['expert'] for r in rows]
+    covered = {p for r in routes for p, s in zip(r['paths'], r['stream'], strict=True)
+               if s['changed']['w13'] > 0}
+    return dict(name=name, tokens=live['effective_tokens'], requests=count,
+                requests_by_engine=[len(g) for g in groups],
+                qsa=[s[2] for s in seen], missing_qsa_by_rank=[sorted(paths-s[1]) for s in seen],
+                missing_w13=sorted(set(routes[0]['paths'])-covered), members=live['members'])
+
+
+def _expert(row):
+    return dict(row['branches']['expert'], **row['expert_totals'])
+
+
+def restored(controller, previous, evidence):
+    """Resolve compact references using this same clean's final packets only."""
+    applied = evidence['applied']
+    final = [r['final'] for r in applied]
+    prepared = [r['report'] for r in evidence['prepared_workers']]
+    flags = ['frame_source' in _expert(r) for r in prepared]
+    require(all(flags) == any(flags), 'PAIRED_COMBINED_PARTIAL_REFERENCE')
+    ready = []
+    for old, mid, end in zip(previous, prepared, final, strict=True):
+        rank = old['rank']
+        require(rank == mid['rank'] == end['rank'], 'PAIRED_COMBINED_TAIL_OWNER')
+        check_prefix(_expert(old), _expert(end), rank, referenced=False)
+        check_prefix(_expert(mid), _expert(end), rank, referenced=all(flags))
+        if all(flags):
+            ep, tail = mid['branches']['expert'], end['branches']['expert']
+            tracks = decode_layers(tail, rank, tail['paths'])
+            packet = encode_layers(tail['epoch'], rank, tail['paths'],
+                                   [t[:len(ep['records'])] for t in tracks], columns=True)
+            restored_ep = dict(ep, frames=packet['frames'])
+            del restored_ep['frame_source']
+            mid = dict(mid, branches=dict(mid['branches'], expert=restored_ep))
+        ready.append(mid)
+    replay_status(controller, ready, evidence['combined'])
+    replay_status(controller, final, evidence['combined'])
+    checked = [dict(r, final=dict(r['final'])) for r in applied]
+    require(product.finish(controller, checked) == evidence['combined'], 'PAIRED_COMBINED_CLEAN')
+    return saturation_review.qsa_tail(*([r['branches']['qsa'] for r in stage]
+                                         for stage in (previous, ready, final)),
+                                      [x['replica']['engine'] for x in controller.identity])
+
+
+def cycle(doc, case, program, owners):
+    label, _ = case.commands(program)
+    apis, ids = [case.view], case.view['identity']
+    name, public = case.row['internal'], case.row['public']
+    opened = doc(label+'-open')
+    active, ev = opened['active_key'], opened['evidence']
+    key, operation = active['key'], ev['operation']
+    require(key == [owners.service, active['owner'], key[2], name] and active['name'] == name
+            and ev['site'] == active['site'] == product.site(name) and ev['discovery'] == case.sites
+            and ev['readers'] == case.readers and ev['permit'] == case.grant['sha256'],
+            'PAIRED_COMBINED_OPEN')
+    before = switch(opened, key, apis, 'enable', case.grant)
+    product.verify_prepared(ev['drained'], case.sites, owners, name=name)
+    controller = SimpleNamespace(identity=ids, members=owners.members, owners=owners, current=active,
+                                 held=ev['drained'], active_discovery=case.sites)
+    start = ev['combined']
+    require(start['key'] == key and start['operation'] == operation and start['binding'] == case.ticket
+            and start['missing'] == case.readers['missing'] and start['effective_tokens'] == 0
+            and [v['rank'] for v in start['members']] == list(owners.members)
+            and all(not any(v[k] for k in ('qsa_reads', 'qsa_changed_reads', 'expert_reads',
+                                           'expert_changed_calls', 'expert_pairs', 'remote_to_idle'))
+                    for v in start['members']), 'PAIRED_COMBINED_INITIAL')
+    old, waves, count = None, [], 0
+    for i, indices in enumerate(paired_images.waves(case.row['task'], name)):
+        count += len(indices)
+        query = doc(f'{label}-query-{i}')
+        case.listing(query, 'query', active)
+        rows = []
+        for item in query['ranks']:
+            value = item['value']
+            require(value['owner'] == active['owner'] and value['request_count'] == count
+                    and value['request_count_source'] == 'api_completed_since_enable',
+                    'PAIRED_COMBINED_REQUESTS')
+            active_report(value['report'], active, item['rank'])
+            rows.append(value['report'])
+        observation = wave(controller, rows, query['combined'], old, count)
+        require(observation['tokens'] > (waves[-1]['tokens'] if waves else 0),
+                'PAIRED_COMBINED_NO_BUSINESS')
+        old = rows
+        waves.append(observation)
+    cleaned = doc(label+'-clean')
+    after = switch(cleaned, key, apis, 'disable', case.grant)
+    stop = cleaned['evidence']
+    require(stop['site'] == ev['site'] and stop['readers'] == case.readers and stop['operation'] != operation
+            and sum(after)-sum(before) == count and all(a >= b for a, b in zip(after, before, strict=True)),
+            'PAIRED_COMBINED_TRAFFIC')
+    tail = restored(controller, old, stop)
+    last = waves[-1]
+    require(all(last['requests_by_engine']), 'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
+    require(all(m['qsa_changed_reads'] > 0 for m in last['members'])
+            and any(m['expert_changed_calls'] > 0 for m in last['members']), 'PAIRED_COMBINED_COVERAGE')
+    baseline, on, off = (doc(label+'-'+k) for k in ('base', 'wave-0', 'restored'))
+    scope = ('bound_borrowed_inputs' if case.row['operation']['mode'] == 'previous'
+             else 'bound_visible_producers')
+    return dict(program=program, variant=name, public=public, generation=key[2],
+                operation=[operation, stop['operation']], binding=case.ticket,
+                execution_scope=scope, uncovered=case.readers['missing'],
+                waves=waves, tail=tail, states_restored=True, qualification_granted=False,
+                changed=[x['tokens'] != y['tokens'] for x, y in zip(baseline, on, strict=True)],
+                restored_equal=[x['tokens'] == y['tokens'] for x, y in zip(baseline, off, strict=True)])

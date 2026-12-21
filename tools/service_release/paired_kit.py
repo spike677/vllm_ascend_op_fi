@@ -9,7 +9,8 @@ from pathlib import Path
 import re
 import zipfile
 
-from .paired_kit_check import check_row, digest, equal, loads, need
+from .paired_kit_check import (DEFAULT_PROFILE, check_combination, check_row, default_environment,
+                               digest, equal, exported_profile, loads, need)
 
 
 SEAL = '4f95d76de4d378635e6b9e3010eca428b2e2e5fb6bd8b64f409aff1211cc0dc4'
@@ -110,6 +111,9 @@ def coverage(row, defaults, model):
 
 
 def environment(task, rows):
+    check_combination(task, rows)
+    if task == DEFAULT_PROFILE:
+        return default_environment()
     out = dict(DCAT_SERVICE_PROFILE='q4', DCAT_DEDICATED_DP='isolated-q4-2x2', DCAT_DEDICATED_TASK=task)
     if task == 'q4-dp-queries':
         out['DCAT_QSA_AXIS'] = 'acceptance'
@@ -122,6 +126,24 @@ def environment(task, rows):
     if policy == 'RESTART_REQUIRED':
         out['DCAT_DEDICATED_RECOVERY'] = policy
     return out
+
+
+def default_profile(root):
+    """Read the current installation's default export, independently of sealed dev179.
+
+    The caller supplies an existing exports/q4-default directory. The absent
+    selector is part of the profile. No historical result or grant is imported.
+    """
+    from dcatpfi_tools.service_install import installed_files
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    rows, summary = exported_profile(Path(root), DEFAULT_PROFILE, default_environment(), installed_files())
+    records = []
+    for row in rows:
+        spec = CONTRACTS[row['internal']]
+        records.append(dict(row, semantic=dict(row=row['rows'][0], consumer_role=spec.role.consumer),
+                            projection=None, blue=[], basis='no_attached_receipt',
+                            field_authority=None, actual_84=None))
+    return dict(check=summary, environment=environment(DEFAULT_PROFILE, rows), records=records)
 
 
 def join(row, bound, item, scope, prior, vocab, wheel):

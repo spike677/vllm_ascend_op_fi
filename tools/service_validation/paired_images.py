@@ -13,8 +13,15 @@ SCOPES={'q4-dp-persistent':qsa.local.PERSISTENT,'q4-dp-scales':qsa.SCALES,
         'q4-dp-queries':qsa.TRANSIENT,'visual':PATCH_NAMES}
 
 
-def waves(task):
-    require(task in SCOPES,'PAIRED_IMAGE_TASK')
+def handles(task):
+    # Keep the original single-site archive protocol separate.
+    return task in SCOPES or task=='q4-combined'
+
+
+def waves(task,name=None):
+    require(handles(task),'PAIRED_IMAGE_TASK')
+    if task=='q4-combined' and CONTRACTS[name].mode=='previous':
+        return visual_cases.previous_samples()
     # The deployed visual exercise uses seven distinct images in three
     # waves. QSA is a language path even when the request includes images.
     return [[0,1],[2,3],[4,5,6]] if task=='visual' else visual_cases.ep_shared_samples()
@@ -26,13 +33,20 @@ def references(name,samples):
     return visual_cases.shared_references(lambda *args:None,'',samples,'base')
 
 
+def _names(task):
+    if task=='q4-combined':
+        from dcatpfi_tools.service_combined import names
+        return names()
+    return SCOPES.get(task,())
+
+
 def selection(row):
     name=row['internal']
     task=row['task']
-    require(task in SCOPES and name in SCOPES[task],'PAIRED_IMAGE_VARIANT')
+    require(name in _names(task),'PAIRED_IMAGE_VARIANT')
     target=row['target_filter']
     layers=qsa.weight_subset(target['layers']) if name in qsa.WEIGHTS else None
-    require(target==({} if task=='visual' else qsa.weight_filter(layers) if layers else qsa.FILTER)
+    require(target==({} if task in ('visual','q4-combined') else qsa.weight_filter(layers) if layers else qsa.FILTER)
             and row['recovery']==('BOUNDED_SNAPSHOT' if name in qsa.local.PERSISTENT
                                   else 'ONLINE_CHECK_REQUIRED'),'PAIRED_IMAGE_FILTER')
     return layers
@@ -44,11 +58,14 @@ def bind(view,census,owners,row,grant,*,wire=None):
     require(set(grant)=={'scope','boots','targets','expires','sha256'} and
             grant['scope']=='isolated-development' and type(grant['expires']) is int
             and grant['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True))
-            and name in grant['targets'] and set(grant['targets'])<=set(SCOPES[task]),
+            and name in grant['targets'] and set(grant['targets'])<=set(_names(task)),
             'PAIRED_IMAGE_GRANT')
     paired_q4.verify_grant(grant,wire,'PAIRED_IMAGE_GRANT_SHA')
     digest=grant['sha256']
     check_members(view['sites'],owners.members,owners.boots,worker=True)
+    if task=='q4-combined':
+        from . import paired_combined
+        return paired_combined.bind(view,owners,row,grant)
     records={s['rank']:s['sites'][name] for s in view['sites']}
     require(grant['targets'][name]=={str(r):s['witness'] for r,s in records.items()}
             and all('permit' not in s for s in records.values()),'PAIRED_IMAGE_WITNESS')
@@ -83,6 +100,10 @@ class Binding:
     def visual(self):
         return self.row['task']=='visual'
 
+    @property
+    def combined(self):
+        return self.row['task']=='q4-combined'
+
     def commands(self,program):
         registry=program=='dcatpfi-registry'
         public=self.row['public']
@@ -100,14 +121,16 @@ class Binding:
             require(record['public_catalogue'][public]['internal_name']==name,'PAIRED_IMAGE_PUBLIC')
         if mode!='query':
             require(record['sites'][name]['target']==self.ticket,'PAIRED_IMAGE_TICKET')
-        paired_text.listing(record,self.view,name,self.sites,self.grant,mode=mode,active=active)
+        paired_text.listing(record,self.view,name,self.sites,self.grant,mode=mode,active=active,
+                            combined=self.readers if self.combined else None)
 
     def replay(self,doc,program,result,owners):
         label,_=self.commands(program)
         active=doc(label+'-open')['active_key']
         for phase in ('before','after-base'):
             paired_q4.audit(doc(label+'-'+phase),[self.view])
-        paired_routes.check_active(doc(label+'-before-clean'),self.view,active,visual=self.visual)
+        paired_routes.check_active(doc(label+'-before-clean'),self.view,active,
+                                   visual=self.visual,combined=self.combined)
         self.verify_commands(doc,program,result)
         name=self.row['internal']
         result['requests']=paired_routes.check_requests(doc,label,name=name,task=self.row['task'])
@@ -119,7 +142,7 @@ class Binding:
     def verify_commands(self,doc,program,result):
         label,argv=self.commands(program)
         name=self.row['internal']
-        samples=waves(self.row['task'])
+        samples=waves(self.row['task'],name)
         require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'PAIRED_IMAGE_LIST')
         self.listing(doc('catalogue'),'list')
         active=doc(label+'-open')['active_key']

@@ -192,9 +192,13 @@ def bindings(apis,owners,name,permit,*,wire=None):
     return {str(s['rank']):s for s in rows}
 
 
-def listing(record,view,name,sites,permit,*,mode='list',active=None):
+def listing(record,view,name,sites,permit,*,mode='list',active=None,combined=None):
     from fault_injection.b3.service_catalogue import CONTRACTS
     spec=CONTRACTS[name]
+    consumer=spec.role.reader('q4')
+    if combined is not None:
+        expert=combined['expert']
+        consumer=','.join(sorted({consumer,*expert['w13'],expert['w2']}))
     require(record['exit_code']==0 and record['active_key']==active and not record['inflight']
             and not record.get('status_unknown') and not record.get('recovery_required')
             and record['identity']==view['identity'] and record['service']==view['frontend']['run']
@@ -211,9 +215,15 @@ def listing(record,view,name,sites,permit,*,mode='list',active=None):
         if mode!='query':
             require(entry['supported'] is True,'TEXT_UNAVAILABLE')
         recipe=entry['recipe']
+        if combined is not None:
+            require(recipe.get('reader_bindings')==combined
+                    and recipe.get('uncovered')==combined['missing']
+                    and recipe.get('execution_scope')==('bound_borrowed_inputs' if spec.mode=='previous'
+                                                        else 'bound_visible_producers'),
+                    'PAIRED_COMBINED_READERS')
         require(recipe['mode']==spec.mode and recipe['name']==name and recipe['gain']==spec.gain
                 and recipe['semantic_version']==spec.version and recipe['role']==spec.role.key
-                and recipe['consumer']==spec.role.reader('q4')
+                and recipe['consumer']==consumer
                 and recipe['scope']==sites[str(row['rank'])]['site'],'TEXT_CLI_RECIPE')
 
 

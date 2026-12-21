@@ -1,11 +1,42 @@
 """Offline verification for the Qwen4 review archive. No service or grant operations."""
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import re
 import sys
+
+
+# This is an archive profile key, never a value of DCAT_DEDICATED_TASK.
+DEFAULT_PROFILE = 'q4-default'
+COMBINED = 'q4-combined'
+
+
+def default_environment():
+    return dict(DCAT_SERVICE_PROFILE='q4', DCAT_DEDICATED_DP='isolated-q4-2x2',
+                DCAT_QSA_AXIS='acceptance', DCAT_EP_DETAIL='acceptance')
+
+
+def protocol(task):
+    return COMBINED if task == DEFAULT_PROFILE else task
+
+
+def check_combination(task, rows):
+    """An explicit legacy selector and an absent one share a wire tag, not a scope."""
+    if protocol(task) != COMBINED:
+        return
+    required = {'saturation': 9}
+    if task == DEFAULT_PROFILE:
+        required.update(requant=11, previous=20)
+    need(len(rows) == len(required) and
+         {r['operation']['mode'] for r in rows} == set(required) and
+         len({r['internal'] for r in rows}) == len({r['public'] for r in rows}) == len(rows)
+         and all(r['task'] == COMBINED and r['target_filter'] == {}
+                 and r['recovery'] == 'ONLINE_CHECK_REQUIRED'
+                 and equal(r['rows'], [required[r['operation']['mode']]]) for r in rows),
+         'COMBINED_PROFILE_SCOPE')
 
 
 def need(ok, reason):
@@ -56,18 +87,22 @@ def equal(a, b):
 
 def check_row(task, row, claim):
     # A receipt from another profile, selector or recovery policy is never interchangeable.
-    need(task == row['task'] == claim['task'], 'TASK')
+    need(protocol(task) == row['task'] == claim['task'], 'TASK')
     for part in ('public', 'internal', 'alias', 'rows', 'operation', 'target_filter',
                  'recovery', 'registry', 'dcat'):
         need(equal(row[part], claim[part]), 'DRIFT_' + part.upper())
     need(claim['field_authority'] is None and claim['actual_84'] is None, 'NO_GRANT')
 
 
-def check_export(root, kit, task, sysinfo):
-    from tools.service_validation import paired_accept
-    entry = kit['tasks'][task]
-    template = entry['environment']
-    need(set(template) <= {'DCAT_SERVICE_PROFILE', 'DCAT_DEDICATED_DP', 'DCAT_DEDICATED_TASK',
+@contextmanager
+def export_environment(task, template):
+    if task == DEFAULT_PROFILE:
+        # Even an empty inherited task changes product selection. Do not
+        # unset it on the caller's behalf or infer a local fallback.
+        need(equal(template, default_environment()) and
+             not any(k.startswith('DCAT_') for k in os.environ), 'DIRTY_TASK')
+    else:
+        need(set(template) <= {'DCAT_SERVICE_PROFILE', 'DCAT_DEDICATED_DP', 'DCAT_DEDICATED_TASK',
                            'DCAT_DP_WEIGHT_LAYERS', 'DCAT_DEDICATED_RECOVERY',
                            'DCAT_QSA_AXIS', 'DCAT_EP_DETAIL'} and
          ('DCAT_EP_DETAIL' not in template or
@@ -75,15 +110,30 @@ def check_export(root, kit, task, sysinfo):
          ('DCAT_QSA_AXIS' not in template or
           (task == 'q4-dp-queries' and template['DCAT_QSA_AXIS'] == 'acceptance')) and
          template['DCAT_SERVICE_PROFILE'] == 'q4' and template['DCAT_DEDICATED_DP'] == 'isolated-q4-2x2'
-         and template['DCAT_DEDICATED_TASK'] == task and all(k not in os.environ for k in template),
+         and template.get('DCAT_DEDICATED_TASK') == task and all(k not in os.environ for k in template),
          'DIRTY_TASK')
     try:
         # Only this short-lived, isolated process gets the offline export parameters.
         os.environ.update(template)
-        rows, summary = paired_accept.selected(root/'exports'/task, sysinfo['sha256'], sysinfo['version'])
+        yield
     finally:
         for key in template:
             os.environ.pop(key, None)
+
+
+def exported_profile(root, task, template, sysinfo):
+    from tools.service_validation import paired_accept
+    with export_environment(task, template):
+        rows, summary = paired_accept.selected(root/'exports'/task, sysinfo['sha256'], sysinfo['version'])
+    check_combination(task, rows)
+    if task == DEFAULT_PROFILE:
+        summary = dict(summary, profile_key=task, task_selector=None)
+    return rows, summary
+
+
+def check_export(root, kit, task, sysinfo):
+    entry = kit['tasks'][task]
+    rows, summary = exported_profile(root, task, entry['environment'], sysinfo)
     need(equal(summary, entry['check']) and len(rows) == len(entry['records']), 'EXPORT_RECEIPT')
     for row, claim in zip(rows, entry['records'], strict=True):
         check_row(task, row, claim)
@@ -196,8 +246,9 @@ def census(view, task, *, run, installed, expected, records):
     need(type(sources) is dict and all(v is None or type(v) is str and re.fullmatch('[0-9a-f]{64}', v)
                                        for v in sources.values()), 'SCHEDULER_SOURCE_RECORD')
     changed = [name for name, digest in STACK.items() if sources.get(name) != digest]
+    check_combination(task, records)
     names = {r['internal'] for r in records}
-    need(names and all(r['task'] == task for r in records) and
+    need(names and all(r['task'] == protocol(task) for r in records) and
          all(set(row['sites']) == names for row in view['sites']), 'TASK_NAMES')
     # A successful startup merge proves a roster only. Report missing sites individually.
     candidates = {}
@@ -255,13 +306,9 @@ def run(args):
     out['profiles'] = {task: check_export(root, kit, task, info) for task in tasks}
     if args.serve_argv:
         template = kit['tasks'][args.task]['environment']
-        try:
-            os.environ.update(template)
+        with export_environment(args.task, template):
             expected = native_config(argv, kit['reference'])
             out.update(argv=argv, native_parsed=True, effective=expected, observation='native_parse_only')
-        finally:
-            for key in template:
-                os.environ.pop(key, None)
     if args.action == 'census':
         raw = args.startup.read_bytes()
         out['startup_sha256'] = sha256(raw).hexdigest()

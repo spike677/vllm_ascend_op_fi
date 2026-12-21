@@ -197,7 +197,7 @@ def audit(status,apis):
                 for row in status['ranks']),'PAIRED_IDLE')
 
 
-def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
+def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None,combined=None):
     """Use the installed manifest and the ordinary reader and undo checks."""
     from fault_injection.b3.service_projection_plan import installed as plan
     from dcatpfi_tools.b3_public_names import service_public_names
@@ -219,7 +219,17 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     tag='dcat-' if program=='dcat' else 'cfe-'
     label=tag+public.split('.')[-1]
     layered=stack_scope(apis,variant)
-    if variant in ROUTE_NAMES or layered:
+    paired=[{'qsa','expert','binding'}<=set(r['sites'].get(variant,{})) for r in apis[0]['sites']]
+    require((not any(paired) and combined is None) or
+            (len(paired)==len(owners.members) and all(paired) and combined is not None),
+            'PAIRED_COMBINED_BINDING_REQUIRED')
+    if combined is not None:
+        from . import paired_combined
+        require(weight_layers is None and contract is not None and contract['public']==public
+                and combined.row['internal']==variant and combined.view==apis[0]
+                and combined.grant==permit and not layered,'PAIRED_COMBINED_SCOPE')
+        result=paired_combined.cycle(doc,combined,program,owners)
+    elif variant in ROUTE_NAMES or layered:
         require(weight_layers is None and len(owners.members)==4
                 and tuple(map(len,owners.tp))==(2,2),'PAIRED_ROUTE_SCOPE')
         if layered:
@@ -261,7 +271,7 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     return result
 
 
-def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
+def review(doc,*,run,installed,expected,public,variant,weight_layers=None,combined=None):
     """Keep dual-entry, physical coverage and qualification as separate facts."""
     from fault_injection.b3.service_snapshot_ownership import Owners
     apis=doc('startup')
@@ -273,7 +283,7 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
     if expert:
         check_route_permit(apis,census,variant,permit,wire=grant_bytes(doc))
     cycles=[cycle(doc,apis,permit,variant=variant,public=public,program=program,
-                  owners=owners,weight_layers=weight_layers)
+                  owners=owners,weight_layers=weight_layers,combined=combined)
             for program in ('dcat','dcatpfi-registry')]
     from fault_injection.b3.service_text_replica import NAMES as TEXT
     from fault_injection.b3.service_cache_replica import NAMES as CACHE
