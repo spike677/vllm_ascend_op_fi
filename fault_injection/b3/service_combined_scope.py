@@ -12,25 +12,54 @@ from .service_expert_binding import Inventory as ExpertInventory
 from .service_expert_replica import verify_inputs
 from .service_projection_binding import ROOTS, SUFFIX, stamp
 from .service_projection_events import require
-from .service_projection_plan import installed
+from .service_projection_plan import installed, branch_axes
 from .service_qsa_replicas import Inventory as QsaInventory, verify_sites
 
 
 TEMPORARY_MODES = ('saturation', 'previous', 'requant')
-TEMPORARY_ROLES = ('qsa', 'expert')
 
 
-def service_plan(name, owners, sites):
+
+def projected_axes(plan, prefix, excluded):
+    """Independent logical expectation. A missing Worker report never reduces the scope."""
+    axes=branch_axes(plan)
+    if not excluded:
+        return axes
+    group,=[g for g in plan['binding_groups'] if g.get('exclude')]
+    keys=axes[group['adapter']]
+    omitted=set()
+    for row in excluded:
+        layer=row['layer']
+        require(type(layer) is int and layer not in omitted and set(row)=={'layer','path','widths'}
+                and all((r,layer) in keys for r in group['roles'])
+                and row['path']==f"{prefix}.{layer}."+SUFFIX[group['roles'][0]]
+                and type(row['widths']) is list and len(row['widths'])==len(group['roles'])
+                and all(type(n) is int and n>0 for n in row['widths']),'COMBINED_EXCLUSION')
+        omitted.add(layer)
+    require([r['layer'] for r in excluded]==sorted(omitted),'COMBINED_EXCLUSION_ORDER')
+    axes[group['adapter']]=tuple(k for k in keys if k[1] not in omitted)
+    remaining={k:v for k,v in axes.items() if v}
+    require(remaining,'COMBINED_NO_TARGET')
+    return remaining
+
+
+def service_plan(name, owners, sites, *, profile=None):
     """Compile control expectations only from the selected binding and contract."""
     from .service_composite import ServicePlan
-    spec = temporary_contract(name)
-    require(len(sites) == len(owners.members) and all(
-            s['rank'] == rank and s['boot'] == boot and s['name'] == name
-            and all(s[role]['ticket'] for role in TEMPORARY_ROLES)
+    _,plan,spec=_declaration(name,profile)
+    require(sites,'COMBINED_PLAN_MEMBERS')
+    first=sites[0]
+    excluded=first.get('excluded_pairs',[])
+    declared=set(branch_axes(plan))
+    roles=tuple(projected_axes(plan,first['prefix'],excluded))
+    require(len(sites)==len(owners.members) and all(
+            s['rank']==rank and s['boot']==boot and s['name']==name and s['prefix']==first['prefix']
+            and s.get('excluded_pairs',[])==excluded
+            and all(s[role]['ticket'] for role in roles) and (set(s)&declared)==set(roles)
             for s,rank,boot in zip(sites, owners.members, owners.boots, strict=True)),
             'COMBINED_PLAN_MEMBERS')
-    targets = (fingerprint((s['binding'], tuple(s[k]['ticket'] for k in TEMPORARY_ROLES))) for s in sites)
-    return ServicePlan.bind(name, spec['version'], spec['recovery'], owners, TEMPORARY_ROLES, targets)
+    targets=(fingerprint((s['binding'],tuple(s[k]['ticket'] for k in roles))) for s in sites)
+    return ServicePlan.bind(name,spec['version'],spec['recovery'],owners,roles,targets)
 
 
 def temporary_contract(name):
@@ -42,41 +71,41 @@ def temporary_contract(name):
     return rows[0]
 
 
-def _declaration(name):
+def _declaration(name,profile=None):
     digest, document = installed()
     spec = temporary_contract(name)
     # installed() already verifies every public/internal mapping and exact gain types.
     rows = [r for r in document['contracts'] if r['name'] == name]
     require(len(rows) == 1 and rows[0] == dict(spec, public=rows[0]['public']), 'COMBINED_PRIMITIVE')
-    return digest, document['models']['q4'], spec
+    if profile is None:
+        # The installed ordinary producer adapter determines the original
+        # deployment for callers using the unversioned two-branch protocol.
+        profile,=(k for k,v in document['models'].items() if 'producer_binding' in v)
+    plan=document['models'][profile]
+    require(plan['model']==profile,'COMBINED_PROFILE')
+    return digest,plan,spec
 
 
-def _sites(plan, prefix):
-    """Expand the installed logical set, independently of what a worker found."""
+def _sites(plan, prefix, excluded=()):
+    """Expand the installed logical set independently of a Worker's reports."""
     require(prefix in ROOTS, 'COMBINED_ROOT')
-    linear = plan['producer_binding']['model']
-    formats = dict.fromkeys(linear['roles'], linear['format'])
-    formats['experts'] = 'W4A8_DYNAMIC'
-    paths = {}
-    for family in plan['families']:
-        role = family['role']
-        require(role in formats and family['format'] == formats[role], 'COMBINED_UNKNOWN_FAMILY')
-        for layer in family['layers']:
-            key = role, layer
-            require(key not in paths, 'COMBINED_DUPLICATE_TARGET')
-            paths[key] = f'{prefix}.{layer}.' + SUFFIX[role]
-    require({role for role, _ in paths} == set(formats), 'COMBINED_INCOMPLETE')
-    return paths
+    return {key:f'{prefix}.{key[1]}.'+SUFFIX[key[0]]
+            for points in projected_axes(plan,prefix,excluded).values() for key in points}
 
 
-def _proof(row, identity):
-    # Tie the pair to the same boot, DP column, EP placement and selection.
-    # This is a consistency digest for the control transaction, never a grant.
-    return fingerprint(dict(identity=stamp(identity), name=row['name'], prefix=row['prefix'],
-                            qsa=row['qsa']['witness'], expert=row['expert']['witness']))
+def _proof(row, identity, roles=None):
+    if roles is None:
+        _,plan,_=_declaration(row['name'],identity['profile'])
+        roles=projected_axes(plan,row['prefix'],row.get('excluded_pairs',()))
+    content=dict(identity=stamp(identity),name=row['name'],prefix=row['prefix'])
+    for role in roles:
+        content[role]=row[role]['witness']
+    if 'excluded_pairs' in row:
+        content['excluded_pairs']=row['excluded_pairs']
+    return fingerprint(content)
 
 
-def _same_instance(qsa, expert, digest, plan):
+def _same_instance(qsa, expert, digest, plan, *, excluded=()):
     require(isinstance(qsa, QsaInventory) and isinstance(expert, ExpertInventory)
             and qsa.cache is expert.cache and qsa.runner is expert.runner and qsa.ops is expert.ops
             and qsa.identity == expert.identity, 'COMBINED_INSTANCE')
@@ -87,6 +116,10 @@ def _same_instance(qsa, expert, digest, plan):
             and deployment(runner) == identity['runtime'], 'COMBINED_GENERATION')
     paths = _sites(plan, cache.prefix)
     require(cache.logical == paths and set(cache.pins) == set(paths), 'COMBINED_INCOMPLETE')
+    if excluded:
+        from .service_qsa_prebound import fused_exclusions
+        require(fused_exclusions(cache)==excluded,'COMBINED_EXCLUSION_DRIFT')
+        paths=_sites(plan,cache.prefix,excluded)
     for key, path in paths.items():
         pin = cache.pins[key]
         require(pin.path == path and pin.split is None and cache.aliases[key] == {key},
@@ -106,13 +139,18 @@ def _site(inventory, name):
 
 def capture(qsa, expert, name):
     """Capture both live bindings before attach, without invoking resolve/permit."""
-    digest, plan, _ = _declaration(name)
-    _same_instance(qsa, expert, digest, plan)
+    digest, plan, _ = _declaration(name,qsa.cache.profile)
+    excluded=qsa.exclusions
+    _same_instance(qsa,expert,digest,plan,excluded=excluded)
     identity = qsa.identity
     row = dict(name=name, rank=identity['rank'], boot=identity['boot'], prefix=qsa.cache.prefix)
-    for kind, inventory in (('qsa', qsa), ('expert', expert)):
-        row[kind] = _site(inventory, name)
-    row['binding'] = _proof(row, identity)
+    if excluded:
+        row['excluded_pairs']=deepcopy(excluded)
+    sources=dict(qsa=qsa,expert=expert)
+    roles=projected_axes(plan,row['prefix'],excluded)
+    for kind in roles:
+        row[kind]=_site(sources[kind],name)
+    row['binding'] = _proof(row, identity, roles)
     return row
 
 
@@ -138,12 +176,16 @@ def _linear(plan, digest, paths, qsa):
                 'COMBINED_QSA_READER')
 
 
-def _closure(plan, digest, prefix, qsa, expert, spec):
-    paths = _sites(plan, prefix)
-    _linear(plan, digest, paths, qsa)
+def _closure(plan, digest, prefix, qsa, expert, spec, excluded=()):
+    paths = _sites(plan, prefix, excluded)
+    if qsa is not None:
+        require(qsa.get('excluded_pairs',[])==list(excluded),'COMBINED_EXCLUSION_DRIFT')
+        _linear(plan, digest, paths, qsa)
     require(expert['mode'] == spec['mode'] and expert['unit'] == spec['unit']
             and expert['variant'] == spec['version'], 'COMBINED_VARIANT')
-    if spec['unit'] == 'producer':
+    if qsa is None:
+        require(not any(r!='experts' for r,_ in paths),'COMBINED_MISSING_LINEAR')
+    elif spec['unit'] == 'producer':
         require(qsa.get('adapter') == plan['producer_binding']['adapter'], 'COMBINED_PRODUCER')
     else:
         # The borrowed-input adapter must see the actual QMM packet, not
@@ -156,34 +198,58 @@ def _closure(plan, digest, prefix, qsa, expert, spec):
     require(expert['layers'] == routed and expert['paths'] == [paths['experts', i] for i in routed]
             and expert['hidden'] == cfg['hidden_size'] and expert['experts'] == cfg['num_experts']
             and expert['k'] == cfg['num_experts_per_tok'], 'COMBINED_EXPERT_READER')
-    return dict(qsa=qsa['readers'], w13=expert['paths'],
+    return dict(qsa=qsa['readers'] if qsa else [], w13=expert['paths'],
                 opaque_w2=[paths['experts', i] for i in expert['opaque_activation_layers']])
 
 
 def preflight(rows, owners, identities, name):
     """Check the ordered Worker census. No historical or single-site fallback."""
-    digest, plan, spec = _declaration(name)
     owners.verify_identities(identities)
+    digest, plan, spec = _declaration(name,identities[0]['profile'])
     require(rows and len(rows) == len(owners.members), 'COMBINED_MEMBERS')
     prefix = rows[0]['prefix']
+    excluded=rows[0].get('excluded_pairs',[])
+    axes=projected_axes(plan,prefix,excluded)
+    declared=set(branch_axes(plan))
     qsa, expert = [], []
+    if excluded:
+        # Only an entire fourth-slice alias group can be skipped. Check its
+        # column geometry independently of the local adapter's two widths.
+        cfg=plan['geometry']
+        q,kv,d=cfg['num_attention_heads'],cfg['num_key_value_heads'],cfg['head_dim']
+        index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim']
+        for group in owners.tp:
+            n=len(group)
+            require(n and q%n==0 and (kv%n==0 or n%kv==0),'COMBINED_EXCLUSION_SHARD')
+            main=2*d*(q//n+max(1,kv//n))
+            require(all(r['widths']==[main,index] for r in excluded),'COMBINED_EXCLUSION_WIDTHS')
     for row, identity in zip(rows, identities, strict=True):
-        require({'qsa', 'expert', 'binding'} <= row.keys() and
+        require(row.get('excluded_pairs',[])==excluded and
+                (set(row)&declared)==set(axes) and 'binding' in row and
                 row['rank'] == identity['rank'] and row['boot'] == identity['boot']
                 and row['name'] == name and row['prefix'] == prefix
-                and row['binding'] == _proof(row, identity), 'COMBINED_BINDING')
-        a, b = row['qsa'], row['expert']
-        require(a['role'] == b['role'] == plan['producer_binding']['role']
-                and a['site'] == prefix + '.' + plan['producer_binding']['model']['module_glob']
+                and row['binding'] == _proof(row, identity, axes), 'COMBINED_BINDING')
+        b=row['expert']
+        if 'qsa' in axes:
+            a=row['qsa']
+            require(a['role']==b['role'] and
+                    a['site']==prefix+'.'+plan['producer_binding']['model']['module_glob'],
+                    'COMBINED_LINEAR_WITNESS')
+            qsa.append(a)
+        require(b['role']==plan['producer_binding']['role']
                 and b['dispatch'].get('column_return') == ('dp_tp.1' if len(identity['tp']) > 1 else None)
                 and b['witness'] == location_identity(identity, b['site'], b['method'], b['ownership'],
                     dict(ticket=b['ticket'], dispatch=b['dispatch'])), 'COMBINED_EXPERT_WITNESS')
-        qsa.append(a)
         expert.append(b)
-    verify_sites(qsa, owners, identities, name)
+    if qsa:
+        verify_sites(qsa,owners,identities,name)
     placement = verify_inputs(expert, owners, name, layered=True)
-    scope = _closure(plan, digest, prefix, qsa[0]['dispatch'], expert[0]['dispatch'], spec)
-    missing = []
+    scope=_closure(plan,digest,prefix,qsa[0]['dispatch'] if qsa else None,expert[0]['dispatch'],spec,excluded)
+    missing=[]
+    if excluded:
+        group,=[g for g in plan['binding_groups'] if g.get('exclude')]
+        missing.append(dict(role=group['adapter'],reason=group['exclude'],
+                            paths=[p['path'] for p in excluded],layers=[p['layer'] for p in excluded]))
     if scope['opaque_w2']:
         missing.append(dict(role='w2', reason='FUSED_SOURCE_UNEXPOSED', paths=scope['opaque_w2']))
     return dict(name=name, version=spec['version'], recovery=spec['recovery'], manifest=digest,

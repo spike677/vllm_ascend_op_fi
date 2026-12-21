@@ -319,8 +319,8 @@ def _combined_site(worker, name, boots):
             and pair.expert.runner is worker.model_runner and receipt['name'] == name
             and pair.receipt(name) == receipt, 'COMBINED_STALE')
     members = local_group(identity)
-    for label, inventory in (('qsa',pair.linear), ('expert',pair.expert)):
-        sw.check_local_variant(worker.model_runner, sw.PROFILES['q4'], name,
+    for label, inventory in pair.inventories().items():
+        sw.check_local_variant(worker.model_runner, sw.PROFILES[identity['profile']], name,
                                inventory.targets[name], identity['runtime'], receipt[label])
     site = dict(receipt, site=bound_site(name), witness=receipt['binding'])
     try:
@@ -352,8 +352,9 @@ def _combined_step(worker, stage, data, row):
                 if obj is not None:
                     obj.transfer_idle(successor, stamp['generation'])
                 obj = worker._dcat_binding = successor
-            require(obj is not None and obj.branches['qsa'].target is pair.linear.targets[name]
-                    and obj.branches['expert'].target is pair.expert.targets[name],
+            inventories=pair.inventories()
+            require(obj is not None and obj.branches.keys()==inventories.keys()
+                    and all(branch.target is inventories[k].targets[name] for k,branch in obj.branches.items()),
                     'COMBINED_TARGET_DRIFT')
             row.update(permit=facts['permit'], witness=facts['witness'])
         require(obj is not None and obj.owns_target(worker.model_runner), 'TARGET_NOT_PINNED')

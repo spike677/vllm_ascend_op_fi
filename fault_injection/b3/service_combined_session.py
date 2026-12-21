@@ -16,16 +16,24 @@ from .service_composite import BranchSpec, CompositePlan, CompositeSession
 
 
 class TemporaryProjection:
-    def __init__(self, branches):
-        from .service_combined_scope import TEMPORARY_ROLES, temporary_contract
-        self.roles = TEMPORARY_ROLES
+    def __init__(self, branches, roles, inventory):
+        from .service_combined_scope import temporary_contract
+        self.roles=roles
+        self.inventory=inventory
         names = {b.target.scope.name for b in branches.values()}
         require(len(names) == 1, 'COMBINED_SCOPE')
         self.method = temporary_contract(names.pop())['recovery']
         self._bound = tuple((b.target, b.adapter) for b in branches.values())
 
+    def check_exclusions(self):
+        inv=self.inventory
+        if inv.exclusions:
+            from .service_qsa_prebound import fused_exclusions
+            require(fused_exclusions(inv.cache)==inv.exclusions,'COMBINED_EXCLUSION_DRIFT')
+
     def check_entry(self, session):
-        inv = session.branches['qsa'].target.inventory
+        self.check_exclusions()
+        inv=self.inventory
         require(session.runner.execute_model == inv.execute and session.runner.prepare_inputs == inv.prepare
                 and all(b.target is target and b.adapter is adapter and b.ops is inv.ops
                         and b.target.inventory.cache is inv.cache and b.key is b.live is None
@@ -35,7 +43,7 @@ class TemporaryProjection:
     def install_context(self, session, label, key):
         from contextlib import nullcontext
         from .service_ep_capability import paired_activation
-        if label == 'expert':
+        if label == 'expert' and 'qsa' in session.branches:
             return paired_activation(session.branches['qsa'], session.branches['expert'], key)
         return nullcontext()
 
@@ -59,6 +67,9 @@ class TemporaryProjection:
         return True
 
     def audit(self, session, rows):
+        # Verify the pinned omissions after all hooks have been released. Never
+        # skip a reversal just because an omitted reader changed mid-session.
+        self.check_exclusions()
         for label, b in session.branches.items():
             entry = rows[label]
             require(b.key is b.live is None and entry['scope'] == b.target.scope.ticket
@@ -78,46 +89,56 @@ class TemporaryProjection:
 
 
 class CombinedSession(CompositeSession):
-    def __init__(self, qsa, expert):
+    def __init__(self, qsa, expert, *, inventory=None):
         from dcatpfi_tools.service_ep_stack_call import ColumnLayerSession
         from dcatpfi_tools.service_ep_temporary import LayerSession
 
-        require(type(qsa) is ProducerBinding and type(expert) is GroupedBinding
-                and qsa.adapter is Session and expert.adapter in (LayerSession, ColumnLayerSession),
+        from .service_combined_scope import projected_axes, temporary_contract
+        from .service_qsa_replicas import Inventory
+        require(type(expert) is GroupedBinding and expert.adapter in (LayerSession,ColumnLayerSession)
+                and (qsa is None or type(qsa) is ProducerBinding and qsa.adapter is Session),
                 'COMBINED_ADAPTER')
-        branches = dict(qsa=qsa, expert=expert)
-        runner = qsa.runner
-        name = qsa.target.scope.name
-        spec = CONTRACTS[name]
-        q, e = (b.target.inventory for b in branches.values())
-        dispatch = expert.target.facts['dispatch']
-        from .service_combined_scope import temporary_contract
-        operation = temporary_contract(name)
-        require(name == expert.target.scope.name and not spec.persistent
-                and dispatch['unit'] == operation['unit'] and dispatch['variant'] == spec.version
-                and dispatch['mode'] == spec.mode and dispatch['layer_axis'] == 'ep_stack.1'
-                and dispatch['recovery'] == 'temporary_packet' and e.placement is not None
-                and qsa.target.scope.ticket != expert.target.scope.ticket, 'COMBINED_SCOPE')
-        require(q.cache is e.cache and q.ops is e.ops is qsa.ops is expert.ops
-                and q.identity == e.identity and q.epoch == e.epoch == q.identity['boot']
-                and all(b.owns_target(runner) for b in branches.values()) and all(
-                    b.live is b.key is None and b.target.scope.ticket == b.target.facts['ticket']
-                    for b in branches.values()), 'COMBINED_IDENTITY')
-        # A shared quantizer has one producer and two distinct downstream
-        # edges. The expert adapter owns one group of hooks per layer.
-        qpaths = tuple(path for entry in qsa.target.facts['dispatch']['readers']
-                       for path in (entry['qkv'], entry['index']))
-        epaths = tuple(dispatch['paths'])
-        candidates = (BranchSpec('qsa', qsa, tuple(('dispatch', path) for path in qpaths), qpaths),
-                      BranchSpec('expert', expert, tuple(('dispatch', path) for path in epaths), epaths))
-        super().__init__(CompositePlan.resolve(name, q.identity, candidates, TemporaryProjection(branches)),
-                         runner)
+        q=qsa.target.inventory if qsa is not None else inventory
+        require(type(q) is Inventory,'COMBINED_LINEAR_INVENTORY')
+        e=expert.target.inventory
+        runner=expert.runner
+        roles=tuple(projected_axes(q.cache.declaration,q.cache.prefix,q.exclusions))
+        require(('qsa' in roles)==(qsa is not None),'COMBINED_PLAN_ROLES')
+        sources=dict(qsa=qsa,expert=expert)
+        branches={k:sources[k] for k in roles}
+        name=expert.target.scope.name
+        spec=CONTRACTS[name]
+        dispatch=expert.target.facts['dispatch']
+        operation=temporary_contract(name)
+        require(not spec.persistent and dispatch['unit']==operation['unit']
+                and dispatch['variant']==spec.version and dispatch['mode']==spec.mode
+                and dispatch['layer_axis']=='ep_stack.1' and dispatch['recovery']=='temporary_packet'
+                and e.placement is not None
+                and len({b.target.scope.ticket for b in branches.values()})==len(branches),
+                'COMBINED_SCOPE')
+        require(q.cache is e.cache and q.identity==e.identity and q.epoch==e.epoch==q.identity['boot']
+                and all(b.target.scope.name==name and b.owns_target(runner)
+                        and b.ops is q.ops is e.ops and b.live is b.key is None
+                        and b.target.scope.ticket==b.target.facts['ticket'] for b in branches.values()),
+                'COMBINED_IDENTITY')
+        paths={'expert':tuple(dispatch['paths'])}
+        if qsa is not None:
+            paths['qsa']=tuple(path for entry in qsa.target.facts['dispatch']['readers']
+                               for path in (entry['qkv'],entry['index']))
+        candidates=(BranchSpec(k,b,tuple(('dispatch',p) for p in paths[k]),paths[k])
+                    for k,b in branches.items())
+        policy=TemporaryProjection(branches,roles,q)
+        super().__init__(CompositePlan.resolve(name,q.identity,candidates,policy),runner)
 
     @staticmethod
     def _envelope(sample):
         reports = sample['branches'].values()
         return dict(sample, idle=all(r['idle'] for r in reports),
                     pins=sum(r['pins'] for r in reports))
+
+    def status(self):
+        self.plan.policy.check_exclusions()
+        return super().status()
 
     def worker_status(self):
         return self._envelope(self.status())

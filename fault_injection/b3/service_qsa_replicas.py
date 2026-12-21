@@ -129,7 +129,7 @@ def runner_signature(runner, *, evidence=None):
 class Inventory(local.Inventory):
     snapshot_cohorts = (SCALES, local.PERSISTENT)
 
-    def __init__(self, runner, identity, cache, ops, *, names, weight_layers=None):
+    def __init__(self, runner, identity, cache, ops, *, names, weight_layers=None, combined=False):
         local_group(identity)
         require((names==local.PERSISTENT)==(weight_layers is not None), 'QSA_WEIGHT_EXPLICIT')
         require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names
@@ -139,7 +139,7 @@ class Inventory(local.Inventory):
         runner_evidence={}
         self.signature = runner_signature(runner,evidence=runner_evidence)
         self.execute,self.prepare = runner.execute_model,runner.prepare_inputs
-        super().__init__(runner, identity, cache, ops, names=names,weight_layers=weight_layers)
+        super().__init__(runner, identity, cache, ops, names=names,weight_layers=weight_layers,combined=combined)
         for target in self.targets.values():
             source=target.facts.get('upstream',{})
             target.facts['upstream']=dict(

@@ -30,16 +30,44 @@ PERSISTENT = tuple(k for k,spec in CONTRACTS.items() if spec.role==PROJECTION an
 METHOD = 'QsaProduction'
 
 
-def paths(cache):
+def fused_exclusions(cache):
+    """Exclude only an intact, isolated fourth-slice pair, never unknown storage."""
+    from .service_projection_plan import reviewed_groups
+    require(cache.binding_groups==reviewed_groups(cache.profile),'QSA_BINDING_GROUPS')
+    result=[]
+    for (role,layer) in sorted(cache.logical):
+        if role!='qkv':
+            continue
+        pair={('qkv',layer),('qsa_index',layer)}
+        require(pair<=cache.pins.keys(),'QSA_MISSING_PAIR')
+        main,side=(cache.pins[r,layer] for r in ('qkv','qsa_index'))
+        if main.split is side.split is None:
+            continue
+        widths=main.split
+        require(widths==side.split and type(widths) is tuple and len(widths)==2
+                and all(type(n) is int and n>0 for n in widths)
+                and main.path==side.path==cache.logical['qkv',layer]
+                and main.methods[0] is side.methods[0]
+                and all(cache.aliases[k]==pair for k in pair),'QSA_FUSED_CLOSURE')
+        for item in (main,side):
+            item.check_live(cache.model,cache.prefix)
+        result.append(dict(layer=layer,path=main.path,widths=list(widths)))
+    return result
+
+
+def paths(cache, *, omit=()):
     binding=cache.producer_binding
     require(binding==producer_binding(cache.profile),'QSA_ROLE_BINDING')
     names=select([(path,key) for key,path in cache.logical.items()],FILTER)
     expected={(role,i) for i,label in enumerate(cache.geometry['layer_types'])
               if label in ('full_attention','indexed_attention') for role in binding['model']['roles']}
     require(expected and {key for _,key in names}==expected and
-            all(key in cache.pins and cache.pins[key].split is None for _,key in names),
+            all(key in cache.pins and (cache.pins[key].split is None or key[1] in omit) for _,key in names),
             'QSA_SEPARATE_SCOPE')
-    return tuple(sorted(names))
+    if not omit:
+        return tuple(sorted(names))
+    return tuple(sorted(((path,key) for path,key in names if key[1] not in omit),
+                        key=lambda p:(p[1][1],p[0])))
 
 
 def verify_layout(module,shape,get_format,*,profile=Q4):
@@ -63,9 +91,11 @@ def reviewed_layers(runner,identity,cache,get_format,evidence=None):
     return separate_layers(runner,identity,cache,get_format,evidence)
 
 
-def separate_layers(runner,identity,cache,get_format,evidence=None):
+def separate_layers(runner,identity,cache,get_format,evidence=None,*,omit=()):
     """Called after the deployment-specific admission check."""
-    refs=paths(cache)
+    refs=paths(cache,omit=omit)
+    if not refs:
+        return ()
     audited=review_sources({} if evidence is None else evidence)
     cfg=cache.geometry
     hidden=cfg['hidden_size']
@@ -123,12 +153,16 @@ class Inventory:
 
     snapshot_cohorts = (PERSISTENT,)
 
-    def __init__(self,runner,identity,cache,ops,*,names=NAMES,weight_layers=None):
+    def __init__(self,runner,identity,cache,ops,*,names=NAMES,weight_layers=None,combined=False):
         self.runner,self.identity,self.cache=runner,identity,cache
         self.epoch=identity['boot']
         evidence={}
-        self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format,evidence)
         resident=names in self.snapshot_cohorts
+        require(not combined or (not resident and names==NAMES+READERS),'QSA_COMBINED_ONLY')
+        self.exclusions=fused_exclusions(cache) if combined else []
+        omit=tuple(row['layer'] for row in self.exclusions)
+        self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format,evidence,
+                                     **(dict(omit=omit) if omit else {}))
         # Restart inventories also support a metadata-only comparison. The
         # restart writer has a separate device/reader fence. Snapshot sessions
         # must prove their ordinary QMM hooks before permit and before attach.
@@ -145,16 +179,21 @@ class Inventory:
                     and type(weight_layers) is tuple and weight_layers
                     and all(type(i) is int and i>=0 for i in weight_layers)
                     and weight_layers==tuple(sorted(set(weight_layers))), 'QSA_WEIGHT_SELECTION')
+        if self.exclusions and not self.layers:
+            return
         producer=None
         for name in names:
             # Select complete physical pairs only. Resolve the full geometry once
             # so that omitted or aliased logical layers fail before admission.
             wanted=weight_layers if CONTRACTS[name].mode=='weight' else None
             layers=self.layers
+            if self.exclusions:
+                wanted=tuple(sorted(x[1]['layer'] for x in layers))
             criteria=FILTER
             if wanted is not None:
                 layers=tuple(rec for rec in layers if rec[1]['layer'] in wanted)
-                criteria=dict(FILTER,layers=','.join(map(str,wanted)))
+                if resident:
+                    criteria=dict(FILTER,layers=','.join(map(str,wanted)))
             if name in NAMES and producer is not None:
                 scope=producer.for_producer(name)
             else:
@@ -169,6 +208,8 @@ class Inventory:
                           index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim'])
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,geometry=geometry,
                           filter=criteria,readers=[x[2] for x in layers],partial_scope=True)
+            if self.exclusions:
+                dispatch['excluded_pairs']=self.exclusions
             if name in NAMES:
                 # The bound structure is shared. Which call produced the packet
                 # is established per event by QsaProduction.project/dq/qmm.
@@ -208,6 +249,8 @@ class Inventory:
 
     def current(self,scope):
         self.cache.check_generation(self.runner,self.identity,self.epoch)
+        if self.exclusions:
+            require(fused_exclusions(self.cache)==self.exclusions,'QSA_EXCLUSION_DRIFT')
         for plan,_,_ in self.layers:
             plan.current()
         for _,owners in scope.physical:
