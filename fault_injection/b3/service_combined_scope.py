@@ -16,7 +16,9 @@ from .service_projection_plan import installed, branch_axes
 from .service_qsa_replicas import Inventory as QsaInventory, verify_sites
 
 
-TEMPORARY_MODES = ('saturation', 'previous', 'requant')
+# Retain the original role set for previously shipped selection protocols.
+BASE_MODES = ('saturation', 'previous', 'requant')
+TEMPORARY_MODES = BASE_MODES + ('shared_int8', 'requant_scale', 'transfer', 'floor_fixed')
 
 
 
@@ -252,10 +254,11 @@ def _closure(plan, digest, prefix, qsa, expert, spec, excluded=(),fused=()):
     elif spec['unit'] == 'producer':
         require(qsa.get('adapter') == plan['producer_binding']['adapter'], 'COMBINED_PRODUCER')
     else:
-        # The borrowed-input adapter must see the actual QMM packet, not
-        # publish a new encoding. Its two readers were verified by _linear.
-        require(spec['unit'] == 'borrowed_input' and 'adapter' not in qsa,
-                'COMBINED_BORROWED_INPUT')
+        # Both consumer operations require the unmodified producer packet.
+        # A borrowed code row is returned in place. A private multiplier
+        # must leave both the code and the original scale unchanged.
+        require(spec['unit'] in ('borrowed_input', 'consumer_scale') and 'adapter' not in qsa
+                and expert['opaque_activation_layers']==[], 'COMBINED_CONSUMER_INPUT')
     _selection(plan, digest, paths, expert, experts=True)
     cfg = plan['geometry']
     routed = sorted(i for role, i in paths if role == 'experts')

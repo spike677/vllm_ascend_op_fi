@@ -9,7 +9,7 @@ import os
 
 from fault_injection.b3.service_catalogue import CONTRACTS
 from fault_injection.b3.service_projection_events import require
-from fault_injection.b3.service_combined_scope import TEMPORARY_MODES, service_plan
+from fault_injection.b3.service_combined_scope import BASE_MODES, TEMPORARY_MODES, service_plan
 
 
 def _projection(mode):
@@ -19,7 +19,8 @@ def _projection(mode):
 
 # Internal keys come from the product contracts. This is a reviewed set of
 # adapters, not the (potentially wider) set of names present in an inventory.
-SUPPORTED = tuple(map(_projection, TEMPORARY_MODES))
+SUPPORTED = tuple(map(_projection, BASE_MODES))
+DECLARED = tuple(map(_projection, TEMPORARY_MODES))
 
 
 def saturation():
@@ -28,13 +29,15 @@ def saturation():
 
 def names():
     """Explicit acceptance tasks retain the original single-name protocol."""
-    from .service_dedicated_worker import combined
-    return SUPPORTED if 'DCAT_DEDICATED_TASK' not in os.environ and combined() else (saturation(),)
+    from .service_dedicated_worker import combined, selected_service
+    if 'DCAT_DEDICATED_TASK' in os.environ or not combined():
+        return (saturation(),)
+    return DECLARED if selected_service() is not None else SUPPORTED
 
 
 def site(name):
     from .service_dedicated_worker import COMBINED_SITE
-    require(name in SUPPORTED, 'COMBINED_NAME')
+    require(name in DECLARED, 'COMBINED_NAME')
     return COMBINED_SITE if name == saturation() else f'q4.{CONTRACTS[name].mode}.combined.1'
 
 
@@ -54,7 +57,7 @@ class Pair:
     def receipt(self, name=None):
         from fault_injection.b3.service_combined_scope import capture
         name = saturation() if name is None else name
-        require(name in SUPPORTED, 'COMBINED_NAME')
+        require(name in DECLARED, 'COMBINED_NAME')
         return capture(self.linear, self.expert, name)
 
     def session(self, receipt):
@@ -113,7 +116,7 @@ def startup(worker):
 
 def startup_item(bundle, name):
     """Select exactly one boot receipt. A legacy record only describes saturation."""
-    require(name in SUPPORTED and type(bundle) is dict, 'COMBINED_MEMBERS')
+    require(name in DECLARED and type(bundle) is dict, 'COMBINED_MEMBERS')
     item = bundle if name == saturation() and 'rank' in bundle else bundle.get(name)
     require(type(item) is dict and (item.get('name') == name or
             ('name' not in item and item.get('reason'))), 'COMBINED_STALE')
@@ -173,6 +176,23 @@ def _linear_status(report, readers, engine, *, mode=None):
             and events.get('valid_rows_read',0) == valid*len(paths)
             and report['attempts'] == dict(attempts=count,hits=hits,consumed=count,skips=count-hits,failed=0),
             'COMBINED_READER_COUNTS')
+    if mode in ('transfer','shared_int8'):
+        changed=report['changed_rows']
+        require(changed.keys()==qrows.keys() and all(type(n) is int and 0 <= n <= valid
+                for n in changed.values()), 'COMBINED_DELTA_ROWS')
+        if mode == 'transfer':
+            # Consumer-only scaling must account for every active read, even
+            # when another QMM takes a shorter prefix of the physical rows.
+            require(events.get('intact_pairs',0)==count and hits==count
+                    and events.get('scaled_rows',0)==sum(changed.values())==valid*len(paths),
+                    'COMBINED_TRANSFER_ROWS')
+        else:
+            # Each observed difference must belong to a producer with at least
+            # two distinct inputs. A TP copy or an idle peer is not a batch.
+            multi=report['multi_changed_rows']
+            require(set(multi)<=set(changed) and all(multi.get(p,0)==v for p,v in changed.items())
+                    and all(report['multi_reads'].get(p,0)>0 for p,v in changed.items() if v),
+                    'COMBINED_SHARED_DOMAIN')
     if mode == 'previous':
         # Each real read borrows at most one code row per non-singleton
         # request. A matching pair of codes is eligible but is not a hit.
@@ -203,7 +223,7 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
     from fault_injection.b3.service_expert_replica import verify_inputs
     from fault_injection.b3.service_expert_layers import layer_packets
     require(len(key)==4 and key[0]==owners.service and key[1] and type(key[2]) is int and key[2]>0
-            and key[3] in SUPPORTED and type(operation) is str and operation
+            and key[3] in DECLARED and type(operation) is str and operation
             and len(rows)==len(owners.members), 'COMBINED_STATUS_SCOPE')
     name = key[3]
     mode = CONTRACTS[name].mode
@@ -308,7 +328,7 @@ def verify_prepared(rows, sites, owners, name=None, *, plan=None, profile=None):
     def branch(label):
         return [dict(r['branches'][label], rank=r['rank'], boot=r['boot']) for r in rows]
     name = saturation() if name is None else name
-    require(name in SUPPORTED and set(sites) == set(map(str, owners.members))
+    require(name in DECLARED and set(sites) == set(map(str, owners.members))
             and all(s['name'] == name for s in sites.values()), 'COMBINED_DRAIN')
     expected = service_plan(name, owners, [sites[str(r)] for r in owners.members],profile=profile)
     require(plan is None or plan == expected, 'COMBINED_PLAN_DRIFT')
