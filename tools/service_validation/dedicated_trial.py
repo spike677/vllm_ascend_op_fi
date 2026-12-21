@@ -84,7 +84,7 @@ if PRODUCERS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
         from fault_injection.b3.service_expert_binding import EP_SHARED as SHARED_NAMES
         if EP_ROUTES:
-            from fault_injection.b3.service_expert_binding import ROUTE_NAMES as PRODUCTION_NAMES
+            from fault_injection.b3.service_expert_binding import ROUTE_NAMES as PRODUCTION_NAMES,FILTER
         elif EP_PREVIOUS:
             from fault_injection.b3.service_expert_binding import EP_PREVIOUS as PRODUCTION_NAMES
         elif EP_ALL:
@@ -386,11 +386,11 @@ def check():
                         and reviewed[0]['recovery']=='release_private'
                         and PUBLIC=={saturation():'quant.saturation'},'COMBINED_MANIFEST')
         elif EP_ROUTES:
-            from dcatpfi_tools.service_ep_route_call import RouteSession
-            from dcatpfi_tools.service_ep_route import route_packets
+            from dcatpfi_tools.service_ep_route_call import RouteLayers
+            from dcatpfi_tools.service_ep_route import route_layers
             from fault_injection.b3.service_catalogue import CONTRACTS,describe
             from fault_injection.b3.service_expert_binding import routing_reader
-            require(dp.ep_routes() and callable(RouteSession.attach) and callable(route_packets)
+            require(dp.ep_routes() and RouteLayers.axis=='ep_routes.1' and callable(RouteLayers.attach) and callable(route_layers)
                     and set(PUBLIC)==set(ORDER) and len(ORDER)==2,'EP_ROUTE_PREFLIGHT')
             reviewed=[dict(describe(n,'q4'),name=n,route=routing_reader(CONTRACTS[n])) for n in ORDER]
         elif EP_PREVIOUS:
@@ -409,7 +409,7 @@ def check():
                                     devices_used=False,qualification_granted=False))
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==({} if COMBINED else dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
-                                           '*.0.mlp.experts.routed_experts' if EP_PACKETS and not EP_STACK else
+                                           '*.0.mlp.experts.routed_experts' if EP_PACKETS and not (EP_STACK or EP_ROUTES) else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
                                            '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS or SHARED_INPUTS else '*.self_attn.*'))
                 and not plan['executable'],
@@ -694,7 +694,7 @@ def authorize():
                 roster=Owners.bind(census,snapshots[0]['identity'])
                 sites=[records[str(r)] for r in roster.members]
                 if EP_PACKETS:
-                    verify_inputs(sites,roster,n,layered=EP_STACK)
+                    verify_inputs(sites,roster,n,layered=EP_STACK or EP_ROUTES)
                 else:
                     verify(sites,roster)
             else:

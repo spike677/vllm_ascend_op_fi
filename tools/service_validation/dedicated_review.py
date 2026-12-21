@@ -411,7 +411,8 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
             require(packet is not None and dispatch['recovery']=='temporary_route','EP_ROUTE_HEADER')
             extra=ep_route_review.last_read(previous,clean['evidence']['prepared_workers'],final,
                                             owners=roster,layout=ep_layout,k=dispatch['k'],
-                                            epoch=packet['epoch'],name=name)
+                                            epoch=packet['epoch'],name=name,
+                                            paths=dispatch['paths'] if dispatch.get('layer_axis')=='ep_routes.1' else ())
         else:
             extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
     for phase in ('idle','final'):

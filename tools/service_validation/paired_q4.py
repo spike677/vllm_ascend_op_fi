@@ -136,7 +136,10 @@ def route_scope(apis,census,selected):
                     and site.get('dispatch',{}).get('manifest')==manifest
                     and type(site.get('witness')) is str and len(site['witness'])==64
                     for site in sites),'PAIRED_ROUTE_TARGET')
-        verify_inputs(sites,owners,name,layered=layered)
+        # Legacy single-layer grants and the new routed layer axis have distinct
+        # witnesses. Neither is a quantization stack or may mix ABIs by member.
+        routes=name in ROUTE_NAMES and any('layer_axis' in s['dispatch'] for s in sites)
+        verify_inputs(sites,owners,name,layered=layered or routes)
         require(all(s['witness']==location_identity(ident,s['site'],s['method'],s['ownership'],
                                    dict(ticket=s['ticket'],dispatch=s['dispatch']))
                     for ident,s in zip(view['identity'],sites,strict=True)), 'PAIRED_ROUTE_WITNESS')

@@ -102,16 +102,31 @@ def check_requests(doc,label,*,seen=None,name=None,task=None):
                 response_ids=ids)
 
 
+def routing_paths(api,name):
+    """Validate a complete installed route plan before interpreting its receipts."""
+    from fault_injection.b3.service_expert_binding import ROUTE_NAMES,FILTER
+    if name not in ROUTE_NAMES:
+        return ()
+    terms=[entry['sites'][name]['dispatch'] for entry in api['sites']]
+    if not any('layer_axis' in x for x in terms):
+        return ()
+    first=terms[0]
+    require(len(terms)==len(api['members']) and first.get('layer_axis')=='ep_routes.1' and
+            first.get('filter')==FILTER and len(first['paths'])>1 and
+            all(t==first for t in terms),'ROUTE_LAYER_SCOPE')
+    return tuple(first['paths'])
+
+
 def route_label(public, program):
     require(program in ('dcat','dcatpfi-registry'),'ROUTE_PROGRAM')
     return ('dcat-' if program=='dcat' else 'cfe-')+public.split('.')[-1]
 
 
-def commands(name,public,program):
+def commands(name,public,program,*,api=None):
     from dcatpfi_tools.records import section
     from dcatpfi_tools.b3_public_names import service_public_names
     from fault_injection.b3.service_expert_binding import EP_FILTER,ROUTE_NAMES,EP_ALL,FILTER
-    target=FILTER if name in EP_ALL else EP_FILTER
+    target=FILTER if name in EP_ALL or (api is not None and routing_paths(api,name)) else EP_FILTER
     require(name in ROUTE_NAMES+EP_ALL and service_public_names()[public]['internal_name']==name,
             'ROUTE_PUBLIC')
     label=route_label(public,program)
@@ -179,7 +194,7 @@ def check_catalogue(doc,api,permit,name,public):
 
 def replay_entry(doc,api,permit,name,public,program,waves):
     """Verify full invocations independently of the old two-worker harness."""
-    label,argv=commands(name,public,program)
+    label,argv=commands(name,public,program,api=api)
     check_catalogue(doc,api,permit,name,public)
     active=doc(label+'-open')['active_key']
     require(active['key'][0]==api['frontend']['run'] and active['key'][3]==name
@@ -246,7 +261,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     case=getattr(io,'image_binding',None)
     if case is None:
         paired.check_route_permit(apis,census,variant,permit,wire=paired.grant_bytes(doc))
-        label,argv=commands(variant,public,program)
+        label,argv=commands(variant,public,program,api=apis[0])
         check_catalogue(doc,apis[0],permit,variant,public)
         samples=_waves(variant)
         refs=shared_waves(variant,samples)

@@ -720,7 +720,9 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
     route='route' in contract
     w13=not route and contract['unit']=='persistent_scale'
     packets=owners is not None and not w13
-    if packets and not layered:
+    from .paired_routes import routing_paths
+    routed_axis=route and bool(routing_paths(apis[0],contract['name']))
+    if packets and not (layered or routed_axis):
         from fault_injection.b3.service_expert_binding import EP_FILTER as FILTER
     if w13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER
@@ -750,7 +752,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         verify_group(sites,[0,1])
     elif packets:
         from fault_injection.b3.service_expert_replica import verify_inputs
-        layout=verify_inputs(sites,owners,name,layered=layered)
+        layout=verify_inputs(sites,owners,name,layered=layered or routed_axis)
         require(opened['placement']==layout.identity and 'allocation_budget' not in opened,'EP_PACKET_SCOPE')
     else:
         from fault_injection.b3.service_expert_replica import verify
@@ -1164,6 +1166,9 @@ def review(folder, *, interrupted=False):
                 from fault_injection.b3.service_expert_binding import EP_INPUTS as NAMES, EP_FILTER as FILTER
                 if routes:
                     from fault_injection.b3.service_expert_binding import ROUTE_NAMES as NAMES
+                    from fault_injection.b3 import service_expert_binding as route_binding
+                    if getattr(route_binding,'ROUTE_AXIS',None)=='ep_routes.1':
+                        from fault_injection.b3.service_expert_binding import FILTER
                 elif previous_packets:
                     from fault_injection.b3.service_expert_binding import EP_PREVIOUS as NAMES
                 elif combined_packets:
@@ -1417,7 +1422,7 @@ def review(folder, *, interrupted=False):
                 verify_sites(sites,owners,api['identity'],name,weight_layers=subset)
             elif packets:
                 from fault_injection.b3.service_expert_replica import verify_inputs
-                verify_inputs(sites,owners,name,layered=layered)
+                verify_inputs(sites,owners,name,layered=layered or (routes and 'layer_axis' in sites[0]['dispatch']))
             elif ep:
                 from fault_injection.b3.service_expert_replica import verify
                 verify(sites,owners)

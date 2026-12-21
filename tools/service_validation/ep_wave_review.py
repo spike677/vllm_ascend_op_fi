@@ -97,9 +97,21 @@ def compare(doc,label,result,protocol,teams):
         base,on,off=[answers(rows,indices,hashes,seen) for rows in triple]
         require([n for n,_ in base]==[n for n,_ in on]==[n for n,_ in off],'ROUTE_PROMPT')
         reports={r['rank']:r['value']['report'] for r in doc(label+f'-query-{i}')['ranks']}
-        wave['scheduling']=schedule(reports,teams,wave,on,sources)
-        if result['unit']=='probability':
-            wave['omissions']=omissions(reports,teams,wave)
+        if result.get('paths'):
+            from .ep_route_review import layer_records
+            # Cross-layer source identity was checked during replay. Count scheduler
+            # positions only once, but check each layer's actual dropped coordinates.
+            for i,(path,visits) in enumerate(layer_records(reports,result['paths'])):
+                if not i:
+                    wave['scheduling']=schedule(visits,teams,wave,on,sources)
+                if result['unit']=='probability':
+                    first=visits[teams[0][0]]
+                    change=sum(first['domain_changes'][wave['before_steps']:wave['after_steps']])
+                    wave.setdefault('omissions_by_path',{})[path]=omissions(visits,teams,dict(wave,domain_changes=change))
+        else:
+            wave['scheduling']=schedule(reports,teams,wave,on,sources)
+            if result['unit']=='probability':
+                wave['omissions']=omissions(reports,teams,wave)
         wave['prompt_cached']=[base,on,off]
         wave['answers']=[delta(*rows) for rows in zip(*triple,strict=True)]
     return dict(protocol=protocol['protocol'],response_count=len(seen),scheduler_requests=len(sources),

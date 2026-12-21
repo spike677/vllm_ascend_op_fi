@@ -150,6 +150,11 @@ class Commands(unittest.TestCase):
                     ctl.generation=1
                     ctl.current=dict(owner='probe',key=[ctl.service,'probe',1,n],name=n,site=p)
                     readers=grouped_readers([True])
+                    if ctl.ep_routing:
+                        p='model.layers.'+item['target_filter']['module_glob']
+                        ctl.current['site']=p
+                        ctl.layer_paths=tuple(p.replace('*.',str(i)+'.') for i in range(40))
+                        readers=grouped_readers([True]*len(ctl.layer_paths))
                     ctl.pinned=dict(site=p,readers=readers,physical_readers=readers)
                     # The current generation was admitted already. Must not
                     # request a Worker candidate or consult a new trial file.

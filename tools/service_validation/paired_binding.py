@@ -172,6 +172,11 @@ def references(row, index=None):
                     'cache_replica:ReplicaCache.stage cache_replica:ReplicaCache.finish_step '
                     'qsa_cache:QsaCache.independent qsa_cache:QsaCache.packed '
                     'qsa_state:MainWrite.before_read qsa_state:MainWrite.consumed')
+    if task=='q4-ep-routes' and index is not None and hasattr(index,'archive') and any(
+            getattr(n,'name',None)=='RouteLayers' for n in index.module('dcatpfi_tools/service_ep_route_call.py')[0].body):
+        refs.append('~ep_route_call:RouteLayers.bind_layers ~ep_route_call:RouteLayers.source '
+                    '~ep_scale:LayerHooks.visit ~ep_route:route_layers expert_layers:layer_prefix '
+                    'expert_replica:verify_inputs')
     if task=='q4-dp-roles':
         if key!='sampling.noise_bias':
             refs.append('local_roles:_Scheduled.prepare')

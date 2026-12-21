@@ -20,7 +20,7 @@ import test_paired_q4
 MANIFEST='e'*64
 
 
-def attach(view,census):
+def attach(view,census,*,depth=None):
     ep=census['ep']
     placement=Placement.contiguous(epoch='owned',members=ep,experts=256)
     plan=dict(service=census['run'],epoch='owned',ep=ep,logical_count=256,
@@ -42,7 +42,13 @@ def attach(view,census):
                           placement=plan,experts=256,k=8,protected_offsets=list(OFFSETS),
                           map_element_bytes=4,opaque_activation_layers=[],
                           unit='route_score' if spec.mode=='router_round' else 'merge_probability')
-            ticket=fingerprint([name,owner])
+            if depth is not None:
+                from fault_injection.b3.service_expert_binding import FILTER,ROUTE_AXIS
+                site='language_model.model.layers.'+FILTER['module_glob']
+                dispatch.update(layer_axis=ROUTE_AXIS,filter=FILTER,layers=list(range(depth)),
+                    paths=[site.replace('*.',str(i)+'.') for i in range(depth)],
+                    fused=[True]*depth,readers=grouped_readers([True]*depth))
+            ticket=fingerprint([name,owner,dispatch])
             digest=location_identity(identity,site,ROUTE_METHOD,owner,dict(ticket=ticket,dispatch=dispatch))
             rec['sites'][name]=dict(site=site,rank=r,tp=identity['tp'],ticket=ticket,witness=digest,
                                     method=ROUTE_METHOD,reason='ValueError SERVICE_READ_ONLY',
@@ -62,6 +68,42 @@ class Replay(unittest.TestCase):
 
     def scope(self,views):
         return paired.route_scope(views,self.census,ROUTE_NAMES)
+
+    def test_routing_axis_is_bound_to_grant_recipe_and_both_commands(self):
+        from types import SimpleNamespace
+        from dcatpfi_tools.service_control import site_recipe
+        from dcatpfi_tools.b3_public_names import service_public_names
+        from fault_injection.b3.service_expert_binding import FILTER,ROUTE_AXIS
+        from tools.service_validation import paired_routes
+        before=self.scope(self.apis)
+        api=self.apis[0]
+        attach(api,self.census,depth=40)
+        selected=self.scope(self.apis)
+        for name in ROUTE_NAMES:
+            self.assertNotEqual(before['targets'][name],selected['targets'][name])
+            public,=[key for key,v in service_public_names().items() if v['internal_name']==name]
+            paths=paired_routes.routing_paths(api,name)
+            self.assertEqual(len(paths),40)
+            for command in ('dcat','dcatpfi-registry'):
+                _,argv=paired_routes.commands(name,public,command,api=api)
+                self.assertEqual(argv['open'][-1],FILTER['module_glob'])
+            facts={str(w['rank']):w['sites'][name] for w in api['sites']}
+            site=api['sites'][0]['sites'][name]['site']
+            readers=grouped_readers([True]*40)
+            ctl=SimpleNamespace(current=None,grouped=True,ep_routing=True,route_axis=ROUTE_AXIS,
+                                members=api['members'],layer_paths=paths)
+            identity=dict(runtime=dict(model_role='qkv'))
+            choice=dict(name=name,site=site,discovery=facts,readers=readers)
+            recipe=site_recipe(ctl,name,identity,choice)
+            ctl.current=dict(name=name,site=site)
+            ctl.pinned=dict(site=site,readers=readers)
+            self.assertEqual(site_recipe(ctl,name,identity,ctl.current),recipe)
+            ctl.pinned['readers']=grouped_readers([True])
+            with self.assertRaisesRegex(RuntimeError,'SERVICE_ROUTE_READERS'):
+                site_recipe(ctl,name,identity,ctl.current)
+        api['sites'][-1]['sites'][name]['dispatch']['paths'].pop()
+        with self.assertRaises(ValueError):
+            self.scope(self.apis)
 
     def test_engine_order_and_permit(self):
         expected=self.scope(self.apis)

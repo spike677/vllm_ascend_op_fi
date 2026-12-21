@@ -17,7 +17,7 @@ import torch
 
 import test_expert_slots as slots
 import test_ep_column_call as installed
-from dcatpfi_tools import service_ep_stack_call as stack_call
+from dcatpfi_tools import service_ep_stack_call as stack_call, service_ep_route_call as route_call
 from dcatpfi_tools.service_dedicated import PairedControl
 from dcatpfi_tools.service_dedicated_worker import scope
 from dcatpfi_tools.service_ep_frames import RUNNER
@@ -73,7 +73,7 @@ class Pages:
         self.shared=shared
 
     def publish(self,step,local):
-        assert local==frame(self.engine,self.shared)[0] and step==1
+        assert local==frame(self.engine,self.shared)[0] and step in (1,2)
 
     def consume(self,step,local,extent):
         from dcatpfi_tools.service_ep_frames import available
@@ -94,11 +94,16 @@ class Stack(unittest.TestCase):
         case.column_env()
         view=asyncio.run(slots.startup(2))
         self.owners=Owners.bind(slots.merge_views([view]),view['identity'])
+        self.view=view
+        self.configure(binding.EP_ALL,stack_call.ColumnLayerSession)
+
+    def configure(self,names,adapter):
+        view=self.view
         self.inv=[]
         for i in range(4):
             (cache,runner,identity,_),_,_=slots.owner_fixture(2,i,view=view,sp=False,columns=True)
             self.inv.append(binding.Inventory(runner,identity,cache,sys.modules['torch_npu'],
-                           names=binding.EP_ALL,ep_reader=stack_call.ColumnLayerSession,ep_layers=True))
+                           names=names,ep_reader=adapter,ep_layers=True))
 
     def visit(self,inv,name,epoch,early=False,*,invalid=False,shared=False):
         target=inv.targets[name]
@@ -111,7 +116,8 @@ class Stack(unittest.TestCase):
                   inventory=inv,sites={s.layer:s for s in inv.layers},column=inv.layers[0].module.moe_config.dp_group)
         with ExitStack() as stack:
             fixture=Replay(reader,stack,early=early,detail=os.getenv('DCAT_EP_DETAIL')=='acceptance')
-            stack.enter_context(patch.object(stack_call,'local_schedule',
+            routing=name in binding.ROUTE_NAMES
+            stack.enter_context(patch.object(route_call if routing else stack_call,'local_schedule',
                     side_effect=lambda f,r,c:frame(fixture.engine,shared)))
             stack.enter_context(patch.object(torch.npu,'current_stream',return_value=NS(npu_stream=1),create=True))
             stack.enter_context(patch('dcatpfi_tools.service_dedicated_worker.environment',return_value=Path('.')))
@@ -124,17 +130,23 @@ class Stack(unittest.TestCase):
             self.assertTrue(lease.step('applied',stamp,name)['armed'])
             module=lease.live
             self.assertIs(module.spec,RECIPES[name])
-            self.assertTrue(module.column_packets and lease.matches())
+            self.assertTrue((isinstance(module,route_call.RouteLayers) if routing else module.column_packets)
+                            and lease.matches())
             self.assertEqual(module.epoch,epoch)
             try:
-                for mlp in fixture.layers:
+                rounds=2 if routing else 1
+                for j,mlp in enumerate(fixture.layers*rounds):
+                    if j==len(fixture.layers):
+                        first=module.report()
+                        self.assertEqual(first['completed_steps'],1)
+                        self.assertIsNone(first['first_failure'])
                     mlp.forward()
                     if invalid:
                         self.assertIn('EP_ROUTE_BRANCH',module.first_failure)
                         self.assertEqual(fixture.calls,['W13','W2','merge'])
                         return
                     self.assertFalse(module.first_failure,module.first_failure)
-                self.assertEqual(fixture.calls,['W13','W2','merge']*len(fixture.layers))
+                self.assertEqual(fixture.calls,['W13','W2','merge']*len(fixture.layers)*rounds)
                 r=module.report()
                 self.assertFalse(r['first_failure'],r['first_failure'])
             finally:
@@ -149,6 +161,58 @@ class Stack(unittest.TestCase):
             self.assertIsNone(module.pages)
             self.assertEqual(r,end['final'])
             return r,before['unmodified']
+
+    def test_routing_layers(self):
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        for name in binding.ROUTE_NAMES:
+            for early in (False,True):
+                ctl,rows,joined=self.cycle(name,early)
+                from tools.service_validation import ep_route_review as review
+                values=[item['report'] for item in joined]
+                args=dict(owners=self.owners,layout=ctl.layout,k=ctl.topk,epoch=values[0]['epoch'],
+                          name=name,paths=ctl.layer_paths)
+                self.assertEqual(review.last_read(values,joined,values,**args),0)
+                for path,by_rank in review.layer_records(dict(zip(self.owners.members,values)),ctl.layer_paths):
+                    traffic=review._traffic(list(by_rank.values()),self.owners,ctl.layout,ctl.topk)
+                    self.assertEqual(sum(v[0] for v in traffic.values()),48)
+                for faulty in (rows[:-1],rows[::-1]):
+                    copy=deepcopy(faulty)
+                    ctl.join_ep(copy,'report')
+                    self.assertTrue(all(w['report']['first_failure'] for w in copy))
+                bad=deepcopy(rows)
+                bad[0]['report']['frames'].pop()
+                ctl.join_ep(bad,'report')
+                self.assertTrue(all(w['report']['first_failure'] for w in bad))
+
+    def test_routing_layers_with_no_detail_and_mismatched_axis(self):
+        from tools.service_validation import ep_route_review as review
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        name=binding.ROUTE_NAMES[0]
+        with patch.dict(os.environ,DCAT_EP_DETAIL=''):
+            ctl,raw,joined=self.cycle(name)
+        reports=[row['report'] for row in joined]
+        self.assertTrue(all(not r['records'] and r['steps']==2 and r['readers'] for r in reports))
+        with self.assertRaisesRegex(ValueError,'EP_DETAIL_MISSING'):
+            review._replay(reports,self.owners,ctl.layout,ctl.topk,reports[0]['epoch'],name,paths=ctl.layer_paths)
+        ctl,raw,joined=self.cycle(name)
+        first=raw[0]
+        r=first['report']
+        layers=decode_layers(r,first['rank'],ctl.layer_paths)
+        self.assertEqual(len(layers),40)
+        for field in ('layer','returned','active','schedule'):
+            bad=deepcopy(layers)
+            bad[-1][0][field]=None
+            with self.assertRaisesRegex(ValueError,'EP_ROUTE_LAYER_BATCH'):
+                encode_layers(r['epoch'],first['rank'],ctl.layer_paths,bad)
+        with self.assertRaisesRegex(ValueError,'EP_ROUTE_AXIS'):
+            review._replay([o['report'] for o in joined],self.owners,ctl.layout,ctl.topk,r['epoch'],name)
+
+    def test_route_branch_drift_preserves_the_underlying_call(self):
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        inv=self.inv[0]
+        for name in binding.ROUTE_NAMES:
+            epoch=fingerprint([[self.owners.service,'owner',1,name],'ops',inv.placement.identity])
+            self.visit(inv,name,epoch,invalid=True)
 
     def test_scope(self):
         with patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-ep-stack',DCAT_DEDICATED_DP='isolated-q4-2x2'):
@@ -168,7 +232,11 @@ class Stack(unittest.TestCase):
         controller=PairedControl.__new__(PairedControl)
         controller.members=self.owners.members
         controller.pair=('q4',2)
-        controller.ep_layers=controller.ep_temporary=True
+        routing=name in binding.ROUTE_NAMES
+        controller.ep_layers=not routing
+        controller.ep_routing=routing
+        controller.route_axis=binding.ROUTE_AXIS if routing else None
+        controller.ep_temporary=True
         controller.layer_paths=[s.path for s in self.inv[0].layers]
         controller.topk=8
         controller.identity=[i.identity for i in self.inv]
@@ -197,12 +265,23 @@ class Stack(unittest.TestCase):
                                         rank=inv.identity['rank'],boot=inv.identity['boot']))
             rows.append(dict(rank=inv.identity['rank'],boot=inv.identity['boot'],report=r))
         def check(held):
-            return binding.prepared_shards(held,facts,self.owners.members,route_owners=self.owners,column_name=name)
+            return binding.prepared_shards(held,facts,self.owners.members,route_owners=self.owners,column_name=None if routing else name)
         self.assertTrue(check(controller.held))
         self.assertFalse(check(controller.held[:-1]))
         self.assertFalse(check(controller.held[::-1]))
         output=deepcopy(rows)
         controller.join_ep(output,'report')
+        if routing:
+            for item in output:
+                rep=item['report']
+                self.assertFalse(rep['first_failure'],rep['first_failure'])
+                self.assertEqual(list(rep['by_path']),controller.layer_paths)
+                self.assertEqual(rep['steps'],2)
+                self.assertEqual(rep['valid_tokens'],[3,3] if rep['records'] else [])
+                self.assertEqual(rep['active_pairs'],12*len(controller.layer_paths))
+                self.assertFalse(rep['selection_change_proven'] or rep['final_effect_proven'])
+            self.assertEqual(output[-1]['report']['remote_to_idle'],12*len(controller.layer_paths))
+            return controller,rows,output
         for w in output:
             r=w['report']
             self.assertFalse(r['first_failure'],r['first_failure'])
