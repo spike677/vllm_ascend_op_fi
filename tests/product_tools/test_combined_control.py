@@ -390,7 +390,17 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, 'SERVICE_INCOMPLETE_REPLY_CHECK_STATUS'):
             wire.read_pages(BytesIO(body[:-1]), action, json.loads(head), MAX_RESPONSE)
 
+    async def test_large_expert_only_after_reviewed_exclusions(self):
+        _,doc=release()
+        layers=next(f['layers'] for f in doc['models']['q4']['families'] if f['role']=='qkv')
+        with patch.object(scope,'installed',side_effect=release):
+            self.items=[receipts(e,i,layers) for e in range(2) for i in range(2)]
+        await self._large_cycle(reduced=True)
+
     async def test_one_large_status_and_one_compacted_clean_including_short_reads(self):
+        await self._large_cycle(reduced=False)
+
+    async def _large_cycle(self, *, reduced):
         await self.start()
         opened = await self.enable()
         self.assertEqual(opened['exit_code'], 0, opened.get('code'))
@@ -417,6 +427,16 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         status = await self.issue('status')
         self.assertEqual(status['exit_code'], 0, status.get('code'))
         self.assert_pages('status', status)
+        if reduced:
+            summary = status['combined']
+            self.assertEqual(summary['planned_roles'], ['expert'])
+            for change in (dict(planned_roles=['qsa','expert']), dict(missing=[])):
+                with self.assertRaisesRegex(ValueError, 'SERVICE_INCOMPLETE_REPLY_CHECK_STATUS'):
+                    wire._reports('status', dict(status,combined=dict(summary,**change)))
+        else:
+            del status['ranks'][0]['value']['report']['branches']['qsa']
+            with self.assertRaisesRegex(ValueError, 'SERVICE_INCOMPLETE_REPLY_CHECK_STATUS'):
+                wire._reports('status', status)
         closed = await self.issue('clean', expected=opened['active_key'])
         self.assertEqual(closed['exit_code'], 0, closed.get('code'))
         self.assertEqual(closed['evidence']['combined'], status['combined'])
