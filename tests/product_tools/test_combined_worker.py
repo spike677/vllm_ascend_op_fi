@@ -20,10 +20,10 @@ class WorkerRPC(unittest.TestCase):
     def setUpClass(cls):
         cls.reference = cs.four_worker_cycle()
 
-    def prepare(self, engine=0, local=0, *, default=False):
+    def prepare(self, engine=0, local=0, *, default=False, fused=()):
         self.rig = rig = cs.Combined()
         self.addCleanup(rig.doCleanups)
-        rig.build(engine,local,declared=True)
+        rig.build(engine,local,declared=True,fused=fused)
         self.member = rpc = worker.DedicatedWorker()
         inv = rig.e.target.inventory
         rpc.model_runner = runner = rig.runner
@@ -85,6 +85,41 @@ class WorkerRPC(unittest.TestCase):
         data.update(changes)
         self.rig.hold.update(stage=stage,action=stamp['action'],operation=data['operation'])
         return self.member.dcat_visual_step(stage,data)
+
+    def test_service_with_fully_merged_projections(self):
+        _,doc=cs.release()
+        layers=next(f['layers'] for f in doc['models']['q4']['families'] if f['role']=='qkv')
+        self.prepare(default=True,fused=layers)
+        for name,facts in self.startup_by_name.items():
+            self.assertNotIn('qsa',facts)
+            self.assertEqual([r['layer'] for r in facts['excluded_pairs']],layers)
+            self.assertIn('expert',facts)
+        self.site=self.grant()
+        self.assertIn('permit',self.site)
+        for stage in ('drained','applied'):
+            receipt=self.step(stage)
+            self.assertTrue(receipt['ok'],receipt.get('error'))
+        self.assertTrue(self.step('verify')['binding_verified'])
+        self.rig.runner.execute_model(self.rig.schedule)
+        status=self.member.dcat_service('status',dict(boots=self.boots))['report']
+        self.assertEqual(set(status['branches']),{'expert'})
+        self.assertEqual(status['branches']['expert']['completed_steps'],1)
+        self.assertTrue(self.step('drained',disable=True)['ready'])
+        self.assertEqual(self.step('applied',disable=True)['final'],status)
+        self.assertTrue(self.step('verify',disable=True)['idle_audit'])
+
+    def test_changed_fusion_after_discovery(self):
+        _,doc=cs.release()
+        i=next(f['layers'][0] for f in doc['models']['q4']['families'] if f['role']=='qkv')
+        self.prepare(default=True,fused=[i])
+        layout=self.member._dcat_combined[0].linear.cache
+        self.assertEqual(len(self.startup['qsa']['dispatch']['readers']),9)
+        self.assertIn('SERVICE_READ_ONLY',self.resolve()['reason'])
+        layout.pins['qkv',i].parents[0].main_qkv_size+=1
+        result=self.resolve()
+        self.assertNotIn('permit',result)
+        self.assertIn('FUSION_CHANGED',result['reason'])
+        self.assertFalse(hasattr(self.member,'_dcat_binding'))
 
     def test_union_grant_and_clean_without_renewal(self):
         self.prepare()

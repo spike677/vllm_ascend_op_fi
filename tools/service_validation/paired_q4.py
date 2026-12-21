@@ -222,7 +222,13 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None,com
     tag='dcat-' if program=='dcat' else 'cfe-'
     label=tag+public.split('.')[-1]
     layered=stack_scope(apis,variant)
-    paired=[{'qsa','expert','binding'}<=set(r['sites'].get(variant,{})) for r in apis[0]['sites']]
+    records=[r['sites'].get(variant,{}) for r in apis[0]['sites']]
+    if combined is None:
+        paired=[('binding' in s and ('qsa' in s or 'expert' in s)) or 'excluded_pairs' in s for s in records]
+    else:
+        from .paired_combined import _roles
+        required=_roles(combined.plan)
+        paired=['binding' in s and {k for k in ('qsa','expert') if k in s}==required for s in records]
     require((not any(paired) and combined is None) or
             (len(paired)==len(owners.members) and all(paired) and combined is not None),
             'PAIRED_COMBINED_BINDING_REQUIRED')

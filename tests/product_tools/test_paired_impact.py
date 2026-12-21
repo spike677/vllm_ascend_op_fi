@@ -204,7 +204,7 @@ class JoinedCounts(unittest.TestCase):
         self.assertFalse(set(paths['blue_tp1']) & set(paths['field_tp_columns_wire']))
 
 
-def startup_view(*, persistent=False):
+def startup_view(*, persistent=False, fused=()):
     """Capture real local inventories without requesting a grant or a forward pass."""
     import test_combined_session as local
     from test_paired_q4 import Service
@@ -236,8 +236,9 @@ def startup_view(*, persistent=False):
             worker = local.Combined()
             try:
                 with patch.object(local, 'MockCore', Service), patch.object(local.linear.Prebound, 'build', configured):
-                    worker.build(engine, shard, declared=True)
-                pair = product.Pair(worker.q.target.inventory, worker.e.target.inventory)
+                    worker.build(engine, shard, declared=True, fused=fused)
+                # A fully merged QSA has a real inventory but no linear hooks.
+                pair = product.Pair(worker.linear, worker.e.target.inventory)
                 identity = pair.linear.identity
                 if persistent:
                     w = NS(_dcat_producers=worker.e.target.inventory, model_runner=pair.linear.runner,
@@ -487,10 +488,90 @@ class CombinedImpact(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SERVICE_TRIAL_DUPLICATE_FIELD'):
             review(raw.replace(marker, b'"schema": "other", ' + marker))
 
+    def test_startup_fusion_uses_the_declared_axis_and_all_workers(self):
+        from dataclasses import replace
+        from fault_injection.b3 import service_combined_scope as scope
+        from test_projection_manifest import release
+
+        _, doc = release()
+        layers = next(f['layers'] for f in doc['models']['q4']['families'] if f['role'] == 'qkv')
+        partial = startup_view(fused=layers[2:3])
+        merged = startup_view(fused=layers)
+        review = self.reviewer(partial)
+        for view, omitted in ((partial, layers[2:3]), (merged, layers)):
+            with self.subTest(omitted=omitted):
+                result = review(view)
+                self.assertEqual(tuple(result['declaration']['branches']), ('qsa', 'expert'))
+                self.assertFalse(result['control_enabled'] or result['calls_observed'])
+                sites = view['sites'][0]['sites']
+                self.assertEqual(result['startup']['bindings'].keys(), sites.keys())
+                for name, proof in result['startup']['bindings'].items():
+                    self.assertFalse(proof['executable'] or proof['qualification_granted'])
+                    self.assertEqual(sorted(r['layer'] for r in proof['scope']['qsa']),
+                                     sorted(set(layers) - set(omitted)))
+                    self.assertTrue(proof['scope']['w13'])
+                    gap, = [item for item in proof['missing'] if item['role'] == 'qsa']
+                    self.assertEqual((gap['layers'], gap['reason']), (omitted, 'FUSED_PAIR_READER_UNBOUND'))
+                    self.assertEqual('qsa' in sites[name], omitted != layers)
+        key, other, _ = merged['sites'][0]['sites']
+        failures = dict(lost='DP2_API_WORKERS', stale='COMBINED_DISCOVERY',
+                        wrong_ticket='COMBINED_EXPERT_WITNESS', wrong_branch='COMBINED_STARTUP_BRANCHES',
+                        no_exclusion='COMBINED_STARTUP_EXCLUSIONS', partial_missing='COMBINED_STARTUP_BRANCHES',
+                        reused_ticket='COMBINED_STARTUP_BRANCHES', mixed_layout='COMBINED_STARTUP_LAYOUT',
+                        width='COMBINED_EXCLUSION_WIDTHS')
+        for problem, expected in failures.items():
+            broken = deepcopy(partial if problem in ('partial_missing', 'reused_ticket') else merged)
+            records = [w['sites'][key] for w in broken['sites']]
+            if problem == 'lost':
+                broken['sites'].pop()
+            elif problem == 'stale':
+                records[-1]['boot'] = records[0]['boot']
+            elif problem == 'wrong_ticket':
+                a, b = records[0]['expert'], records[-1]['expert']
+                a['ticket'], b['ticket'] = b['ticket'], a['ticket']
+            elif problem == 'wrong_branch':
+                records[0]['qsa'] = partial['sites'][0]['sites'][key]['qsa']
+            elif problem == 'no_exclusion':
+                del records[-1]['excluded_pairs']
+            elif problem == 'partial_missing':
+                for r in records:
+                    del r['qsa']
+            elif problem == 'reused_ticket':
+                records[-1]['expert']['ticket'] = records[-1]['qsa']['ticket']
+            elif problem == 'mixed_layout':
+                for target, source in zip(broken['sites'], partial['sites'], strict=True):
+                    target['sites'][other] = source['sites'][other]
+            else:
+                for r in records:
+                    r['excluded_pairs'][0]['widths'][0] += 1
+            with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, expected):
+                review(broken)
+
+        compile_plan = scope.service_plan
+
+        def swapped(name, owners, records, *, profile):
+            self.assertEqual(profile, 'q4')
+            plan = compile_plan(name, owners, records, profile=profile)
+            return replace(plan, targets=plan.targets[::-1])
+
+        with patch.object(scope, 'service_plan', swapped), self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_PLAN'):
+            review(merged)
+        with patch.object(scope, 'service_plan', None), self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_EXCLUSIONS'):
+            review(merged)
+
     def test_ordered_startup_refuses_mixed_generation_or_branch(self):
+        from fault_injection.b3 import service_combined_scope as scope
         view = startup_view()
         review = self.reviewer(view)
         result = review(view)
+        compile_plan = scope.service_plan
+
+        def legacy(name, owners, records):
+            return compile_plan(name, owners, records)
+
+        for old in (legacy, None):
+            with self.subTest(abi=old), patch.object(scope, 'service_plan', old):
+                self.assertEqual(review(view), result)
         self.assertEqual(len(result['startup']['bindings']), 3)
         section = result['startup']['persistent_startup']
         self.assertFalse(section['recorded'])

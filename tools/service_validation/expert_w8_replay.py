@@ -1,7 +1,7 @@
 """Developer-only CPU replay of the reviewed V4.1 image W8 loading/reader methods.
 
-The verification process executes only the four named function definitions of
-a pinned upstream file. It does not import or patch vLLM, load a model, or
+The verification process executes only named function definitions of
+pinned upstream files. It does not import or patch vLLM, load a model, or
 package framework code. ND tensors stand in for NPU format conversion.
 """
 import __future__
@@ -123,3 +123,110 @@ def check(source,layout,layers):
             for listed in (False,True)
             for branch in ((False,False),(True,False),(True,True),
                            (True,False,True),(True,True,True))]
+
+
+def shared_dispatch_034(folder, expected):
+    """Replay the reference 0.34 receiver selection with CPU argument spies.
+
+    The pin is for repeatable offline source replay only. No runtime admission,
+    hardware result or attestation of the customer's modified build follows.
+    """
+    from types import MethodType
+    from typing import cast
+
+    if not __debug__:
+        raise RuntimeError('REPLAY_REQUIRES_ASSERTIONS')
+    mode=NS(moe_comm_type=object(),use_mega_moe=False,is_decode_only_node=False)
+    config=NS(enable_super_kernel=False)
+    tail=[]
+    def plain(**kw):
+        calls.append(('dispatch_ffn_combine',kw))
+    def mega(x,ids,probs,w1,w2,buffer,**kw):
+        calls.append(('mega_moe',dict(kw,probs=probs,weight1=w1,weight2=w2)))
+        return x,torch.tensor([1])
+    def foreach(x,y):
+        tail.append('foreach')
+        return torch._foreach_add(x,y)
+    class Dispatcher:
+        ep_world_size=16
+        moe_all_to_all_group_name='ep'
+        global_bs=0
+        max_num_tokens_per_rank=8
+    api=dict(torch=NS(ops=NS(_C_ascend=NS(dispatch_ffn_combine=plain)),nn=torch.nn,
+                      float32=torch.float32,int32=torch.int32,int8=torch.int8,
+                      empty_like=torch.empty_like,_foreach_add=foreach),
+             MoECommType=NS(FUSED_MC2=mode.moe_comm_type),_EXTRA_CTX=mode,
+             get_ascend_config=lambda:NS(ascend_compilation_config=config),
+             TokenDispatcherWithMC2=Dispatcher, FusedExpertsResult=NS,cast=cast,
+             moe_utils=NS(_get_cann_mega_moe_quant_settings=lambda _: (1,2,3)),
+             get_current_hardware_profile=lambda:NS(supports=lambda cap:False),
+             HardwareCapability=NS(CANN_MEGAMOE_MXFP=object()),logger=NS(warning_once=lambda *a:None))
+    sources={}
+    for file,names in (
+            ('fused_moe',('_plain_tail_add_enabled','_combine_shared_and_routed_output',
+                          '_megamoe_shared_expert_fused')),
+            ('moe_comm_method',('_apply_cann_mega_moe','fused_experts'))):
+        rel='vllm_ascend/ops/fused_moe/'+file+'.py'
+        data=(folder/rel).read_bytes()
+        sources[rel]=hashlib.sha256(data).hexdigest()
+        if sources[rel]!=expected[rel]:
+            raise ValueError('W8_REPLAY_SOURCE')
+        tree=ast.parse(data)
+        methods=[]
+        for name in names:
+            node,=[m for m in ast.walk(tree) if isinstance(m,ast.FunctionDef) and m.name==name
+                   and (name!='fused_experts' or any(isinstance(a,ast.Attribute)
+                        and a.attr=='_apply_cann_mega_moe' for a in ast.walk(m)))]
+            node.decorator_list=[]
+            methods.append(node)
+        exec(compile(ast.Module(body=methods,type_ignores=[]),rel,'exec',
+                     flags=__future__.annotations.compiler_flag),api)
+    args=('shared_l1_weights','shared_l2_weights','shared_l1_weights_sf','shared_l2_weights_sf')
+    shared=NS(megamoe_shared_weights_ready=True,_megamoe_shared_fusion_disabled=False)
+    layer=NS(ascend_megamoe_fold_scale=2.,routed_scaling_factor=3.)
+    group=NS(ascend_shared_experts=shared,token_dispatcher=Dispatcher(),mega_moe_symm_buffer=NS(),
+             enable_fused_mc2=1,expert_token_nums=torch.zeros(1),swiglu_limit=1.,mega_moe=mega)
+    group._apply_cann_mega_moe=MethodType(api['_apply_cann_mega_moe'],group)
+    mask=torch.tensor([True,False])
+    probs=torch.tensor([[.75,.25],[0.,0.]])
+    weights=NS(w1=[object()],w2=[object()],w1_scale=[object()],w2_scale=[object()],
+               w1_scale_bias=[],w2_scale_bias=[])
+    packet=NS(layer=layer,hidden_states=torch.zeros(2,4),topk_ids=torch.tensor([[1,2],[0,0]]),
+              weights=weights,quant=NS(quant_type='W8A8'),routing=NS(mc2_mask=mask),topk_weights=probs)
+    results=[]
+    for enabled,ready,disabled,abi in (
+            (False,False,False,args),(True,False,False,args),(True,True,False,args),
+            (True,True,True,args),(True,True,False,args[:-1])):
+        mode.use_mega_moe=enabled
+        shared.megamoe_shared_weights_ready=ready
+        shared._megamoe_shared_fusion_disabled=disabled
+        group._mega_moe_supported_kwargs=abi
+        fused=api['_megamoe_shared_expert_fused'](group)
+        assert fused==(enabled and ready and not disabled)
+        fields=[object() if fused else None for k in args]
+        weights.shared_w1,weights.shared_w2,weights.shared_w1_scale,weights.shared_w2_scale=fields
+        calls=[]
+        api['fused_experts'](group,packet)
+        (provider,kw),=calls
+        assert provider==('mega_moe' if enabled else 'dispatch_ffn_combine')
+        assert kw['weight1'] is weights.w1 and kw['weight2'] is weights.w2
+        assert torch.equal(kw['probs'],probs*(2 if fused else 1))
+        assert torch.equal(kw['x_active_mask'].bool(),mask)
+        assert kw['l1_weights_sf' if enabled else 'scale1'] is weights.w1_scale
+        assert kw['l2_weights_sf' if enabled else 'scale2'] is weights.w2_scale
+        seen=[k for k,v in zip(args,fields,strict=True) if k in kw and kw[k] is v]
+        assert seen==(list(abi) if fused else [])
+        results.append(dict(provider=provider,shared_ready=ready,disabled=disabled,
+                            folded_scale=2 if fused else 1,shared_inputs=seen,
+                            complete_arguments=not fused or len(seen)==len(args)))
+    for flag in (False,True):
+        config.enable_super_kernel=flag
+        group._plain_tail_add=api['_plain_tail_add_enabled']()
+        assert group._plain_tail_add!=flag
+        if group._plain_tail_add:
+            tail.append('plain')
+        value=api['_combine_shared_and_routed_output'](group,torch.tensor(2.),torch.tensor(3.))
+        assert value.item()==5
+    assert tail==['plain','foreach'] and not results[-1]['complete_arguments']
+    return dict(source=sources,receivers=results,tail=tail,installed_on_site=False,
+                actual_hardware_call=False,qualification_granted=False)

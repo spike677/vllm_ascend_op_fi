@@ -459,6 +459,54 @@ def _persistent_startup(view, checked, census, owners, implementation):
     return dict(recorded=True, by_name=summaries)
 
 
+def _startup_binding(checked, entry, owners, identities, records):
+    """A missing branch is never evidence that its reader was fused."""
+    from inspect import signature
+    from fault_injection.b3 import service_combined_scope as scope
+    from fault_injection.b3.environment import fingerprint
+
+    name = entry['command']['internal']
+    members = tuple(zip(owners.members, owners.boots, strict=True))
+    need(len(records) == len(members) and all(
+        isinstance(r, dict) and r.get('site') == entry['site'] and r.get('name') == name
+        and type(r.get('rank')) is int and (r['rank'], r.get('boot')) == member
+        and r.get('reason') == 'ValueError SERVICE_READ_ONLY'
+        and r.get('witness') and r['witness'] == r.get('binding')
+        for r, member in zip(records, members, strict=True)), 'COMBINED_DISCOVERY')
+    compiler = getattr(scope, 'service_plan', None)
+    profiled = callable(compiler) and 'profile' in signature(compiler).parameters
+    # combined_export has independently verified the full layer axis and both
+    # reader families against the installed declaration. Only the new ABI can
+    # prove a fourth-slice exclusion. Legacy receipts require both branches.
+    declared = next(t['layers'] for t in checked['targets'] if t['role'] == 'qkv')
+    exclusions = records[0].get('excluded_pairs', [])
+    need(type(exclusions) is list and (profiled or not exclusions)
+         and all(r.get('excluded_pairs', []) == exclusions for r in records)
+         and all(type(x) is dict and type(x.get('layer')) is int for x in exclusions),
+         'COMBINED_STARTUP_EXCLUSIONS')
+    omitted = [x['layer'] for x in exclusions]
+    need(omitted == sorted(set(omitted)) and set(omitted) <= set(declared), 'COMBINED_STARTUP_EXCLUSIONS')
+    visible = set(declared) - set(omitted)
+    roles = tuple(k for k in checked['branches'] if k != 'qsa' or visible)
+    need(all((r.keys() & checked['branches'].keys()) == set(roles)
+             and all(isinstance(r[k], dict) and isinstance(r[k].get('ticket'), str) and r[k]['ticket']
+                     for k in roles)
+             and len({r[k]['ticket'] for k in roles}) == len(roles)
+             for r in records), 'COMBINED_STARTUP_BRANCHES')
+    # Validate the actual split widths, physical paths, shard owners and
+    # ticket witnesses on all Workers before accepting a reduced scope.
+    proof = scope.preflight(records, owners, identities, name)
+    need(sorted(pair['layer'] for pair in proof['scope']['qsa']) == sorted(visible),
+         'COMBINED_STARTUP_COVERAGE')
+    if compiler is not None:
+        plan = compiler(name, owners, records, **({'profile': 'q4'} if profiled else {}))
+        targets = tuple(fingerprint((r['binding'], tuple(r[k]['ticket'] for k in roles))) for r in records)
+        need(plan.name == name and plan.version == proof['version'] and plan.policy == entry['recovery']
+             and plan.service == owners.service and plan.members == members
+             and plan.roles == roles and plan.targets == targets, 'COMBINED_STARTUP_PLAN')
+    return proof
+
+
 def combined_review(directory, *, implementation, version, manifest, selector, plan='contract.1',
                     startup=None, serve_argv=None, run=None):
     """Check one installed export and, optionally, its unarmed start-0 record."""
@@ -473,7 +521,6 @@ def combined_review(directory, *, implementation, version, manifest, selector, p
 
     import os
     from fault_injection.b3.service_admission import _unique
-    from fault_injection.b3.service_combined_scope import preflight
     from fault_injection.b3.service_snapshot_ownership import Owners
     from . import paired_accept, paired_q4
     need(startup is not None and serve_argv is not None and run
@@ -493,18 +540,17 @@ def combined_review(directory, *, implementation, version, manifest, selector, p
     names = {e['command']['internal'] for e in checked['entries']}
     need(all(set(r['sites']) == names for r in view['sites']), 'COMBINED_STARTUP_ROSTER')
     bindings = {}
+    layout = None
     for entry in checked['entries']:
         row = entry['command']
         name = row['internal']
         records = [r['sites'][name] for r in view['sites']]
-        need(all(isinstance(r, dict) and r.get('site') == entry['site']
-                 and all(isinstance(r.get(k), dict) for k in checked['branches'])
-                 and r.get('reason') == 'ValueError SERVICE_READ_ONLY'
-                 and r.get('witness') == r.get('binding')
-                 for r in records), 'COMBINED_DISCOVERY')
-        # This is the same check used before paired_combined.bind adds a grant.
-        # Do not synthesise an authorization to inspect a startup receipt.
-        proof = preflight(records, owners, view['identity'], name)
+        proof = _startup_binding(checked, entry, owners, view['identity'], records)
+        # One service boot cannot have different physical fusion layouts for
+        # the three temporary commands, even when each proof is valid alone.
+        current = records[0]['prefix'], records[0].get('excluded_pairs', [])
+        need(layout is None or current == layout, 'COMBINED_STARTUP_LAYOUT')
+        layout = current
         need(proof['manifest'] == manifest and proof['recovery'] == entry['recovery']
              and proof['service'] == run and proof['version'] == row['operation']['semantic_version'],
              'COMBINED_STARTUP_CONTRACT')

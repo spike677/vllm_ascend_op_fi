@@ -24,10 +24,12 @@ class Pair(paired_images.Binding):
         require((self.plan is not None) == callable(getattr(product, 'service_plan', None)),
                 'PAIRED_COMBINED_PLAN_API')
         options = {} if self.plan is None else {'plan': self.plan}
+        if 'profile' in signature(product.verify_prepared).parameters:
+            options['profile']=self.view['identity'][0]['profile']
         product.verify_prepared(rows, self.sites, owners, name=self.row['internal'], **options)
 
 
-def _plan(name, owners, records, spec):
+def _plan(name, owners, records, spec, profile):
     """Pin the expected branch set at discovery, before reading open or query."""
     compile_plan = getattr(product, 'service_plan', None)
     accepts_plan = 'plan' in signature(product.verify_prepared).parameters
@@ -37,10 +39,24 @@ def _plan(name, owners, records, spec):
                 'PAIRED_COMBINED_PLAN_API')
         return None
     require(accepts_plan, 'PAIRED_COMBINED_PLAN_API')
-    expected = compile_plan(name, owners, records)
+    options={'profile':profile} if 'profile' in signature(compile_plan).parameters else {}
+    expected = compile_plan(name, owners, records, **options)
+    # Determine the expected physical branches before reading any Worker
+    # execution records. Legacy two-branch receipts declare no exclusions.
+    required=('qsa','expert')
+    if any('excluded_pairs' in r for r in records):
+        from fault_injection.b3 import service_combined_scope as scope
+        model=scope.installed()[1]['models'][profile]
+        declared=next(f['layers'] for f in model['families'] if f['role']=='qkv')
+        skip=records[0]['excluded_pairs']
+        removed=[s['layer'] for s in skip]
+        require(removed and removed==sorted(set(removed)) and set(removed)<=set(declared)
+                and all(r['excluded_pairs']==skip for r in records),'PAIRED_FUSED_OWNERS')
+        if removed==declared:
+            required=('expert',)
     require(expected.name == name and expected.service == owners.service
             and expected.version == spec['version'] and expected.policy == spec['recovery']
-            and expected.roles == ('qsa', 'expert')
+            and expected.roles == required
             and expected.members == tuple(zip(owners.members, owners.boots, strict=True)),
             'PAIRED_COMBINED_PLAN')
     return expected
@@ -68,13 +84,18 @@ def bind(view, owners, row, grant):
              for s in records}
     readers = dict(qsa=proof['scope']['qsa'], expert=records[0]['expert']['dispatch']['readers'],
                    missing=proof['missing'])
-    return Pair(row, view, sites, proof['binding'], grant, None, readers, _plan(name, owners, records, spec))
+    return Pair(row, view, sites, proof['binding'], grant, None, readers,
+                _plan(name, owners, records, spec, view['identity'][0]['profile']))
 
 
-def active_report(report, active, rank, *, closing=False):
+def _roles(plan):
+    return set(plan.roles) if plan is not None else {'qsa','expert'}
+
+
+def active_report(report, active, rank, *, closing=False, plan=None):
     # The raw EP packet is pending until reconciled across the actual TP columns.
     require(report['key'] == active['key'] and report['rank'] == rank
-            and set(report['branches']) == {'qsa', 'expert'} and report['idle'] is False
+            and set(report['branches']) == _roles(plan) and report['idle'] is False
             and report['pins'] > 0 and report['expert_totals']['pending_join'] is False and all(
                 b['idle'] is False and b['pins'] > 0 and b['open_step'] is False
                 and b['recovery_required'] is False
@@ -90,7 +111,7 @@ def active_report(report, active, rank, *, closing=False):
 def replay_status(controller, rows, summary):
     """Replay raw per-column calls, DP crop, TP reduction and both sets of reads."""
     require(len(rows) == len(controller.members)
-            and all(set(r.get('branches', ())) == {'qsa', 'expert'} for r in rows),
+            and all(set(r.get('branches', ())) == _roles(controller._active_plan) for r in rows),
             'PAIRED_COMBINED_REPORTS')
     reports = [r['branches']['expert'] for r in rows]
     paired_q4.require_ep_detail(reports)
@@ -101,24 +122,36 @@ def replay_status(controller, rows, summary):
 
 
 def _axis(row, old, identity, paths):
-    qsa, ep = (row['branches'][k] for k in ('qsa', 'expert'))
-    axis = qsa['replica_axis']
-    require(axis['omitted'] == 0 and all('requests' in t for t in axis['steps']),
-            'PAIRED_COMBINED_AXIS_DETAIL_MISSING')
+    ep=row['branches']['expert']
+    tracks=decode_layers(ep,identity['rank'],ep['paths'])
     if old:
-        prefix = old['branches']['expert']['records']
-        require(ep['records'][:len(prefix)] == prefix, 'PAIRED_COMBINED_HISTORY')
-    observed = saturation_review.qsa_reads(qsa, old['branches']['qsa'] if old else None,
-                                            identity, paths)
-    # The installed stack join already checks each layer against the common
-    # source positions. Match the actual local requests, including slot order.
-    tracks = decode_layers(ep, identity['rank'], ep['paths'])
+        prefix=old['branches']['expert']['records']
+        require(ep['records'][:len(prefix)]==prefix,'PAIRED_COMBINED_HISTORY')
+    if paths:
+        qsa=row['branches']['qsa']
+        axis=qsa['replica_axis']
+        require(axis['omitted']==0 and all('requests' in t for t in axis['steps']),
+                'PAIRED_COMBINED_AXIS_DETAIL_MISSING')
+        observed=saturation_review.qsa_reads(qsa,old['branches']['qsa'] if old else None,identity,paths)
+    else:
+        require('qsa' not in row['branches'] and tracks,'PAIRED_EXPERT_SCOPE')
+        steps=[{k:v['frame'][k] for k in ('slots','requests','counts')} for v in tracks[0]
+               if not v['frame']['dummy']]
+        keys=set()
+        for s in steps:
+            n=len(s['requests'])
+            require(0<n==len(set(s['requests']))==len(s['slots'])==len(set(s['slots']))==len(s['counts'])
+                    and all(type(i) is int and 0<=i<identity['capacity'] for i in s['slots'])
+                    and all(type(i) is int and i>0 for i in s['counts']),'PAIRED_EXPERT_AXES')
+            keys.update(s['requests'])
+        observed=(keys,set(),None)
+        axis=dict(steps=steps,engine=identity['replica']['engine'])
     for visits in tracks:
         frames = [v['frame'] for v in visits if not v['frame']['dummy']]
         require(len(frames) == len(axis['steps']) and all(
             not frame['profile'] and all(frame[k] == step[k] for k in ('counts', 'slots', 'requests'))
             for frame, step in zip(frames, axis['steps'], strict=True)), 'PAIRED_COMBINED_LOCAL_AXIS')
-    return observed
+    return (*observed,axis)
 
 
 def wave(controller, rows, summary, previous, count):
@@ -126,10 +159,11 @@ def wave(controller, rows, summary, previous, count):
     ids, owners = controller.identity, controller.owners
     name = controller.current['key'][3]
     first = controller.active_discovery[str(owners.members[0])]
-    paths = {pair[k] for pair in first['qsa']['dispatch']['readers'] for k in ('qkv', 'index')}
+    paths=({p[k] for p in first['qsa']['dispatch']['readers'] for k in ('qkv','index')}
+           if 'qsa' in _roles(controller._active_plan) else set())
     seen = [_axis(r, previous[i] if previous else None, ids[i], paths)
             for i, r in enumerate(rows)]
-    axes = [r['branches']['qsa']['replica_axis'] for r in rows]
+    axes = [s[-1] for s in seen]
     groups = engine_rows(owners, [s[0] for s in seen], axes)
     check_routing(groups, count)
     routes = [r['branches']['expert'] for r in rows]
@@ -171,6 +205,8 @@ def restored(controller, previous, evidence):
     replay_status(controller, final, evidence['combined'])
     checked = [dict(r, final=dict(r['final'])) for r in applied]
     require(product.finish(controller, checked) == evidence['combined'], 'PAIRED_COMBINED_CLEAN')
+    if 'qsa' not in _roles(controller._active_plan):
+        return dict(qsa_applicable=False,expert_prefix_verified=True)
     return saturation_review.qsa_tail(*([r['branches']['qsa'] for r in stage]
                                          for stage in (previous, ready, final)),
                                       [x['replica']['engine'] for x in controller.identity])
@@ -209,7 +245,7 @@ def cycle(doc, case, program, owners):
             require(value['owner'] == active['owner'] and value['request_count'] == count
                     and value['request_count_source'] == 'api_completed_since_enable',
                     'PAIRED_COMBINED_REQUESTS')
-            active_report(value['report'], active, item['rank'])
+            active_report(value['report'],active,item['rank'],plan=case.plan)
             rows.append(value['report'])
         observation = wave(controller, rows, query['combined'], old, count)
         require(observation['tokens'] > (waves[-1]['tokens'] if waves else 0),
@@ -225,7 +261,7 @@ def cycle(doc, case, program, owners):
     tail = restored(controller, old, stop)
     last = waves[-1]
     require(all(last['requests_by_engine']), 'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
-    require(all(m['qsa_changed_reads'] > 0 for m in last['members'])
+    require(('qsa' not in _roles(case.plan) or all(m['qsa_changed_reads']>0 for m in last['members']))
             and any(m['expert_changed_calls'] > 0 for m in last['members']), 'PAIRED_COMBINED_COVERAGE')
     baseline, on, off = (doc(label+'-'+k) for k in ('base', 'wave-0', 'restored'))
     scope = ('bound_borrowed_inputs' if case.row['operation']['mode'] == 'previous'

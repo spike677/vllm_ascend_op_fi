@@ -32,12 +32,12 @@ def grant_bytes(statement):
     return dict(statement, sha256=sha256(json.dumps(statement, sort_keys=True).encode()).hexdigest())
 
 
-def facts(name):
+def facts(name, fused=()):
     """Collect non-contiguous, non-numeric member order from both physical producers."""
     receipt = product.Pair.receipt
     with patch.object(fixture, 'NAME', name), patch.object(fixture.local_session, 'NAME', name), \
             patch.object(product.Pair, 'receipt', lambda self, selected=None: receipt(self, selected or name)):
-        items = [fixture.receipts(engine, local) for engine in range(2) for local in range(2)]
+        items = [fixture.receipts(engine, local, fused=fused) for engine in range(2) for local in range(2)]
     ids = [item.identity for item in items]
     run = ids[0]['replica']['run']
     census = dict(api_count=1, apis=[0], phase='startup', lb='internal', width=2,
@@ -79,6 +79,8 @@ class CombinedAudit(unittest.TestCase):
     def setUpClass(cls):
         cls.enterClassContext(setup_default())
         cls.enterClassContext(patch.object(fixture.scope, 'installed', side_effect=fixture.release))
+        cls.enterClassContext(patch('fault_injection.b3.service_projection_plan.installed',
+                                    side_effect=fixture.release))
         cls.example = facts(product.saturation())
 
     def test_collect_uses_effective_scope_but_rechecks_raw_environment(self):
@@ -124,6 +126,28 @@ class CombinedAudit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'FIELD_CFE_IDENTITY'):
                 paired_accept.selected(folder, info['sha256'], info['version'])
 
+    def test_fusion_uses_the_granted_extent(self):
+        _,doc=fixture.release()
+        layers=next(f['layers'] for f in doc['models']['q4']['families'] if f['role']=='qkv')
+        for name in product.names():
+            for excluded in (layers[2:3],layers):
+                with self.subTest(name=name,omitted=len(excluded)):
+                    f=facts(name,excluded)
+                    ctrl=f.controller
+                    f.case.verify_prepared(ctrl.held,ctrl.owners)
+                    wave=audit.wave(ctrl,f.rows,f.summary,None,2)
+                    self.assertEqual(wave['requests_by_engine'],[2,0])
+                    self.assertEqual(sum(m['qsa_reads'] for m in wave['members']),4*(len(layers)-len(excluded)))
+                    self.assertEqual(f.summary['missing'][0]['layers'],excluded)
+                    self.assertTrue(all(m['remote_to_idle'] for m in wave['members'][2:]))
+                    self.assertEqual(audit.restored(ctrl,f.rows,product.compact(f.clean,ctrl.members)),
+                                     audit.restored(ctrl,f.rows,f.clean))
+                    self.check_listing(f)
+                    wrong=deepcopy(f.rows)
+                    wrong[-1]['branches']['qsa']={}
+                    with self.assertRaises((ValueError,KeyError)):
+                        audit.replay_status(ctrl,wrong,f.summary)
+
     def test_four_owners_two_business_requests_and_remote_receivers(self):
         for name in product.names():
             with self.subTest(name=name):
@@ -154,19 +178,34 @@ class CombinedAudit(unittest.TestCase):
                            service=ctrl.owners.service, public_name=case.row['public'], ranks=ranks,
                            command=dict(verb='query'), qualification_granted=False))
         case.listing(result, 'query', ctrl.current)
-        paired_routes.check_active(result, case.view, ctrl.current, combined=True)
+        paired_routes.check_active(result, case.view, ctrl.current, combined=True, plan=case.plan)
+        if not case.readers['qsa']:
+            from tools.service_validation import paired_q4
+            label,_=case.commands('dcat')
+            docs={label+'-open':dict(active_key=ctrl.current),label+'-before-clean':result,
+                  label+'-before':{},label+'-after-base':{}}
+            with patch.object(paired_q4,'audit'), patch.object(paired_routes,'check_requests'), \
+                    patch.object(paired_images.Binding,'verify_commands'):
+                case.replay(docs.__getitem__,'dcat',{},ctrl.owners)
+            args=dict(variant=name,public=case.row['public'],program='dcat',owners=ctrl.owners)
+            with self.assertRaisesRegex(ValueError,'COMBINED_BINDING_REQUIRED'):
+                paired_q4.cycle(None,[case.view],case.grant,**args)
+            class ReachedCycle(Exception):
+                pass
+            with patch.object(audit,'cycle',side_effect=ReachedCycle), self.assertRaises(ReachedCycle):
+                paired_q4.cycle(None,[case.view],case.grant,combined=case,**args)
         failed = deepcopy(result)
         last = failed['ranks'][-1]
         last['value']['report']['branches']['expert']['rejected'] = 1
         with self.assertRaisesRegex(ValueError, 'COMBINED_FAILED'):
-            audit.active_report(last['value']['report'], ctrl.current, last['rank'])
-        paired_routes.check_active(failed, case.view, ctrl.current, combined=True)
+            audit.active_report(last['value']['report'], ctrl.current, last['rank'],plan=case.plan)
+        paired_routes.check_active(failed, case.view, ctrl.current, combined=True,plan=case.plan)
         result['ranks'][-1]['value']['recipe']['reader_bindings']['expert'] = {}
         with self.assertRaisesRegex(ValueError, 'COMBINED_READERS'):
             case.listing(result, 'query', ctrl.current)
         result['ranks'][-1]['value']['report']['branches']['expert']['open_step'] = True
         with self.assertRaisesRegex(ValueError, 'COMBINED_UNRESOLVED'):
-            paired_routes.check_active(result, case.view, ctrl.current, combined=True)
+            paired_routes.check_active(result, case.view, ctrl.current, combined=True,plan=case.plan)
 
     def test_failed_union_never_falls_back_to_a_local_task(self):
         f, name = self.example, product.saturation()

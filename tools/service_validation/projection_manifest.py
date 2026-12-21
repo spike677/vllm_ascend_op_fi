@@ -149,6 +149,7 @@ def compile_model(model, folder, *, development_dummy=False):
 
 
 def generate(q4, v41, *, development_dummy=None):
+    from fault_injection.b3.service_projection_plan import reviewed_groups
     names = service_public_names()
     public = {v['internal_name']:k for k,v in names.items()}
     rows = contract_rows()
@@ -157,6 +158,8 @@ def generate(q4, v41, *, development_dummy=None):
                 contracts=[dict(r,public=public[r['name']]) for r in rows],
                 models={m:compile_model(m,root) for m,root in (('q4',q4),('v41',v41))})
     result['models']['q4']['producer_binding']=producer_binding('q4')
+    for model,plan in result['models'].items():
+        plan['binding_groups']=reviewed_groups(model)
     if development_dummy is not None:
         result['development']={'v41_dummy':compile_model('v41',development_dummy,development_dummy=True)}
     return result

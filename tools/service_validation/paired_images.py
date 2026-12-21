@@ -130,7 +130,8 @@ class Binding:
         for phase in ('before','after-base'):
             paired_q4.audit(doc(label+'-'+phase),[self.view])
         paired_routes.check_active(doc(label+'-before-clean'),self.view,active,
-                                   visual=self.visual,combined=self.combined)
+                                   visual=self.visual,combined=self.combined,
+                                   plan=self.plan if self.combined else None)
         self.verify_commands(doc,program,result)
         name=self.row['internal']
         result['requests']=paired_routes.check_requests(doc,label,name=name,task=self.row['task'])

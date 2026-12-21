@@ -14,10 +14,13 @@ TARGET_DIGEST='c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5'
 BINDING_DIGEST='e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98'
 
 
+GROUP_DIGEST='3b8a268866a8dfcfd4b3c40f7f6160312000b674a7346a717c9d96015479842d'
+
+
 def model_map(wheel):
     raw=wheel.read(TARGET_PATH)
     measured=sha256(raw).hexdigest()
-    need(measured in (TARGET_DIGEST,BINDING_DIGEST),'REVIEW_PREBOUND_MAP')
+    need(measured in (TARGET_DIGEST,BINDING_DIGEST,GROUP_DIGEST),'REVIEW_PREBOUND_MAP')
     families=json.loads(raw)['models']['q4']['families']
     by_role=unique(families,lambda item:item['role'],'DUPLICATE_FAMILY')
     need(set(by_role)=={'qkv','qsa_index','experts'} and

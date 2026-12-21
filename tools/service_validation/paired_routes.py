@@ -216,7 +216,7 @@ def replay_entry(doc,api,permit,name,public,program,waves):
     return dict(label=label,argv=argv,queries=waves,verified_members=api['members'])
 
 
-def check_active(status,api,active,*,visual=False,combined=False):
+def check_active(status,api,active,*,visual=False,combined=False,plan=None):
     """Tie a last read to the exact active key before invoking compare-and-clean."""
     require(status.get('exit_code')==0 and not status.get('status_unknown')
             and not status.get('recovery_required')
@@ -229,7 +229,7 @@ def check_active(status,api,active,*,visual=False,combined=False):
         report=value['report']
         if combined:
             from .paired_combined import active_report
-            active_report(report,active,item['rank'],closing=True)
+            active_report(report,active,item['rank'],closing=True,plan=plan)
         elif visual:
             # Visual.forward uses the same thread as the reader. Its report
             # has no deferred queue. Never ignore an explicit unsafe flag.
@@ -329,7 +329,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
                 r=row['value']['report']
                 if combined:
                     from .paired_combined import active_report
-                    active_report(r,active,row['rank'])
+                    active_report(r,active,row['rank'],plan=combined.plan)
                     continue
                 if case is None:
                     require(not r['pending_join'],'ROUTE_REPORT_FAILED')
@@ -347,7 +347,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
         try:
             io.status(label+'-before-clean')
             check_active(doc(label+'-before-clean'),apis[0],active,visual=bool(case and case.visual),
-                         combined=bool(combined))
+                         combined=bool(combined),plan=combined.plan if combined else None)
             result=command('clean','clean')
             switch(result,key,apis,'disable',permit)
             idle('idle')

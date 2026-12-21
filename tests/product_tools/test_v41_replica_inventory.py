@@ -399,3 +399,98 @@ class ReplicaReaderTests(unittest.TestCase):
         self.assertIn('第 24 层 · 秩 ',display)
         self.assertIn('V41_MAIN_PARTITION',display)
         self.assertIn('上游层 [24]',display)
+
+class ProjectionPlanTests(unittest.TestCase):
+    """A single CPU census. No V4.1 activation, live placement or load is inferred."""
+    def test_five_branch_service(self):
+        import torch
+        from test_expert_slots import attach
+        from fault_injection.b3 import service_combined_scope as scope
+        from fault_injection.b3.service_snapshot_ownership import Owners
+        from fault_injection.b3.service_projection_plan import branch_axes
+        from fault_injection.b3.service_projection_binding import SUFFIX
+        digest,doc=release()
+        product=doc['models']['v41']
+        axes=branch_axes(product)
+        self.assertEqual(tuple(axes),('query','index_query','shared_gate_up','shared_down','experts'))
+        self.assertEqual([len(v) for v in axes.values()],[40,8,40,40,40])
+        raw=asyncio.run(startup(8))
+        ids=raw['identity']
+        with patch('fault_injection.b3.service_projection_plan.installed',return_value=(digest,doc)):
+            owners=Owners.bind(merge_views([raw]),ids)
+        runner,_,_,layers=fixture()
+        cfg=runner.vllm_config.model_config.hf_text_config
+        cfg.moe_intermediate_size=4
+        experts=[attach(layer,'v41',cfg,len(owners.ep)) for layer in layers]
+        sites=[]
+        assigned=[set() for _ in experts]
+        name=next(c['name'] for c in doc['contracts'] if c['row']==9)
+        for x in ids:
+            g=x['replica']
+            rank=g['rank']
+            ordinal=owners.ep.index(rank)
+            for obj in experts:
+                c=obj.moe_config
+                c.sp_size,c.ep_rank,c.dp_rank=len(g['tp']),ordinal,g['engine']
+                n=c.num_local_experts
+                obj.ascend_expert_map.fill_(-1)[ordinal*n:(ordinal+1)*n]=torch.arange(n)
+                self.assertEqual(c.tp_size,1)
+            placement=[]
+            for layer,(obj,seen) in enumerate(zip(experts,assigned,strict=True)):
+                mapping=obj.ascend_expert_map
+                slots=torch.where(mapping>=0)[0].tolist()
+                self.assertTrue(seen.isdisjoint(slots))
+                self.assertEqual(mapping[slots].tolist(),list(range(obj.moe_config.num_local_experts)))
+                seen.update(slots)
+                placement.append((layer,slots))
+            cache=BoundInventory(runner,x,x['boot'],digest,product)
+            view=cache.view(runner,x,x['boot'])
+            self.assertEqual((view['referenced'],view['selected']),(168,168),cache.rejected)
+            self.assertEqual(scope._sites(product,cache.prefix),cache.logical)
+            self.assertFalse(view['executable'] or view['calls_observed'])
+            links=AttentionLinks(cache,runner,x).view(runner,x)
+            self.assertFalse(links['unresolved'] or links['upstream_unresolved'],links['unresolved'])
+            row=links['layers'][26]
+            self.assertEqual((row['layer_idx'],row['kv_source_layer'],row['index_source_layer']),(26,20,24))
+            self.assertEqual(links['layers'][24]['candidate_producer'],20)
+            point=dict(name=name,rank=rank,boot=x['boot'],prefix=cache.prefix,
+                       binding=fingerprint([view['binding'],links['links_sha256'],g,placement]))
+            for label,keys in axes.items():
+                targets=[(r,i,cache.logical[r,i]) for r,i in keys]
+                self.assertTrue(all(p.endswith(SUFFIX[r]) for r,i,p in targets))
+                point[label]=dict(ticket=fingerprint([point['binding'],targets]))
+            sites.append(point)
+        for layer in assigned:
+            self.assertEqual(layer,set(range(cfg.n_routed_experts)))
+        with patch.object(scope,'installed',return_value=(digest,doc)):
+            plan=scope.service_plan(name,owners,sites,profile='v41')
+            self.assertEqual(plan.roles,tuple(axes))
+            self.assertEqual(len(set(plan.targets)),len(ids))
+            self.assertEqual(plan.policy,'release_private')
+            for row,policy in ((11,'release_private'),(20,'restore_borrowed_codes')):
+                mechanism=next(c['name'] for c in doc['contracts'] if c['row']==row)
+                other=scope.service_plan(mechanism,owners,[dict(s,name=mechanism) for s in sites],profile='v41')
+                self.assertEqual((other.roles,other.policy),(tuple(axes),policy))
+                self.assertNotEqual(plan,other)
+            for row in (2,21):
+                for spec in doc['contracts']:
+                    if spec['row']==row:
+                        with self.assertRaisesRegex(ValueError,'COMBINED_PRIMITIVE'):
+                            scope.service_plan(spec['name'],owners,sites,profile='v41')
+            a,b=sites[0],sites[-1]
+            shifted=[dict(a,experts=b['experts']),*sites[1:-1],dict(b,experts=a['experts'])]
+            self.assertNotEqual(scope.service_plan(name,owners,shifted,profile='v41').targets,plan.targets)
+            frames=[dict(rank=x['rank'],boot=x['boot'],branches={k:s[k] for k in axes})
+                    for x,s in zip(ids,sites,strict=True)]
+            plan.check(frames,'CPU_SCOPE')
+            for mutant in (frames[:-1],frames[::-1],[dict(frames[0],boot='old'),*frames[1:]]):
+                with self.assertRaises(ValueError):
+                    plan.check(mutant,'CPU_SCOPE')
+            frames[-1]['branches'].pop('index_query')
+            with self.assertRaises(ValueError):
+                plan.check(frames,'CPU_SCOPE')
+            with self.assertRaises(ValueError):
+                scope.service_plan(name,owners,sites[:-1],profile='v41')
+            # Logical availability alone cannot select the Qwen4 execution adapter.
+            with self.assertRaises((KeyError,ValueError)):
+                scope.service_plan(name,owners,sites,profile='q4')

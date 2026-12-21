@@ -223,7 +223,10 @@ def listing(record,view,name,sites,permit,*,mode='list',active=None,combined=Non
     consumer=spec.role.reader('q4')
     if combined is not None:
         expert=combined['expert']
-        consumer=','.join(sorted({consumer,*expert['w13'],expert['w2']}))
+        names={*expert['w13'],expert['w2']}
+        if combined['qsa']:
+            names.add(consumer)
+        consumer=','.join(sorted(names))
     require(record['exit_code']==0 and record['active_key']==active and not record['inflight']
             and not record.get('status_unknown') and not record.get('recovery_required')
             and record['identity']==view['identity'] and record['service']==view['frontend']['run']

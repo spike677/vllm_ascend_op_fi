@@ -65,6 +65,73 @@ class Plans(TestCase):
         self.assertEqual(plan.branches[0].readers, ('0','other'))
         return CompositeSession(plan,calls)
 
+    def test_third_profile_aliases_share_a_single_transaction(self):
+        # This synthetic declaration has no installable model registration.
+        from copy import deepcopy
+        from types import SimpleNamespace as NS
+        import json
+        from test_projection_manifest import release
+        from fault_injection.b3 import service_combined_scope as scope
+        from fault_injection.b3.service_projection_plan import branch_axes
+        from fault_injection.b3.environment import fingerprint
+        _,base=release()
+        profile='synthetic'
+        name=next(c['name'] for c in base['contracts'] if c['mode']=='saturation')
+        groups=[dict(adapter=k,roles=roles,formats=['fixture'])
+                for k,roles in [('stem',['east','west']),('middle',['hidden']),('exit',['head'])]]
+        families=[dict(role=role,layers=[layer],format='fixture',readers=[reader])
+                  for role,layer,reader in [('east',0,'reader1'),('west',0,'reader2'),
+                                            ('hidden',1,'reader3'),('head',2,'reader4')]]
+        model=dict(model=profile,geometry=dict(num_hidden_layers=3),families=families,binding_groups=groups)
+        doc=json.loads(json.dumps(dict(base,models={profile:model})))
+        axes=branch_axes(doc['models'][profile])
+        readers={f['role']:f['readers'][0] for f in families}
+        owners=NS(members=(7,2),boots=('boot','other'),service='instance')
+        sites=[]
+        for rank,boot in zip(owners.members,owners.boots,strict=True):
+            row=dict(name=name,rank=rank,boot=boot,prefix='layers',binding=fingerprint([boot,model]))
+            for key,targets in axes.items():
+                row[key]=dict(ticket=fingerprint([row['binding'],targets]))
+            sites.append(row)
+        def compile_service(rows):
+            with patch.object(scope,'installed',return_value=(fingerprint(doc),doc)):
+                return scope.service_plan(name,owners,rows,profile=profile)
+        service=compile_service(sites)
+        self.assertEqual(service.roles,('stem','middle','exit'))
+        sessions=[]
+        for row in sites:
+            calls=[]
+            adapters={k:Binding(k,calls,False) for k in axes}
+            specs=[BranchSpec(k,adapters[k],((layer,k),),(readers[role],))
+                   for k,targets in axes.items() for role,layer in targets]
+            policy=Policy()
+            policy.roles,policy.method=service.roles,service.policy
+            identity=dict(self.identity,rank=row['rank'],boot=row['boot'])
+            plan=CompositePlan.resolve(name,identity,specs,policy)
+            self.assertEqual(plan.branches[0].readers,('reader1','reader2'))
+            sessions.append(CompositeSession(plan,calls))
+        for action in ('enable','disable'):
+            for stage in ('drained','applied'):
+                for obj in sessions:
+                    obj.step(stage,dict(self.stamp,action=action),name,operation=action)
+            if action=='enable':
+                reports=json.loads(json.dumps([s.status() for s in sessions]))
+                replay=compile_service(json.loads(json.dumps(sites)))
+                self.assertEqual(replay,service)
+                replay.check(reports,'CPU_REPLAY')
+                reports[0]['branches'].pop('middle')
+                with self.assertRaisesRegex(ValueError,'CPU_REPLAY'):
+                    replay.check(reports,'CPU_REPLAY')
+        for obj in sessions:
+            self.assertTrue(obj.audit()['restored'])
+            self.assertEqual([k for stage,k in obj.runner if stage=='applied'],
+                             [*service.roles,*reversed(service.roles)])
+        wrong=deepcopy(sites)
+        wrong[0]['exit'],wrong[1]['exit']=wrong[1]['exit'],wrong[0]['exit']
+        self.assertNotEqual(compile_service(wrong),service)
+        with self.assertRaisesRegex(ValueError,'GROUP_ADAPTERS'):
+            branch_axes(dict(model,binding_groups=[groups[0],groups[0]]))
+
     def test_one_or_many_one_order(self):
         for n in (1,3,5):
             obj=self.make(n)

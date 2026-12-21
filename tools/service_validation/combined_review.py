@@ -172,7 +172,11 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
                                             'expert_changed_calls', 'expert_pairs')) for x in start['members']),
             'COMBINED_INITIAL')
     bound = plan.get('bound', False)
-    verify_prepared(ev['drained'], ev['discovery'], owners, **({'name': name} if bound else {}))
+    from inspect import signature
+    options={'name':name} if bound else {}
+    if 'profile' in signature(verify_prepared).parameters:
+        options['profile']=ids[0]['profile']
+    verify_prepared(ev['drained'], ev['discovery'], owners, **options)
     for site in sites:
         current = ev['discovery'][str(site['rank'])]
         require(current['permit'] == permit['sha256'] and all(current[k] == site[k] for k in

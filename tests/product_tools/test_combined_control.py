@@ -38,13 +38,13 @@ ON, OFF = 'a' * 32, 'b' * 32
 NAME = local_session.NAME
 
 
-def receipts(engine, local):
+def receipts(engine, local, fused=()):
     worker = local_session.Combined()
     try:
-        worker.build(engine, local, declared=True)
+        worker.build(engine,local,declared=True,fused=fused)
         worker.stamp['owner'] = worker.off['owner'] = worker.hold['key'][1] = OWNER
         worker.hold['operation'] = ON
-        pair = Pair(worker.q.target.inventory, worker.e.target.inventory)
+        pair = Pair(worker.linear,worker.e.target.inventory)
         site = pair.receipt()
         result = NS(identity=pair.linear.identity, site=site, key=worker.hold['key'])
 
@@ -243,6 +243,27 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(closed['recovery_proven'])
         self.assertFalse(self.sim.active or self.gate.quarantined)
         self.assertEqual(self.sim.log.count('resume_scheduler'), 2)
+
+    async def test_fused_pairs_excluded_before_the_grant(self):
+        _,doc=release()
+        layers=next(f['layers'] for f in doc['models']['q4']['families'] if f['role']=='qkv')
+        for excluded in (layers[:1],layers):
+            with patch.object(scope,'installed',side_effect=release):
+                self.items=[receipts(e,i,excluded) for e in range(2) for i in range(2)]
+            await self.start()
+            opened=await self.enable()
+            self.assertEqual(opened['exit_code'],0,opened.get('code'))
+            self.sim.executed=True
+            status=await self.issue('status')
+            self.assertEqual(status['exit_code'],0,status.get('code'))
+            summary=status['combined']
+            self.assertEqual(summary['missing'][0]['layers'],excluded)
+            self.assertEqual(sum(r['qsa_reads'] for r in summary['members']),4*(len(layers)-len(excluded)))
+            self.assertTrue(all(r['expert_reads']>0 for r in summary['members']))
+            closed=await self.issue('clean',expected=opened['active_key'])
+            self.assertEqual(closed['exit_code'],0,closed.get('code'))
+            self.assertTrue(closed['recovery_proven'])
+            self.assertFalse(self.sim.active or self.gate.quarantined)
 
     async def test_changed_deployment_plan_rejected_before_cleanup_release(self):
         from dataclasses import replace
