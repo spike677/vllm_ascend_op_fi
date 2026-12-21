@@ -8,6 +8,7 @@ from hashlib import sha256
 import argparse
 import json
 from pathlib import Path
+import sys
 
 from dcatpfi_tools.b3_public_names import service_public_names
 from fault_injection.b3.service_projection_plan import contract_rows, geometry, check, producer_binding
@@ -165,20 +166,63 @@ def generate(q4, v41, *, development_dummy=None):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def _write(output, payload):
+    if output.exists():
+        check(output.read_bytes()==payload, 'MANIFEST_DRIFT')
+    else:
+        with output.open('xb') as f:
+            f.write(payload)
+    print(sha256(payload).hexdigest())
+
+
+def _model_command(argv):
+    parser = argparse.ArgumentParser(description='Single-model inventory only. No runner or write grant.')
+    commands = parser.add_subparsers(dest='command', required=True)
+    export = commands.add_parser('export-model', help='Export one profile from the installed product.')
+    export.add_argument('--profile', required=True)
+    export.add_argument('--output', type=Path, required=True)
+    verify = commands.add_parser('check-model', help='Verify an external profile against an independent review.')
+    verify.add_argument('--profile', required=True)
+    verify.add_argument('--input', type=Path, required=True)
+    verify.add_argument('--expected-sha256', required=True, help='SHA-256 from the approved review.')
+    verify.add_argument('--wheel',type=Path,help='Check a specific installed candidate and both built-in resources.')
+    verify.add_argument('--expected-wheel-sha256',help='Independent candidate digest, required with --wheel.')
+    args = parser.parse_args(argv)
+    # Historical wheels can still run the original two-model compiler.
+    from fault_injection.b3 import service_model_manifest
+    if args.command=='export-model':
+        document = service_model_manifest.builtin(args.profile)
+        _write(args.output, service_model_manifest.encode(document))
+    else:
+        selection = service_model_manifest.load_external(
+            args.input, expected_sha256=args.expected_sha256, profile=args.profile)
+        receipt=dict(profile=selection.profile, sha256=selection.digest, release=selection.reference(),
+                     devices_used=False, qualification_granted=False)
+        check((args.wheel is None)==(args.expected_wheel_sha256 is None),'WHEEL_OPTIONS')
+        if args.wheel is not None:
+            from io import BytesIO
+            from zipfile import ZipFile
+            from .paired_scope import selected_map
+            payload=args.wheel.read_bytes()
+            check(sha256(payload).hexdigest()==args.expected_wheel_sha256,'CANDIDATE_DIGEST')
+            with ZipFile(BytesIO(payload)) as candidate:
+                receipt['inventory']=selected_map(candidate,selection)
+            receipt['wheel']=args.expected_wheel_sha256
+        print(json.dumps(receipt, sort_keys=True))
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ('export-model','check-model'):
+        return _model_command(argv)
+    parser = argparse.ArgumentParser(epilog='Single-model commands: export-model --help, check-model --help.')
     for key in ('q4','v41','output'):
         parser.add_argument('--'+key, type=Path, required=True)
     parser.add_argument('--development-dummy', type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     plan = generate(args.q4,args.v41,development_dummy=args.development_dummy)
     payload = (json.dumps(plan,sort_keys=True,indent=2,ensure_ascii=False)+'\n').encode()
-    if args.output.exists():
-        check(args.output.read_bytes()==payload, 'MANIFEST_DRIFT')
-    else:
-        with args.output.open('xb') as f:
-            f.write(payload)
-    print(sha256(payload).hexdigest())
+    _write(args.output, payload)
 
 
 if __name__ == '__main__':

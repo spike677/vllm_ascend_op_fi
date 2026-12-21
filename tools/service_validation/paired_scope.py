@@ -20,6 +20,37 @@ GROUP_DIGEST='3b8a268866a8dfcfd4b3c40f7f6160312000b674a7346a717c9d96015479842d'
 JOINT_DIGEST='7d05424ccbb770ca831022aaf54325469d258e62fce4c98b92a0354e8bcdcfbf'
 
 
+def wheel_software(wheel):
+    """Match the installation identity used by Worker and archived run reviews."""
+    from dcatpfi_tools.service_install import ROOTS, WITNESS
+    names=wheel.namelist()
+    need(len(names)==len(set(names)),'WHEEL_DUPLICATE')
+    files={n:sha256(wheel.read(n)).hexdigest() for n in names
+           if n.endswith('.py') and (n.split('/')[0] in ROOTS or n.startswith(WITNESS))}
+    return files,sha256(repr(sorted(files.items())).encode()).hexdigest()
+
+
+def selected_map(wheel, selection):
+    """Check the current read-only selection independently of sealed Q4 task reports."""
+    from dcatpfi_tools.service_install import installed_files
+    from fault_injection.b3 import service_projection_plan as plans
+    from fault_injection.b3.service_model_manifest import Selection
+    need(type(selection) is Selection,'MODEL_SELECTION')
+    _,software=wheel_software(wheel)
+    need(software==installed_files()['sha256'],'MODEL_SOFTWARE')
+    resources={}
+    for file in (plans.RESOURCE,'layer_roles.json'):
+        actual=sha256(wheel.read('fault_injection/b3/'+file)).hexdigest()
+        need(actual==plans.checked_resource(file)[0],'MODEL_RESOURCE')
+        resources[file]=actual
+    plan=selection.document['projection']
+    axes=plans.branch_axes(plan)
+    return dict(software=software,resources=resources,release=selection.reference(),
+                branches=[dict(adapter=k,logical_targets=len(v)) for k,v in axes.items()],
+                logical_targets=sum(map(len,axes.values())),live_authority=None,
+                installed_on_workers=False,calls_observed=False,qualification_granted=False)
+
+
 def model_map(wheel):
     raw=wheel.read(TARGET_PATH)
     measured=sha256(raw).hexdigest()

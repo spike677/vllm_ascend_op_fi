@@ -1072,7 +1072,7 @@ def interrupted_stack(doc, members, api, state, profile, contracts):
 
 def review(folder, *, interrupted=False):
     """Verify the exact wheel, group and generation. Never enroll the test runtime."""
-    from dcatpfi_tools.service_install import ROOTS, WITNESS
+    from tools.service_validation.paired_scope import wheel_software
     from fault_injection.b3.service_qsa_prebound import NAMES as PRODUCER_NAMES, READERS, FILTER, verify_group
     from fault_injection.b3.service_projection_readers import ReaderStep
     evidence = json.loads((folder/'evidence.json').read_bytes())
@@ -1220,11 +1220,9 @@ def review(folder, *, interrupted=False):
                       **({'weight_layers':profile['weight_layers']} if limited else {}))),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
-            require(len(z.namelist())==len(set(z.namelist())),'WHEEL_DUPLICATE')
+            files,expected=wheel_software(z)
+            # Closed receipts predate external preflight and evidence only their built-in map.
             plan=z.read('fault_injection/b3/projection_targets.json')
-            files={n:sha(z.read(n)) for n in z.namelist()
-                   if n.endswith('.py') and (n.split('/')[0] in ROOTS or n.startswith(WITNESS))}
-        expected=hashlib.sha256(repr(sorted(files.items())).encode()).hexdigest()
         pre=json.loads(read('check/precheck.json'))
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)

@@ -154,7 +154,12 @@ def verify(z,refs,old):
             paths[key]=name
             trees[key]=ast.parse(raw,filename=name)
     check('fault_injection/b3/projection_targets.json' in items,'MISSING_TARGET_PLAN')
-    if 'fault_injection.b3.service_layer_roles' in trees:
+    # The single-model reader can be invoked by external validation tools,
+    # so it need not be reachable from any installed console script.
+    manifest='fault_injection/b3/service_model_manifest.py'
+    if manifest in refs:
+        check(manifest in items,'MISSING_MODEL_MANIFEST')
+    if manifest in items or 'fault_injection.b3.service_layer_roles' in trees:
         check('fault_injection/b3/layer_roles.json' in items,'MISSING_LAYER_ROLES')
     # Earlier wheels retain their own interface. If the new preflight
     # is present its independent, non-executable reference is mandatory.

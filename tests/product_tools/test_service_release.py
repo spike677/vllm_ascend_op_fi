@@ -76,6 +76,24 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'DEVELOPMENT_FILE'):
             inventory(files,earlier,{'tools/weekend_lab/tmp.py'})
 
+    def test_single_model_reader_and_its_builtin_inputs_belong_to_the_same_revision(self):
+        module='fault_injection/b3/service_model_manifest.py'
+        roles='fault_injection/b3/layer_roles.json'
+        self.collect()  # Historical wheel and its own revision.
+        with self.assertRaisesRegex(ValueError,'MISSING_MODEL_MANIFEST'):
+            self.collect(**{module:sha(b'')})
+        self.files[module]=''
+        with self.assertRaisesRegex(ValueError,'MISSING_LAYER_ROLES'):
+            self.collect()
+        self.files[roles]='{}'
+        self.collect()
+        for path in (module,roles,'fault_injection/b3/projection_targets.json'):
+            with self.subTest(path=path),self.assertRaisesRegex(ValueError,'SOURCE_DRIFT'):
+                self.collect(**{path:'0'*64})
+        del self.files['fault_injection/b3/projection_targets.json']
+        with self.assertRaisesRegex(ValueError,'MISSING_TARGET_PLAN'):
+            self.collect()
+
     def test_contaminated_missing_source_and_unrelated_sibling(self):
         self.files[self.path]+='import dcatpfi_tools.reports\n'
         self.files['dcatpfi_tools/reports.py']='from .view import service_name\n'

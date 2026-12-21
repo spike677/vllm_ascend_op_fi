@@ -1,4 +1,5 @@
 """Installed plan, full decoder axis and four logical Workers. No device claim."""
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ from unittest.mock import patch
 
 from fault_injection.b3 import service_layer_roles as roles
 from fault_injection.b3 import service_projection_plan as targets
+from fault_injection.b3 import service_catalogue as catalogue
 from dcatpfi_tools.service_socket import MAX_RESPONSE
 import test_cache_execution as cache_io
 import test_cache_replica as cache
@@ -30,6 +32,104 @@ class LayerAxis(unittest.TestCase):
         self.assertEqual(len(self.kinds),40)
         self.attention=[i for i,k in enumerate(self.kinds) if k=='indexed_attention']
         self.assertEqual(len(self.attention),10)
+
+    def _declaration(self):
+        if Path(roles.__file__).resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+            raw=Path(roles.__file__).with_name('layer_roles.json').read_bytes()
+            self.enterContext(patch.object(roles,'rules',return_value=(
+                sha256(raw).hexdigest(),json.loads(raw)['models'])))
+        return deepcopy(roles.rules()[1]['q4'])
+
+    def _explicit_only(self):
+        self.enterContext(patch.object(roles,'rules',side_effect=AssertionError('reloaded roles')))
+        self.enterContext(patch.object(roles,'reference',side_effect=AssertionError('reloaded geometry')))
+
+    def test_single_model_matches_installed_axis_and_roles(self):
+        cfg=self._declaration()
+        ref=self.reference('q4','qwen4_exp_text')
+        expected=roles.axis_review('q4','qwen4_exp_text',self.kinds)
+        known=(catalogue.NORM,catalogue.ROTARY,catalogue.MAIN_CACHE,catalogue.ALIAS,
+               catalogue.DESTINATION,catalogue.KEY_MASS,catalogue.TP_SUM,catalogue.GATE,
+               catalogue.MLP,catalogue.OVERFLOW,catalogue.ROUTING)
+        baseline={role:roles.paths('q4',role,self.kinds) for role in known}
+        self.assertEqual(set(cfg['roles']),{r.key for r in baseline})
+        with self.assertRaisesRegex(ValueError,'LAYER_MODEL'):
+            roles.paths('v41',catalogue.NORM,self.kinds)
+        self._explicit_only()
+        self.assertEqual(roles.axis_review('q4','qwen4_exp_text',self.kinds,reference_data=ref),expected)
+        for role,sites in baseline.items():
+            self.assertEqual(roles.paths('q4',role,self.kinds,layer_roles=cfg),sites)
+            family=cfg['roles'][role.key]['family']
+            self.assertEqual(len(sites),{'attention':10,'linear':30,'decoder':40}[family])
+        wrong=list(self.kinds)
+        wrong[0],wrong[3]=wrong[3],wrong[0]
+        review=roles.axis_review('q4','qwen4_exp_text',wrong,reference_data=ref)
+        self.assertEqual(review['different'],['layer_types'])
+        self.assertEqual(review['status'],'unverified')
+        with self.assertRaisesRegex(ValueError,'LAYER_AXIS_UNVERIFIED'):
+            roles.reviewed(dict(axis=wrong,geometry=review),'q4','qwen4_exp_text',reference_data=ref)
+
+    def test_explicit_root_axis_and_per_site_round_trip(self):
+        cfg=self._declaration()
+        self._explicit_only()
+        cfg['root']='decoder.blocks'
+        runner=text.Runner(2,0)
+        runner.model.decoder=text.nn.Module()
+        blocks=runner.model.decoder.blocks=text.nn.ModuleList(text.nn.Module() for _ in range(5))
+        actual=runner.vllm_config.model_config.hf_text_config
+        actual.num_hidden_layers=len(blocks)
+        actual.layer_types=['linear_attention','indexed_attention','qwen_sparse_attention',
+                            'linear_attention','linear_attention']
+        layers,axis=roles.text_axis(runner,'q4',layer_roles=cfg)
+        self.assertIs(layers,blocks)
+        ref=('e'*64,dict(num_hidden_layers=5,layer_types=list(actual.layer_types)))
+        geometry=roles.axis_review('q4',actual.model_type,axis,reference_data=ref)
+        self.assertEqual(geometry,dict(plan=ref[0],different=[],status='matched'))
+        for role,indices in ((catalogue.NORM,[1,2]),(catalogue.ALIAS,[0,3,4]),(catalogue.MLP,range(5))):
+            suffix=cfg['roles'][role.key]['path']
+            sites=roles.paths('q4',role,axis,layer_roles=cfg)
+            self.assertEqual(sites,tuple(f'decoder.blocks.{i}.{suffix}' for i in indices))
+            rows=[dict(role=role.key,site=p,method='reader',dispatch=dict(layer=i),
+                       operands=dict(slot=i),replica=dict(slot=i),ownership=dict(owner=i))
+                  for i,p in zip(indices,sites,strict=True)]
+            packed=roles.pack_points(rows,axis,geometry,model='q4',layer_roles=cfg)
+            self.assertEqual(packed['site'],'decoder.blocks.*.'+suffix)
+            def unpack(record):
+                return roles.unpack_points(record,role,actual.model_type,model='q4',
+                                           layer_roles=cfg,reference_data=ref)
+            self.assertEqual(unpack(packed),rows)
+            with self.assertRaisesRegex(ValueError,'LAYER_SCOPE'):
+                unpack(dict(packed,role='other'))
+            with self.assertRaisesRegex(ValueError,'LAYER_SCOPE'):
+                roles.pack_points([*rows[:-1],dict(rows[-1],role='other')],axis,geometry,layer_roles=cfg)
+            for field,value in (('manifest','stale'),('paths',list(sites[:-1])),('paths',list(reversed(sites)))):
+                with self.assertRaisesRegex(ValueError,'LAYER_SCOPE'):
+                    unpack(dict(packed,dispatch=dict(packed['dispatch'],**{field:value})))
+        actual.num_hidden_layers+=1
+        with self.assertRaisesRegex(ValueError,'LAYER_COUNT'):
+            roles.text_axis(runner,'q4',layer_roles=cfg)
+
+    def test_partial_or_unsafe_rule_never_falls_back(self):
+        cfg=self._declaration()
+        self._explicit_only()
+        def expand(entry):
+            return roles.paths('q4',catalogue.NORM,self.kinds,layer_roles=entry)
+        with self.assertRaisesRegex(ValueError,'LAYER_ROOT'):
+            expand(dict(cfg,root='decoder..blocks'))
+        with self.assertRaisesRegex(ValueError,'LAYER_ROLE'):
+            expand(dict(cfg,roles={}))
+        with self.assertRaisesRegex(ValueError,'LAYER_PATH'):
+            roles.display('q4',[cfg['root']+'.0.self_attn',cfg['root']+'.1.mlp'],layer_roles=cfg)
+        rule=cfg['roles']['norm']
+        for bad in (None,'','..q_norm','../q_norm','__class__.q_norm','self_attn.*'):
+            with self.assertRaisesRegex(ValueError,'LAYER_PATH'):
+                expand(dict(cfg,roles=dict(norm=dict(rule,path=bad))))
+        del rule['path']
+        with self.assertRaisesRegex(ValueError,'LAYER_PATH'):
+            expand(cfg)
+        rule.update(path='self_attn.q_norm',reader='dsa_v41_forward')
+        with self.assertRaisesRegex(ValueError,'LAYER_READER'):
+            expand(cfg)
 
     def test_ordered_reference_and_swapped_layers(self):
         c=text.Replica()

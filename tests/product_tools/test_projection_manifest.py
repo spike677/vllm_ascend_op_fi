@@ -93,6 +93,45 @@ def model_fixture(name, fused=False, *, dummy=False):
     return runner,ident,digest,spec
 
 
+def selected_fixture(selection, folder):
+    """Build only the requested local paths. The caller owns the metadata files."""
+    doc = selection.document
+    spec, paths = doc['projection'], doc['paths']
+    identity = doc['identity'][0]
+    cls = type(identity['config_class'],(NS,),{}) if identity.get('config_class') else NS
+    outer = cls(model_type=identity['outer'], architectures=[identity['architecture']])
+    text = cls(**deepcopy(spec['geometry']))
+    text.model_type = identity['text']
+    if text.model_type == 'qwen4_exp_text':
+        text.layer_types = ['indexed_attention' if k=='full_attention' else k for k in text.layer_types]
+    root = Root()
+
+    def place(target, path, value):
+        *prefix, field = path.split('.')
+        for part in prefix:
+            if not hasattr(target,part):
+                setattr(target,part,nn.Module())
+            target = getattr(target,part)
+        setattr(target,field,value)
+        return target
+
+    layers = nn.ModuleList(nn.Module() for _ in range(text.num_hidden_layers))
+    place(root,paths['roots'][0],layers)
+    for family in spec['families']:
+        role = family['role']
+        capability = paths['capabilities'][role]
+        for i in family['layers']:
+            module = Experts() if capability=='experts' else Projection()
+            owner = place(layers[i],paths['suffixes'][role],module)
+            if capability=='qkv':
+                owner.fuse_indexer_projection = False
+    config = NS(hf_config=outer, hf_text_config=text, model=str(folder))
+    runner = NS(model=root, vllm_config=NS(model_config=config))
+    worker = dict(boot='local',rank=4,tp=[7,4],ep=[7,2,4,1],profile=selection.profile,
+                  replica=dict(run='synthetic',engine=1))
+    return runner,worker
+
+
 class ManifestContract(unittest.TestCase):
     def test_contract_types_and_scope(self):
         _,doc=release()
@@ -159,6 +198,71 @@ class ManifestContract(unittest.TestCase):
 
 
 class BindingContract(unittest.TestCase):
+    def reviewed_q4(self):
+        from fault_injection.b3 import service_model_manifest as manifest
+        def local(filename):
+            raw = Path(plan.__file__).with_name(filename).read_bytes()
+            return sha256(raw).hexdigest(), json.loads(raw)
+        with patch.object(plan,'installed',return_value=release()), patch.object(plan,'checked_resource',local):
+            return manifest.load_builtin('q4')
+
+    def test_selected_and_formal_views_do_not_exchange_inventories(self):
+        selected = self.reviewed_q4()
+        runner, identity = selected_fixture(selected,'fixture')
+        with patch.object(binding,'artifacts') as metadata, patch.object(binding,'installed',return_value=release()):
+            explicit = binding.bind_selected(runner,identity,1,selected)
+            legacy = binding.bind(runner,identity,1)
+        self.assertEqual(metadata.call_count,2)
+        view = explicit.view(runner,identity,1,selection=selected)
+        original = legacy.view(runner,identity,1)
+        self.assertEqual(view['records'],original['records'])
+        self.assertNotEqual(view['binding'],original['binding'])
+        self.assertFalse(view['executable'] or view['calls_observed'] or view['qualification_granted'])
+        with self.assertRaisesRegex(ValueError,'SELECTION_DRIFT'):
+            explicit.view(runner,identity,1)
+        with self.assertRaisesRegex(ValueError,'SELECTION_DRIFT'):
+            legacy.view(runner,identity,1,selection=selected)
+        self.assertTrue(explicit.revoked and legacy.revoked)
+
+    def test_selected_fusion_keeps_alias_closure_and_live_owners(self):
+        selected = self.reviewed_q4()
+        runner, identity = selected_fixture(selected,'fixture')
+        i = selected.document['projection']['families'][0]['layers'][0]
+        attn = runner.model.get_submodule(f'language_model.model.layers.{i}.self_attn')
+        attn.fuse_indexer_projection = True
+        del attn.indexer.index_qk_proj
+        attn.main_qkv_size,attn.index_qk_size = 4,2
+        attn.qkv_proj = Projection(6)
+        with patch.object(binding,'artifacts'):
+            explicit = binding.bind_selected(runner,identity,1,selected)
+        with self.assertRaisesRegex(ValueError,'PARTIAL_STORAGE'):
+            explicit.view(runner,identity,1,selection=selected,layers=[i],module_glob='*.qkv_proj')
+        self.assertTrue(explicit.pins['qkv',i].methods[0] is explicit.pins['qsa_index',i].methods[0])
+        attn.indexer = nn.Module()
+        with self.assertRaisesRegex(ValueError,'QSA_OWNER_CHANGED'):
+            explicit.view(runner,identity,1,selection=selected)
+
+    def test_selected_inventory_rejects_wrong_group_and_replaced_layer_axis(self):
+        selected = self.reviewed_q4()
+        runner, identity = selected_fixture(selected,'fixture')
+        layers = runner.model.language_model.model.layers
+        layers[1].mlp.experts.routed_experts = layers[0].mlp.experts.routed_experts
+        with patch.object(binding,'artifacts'):
+            for field,bad in [('rank',True),('tp',[7,7]),('tp',[7]),('ep',[4,4]),('profile','v41')]:
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    binding.bind_selected(runner,dict(identity,**{field:bad}),1,selected)
+            explicit = binding.bind_selected(runner,identity,1,selected)
+        aliased = explicit.view(runner,identity,1,selection=selected,layers=[0,1],
+                                module_glob='*.mlp.experts.routed_experts')
+        self.assertEqual((aliased['referenced'],aliased['modules']),(2,1))
+        with self.assertRaisesRegex(ValueError,'PARTIAL_STORAGE'):
+            explicit.view(runner,identity,1,selection=selected,layers=[1])
+        # The same children do not prove the same loaded container.
+        parent = runner.model.language_model.model
+        parent.layers = nn.ModuleList(list(parent.layers))
+        with self.assertRaisesRegex(ValueError,'SELECTION_DRIFT'):
+            explicit.view(runner,identity,1,selection=selected)
+
     def test_exp_converts_only_declared_full_attention(self):
         runner,ident,digest,spec=model_fixture('q4')
         cfg=runner.vllm_config.model_config
