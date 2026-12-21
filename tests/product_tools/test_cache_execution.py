@@ -1,5 +1,6 @@
 """Actual CLI, paired controller and per-worker binding with CPU cache operators."""
 import sys
+import unittest
 import os
 from copy import deepcopy
 from unittest.mock import patch
@@ -74,3 +75,19 @@ class Entry(prior.Entry):
         self.files['cache-decode'][0]['input_sha256']='0'*64
         with self.assertRaisesRegex(ValueError,'ROUTE_COMPLETION'):
             paired_q4.review(self.doc,**args)
+
+class LayeredEntry(unittest.TestCase):
+    def test_active_and_empty_engines_both_programs(self):
+        class Many(Entry):
+            def configure(self,c):
+                names=super().configure(c)
+                fixture.many(self,c)
+                return names
+        case=Many()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.test_entries()
+        for host in case.hosts.values():
+            for owner in host.model_runner.calls:
+                self.assertNotIn('_run_qsa',vars(owner))
+                self.assertNotIn('do_kv_cache_update',vars(owner.impl))

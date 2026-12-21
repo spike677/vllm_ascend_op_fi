@@ -64,3 +64,27 @@ class Trace(unittest.TestCase):
             self.replay()
         with patch.dict(report['replica_axis'],engine=3),self.assertRaisesRegex(ValueError,'STATE_READER'):
             self.replay()
+
+class MultiTrace(unittest.TestCase):
+    def test_reject_missing_or_reassigned_page_reader(self):
+        class Many(stack.Entry):
+            def configure(self,c):
+                names=super().configure(c)
+                stack.fixture.many(self,c)
+                return names
+        io=Many()
+        self.addCleanup(io.doCleanups)
+        io.setUp()
+        trace=Trace()
+        trace.io=io
+        trace.run_cycle(stack.fixture.cache.NAMES[-1])
+        r=trace.report()
+        self.assertEqual(len(r['points']),3)
+        with patch.dict(r,points=r['points'][1:]), self.assertRaisesRegex(ValueError,'STATE_SITE_ORDER'):
+            trace.replay()
+        step=r['replica_axis']['steps'][1]
+        with patch.dict(step,points=step['points'][::-1]), self.assertRaisesRegex(ValueError,'STATE_STEP_SITES'):
+            trace.replay()
+        with patch.dict(r['points'][1]['cache'],restored_tail=0),self.assertRaisesRegex(ValueError,'STATE_TOTALS'):
+            trace.replay()
+        self.assertTrue(trace.replay()['triggered'])

@@ -30,8 +30,8 @@ def packed(*,key,value,key_cache,value_cache,slot_mapping):
 
 
 class Impl:
-    def do_kv_cache_update(self,layer,key,value,caches,slots):
-        store(key,value,caches,slots)
+    def do_kv_cache_update(self,layer,key,value,kv_cache,slot_mapping,*,source_row_map=None):
+        store(key,value,kv_cache,slot_mapping)
 
     def forward(self):
         pass
@@ -52,10 +52,11 @@ class Index:
         pass
 
 
-def gbsa(query,key,value,indices,counts,blocks,**kw):
+def gbsa(q,k,v,sparse_block_idx,sparse_block_count,block_shape,*,block_table,cu_seqlens_q,seqused_kv,**kw):
+    query,key,value=q,k,v
     dst=kw.get('out',torch.empty_like(query))
-    for i,n in enumerate(kw['seqused_kv'].tolist()):
-        page=int(kw['block_table'][i,0])
+    for i,n in enumerate(seqused_kv.tolist()):
+        page=int(block_table[i,0])
         dst[i].copy_(key[page,:n].sum(0)+value[page,:n].sum(0))
     return dst,None
 
@@ -154,6 +155,11 @@ class Runner(base.Runner):
                 num_decodes=0 if s.prefill else n,num_decode_tokens=n,num_spec_decodes=0,
                 non_spec_decode_metadata=NS(causal_conv1d=loc),non_spec_state_indices_tensor=s.pages)
         self.gdn._forward_core(torch.full((n,self.gdn.kv_cache[0].shape[-1]),p,dtype=torch.bfloat16))
+        if hasattr(self,'calls'):
+            for layer in self.calls:
+                self.loaded[q.QSA].ctx[layer.layer_name]=main
+                layer._run_qsa(s)
+            return
         return self.owner._run_qsa(s)
 
     def prepare_inputs(self,s):
@@ -196,7 +202,9 @@ def frame(pos=9,ids=('s',),pages=(1,),*,start=False,packed=False):
 def install(test,c):
     os.environ['DCAT_DEDICATED_TASK']='q4-dp-cache'
     test.enterContext(patch.object(cache,'runner_signature',lambda runner,**kw:inspect.signature(runner.execute_model)))
-    test.enterContext(patch.object(q,'dispatch',side_effect=base.reviewed))
+    def reviewed(owner,role,*,cache_evidence):
+        return dict(hot=False,parent_fused=False,consumer=role.reader('q4'))
+    test.enterContext(patch.object(q,'dispatch',side_effect=reviewed))
     for m in (q,g):
         test.enterContext(patch.object(m,'_digest',side_effect=lambda m:m.sha))
     test.enterContext(patch.object(g,'core_identity',return_value=dict(layer=g.BASE+'.QwenGatedDeltaNetAttention',
@@ -210,6 +218,23 @@ def install(test,c):
         with patch.dict(sys.modules,runner.loaded):
             c.inv.append(cache.Inventory(runner,x))
         test.assertFalse(c.inv[-1].errors)
+
+
+def many(test,c):
+    for i,(r,x) in enumerate(zip(c.runners,c.ids,strict=True)):
+        cfg=r.vllm_config.model_config.hf_text_config
+        r.calls=[]
+        for index in (1,2,3):
+            cfg.layer_types[index]='indexed_attention'
+            layer=r.model.language_model.model.layers[index]
+            if not hasattr(layer,'self_attn'):
+                layer.self_attn=Main(len(x['tp']),r.owner.kv_cache[0].shape[0])
+                layer.self_attn.layer_name=f'language_model.model.layers.{index}.self_attn.attn'
+                layer.self_attn.impl=r.owner.impl
+            r.calls.append(layer.self_attn)
+        with patch.dict(sys.modules,r.loaded):
+            c.inv[i]=cache.Inventory(r,x)
+        test.assertFalse(c.inv[i].errors)
 
 
 class Cache(unittest.TestCase):
@@ -285,6 +310,116 @@ class Cache(unittest.TestCase):
             for name in cache.NAMES:
                 if name!=cache.ALIAS_NAME:
                     self.assertEqual(d[name]['reason'],'CACHE_BINDING_DRIFT')
+
+    def test_pool_disjointness_and_replacement(self):
+        many(self,self.c)
+        r=self.c.runners[0]
+        shape=r.owner.kv_cache[0].shape
+        # One backing with per-page lanes. Alias two owners without changing shape.
+        pool=torch.empty((shape[0],6,*shape[1:]),dtype=torch.bfloat16)
+        for i,layer in enumerate(r.calls):
+            layer.kv_cache=[pool[:,2*i],pool[:,2*i+1]]
+        with patch.dict(sys.modules,r.loaded):
+            inv=cache.Inventory(r,self.c.ids[0])
+            self.assertFalse(inv.errors)
+            facts,_,_=inv.target(cache.ADDRESS_NAME)
+            self.assertEqual(len(facts['replica']['by_site']),3)
+            r.calls[0].kv_cache[0]=pool[:,4]
+            with self.assertRaisesRegex(ValueError,'CACHE_BINDING_DRIFT'):
+                inv.target(cache.ADDRESS_NAME)
+            other=cache.Inventory(r,self.c.ids[0])
+            self.assertIn('CACHE_LAYER_OVERLAP',other.errors[cache.MAIN_CACHE])
+            self.assertTrue(other.discovery([cache.ALIAS_NAME])[cache.ALIAS_NAME]['candidate_only'])
+
+    def test_reader_fingerprint_and_layout_are_separate(self):
+        many(self,self.c)
+        marker=cache.NAMES[0]
+        r=self.c.runners[0]
+        with patch.dict(sys.modules,r.loaded):
+            before=self.c.inv[0].target(marker)[0]
+            with patch.object(q,'observe_source',wraps=q.observe_source) as seen:
+                with patch.object(sys.modules[q.GBSA],'sha','c'*64):
+                    inv=cache.Inventory(r,self.c.ids[0])
+                self.assertEqual(seen.call_count,len(q.SOURCES))
+            after=inv.target(marker)[0]
+            self.assertIn(q.GBSA,after['upstream']['unverified'])
+            self.assertEqual(after['witness'],before['witness'])
+            def wrong(q,v,k,sparse_block_idx,sparse_block_count,block_shape,*,block_table,cu_seqlens_q,seqused_kv):
+                raise AssertionError('never run')
+            for entry in (q.GBSA,q.NATIVE):
+                self.enterContext(patch.object(r.loaded[entry],'generic_block_sparse_attention',wrong))
+            with self.assertRaisesRegex(ValueError,'CACHE_QSA_CHANGED'):
+                inv.target(marker)
+            other=cache.Inventory(r,self.c.ids[0])
+            self.assertEqual(other.errors[cache.MAIN_CACHE],'CACHE_CALL')
+
+    def start_many(self,name):
+        many(self,self.c)
+        runner=self.c.runners[0]
+        self.enterContext(patch.dict(sys.modules,runner.loaded))
+        inv=self.c.inv[0]
+        facts,module,adapter=inv.target(name)
+        b=Binding(runner,module,adapter,inv,role=cache.MAIN_CACHE)
+        b.site=facts['site']
+        stamp=dict(service=self.c.owners.service,owner='test',generation=1,action='enable')
+        b.step('drained',stamp,name)
+        self.addCleanup(lambda: b.key and b.step('rolled_back',stamp,name))
+        return b,stamp
+
+    def test_shared_operator_installed_once_and_tail_must_return(self):
+        name=cache.NAMES[-1]
+        b,stamp=self.start_many(name)
+        b.step('applied',stamp,name)
+        r=b.runner
+        pins=[key for obj,key,*args in b.live.pins]
+        self.assertEqual(pins.count('do_kv_cache_update'),1)
+        self.assertEqual(pins.count('generic_block_sparse_attention'),1)
+        self.assertEqual(pins.count('pack_qsa_group_indices_npu'),1)
+        r.execute_model(frame(start=True))
+        for p in (10,11):
+            r.execute_model(frame(p,packed=p==11))
+            for layer in r.calls:
+                self.assertTrue(torch.equal(layer.kv_cache[1][1,p,0],
+                    -(torch.arange(-128,128,dtype=torch.bfloat16)+p)+3))
+        report=dw.ready(b,r)
+        self.assertEqual([x['cache']['restored_tail'] for x in report['points']],[2,2,2])
+        with patch.object(b.live.points[0],'tail_lease',NS(outstanding=True)):
+            with self.assertRaisesRegex(ValueError,'CACHE_READER_INFLIGHT'):
+                dw.ready(b,r)
+            with self.assertRaisesRegex(ValueError,'QSA_TAIL_UNRESTORED'):
+                b.live.detach()
+        self.assertTrue(b.step('rolled_back',stamp,name)['idle_audit'])
+
+    def test_partial_install_rolls_back_global_and_individual_hooks(self):
+        name=cache.ADDRESS_NAME
+        b,stamp=self.start_many(name)
+        owner=b.runner.calls[1]
+        original=cache.CacheSession._bind
+        def fail(obj,target,key,fn):
+            if target is owner and key=='_run_qsa':
+                self.assertIn('execute_model',vars(b.runner))
+                self.assertIn('do_kv_cache_update',vars(owner.impl))
+                raise ValueError('D032_BUSY')
+            original(obj,target,key,fn)
+        with patch.object(cache.CacheSession,'_bind',fail):
+            with self.assertRaisesRegex(ValueError,'D032_BUSY'):
+                b.step('applied',stamp,name)
+            self.assertTrue(b.step('rolled_back',stamp,name)['idle_audit'])
+            self.assertNotIn('execute_model',vars(b.runner))
+            self.assertNotIn('_run_qsa',vars(b.runner.calls[0]))
+            self.assertNotIn('do_kv_cache_update',vars(owner.impl))
+
+    def test_out_of_order_owner_cannot_take_previous_owner_history(self):
+        name=cache.ADDRESS_NAME
+        b,stamp=self.start_many(name)
+        b.step('applied',stamp,name)
+        r=b.runner
+        r.execute_model(frame(start=True))
+        r.execute_model(frame(10))
+        with patch.object(r,'calls',r.calls[::-1]):
+            r.execute_model(frame(11))
+        self.assertEqual(b.snapshot()['first_failure'],'QSA_CACHE_LAYER_ORDER')
+        self.assertFalse(any(p.previous for p in b.live.points))
 
     def test_both_writers_and_reader(self):
         c=self.c

@@ -131,6 +131,48 @@ def _local(report,spec,engine,limit,prior,pool):
     return (layout,start,report['membership_sha256']),requests,sorted(lengths.values()),batches,fresh
 
 
+def _layered(report,spec,engine,capacity,prior,site):
+    """Reuse single-owner checks with separate page histories on the one recorded axis."""
+    from fault_injection.b3.environment import fingerprint
+    paths=site['dispatch']['paths']
+    pools=site['replica']['by_site']
+    require(len(paths)>1 and len(set(paths))==len(paths)==len(pools),'STATE_SCOPE')
+
+    def split(value):
+        axis=value['replica_axis']
+        records=value['points']
+        require([r['site'] for r in records]==paths and value['first_failure'] is None and
+                value['membership_sha256']==fingerprint([r['membership_sha256'] for r in records])
+                and value['readers']==sum(r['readers'] for r in records)
+                and value['tracked']==sum(r['tracked'] for r in records),'STATE_SITE_ORDER')
+        for key in ('attempts','main_writes','gbsa','cache'):
+            total=Counter()
+            for row in records:
+                total.update(row[key])
+            require(dict(total)==value[key],'STATE_TOTALS')
+        steps=[[] for _ in records]
+        for step in axis['steps']:
+            require(set(step)=={'requests','counts','slots','points'}
+                    and [x['site'] for x in step['points']]==paths,'STATE_STEP_SITES')
+            for dst,point in zip(steps,step['points'],strict=True):
+                require(set(point) in ({'site','decode'},{'site','decode','writer'}),'STATE_STEP_POINT')
+                dst.append(dict(point,requests=step['requests'],counts=step['counts'],slots=step['slots']))
+        return [dict(value,**{k:v for k,v in r.items() if k in (
+            'main_writes','gbsa','cache','readers','attempts','membership_sha256','first_failure')},
+            replica_axis=dict(axis,steps=s)) for r,s in zip(records,steps,strict=True)]
+
+    if prior is not None:
+        require(report['replica_axis']['steps'][:prior['steps']]==prior['replica_axis']['steps'],
+                'STATE_HISTORY')
+    current=split(report)
+    old=split(prior) if prior is not None else [None]*len(current)
+    results=[_local(one,spec,engine,capacity,ref,pool) for one,ref,pool in
+             zip(current,old,pools,strict=True)]
+    _,keys,lengths,batches,_=results[0]
+    require(all(x[1:4]==(keys,lengths,batches) for x in results),'STATE_SITE_AXIS')
+    return tuple(x[0] for x in results),keys,lengths,batches,[x[-1] for x in results]
+
+
 def summarize(owners,identities,name,reports,previous,sites):
     from fault_injection.b3.service_catalogue import CONTRACTS
     owners.verify_identities(identities)
@@ -147,7 +189,12 @@ def summarize(owners,identities,name,reports,previous,sites):
         for rank in team:
             scope=sites[str(rank)]['replica']
             prior=None if previous is None else previous[rank]
-            layout,keys,lengths,batches,fresh=_local(reports[rank],spec,engine,capacity,prior,scope)
+            if 'by_site' in scope:
+                layout,keys,lengths,batches,fresh=_layered(reports[rank],spec,engine,capacity,prior,sites[str(rank)])
+            else:
+                require('points' not in reports[rank] and len(sites[str(rank)].get('dispatch',{}).get('paths',[None]))==1,
+                        'STATE_SCOPE')
+                layout,keys,lengths,batches,fresh=_local(reports[rank],spec,engine,capacity,prior,scope)
             if reference is not None:
                 require(layout==reference,'STATE_TP_REPLICA')
             else:
@@ -155,9 +202,16 @@ def summarize(owners,identities,name,reports,previous,sites):
             counts.append(fresh)
         require(seen.isdisjoint(keys),'STATE_DP_REQUEST')
         seen.update(keys)
+        evidence={}
+        if isinstance(counts[0],list):
+            evidence=dict(sites=sites[str(team[0])]['dispatch']['paths'],reads_by_shard_and_site=counts)
+            consumed=all(all(c) for c in counts)
+            counts=[sum(c) for c in counts]
+        else:
+            consumed=all(counts)
         groups.append(dict(engine=engine,members=list(team),scheduled=lengths,unique=len(lengths),
                            batches=batches,boundary_reads=0,changed_by_shard=counts,
-                           changed_and_read=all(counts)))
+                           changed_and_read=consumed,**evidence))
     return groups
 
 def _warm_inputs():
