@@ -156,6 +156,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
         past={key for s in steps[:start] for key in s['requests']}
         require(past.isdisjoint(observed),'TEXT_WAVE_OVERLAP')
         boundary=[]
+        eligible=0
         lengths=[]
         for records in observed.values():
             lengths.append(sum(n for n,_ in records))
@@ -165,6 +166,8 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 if positions:
                     require(last is None or last+1==positions[0][0],'TEXT_POSITION_GAP')
                     last=positions[-1][0]
+                    if spec.mode=='position_clip':
+                        eligible+=max(0,last+1-max(positions[0][0],spec.gain))
                     points.extend(p for p,d in positions)
             if spec.mode=='position_clip' and {spec.gain-1,spec.gain,spec.gain+1}<=set(points):
                 boundary.append(spec.gain)
@@ -172,6 +175,8 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                            batches=[len(s['counts']) for s in steps[start:]],changed_by_shard=changes,
                            boundary_reads=len(boundary),changed_and_read=all(n>0 for n in changes),
                            dummy=a['dummy'],empty=a['no_forward']))
+        if spec.mode=='position_clip':
+            groups[-1]['clip_eligible']=eligible
         if changed_sites:
             groups[-1].update(sites=paths,reads_by_shard_and_site=changed_sites)
             if any(any(row) for row in excluded_sites):

@@ -132,6 +132,38 @@ def declared_scope(read, profile, installation):
     return selected.receipt,text,aliases,{x['name']:x for x in specs if x['name'] in plans},plans
 
 
+def clip_delivery(row,owners):
+    """Check every *applicable* position, including zero writes below the edge."""
+    changed=set()
+    expected={}
+    for wave in row['waves']:
+        require(len(wave['groups'])==len(owners.tp),'CLIP_GROUPS')
+        for engine,(team,g) in enumerate(zip(owners.tp,wave['groups'],strict=True)):
+            n=g['clip_eligible']
+            sites=g['sites']
+            require(type(n) is int and 0<=n<=sum(g['scheduled'])
+                    and g['engine']==engine and tuple(g['members'])==team
+                    and sites and len(set(sites))==len(sites)
+                    and expected.setdefault(engine,sites)==sites
+                    and g['reads_by_shard_and_site']==[[n]*len(sites) for _ in team]
+                    and g['changed_by_shard']==[n*len(sites)]*len(team)
+                    and g['changed_and_read']==bool(n)
+                    and (n>0 or not g['boundary_reads']),'CLIP_APPLICABILITY')
+            if n:
+                changed.update(team)
+    require(changed and row['changed_all_workers']==(changed==set(owners.members)),
+            'CLIP_WORKER_COVERAGE')
+    return sorted(changed)
+
+
+def clip_pair(cycles,owners):
+    entries=[c for c in cycles if c['variant']=='b3.row6.position_clip']
+    if entries:
+        require([c['program'] for c in entries]==['dcat','dcatpfi-registry']
+                and {r for c in entries for r in c['eligible_readers']}==set(owners.members),
+                'CLIP_BOTH_ENGINES')
+
+
 def review_declared(window):
     """Replay each protocol independently, then reconcile the single service generation."""
     from . import combined_trial, combined_review
@@ -190,7 +222,11 @@ def review_declared(window):
             pt.audit(doc(label+'-paired-base-idle'),window.views)
             answers=[a for wave in row['waves'] for a in wave['answers']]
             require(len(answers)==sum(map(len,cases.text_waves(name))) and row['triggered']
-                    and row['continued'] and row['changed_all_workers'],'DECLARED_TEXT_DELIVERY')
+                    and row['continued'],'DECLARED_TEXT_DELIVERY')
+            if name=='b3.row6.position_clip':
+                row['eligible_readers']=clip_delivery(row,owners)
+            else:
+                require(row['changed_all_workers'],'DECLARED_TEXT_DELIVERY')
             row.update(variant=name,program=program,states_restored=row['state_restored'],
                        changed=[a['on_first'] is not None for a in answers],
                        restored_equal=[a['off_first'] is None for a in answers])
@@ -200,6 +236,7 @@ def review_declared(window):
                                       sites,proof,plans[name])
         require(row['generation']==i and row['states_restored'],'DECLARED_REPLAY_RESTORE')
         cycles.append(row)
+    clip_pair(cycles,owners)
     require(len({op for r in cycles for op in r['operation']})==2*len(cycles),'DECLARED_REPLAY_GENERATION')
     return dict(window.evidence(),model_release=release,cycles=cycles,
                 protocol='model.1',reviewer={m.__name__:sha256(Path(m.__file__).read_bytes()).hexdigest()

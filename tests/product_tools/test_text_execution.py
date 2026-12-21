@@ -418,3 +418,33 @@ class StaleTextEntry(unittest.TestCase):
         self.assertIn('TEXT_BINDING_DRIFT',result['code'])
         self.assertTrue(result['recovery_required'])
         self.assertFalse(result['traffic_released'])
+
+class ClipEvidence(unittest.TestCase):
+    def test_actual_boundary_on_opposite_engines(self):
+        from tools.service_validation.paired_text_archive import clip_delivery,clip_pair
+        from copy import deepcopy
+        owners=NS(tp=((7,3),(9,1)),members=(7,3,9,1))
+        def receipt(side):
+            groups=[]
+            for i,team in enumerate(owners.tp):
+                n=5 if i==side else 0
+                groups.append(dict(engine=i,members=list(team),scheduled=[4101 if n else 19],
+                    boundary_reads=int(bool(n)),clip_eligible=n,sites=['k','m'],changed_and_read=bool(n),
+                    changed_by_shard=[n*2,n*2],reads_by_shard_and_site=[[n,n],[n,n]]))
+            return dict(changed_all_workers=False,waves=[dict(groups=groups)])
+        cycles=[]
+        for i,program in enumerate(('dcat','dcatpfi-registry')):
+            readers=clip_delivery(receipt(i),owners)
+            self.assertEqual(readers,sorted(owners.tp[i]))
+            cycles.append(dict(program=program,variant='b3.row6.position_clip',eligible_readers=readers))
+        clip_pair(cycles,owners)
+        bad=deepcopy(cycles)
+        bad[1]['eligible_readers']=bad[0]['eligible_readers']
+        with self.assertRaisesRegex(ValueError,'CLIP_BOTH_ENGINES'):
+            clip_pair(bad,owners)
+        for gidx,field,value in ((0,'members',[3,7]),(0,'reads_by_shard_and_site',[[5,5],[5,4]]),
+                                 (1,'changed_by_shard',[1,0]),(1,'clip_eligible',1)):
+            bad=receipt(0)
+            bad['waves'][0]['groups'][gidx][field]=value
+            with self.assertRaisesRegex(ValueError,'CLIP_APPLICABILITY'):
+                clip_delivery(bad,owners)
