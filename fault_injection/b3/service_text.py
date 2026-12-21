@@ -157,8 +157,46 @@ def q4_heads(runner, owner, identity):
                 kv=[start,start+owner.num_kv_heads], dim=owner.head_dim)
 
 
+def _joint_rows(owner, result, projection, positions, gate_out, index_projection=None):
+    """The joint QKV/index preparation returns an already rotated Q and packed KV.
+
+    Check the actual call, including separate projection inputs. Neither shared
+    quantization nor the presence of a fourth weight slice proves this path.
+    """
+    error = 'TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER'
+    h, d = owner.indexer.index_n_heads, owner.indexer.index_head_dim
+    q, kv = owner.num_heads * owner.head_dim, owner.num_kv_heads * owner.head_dim
+    main, index = 2 * (q + kv), (h + 1) * d
+    require(owner.attn_output_gate is True and h > 0 and d > 0 and d % 2 == 0
+            and isinstance(projection, torch.Tensor) and projection.ndim == 2, error)
+    n = projection.shape[0]
+
+    def check(t, shape, dtype=torch.bfloat16):
+        require(isinstance(t, torch.Tensor) and t.shape == shape and t.device == projection.device
+                and t.dtype == dtype and t.is_contiguous(), error)
+
+    if owner.fuse_indexer_projection:
+        require(index_projection is None and getattr(owner.indexer, 'index_qk_proj', None) is None
+                and (owner.main_qkv_size, owner.index_qk_size) == (main, index), error)
+        check(projection, (n, main + index))
+    else:
+        require(owner.use_fused_qsa_prepare and owner.indexer.index_qk_proj is not None, error)
+        check(projection, (n, main))
+        check(index_projection, (n, index))
+    check(gate_out, (n, owner.num_heads, owner.head_dim))
+    require(isinstance(positions, torch.Tensor) and positions.shape in ((n,), (3, n))
+            and positions.device == projection.device and positions.dtype in (torch.int32, torch.int64)
+            and isinstance(result, tuple) and len(result) == 5, error)
+    for t, shape in zip(result[:4], ((n, q), (n, 2, kv), (n, h, d), (n, 1, d))):
+        check(t, shape)
+    check(result[4], (n, d // 2 + 3), torch.int32)
+    return n
+
+
 class Q4Text(SqueezeV2):
     """Share the scheduler, binding and audit, without touching QMM operands."""
+    joint_excluded = 0
+
     def __init__(self, runner, module, ops, spec, *, measure=False):
         self._init_schedule(runner, module, ops, spec, measure)
         self.owner = runner.model.get_submodule(OWNER)
@@ -219,12 +257,41 @@ class Q4Text(SqueezeV2):
             self.path.failure(ValueError(error))
 
     def observe_joint(self, base, *args, **kwargs):
-        # This entry can bypass both the main projection and its eligibility
-        # test. Preserve the call and never count it as a prepared Q/K read.
-        if PreparedText.in_step(self.path):
-            self.joint_steps += 1
-            self._fused('TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER')
-        return base(*args, **kwargs)
+        if not PreparedText.in_step(self.path):
+            return base(*args, **kwargs)
+        self.joint_steps += 1
+        index = getattr(self, 'active_index', None)
+        error = 'TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER'
+        if self.spec.role != NORM or index is None or self.inside or self.pending is not None:
+            self._fused(error)
+            return base(*args, **kwargs)
+        self.joint_active = True
+        try:
+            result = base(*args, **kwargs)
+        finally:
+            self.joint_active = False
+        if self.first_failure:
+            return result
+        try:
+            plan = self.dispatches[index]
+            require(self.bound() and plan['hot'] and plan['projection'] == projection_mode(self.owner)
+                    and base.__self__ is self.owner and base.__func__ is getattr(type(self.owner), JOINT)
+                    and self.pending is None, error)
+            n = _joint_rows(self.owner, result, *args, **kwargs)
+            self.path.frame(n)
+        except (AttributeError, TypeError, ValueError, RuntimeError):
+            self._fused(error)
+            return result
+        # Use the same point ordinal as edges, never a guessed layer number.
+        point = self.totals[index]
+        point['joint_excluded'] = point.get('joint_excluded', 0) + 1
+        self.joint_excluded += 1
+        self.axis.setdefault('joint_excluded', []).append(index)
+        self.axis.setdefault('physical', n)
+        self.axis.setdefault('changed', 0)
+        self.axis.setdefault('changed_rows', 0)
+        self.closed = True
+        return result
 
     def observe_branch(self, base, *args, **kwargs):
         # A separate projection may probe this predicate before choosing the
@@ -248,7 +315,8 @@ class Q4Text(SqueezeV2):
 
     def report(self):
         return dict(super().report(), role=self.spec.role.key, fused_steps=self.fused_steps,
-                    joint_steps=self.joint_steps, reader=self.spec.role.reader('q4'))
+                    joint_steps=self.joint_steps, joint_excluded=self.joint_excluded,
+                    reader=self.spec.role.reader('q4'))
 
 
 def text_candidate(runner, identity, role):

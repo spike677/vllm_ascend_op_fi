@@ -134,7 +134,22 @@ def runner_signature(runner, *, evidence=None):
     return sig
 
 
+def receipt_layout(cache, scope):
+    """Describe the complete physical readback at binding, without transferring any data."""
+    sizes = {}
+    for path, owners in scope.physical:
+        role, layer, _ = owners[0]
+        pin = cache.pins[role, layer]
+        require(pin.path == path, 'QSA_READBACK_LAYOUT')
+        for field, _, descriptor in pin.pointers:
+            key = path + '.' + field
+            require(key not in sizes and descriptor[2] > 0, 'QSA_READBACK_LAYOUT')
+            sizes[key] = descriptor[2]
+    return dict(count=len(sizes), bytes=sum(sizes.values()), layout=fingerprint(sizes))
+
+
 class Inventory(local.Inventory):
+    receipt_layout = staticmethod(receipt_layout)
     snapshot_cohorts = (SCALES, local.PERSISTENT)
 
     def __init__(self, runner, identity, cache, ops, *, names, weight_layers=None, combined=False):
@@ -518,6 +533,8 @@ class ProducerBinding(local.ProducerBinding):
 
     def step(self,stage,stamp,name,*,operation=None,vote=None):
         record=super().step(stage,stamp,name,operation=operation,vote=vote)
+        if stage == 'drained' and stamp['action'] == 'enable' and name in TRANSIENT:
+            record['scope'] = self.target.scope.ticket
         if name in WEIGHTS and stamp['action']=='enable' and stage=='applied':
             record['protected']=self.protected()
             require(record['protected']==self._before['protected'],'QSA_PROTECTED_OPERAND')

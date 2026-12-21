@@ -288,6 +288,7 @@ class ReplicaText(text.Q4Text):
                 and inventory.current(spec.role)[0] is module,'TEXT_REPLICA_OWNER')
         self._init_schedule(runner,module,inventory,spec,measure)
         self.points=inventory.points[spec.role]
+        self.dispatches=plans(inventory.records[spec.role][1])
         self.parent_paths=tuple(site.rsplit('.',1)[0] for site in
                                 inventory.records[spec.role][1]['dispatch']['paths'])
         self.paths=tuple(_Operand(self,row[0]) for row in self.points)
@@ -349,6 +350,9 @@ class ReplicaText(text.Q4Text):
     def _reader(self,module,action):
         # A shared rotary object can be invoked by unrelated projections.
         def call(base,*args,**kw):
+            if getattr(self,'joint_active',False) and PreparedText.in_step(self.path):
+                self.path.failure(ValueError('TEXT_JOINT_READER_DRIFT'))
+                return base(*args,**kw)
             if not self.path.in_step():
                 return base(*args,**kw)
             expected=self.path.norm if action=='normalize' else self.path.rot
@@ -407,6 +411,13 @@ class ReplicaText(text.Q4Text):
             result=super().execute(base,scheduler_output,*args,**kwargs)
             if len(self.visited)!=len(self.paths) and not self.first_failure:
                 self.path.failure(ValueError('TEXT_REPLICA_NO_READER'))
+            if not self.first_failure and self.axis is not None and self.axis.get('joint_excluded'):
+                excluded=self.axis['joint_excluded']
+                visible=[i for i in range(len(self.paths)) if i not in excluded]
+                if (self.spec.role!=NORM or excluded!=sorted(set(excluded))
+                        or self.joint_steps!=getattr(self,'joint_excluded',0)
+                        or [e[0] for e in self.axis.get('edges',())]!=visible):
+                    self.path.failure(ValueError('TEXT_JOINT_SCOPE'))
             return result
         finally:
             if self.axis is not None:

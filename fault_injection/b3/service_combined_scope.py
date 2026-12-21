@@ -45,6 +45,48 @@ def projected_axes(plan, prefix, excluded, fused=()):
     return remaining
 
 
+def physical_branches(cache, bindings, *, excluded=(), fused=()):
+    """Resolve already pinned writers. Sharing a slot retains every logical dependency.
+
+    This is structural only. Each adapter still proves the actual call and
+    its local shard before a read may be counted or a change committed.
+    """
+    from .service_composite import BranchSpec
+    model = cache.declaration
+    require(not cache.revoked and cache.profile == model['model']
+            and cache.binding_groups == model['binding_groups'], 'COMBINED_GENERATION')
+    axes = projected_axes(model, cache.prefix, excluded, fused)
+    require(set(bindings) == set(axes) and all(b is not None for b in bindings.values())
+            and len({id(b) for b in bindings.values()}) == len(bindings), 'COMBINED_ADAPTERS')
+    readers = {f['role']: f['readers'] for f in model['families']}
+    merged = {row['path']: tuple(row['widths']) for row in fused}
+    claimed = set()
+    specs = []
+    for label, keys in axes.items():
+        slots, dependencies = {}, []
+        for key in keys:
+            pin = cache.pins.get(key)
+            require(pin is not None and (pin.role, pin.layer) == key and pin.path
+                    and (pin.path == cache.logical[key] or pin.path in merged)
+                    and pin.split == merged.get(pin.path), 'COMBINED_MISSING_WRITER')
+            slots.setdefault(pin.path, set()).add(key)
+            role, layer = key
+            dependencies.extend((role, layer, reader) for reader in readers[role])
+        for path, group in slots.items():
+            require(path not in claimed and all(cache.aliases.get(k) == group for k in group)
+                    and len({id(cache.pins[k].methods[0]) for k in group}) == 1,
+                    'COMBINED_SHARED_OR_FUSED_STORAGE')
+            claimed.add(path)
+        specs.append(BranchSpec(label, bindings[label], tuple(('dispatch', path) for path in slots),
+                                tuple(dict.fromkeys(dependencies))))
+    require(merged.keys() <= claimed, 'COMBINED_MISSING_WRITER')
+    return tuple(specs)
+
+
+def joint_mode(plan, mode):
+    return any(mode in group.get('joint', {}).get('modes', ()) for group in plan['binding_groups'])
+
+
 def service_plan(name, owners, sites, *, profile=None):
     """Compile control expectations only from the selected binding and contract."""
     from .service_composite import ServicePlan
@@ -54,7 +96,7 @@ def service_plan(name, owners, sites, *, profile=None):
     excluded=first.get('excluded_pairs',[])
     declared=set(branch_axes(plan))
     fused=first.get('fused_pairs',[])
-    require(not fused or spec['mode'] in ('saturation','requant'),'COMBINED_FUSED_MODE')
+    require(not fused or joint_mode(plan, spec['mode']), 'COMBINED_FUSED_MODE')
     roles=tuple(projected_axes(plan,first['prefix'],excluded,fused))
     require(len(sites)==len(owners.members) and all(
             s['rank']==rank and s['boot']==boot and s['name']==name and s['prefix']==first['prefix']
@@ -100,7 +142,7 @@ def _sites(plan, prefix, excluded=()):
 def _proof(row, identity, roles=None):
     if roles is None:
         _,plan,_=_declaration(row['name'],identity['profile'])
-        roles=projected_axes(plan,row['prefix'],row.get('excluded_pairs',()))
+        roles=projected_axes(plan,row['prefix'],row.get('excluded_pairs',()),row.get('fused_pairs',()))
     content=dict(identity=stamp(identity),name=row['name'],prefix=row['prefix'])
     for role in roles:
         content[role]=row[role]['witness']
@@ -229,7 +271,7 @@ def preflight(rows, owners, identities, name):
     prefix = rows[0]['prefix']
     excluded=rows[0].get('excluded_pairs',[])
     fused=rows[0].get('fused_pairs',[])
-    require(not fused or spec['mode'] in ('saturation','requant'),'COMBINED_FUSED_MODE')
+    require(not fused or joint_mode(plan, spec['mode']), 'COMBINED_FUSED_MODE')
     axes=projected_axes(plan,prefix,excluded,fused)
     declared=set(branch_axes(plan))
     qsa, expert = [], []

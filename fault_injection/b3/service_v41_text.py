@@ -1,4 +1,5 @@
 """V4.1 decoder input RMSNorm and the actual DSA reader in the V1 runner."""
+import inspect
 import sys
 
 import torch
@@ -47,6 +48,44 @@ def decoder_heads(runner,layer,identity):
     return dict(layout='replicated_hidden',width=cfg.hidden_size,reader_heads=[start,start+local])
 
 
+def projection_reader(impl):
+    """Bind the post-projection reader once. This grants no Runner or write capability."""
+    def accepts(fn,fields):
+        try:
+            call=inspect.signature(fn).bind(*([None]*len(fields)))
+        except (TypeError,ValueError):
+            return False
+        return not inspect.iscoroutinefunction(fn) and tuple(call.arguments)==fields
+
+    index=('attn','hidden_states','qr','cos','sin')
+    require(accepts(impl._prepare_inputs_and_caches,('attn','hidden_states','metadata','metadata_by_prefix')),
+            'TEXT_V41_PROJECTION_CALL')
+    for layout,inputs,tail in (
+            ('query_qr_index',('query_hidden','cache_hidden','query_metadata','cache_metadata'),('metadata',)),
+            ('query_index',('hidden_states','local_metadata','global_metadata'),())):
+        if accepts(impl._preprocess,('attn',*inputs)) and accepts(impl._prepare_indexer_inputs,index+tail):
+            return layout
+    raise ValueError('TEXT_V41_PROJECTION_CALL')
+
+
+def projected_query(layout,attn,result,n,hidden):
+    """First uncompressed SWA layer only. Compressed and replay layouts require separate mapping."""
+    error='TEXT_V41_PROJECTION'
+    require(layout in ('query_qr_index','query_index') and n>0 and hidden.shape[0]>=n
+            and attn.v41_impl.role.has_long_context is False and isinstance(result,tuple)
+            and len(result)==(3 if layout=='query_qr_index' else 2)
+            and result[-1] is None,error)
+    q=result[0]
+    require(isinstance(q,torch.Tensor) and q.shape==(n,attn.n_local_heads,attn.head_dim)
+            and q.device==hidden.device and q.dtype==hidden.dtype,error)
+    qr=None
+    if layout=='query_qr_index':
+        qr=result[1]
+        require(isinstance(qr,torch.Tensor) and qr.ndim==2 and qr.shape[0]==n and qr.shape[1]>0
+                and qr.device==hidden.device and qr.is_floating_point(),error)
+    return q,qr
+
+
 class DecoderNorm(TextOperand):
     model='v41'
     weight_offset=0
@@ -54,6 +93,7 @@ class DecoderNorm(TextOperand):
     def __init__(self,live):
         super().__init__(live)
         self.norm=live.module
+        self.layout=projection_reader(live.impl)
         self.validated=False
 
     def attach(self):
@@ -68,13 +108,14 @@ class DecoderNorm(TextOperand):
                 tensor,info,delta,_=self.live.pending
                 n=metadata.swa.num_actual_tokens
                 require(attn is self.live.attn and same(hidden_states,tensor)
-                        and not self.validated and n==info[1] and
-                        isinstance(result,tuple) and len(result)==3 and
-                        result[0].shape[0]==n and result[1].shape[0]==n,
+                        and not self.validated and n==info[1] and self.live.impl is attn.v41_impl,
                         'TEXT_V41_PROJECTION')
+                q,qr=projected_query(self.layout,attn,result,n,tensor)
                 self.validated=True
                 if info[-1]:
-                    delta.update(projected_q=_hash(result[0]),projected_qr=_hash(result[1]))
+                    delta.update(projected_q=_hash(q),projection_layout=self.layout)
+                    if qr is not None:
+                        delta['projected_qr']=_hash(qr)
             except Exception as exc:
                 self.failure(exc)
         return result
@@ -174,6 +215,8 @@ def norm_candidate(runner,identity):
     require(target.weight.dtype==torch.bfloat16 and target.weight.shape==(layer.hidden_size,)
             and target.bias_loaded is False and type(target.variance_epsilon) is float
             and 0<target.variance_epsilon<1,'TEXT_V41_NORM_LAYOUT')
+    require(impl.role.has_long_context is False,'TEXT_V41_COMPRESSED')
+    projection_reader(impl)
     ownership=decoder_heads(runner,layer,identity)
     plan=dict(sources=SOURCES,consumer=NORM.reader('v41'),name=attn.v41_layer_name,
               sequence_parallel=layer.use_sequence_parallel,

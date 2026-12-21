@@ -350,6 +350,14 @@
           "formats": [
             "W8A8_DYNAMIC"
           ],
+          "joint": {
+            "modes": [
+              "saturation",
+              "requant"
+            ],
+            "operator": "triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out",
+            "reader": "joint_qkv_indexer.1"
+          },
           "roles": [
             "qkv",
             "qsa_index"
@@ -579,7 +587,7 @@
           "dtype": "int8"
         },
         "model": {
-          "closure": "separate_pair",
+          "closure": "complete_pair",
           "format": "W8A8_DYNAMIC",
           "module_glob": "*.self_attn.*",
           "roles": [
