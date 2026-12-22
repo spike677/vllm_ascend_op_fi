@@ -44,15 +44,16 @@ CACHE_DELTA=PROFILE.get('exercise')==cases.CACHE_DELTA
 ROUTE_DELTA=PROFILE.get('exercise')==cases.ROUTE_DELTA
 TAIL_DELTA=PROFILE.get('exercise')==cases.TAIL_DELTA
 ROLES_DELTA=PROFILE.get('exercise')==cases.ROLES_DELTA
+VISUAL_DELTA=PROFILE.get('exercise')==cases.VISUAL_DELTA
 ATTENTION_DELTA=PROFILE.get('exercise')==cases.ATTENTION_DELTA
 LOCAL_DELTA=cases.ATTENTION_DELTA_NAMES if ATTENTION_DELTA else cases.ROLES_DELTA_NAMES if ROLES_DELTA else cases.TAIL_DELTA_NAMES if TAIL_DELTA else cases.CACHE_DELTA_NAMES if CACHE_DELTA else cases.TEXT_DELTA_NAMES if TEXT_DELTA else ()
-BOUND=bool(LOCAL_DELTA) or ROUTE_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
+BOUND=bool(LOCAL_DELTA) or VISUAL_DELTA or ROUTE_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
 RELEASE=model_service(check_request=True)
 require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
         (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
-require(not (ROUTE_DELTA or DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
+require(not (VISUAL_DELTA or ROUTE_DELTA or DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
 NORM='b3.row18.norm_output' if RELEASE else ''
 if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
@@ -206,6 +207,7 @@ COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--wor
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
 ORDER=list(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+PATCH_PUBLIC={k:v for k,v in PUBLIC.items() if k in PATCH_NAMES}
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 # Qwen4 scoped runs preserve the ordinary requests, changing only the grant selection.
 DIRECT='exercise' in PROFILE and V41_BATCH
@@ -228,7 +230,7 @@ if RELEASE:
             and tuple(local_attention.NAMES)==cases.ATTENTION_DELTA_NAMES
             and set(local_roles.NAMES)==set(cases.ROLES_DELTA_NAMES)
             and tuple(local_cache.DECLARED)==cases.CACHE_DELTA_NAMES+cases.TAIL_DELTA_NAMES,'TEXT_RELEASE_ORDER')
-if RELEASE and not (ROUTE_DELTA or DELTA or LOCAL_DELTA):
+if RELEASE and not (VISUAL_DELTA or ROUTE_DELTA or DELTA or LOCAL_DELTA):
     require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
     EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
 RUN=secrets.token_hex(16)
@@ -449,7 +451,8 @@ def check():
                                     devices_used=False,qualification_granted=False))
         if RELEASE:
             require(set(dp.scope())=={*ORDER,*DECLARED_TEXT,*DECLARED_ROUTES,*DECLARED_VISUAL} and digest==RELEASE.receipt['digest']
-                    and (tuple(EXERCISES)==cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else
+                    and (tuple(EXERCISES)==cases.VISUAL_DELTA_NAMES and set(EXERCISES)==DECLARED_VISUAL==set(PATCH_PUBLIC)
+                         if VISUAL_DELTA else tuple(EXERCISES)==cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else
                          tuple(EXERCISES)==LOCAL_DELTA if LOCAL_DELTA else
                          tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
                     and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
@@ -529,8 +532,12 @@ def check():
              dcat=cases.saturation_waves(False),registry=cases.saturation_waves(True)))
     if BOUND:
         images=cases.images()
+        if VISUAL_DELTA:
+            for im in images:
+                ChatCompletionRequest.model_validate(cases.request(im,4))
+            save('bound-visual',cases.visual_plan(images))
         for n in EXERCISES:
-            if n in DECLARED_ROUTES:
+            if n in DECLARED_ROUTES or n in DECLARED_VISUAL:
                 continue
             if n in DECLARED_TEXT:
                 for i in {i for wave in cases.text_waves(n) for i in wave}:
@@ -543,7 +550,7 @@ def check():
         if LOCAL_DELTA:
             save('bound-text',{n:cases.text_hashes(n,length=TEXT_LENGTH) for n in EXERCISES})
         save('bound-waves',{n:dict(indices=cases.bound_waves(n),hashes=cases.bound_hashes(images,n))
-                            for n in EXERCISES if n not in DECLARED_TEXT and n not in DECLARED_ROUTES})
+                            for n in EXERCISES if n not in DECLARED_TEXT and n not in DECLARED_ROUTES and n not in DECLARED_VISUAL})
     if ROUTE_WAVES:
         images=cases.images()
         for i in range(8):
@@ -632,7 +639,7 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
+        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_VISUAL and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
                  and label not in ('warmup','cache-decode')
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
                  else cases.text_request(index,length=length,variant=variant) if DP_TEXT or CACHE_DELTA or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
@@ -749,6 +756,14 @@ def authorize():
             ids=snapshots[0]['identity']
             roster=Owners.bind(census,ids)
             verify_sites([records[str(r)] for r in roster.members],roster,ids,n)
+        elif n in DECLARED_VISUAL:
+            from dcatpfi_tools.service_replica_target import visual_target
+            ids={x['rank']:x for x in snapshots[0]['identity']}
+            require(VISUAL_DELTA and all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
+                    and 'permit' not in x for x in records.values()),'NO_VISUAL_TARGET')
+            target=visual_target(census,ids,{int(k):v for k,v in records.items()},n,
+                                 software=snapshots[0]['identity'][0]['software']['sha256'])
+            target.validate(census)
         elif COMBINED and n not in DECLARED_ROUTES:
             from fault_injection.b3.service_snapshot_ownership import Owners
             ids=snapshots[0]['identity']
@@ -814,8 +829,9 @@ def exercise(n,registry):
     from functools import partial
     request=partial(infer,variant=n)
     text_case=DP_TEXT or n in DECLARED_TEXT
-    projection=COMBINED and not text_case and n not in DECLARED_ROUTES
-    name=DECLARED_TEXT[n] if n in DECLARED_TEXT else DECLARED_ROUTES[n] if n in DECLARED_ROUTES else PUBLIC[n]
+    visual_case=n in DECLARED_VISUAL
+    projection=COMBINED and not text_case and not visual_case and n not in DECLARED_ROUTES
+    name=DECLARED_TEXT[n] if n in DECLARED_TEXT else DECLARED_ROUTES[n] if n in DECLARED_ROUTES else PATCH_PUBLIC[n] if visual_case else PUBLIC[n]
     label=('cfe-' if registry else 'dcat-')+name.split('.')[-1]
     prog='dcatpfi-registry' if registry else 'dcat'
     selector=section(name) if registry else name
@@ -841,6 +857,8 @@ def exercise(n,registry):
     if BOUND and projection:
         samples=cases.bound_waves(n)
         expected_hashes=cases.bound_hashes(cases.images(),n)
+    if visual_case:
+        samples=cases.visual_batches()
     if text_case:
         samples=cases.text_waves(n)
     base=request(label+'-base',samples[0],previous=paired)
@@ -925,7 +943,7 @@ def exercise(n,registry):
         return result
     multiple=all(sum(b['hits'])>sum(a['hits']) and sum(b['readers'])>sum(a['readers'])
                  for a,b in zip(waves,waves[1:]))
-    if PRODUCERS and not text_case:
+    if PRODUCERS and not (text_case or visual_case):
         # One response per real Worker. A B1 skip does not interrupt an armed
         # shared-scale session, and an unchanged peer cannot mask a missing rank.
         previous=[0,0]
@@ -942,7 +960,7 @@ def exercise(n,registry):
                 both=all(x>0 for x in waves[-1]['hits']+waves[-1]['readers']),
                 continued=multiple,baseline=[x['tokens'] for x in base],
                 restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
-    if PRODUCERS and not text_case:
+    if PRODUCERS and not (text_case or visual_case):
         result.update(changed_read_deltas=triggers,selection=criteria,partial_scope=True)
         if references:
             result['shared_reference_waves']=references
@@ -993,6 +1011,9 @@ def exercise(n,registry):
                     for r in reports),'SHARED_READS')
         # A written but unvisited physical layer remains explicitly uncovered.
         # The independent reviewer requires full coverage to grant dual_pass.
+    elif visual_case:
+        require(result['both'] and multiple and all(sum(w['readers'])==sum(map(len,samples[:i+1]))
+                for i,w in enumerate(waves)),'PATCH_CONSUMPTION')
     elif PRODUCERS and not text_case:
         # Actual co-scheduling, numerical changes and recovered bytes are
         # reviewed separately. A single-request wave can legitimately skip.
@@ -1000,7 +1021,7 @@ def exercise(n,registry):
                     r['events']['closed_producers']==r['events']['producers'] and
                     r['events']['declared_reads']==r['readers']>0 for r in reports),
                 'PRODUCER_READS')
-    if DP_EXPERT and not text_case:
+    if DP_EXPERT and not (text_case or visual_case):
         require(sum(r['from_peer'] for r in reports)>0,'EP_NO_PEER')
         if EP_STACK:
             require(all(r['paths'] and set(r['by_path'])==set(r['paths'])
@@ -1206,7 +1227,7 @@ def run():
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
                     if BOUND:
-                        combined_trial.check_order(done, text=cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else LOCAL_DELTA if LOCAL_DELTA else
+                        combined_trial.check_order(done, text=cases.VISUAL_DELTA_NAMES if VISUAL_DELTA else cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else LOCAL_DELTA if LOCAL_DELTA else
                                                    NORM if not DELTA else None, delta=DELTA)
             if BOUND:
                 require(len(done)==2*len(EXERCISES),'BOUND_COUNT')

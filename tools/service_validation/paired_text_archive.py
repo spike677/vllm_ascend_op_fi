@@ -128,6 +128,14 @@ def declared_scope(read, profile, installation):
     require(manifest==dict(contracts=specs,manifest=digest,filter={},devices_used=False,
                            qualification_granted=False),'DECLARED_REPLAY_OPERATIONS')
     record=json.loads(read('check/bound-waves.json'))
+    if profile.get('exercise')==cases.VISUAL_DELTA:
+        visual=cases.VISUAL_DELTA_NAMES
+        require(profile==dict(model='q4',operation='dedicated-visual',api_count=1,
+                              protocol='q4-combined',exercise=cases.VISUAL_DELTA)
+                and visual==tuple(PATCH_NAMES) and record=={}
+                and json.loads(read('check/bound-visual.json'))==cases.visual_plan(json.loads(read('in/images.json'))),
+                'DECLARED_VISUAL_SCOPE')
+        return selected.receipt,visual,{n:aliases[n] for n in visual},{},{}
     if routes:
         from . import ep_route_review,ep_wave_review
         captured,contracts=ep_route_review.descriptions()
@@ -189,6 +197,36 @@ def clip_pair(cycles,owners):
                 'CLIP_BOTH_ENGINES')
 
 
+def _visual_cycle(window, grant, variant, public, program, seen):
+    from dcatpfi_tools.records import section
+    from dcatpfi_tools.service_replicas import merge_views
+    from . import paired_images, paired_image_archive, paired_q4
+
+    def commands(binary, selector, verbs):
+        return {key:[binary,verb,selector] for key,verb in
+                zip(('enable','status','disable'),verbs,strict=True)}
+
+    spec=dict(task='visual',internal=variant,public=public,target_filter={},
+              recovery='ONLINE_CHECK_REQUIRED',
+              dcat=commands('dcat',public,('inject','query','clean')),
+              registry=commands('dcatpfi-registry',section(public),('enable','status','disable')))
+    owners=window.owners
+    binding=paired_images.bind(window.view,merge_views(window.views),owners,spec,grant)
+    record=paired_q4.cycle(window.doc,window.views,grant,variant=variant,public=public,
+                           program=program,owners=owners)
+    images=window.read('in/images.json')
+    bodies=[json.dumps(cases.request(im,4),sort_keys=True).encode() for im in images]
+    detail=paired_image_archive.cycle(window.doc,binding,record,bodies,seen,owners)
+    delivery=detail['image_delivery']
+    require(record['both'] and record['persistent'] and delivery['each_engine_read']
+            and len(record['waves'])==len(delivery['waves'])==len(cases.visual_batches()),
+            'DECLARED_VISUAL_READERS')
+    record.update(image_delivery=delivery,continued=True,
+                  actual_image_reads=sum(sum(w['images']) for w in record['waves']))
+    require(record['actual_image_reads']==len(images),'DECLARED_VISUAL_COUNT')
+    return record
+
+
 def review_declared(window):
     """Replay each protocol independently, then reconcile the single service generation."""
     from . import combined_trial, combined_review
@@ -236,6 +274,7 @@ def review_declared(window):
             require(doc(file[:-len('-command.json')]).get('model_release')==release,
                     'DECLARED_REPLAY_COMMAND')
     cycles=[]
+    visual_requests=set()
     for i,entry in enumerate(done,1):
         name,program=entry['name'],entry['entry']
         public=aliases[name]
@@ -243,7 +282,9 @@ def review_declared(window):
         label=('cfe-' if registry else 'dcat-')+public.split('.')[-1]
         require(doc(label+'-result')==entry and entry['public']==public and
                 entry['owner']==doc(label+'-open')['active_key'],'DECLARED_REPLAY_ORDER')
-        if routes:
+        if text==cases.VISUAL_DELTA_NAMES:
+            row=_visual_cycle(window,grant,name,public,program,visual_requests)
+        elif routes:
             from .qsa_producer_review import grouped_cycle
             from .paired_routes import commands
             _,args=commands(name,public,program,api=api)

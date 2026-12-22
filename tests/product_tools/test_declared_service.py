@@ -503,7 +503,7 @@ class Declared(TestCase):
         self.assertTrue(all(worker.selected_local(n)=='q4-dp-cache' for n in DECLARED))
         self.assertFalse(set(DECLARED)&(set(state['EXERCISES'])|set(text['EXERCISES'])|set(extra['EXERCISES'])))
         from tools.service_validation import build_dedicated
-        for flags in (dict(attention_delta=True),dict(roles_delta=True),dict(tail_delta=True),dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
+        for flags in (dict(visual_delta=True),dict(attention_delta=True),dict(roles_delta=True),dict(tail_delta=True),dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
             with self.assertRaises(ValueError):
                 opts=dict(model_file='q4.model.json',bound_cycles=True,combined=True,cache_delta=True)
                 build_dedicated.stage(None,None,**dict(opts,**flags))
@@ -531,6 +531,43 @@ class Declared(TestCase):
         self.assertFalse((set(state['EXERCISES'])|set(extra['EXERCISES']))&set(text['EXERCISES']))
         self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)
+
+    def test_external_visual_controls_and_dispatch(self):
+        from test_combined_trial import read_trial
+        from tools.service_validation import visual_cases as cases, combined_trial, build_dedicated
+        os.environ['DCAT_DEDICATED_DP']='isolated-q4-2x1'
+        self.select(self.doc)
+        exists=Path.exists
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            trial=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                  protocol='q4-combined',exercise=cases.VISUAL_DELTA))
+        self.assertTrue(trial['VISUAL_DELTA'] and trial['BOUND'])
+        self.assertEqual(tuple(trial['EXERCISES']),worker.PATCH_NAMES)
+        self.assertFalse(set(trial['EXERCISES'])&set(trial['ORDER']))
+        self.assertEqual(set(worker.PATCH_NAMES),set(trial['PATCH_PUBLIC']))
+        self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)
+        self.assertTrue(all(worker.selected_local(n)=='visual' for n in worker.PATCH_NAMES))
+        batches=cases.visual_batches()
+        self.assertEqual(batches,[[0,1],[2,3],[4,5,6]])
+        images=build_dedicated.fixtures()
+        self.assertEqual(len(set(cases.visual_plan(images)['hashes'])),7)
+        with self.assertRaisesRegex(ValueError,'DISTINCT'):
+            cases.visual_plan(images[:-1]+images[:1])
+        with self.assertRaisesRegex(ValueError,'INPUT_IDENTITY'):
+            cases.visual_plan(images[:-1]+[dict(images[-1],sha256='0'*64)])
+        done=[]
+        for name in trial['EXERCISES']:
+            for entry in ('dcat','dcatpfi-registry'):
+                owner=dict(name=name,key=['run','tester',len(done)+1,name],owner='tester')
+                done.append(dict(name=name,owner=owner,entry=entry,continued=True,audit=True))
+                combined_trial.check_order(done,text=cases.VISUAL_DELTA_NAMES)
+        for wrong in (done[1:],done[::-1],[*done[:-1],dict(done[-1],continued=False)]):
+            with self.assertRaises(ValueError):
+                combined_trial.check_order(wrong,text=cases.VISUAL_DELTA_NAMES)
+        for extra in (dict(route_delta=True),dict(roles_delta=True),dict(model_file=None)):
+            flags=dict(model_file='q4.model.json',bound_cycles=True,combined=True,visual_delta=True)
+            with self.assertRaises(ValueError):
+                build_dedicated.stage(None,None,**dict(flags,**extra))
 
     def test_normalization_worker_route_and_control(self):
         import asyncio
