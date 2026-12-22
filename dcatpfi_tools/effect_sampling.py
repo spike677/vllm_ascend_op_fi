@@ -142,6 +142,8 @@ def interface(runner):
 
 class Sampling:
     """Wrap the existing object. Callback errors never retry native sampling."""
+    factory=Distribution
+
     def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None):
         self.runner,self.sampler,self.seed = runner,runner.sampler,seed
         self.kind,self.entry = interface(runner)
@@ -150,7 +152,9 @@ class Sampling:
         # sampler.num_speculative_tokens. It is not the number of draft steps.
         require(not getattr(runner,'num_speculative_steps',0)
                 and getattr(runner,'decode_query_len',1)==1, 'EFFECT_DECODING_MODE')
-        self.algorithm = Distribution(self.kind,name,level,tokenizer,width,eos,cache)
+        self.algorithm = self.factory(self.kind,name,level,tokenizer,width,eos,cache)
+        self.active_sampler=self.sampler
+        self.callbacks=[self._frame,self._sample]
         self.lock = threading.RLock()
         self.local = threading.local()
         self.tail = {}
@@ -163,7 +167,7 @@ class Sampling:
         self.step_sig,self.sample_sig = (inspect.signature(v[2]) for v in self.methods)
 
     def bound(self):
-        return (self.runner.sampler is self.sampler and len(self.hooks)==2 and
+        return (self.runner.sampler is self.active_sampler and len(self.hooks)==len(self.methods) and
                 all(getattr(obj,k,None) is wrapper for obj,k,_,_,wrapper in self.hooks))
 
     def _frame(self,base,*args,**kw):
@@ -225,14 +229,14 @@ class Sampling:
         with self.lock:
             require(not self.hooks and self.runner.sampler is self.sampler,'EFFECT_OWNER')
             try:
-                for (obj,k,base,saved),callback in zip(self.methods,(self._frame,self._sample)):
+                for (obj,k,base,saved),callback in zip(self.methods,self.callbacks,strict=True):
                     require(vars(obj).get(k,_MISSING) is saved and getattr(obj,k)==base,'EFFECT_METHOD')
                     def bind(fn,method):
                         @functools.wraps(method)
                         def wrapper(*a,**kw):
                             return fn(method,*a,**kw)
                         return wrapper
-                    wrapper=bind(callback,base)
+                    wrapper=self.active_sampler if callback is None else bind(callback,base)
                     setattr(obj,k,wrapper)
                     self.hooks.append((obj,k,base,saved,wrapper))
                 require(self.bound(),'EFFECT_INSTALL')
@@ -243,7 +247,8 @@ class Sampling:
     def detach(self):
         with self.lock:
             require(not self.pending,'EFFECT_BUSY')
-            require(self.runner.sampler is self.sampler and all(
+            owner=self.active_sampler if len(self.hooks)==len(self.methods) else self.sampler
+            require(self.runner.sampler is owner and all(
                 getattr(obj,k,None) is w for obj,k,_,_,w in self.hooks),'EFFECT_OWNER')
             while self.hooks:
                 obj,k,base,saved,_=self.hooks[-1]

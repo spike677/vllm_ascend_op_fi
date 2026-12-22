@@ -7,7 +7,7 @@ import re
 import secrets
 import threading
 
-from .effect_distribution import LEXICON, NAMES, require
+from .effect_distribution import LEXICON, NAMES, NAN, require
 from .effect_sampling import Sampling
 
 _LOCK = threading.RLock()
@@ -53,6 +53,10 @@ def _create(worker, name, level, cache):
     eos = getattr(model.hf_text_config, 'eos_token_id', None)
     if type(eos) is int:
         eos = [eos]
+    if name==NAN:
+        from .effect_nan import NanSampling
+        require(os.environ.get('VLLM_COMPUTE_NANS_IN_LOGITS')=='1','EFFECT_NAN_STATS_DISABLED')
+        return NanSampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level)
     return Sampling(runner, tok, model.get_vocab_size(), eos or (), model.seed or 0, name, level, cache)
 
 
@@ -63,6 +67,7 @@ class _State:
         self.pool_cache = {}
         self.key = None
         self.phase = 'idle'
+        self.diagnostic = None
         self.hook = None
         self.last = {}
 
@@ -94,7 +99,10 @@ class _State:
             require(not self.key or self.key[0] < nonce, 'EFFECT_STALE')
             # Record the attempt even on refusal so a matching clean is safe.
             self.key, self.phase, self.last = key, 'refused', {}
+            require(self.diagnostic is None or self.diagnostic==(name==NAN),
+                    'EFFECT_DIAGNOSTIC_SEPARATE_INSTANCE')
             self.hook = _create(worker, name, level, self.pool_cache)
+            self.diagnostic = name==NAN
             self.phase = 'ready'
             return
         require(self.key == key, 'EFFECT_GENERATION')
@@ -133,7 +141,7 @@ def _control(worker, msg):
     require(re.fullmatch('[0-9a-f]{32}',msg['receipt']), 'EFFECT_RECEIPT')
     if action != 'query':
         fields.update(('generation','effect','level'))
-        require(action in ('prepare','inject','clean') and msg['effect'] in NAMES
+        require(action in ('prepare','inject','clean') and msg['effect'] in (*NAMES,NAN)
                 and msg['level'] in ('low','medium','high')
                 and re.fullmatch('[0-9a-f]{32}',msg['generation']), 'EFFECT_OPERATION')
         key = msg['generation'], msg['effect'], msg['level']
