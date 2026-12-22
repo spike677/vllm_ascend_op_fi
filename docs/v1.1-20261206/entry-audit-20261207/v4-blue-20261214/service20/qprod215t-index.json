@@ -1,0 +1,141 @@
+{
+  "blue": {
+    "api_count": 1,
+    "archive": "826e04c6b9be434c6b99edad47da39799a798f51c8c8f15643b1ac7165211b00",
+    "boots": [
+      "20e9ea611e6449de24f3888d87971d5b",
+      "82eb641f6aaa4511ed19836864c74e74"
+    ],
+    "hardware": "A2",
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "inputs": "523c9a5053f4f592c0229e0d31f1c0ae331dd80dbd3cac0058e85696fcf9d055",
+    "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "release": {
+      "completed": 2,
+      "elapsed": 670.2391278909054,
+      "exit": 0,
+      "removed": true
+    },
+    "run": "f675414fc38de8e53413a2df1a96a00a",
+    "scope": "Qwen4 A2 DP1 TP2 only. Existing dedicated TP diagnostic, no external manifest.",
+    "tp": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "blue_device_proven": true,
+  "candidate": "demoncatpfi-0.5.0.dev2026122136-py3-none-any.whl",
+  "client": "f24cb8ecd3ea2e28d0d0ef696b6bf6f01c82c8fb8921249c799438bd75d20c27",
+  "client_check": "3605d724c3000c50941101bdea497be6f8e873f92d451ae77a89c95becdcbe06",
+  "client_commit": "78e9bc3a889f336fdb896c67eb5e785890bf3d98",
+  "cycles": [
+    {
+      "actual_reads": true,
+      "all_sites_read": null,
+      "audited": true,
+      "changed": 0,
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave",
+      "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+      "continued": true,
+      "different_rank_samples": 1273,
+      "entry": "dcat",
+      "excludes_shared_max_steps": 20,
+      "generation": 1,
+      "group": [
+        0,
+        1
+      ],
+      "local_source_samples": 2560,
+      "native_proven": false,
+      "network_int8_proven": false,
+      "operation": [
+        "356df192c8856619b6465fa28fa15c37",
+        "fb6c87f2c0a5258623cf4e7ed9545be2"
+      ],
+      "public": "comm.allreduce_quant.entry",
+      "rank_specific_scale_steps": 20,
+      "restored_equal": 1,
+      "rows": 728,
+      "shared_max_mismatch_samples": 1148,
+      "site": "language_model.model.layers.3.self_attn.o_proj",
+      "steps": 20,
+      "sum_samples": 1280,
+      "variant": "b3.row38.communication_quant.entry"
+    },
+    {
+      "actual_reads": true,
+      "all_sites_read": null,
+      "audited": true,
+      "changed": 0,
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave",
+      "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+      "continued": true,
+      "different_rank_samples": 1211,
+      "entry": "dcatpfi-registry",
+      "excludes_shared_max_steps": 19,
+      "generation": 2,
+      "group": [
+        0,
+        1
+      ],
+      "local_source_samples": 2432,
+      "native_proven": false,
+      "network_int8_proven": false,
+      "operation": [
+        "d3e33f26808758d3dcee27da6c197ceb",
+        "6065eded518e5c8a156efea1fad78c5b"
+      ],
+      "public": "comm.allreduce_quant.entry",
+      "rank_specific_scale_steps": 19,
+      "restored_equal": 1,
+      "rows": 728,
+      "shared_max_mismatch_samples": 1110,
+      "site": "language_model.model.layers.3.self_attn.o_proj",
+      "steps": 19,
+      "sum_samples": 1216,
+      "variant": "b3.row38.communication_quant.entry"
+    }
+  ],
+  "end": "2026-12-22T10:57:58+08:00",
+  "exercised": {
+    "b3.row38.communication_quant.entry": "comm.allreduce_quant.entry"
+  },
+  "external": false,
+  "field_device": false,
+  "files_sha256": {
+    "tools.service_validation.dedicated_review": "03c83dea669e57ca1179003530565cde9b45324287ab3d0970324e7c20709821",
+    "tools.service_validation.paired_tp": "38ff0a6739d3a67b6a165c81a6bea33db96fcca4d1fca2860d88a9cb0b5cbeb2",
+    "tools.service_validation.tp_entry_review": "1c6ae243659b1022b44f55d7d9030b226342a6b41997f67b259822d63cbe33fd",
+    "tools.service_validation.tp_reference": "2910f01bb6e3ba39a826409b7bb329f7dae8594ced2e49546712a5ddf33ac9db"
+  },
+  "guard_stops": 0,
+  "installed": "50ccefa2dcea4dbc56fb831f562ee62fbfafc2678561c478be306f18a51ba5b7",
+  "manifest": null,
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod215t/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "2026-12-22T10:58:17+08:00 2/5 OK，无计算进程，fuser=1/1，守卫、容器与端口均已释放，/home 可用整 GiB 65",
+  "published": false,
+  "qualification_granted": false,
+  "replay": "qprod215t-review.json",
+  "replay_sha256": "4291933790ccb8cf1327428a8f86dbe2367c915d336ac05b50401cf7b7e073f9",
+  "review_commit": "4548303778ea212a9d206b7795d61f0cc3f1b326",
+  "same_wheel": true,
+  "schema": "blue-q4-model1-evidence.1",
+  "scope": [
+    "comm.allreduce_quant.entry"
+  ],
+  "seal_commit": "4548303778ea212a9d206b7795d61f0cc3f1b326",
+  "software_commit": "42284455d81b9891d07b48ac81a99ce997cddeab",
+  "stage": "BLUE_SINGLE_GROUP_TP2",
+  "start": "2026-12-22T10:45:58+08:00",
+  "version": "0.5.0.dev2026122136",
+  "wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
+  "window": "qprod215t",
+  "yellow_elf": false
+}
