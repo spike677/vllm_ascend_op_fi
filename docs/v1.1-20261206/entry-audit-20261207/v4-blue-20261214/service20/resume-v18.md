@@ -1,5 +1,11 @@
 # 跨会话接续
 
+## 2026-12-22 16:28 +08 · 通用现象已合回
+
+本地冻结 `065a093b4` 完成后，`codex/blue-v11-product-20261221` 已快进至 `e3e81adc6`，验收分支已合入 `cbcab6f8d`。产品增量为 4 个现象模块和版本号，合并后产品源码一致。相同 wheel 离库复验 45 项全过，含现象与精准两侧的入口隔离、具名查询、清理、旧代拒绝与双组日志核查。短期分支保留历史，不再单独维护。没有切换工作树、修改冻结 ZIP 或更新 LATEST。
+
+当前无活动窗口，无自动重试。现象任务已交付用户本地候选，精准分母和历史实测不变。精准线仍保留 `qprod215t` 原件及两 TP 组、现场 ELF 和持久恢复限制，31-B 登记在下文，不因现象结果获得任何机理资格。
+
 ## 2026-12-22 16:26 +08 · 通用现象 dev219 蓝区签收
 
 [本地冻结包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/DemonCAT-effects-RC1-dev219-blue-71b1b6ebc02c.zip) · [安装、命令和回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/README.md) · [双组实测](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/live.md) · [验收索引](effects-rc1.json) · [此前离线包记录](effects-offline-dev219.json)

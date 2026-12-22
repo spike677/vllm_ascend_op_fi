@@ -24,49 +24,71 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod215t",
-    "manual": true,
-    "scope": "Qwen4 TP2 本地峰值/127，BF16 SUM 及首读者，单组局部双入口",
-    "wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
-    "installed": "50ccefa2dcea4dbc56fb831f562ee62fbfafc2678561c478be306f18a51ba5b7",
-    "inputs": "523c9a5053f4f592c0229e0d31f1c0ae331dd80dbd3cac0058e85696fcf9d055",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod215t",
+    "name": "qfx219b",
+    "pid": 1957796,
+    "instance": "Qwen4-effects",
+    "model": "q4",
+    "dp": 2,
+    "tp": 1,
+    "ep": 2,
+    "api": 1,
     "cards": [
       2,
       5
     ],
-    "bounded_guard": "257eb71520a5d787998bba68e095e6a50c8eb557506c4667c7cc93346b9c225d",
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "RELEASED",
-    "reserved": "2026-12-22T10:45:49+08:00",
-    "controller": 176803,
-    "guard": 1797907558.8316586,
-    "check": "d89d962d985194df721a3556b4f572afe260b6c8d0217794ca279992f68efccb",
-    "check_state": "1bf2df0cce47401cff44c49654e7b1fc2fac85656a535afed2d1f4577232d413",
-    "deadline": 1797911158.8316586,
-    "guard_ended": true,
-    "guard_end": 1797908278.2504168,
-    "guard_stops": 0,
-    "checkpoint": "AUDIT_VERIFIED",
-    "observed": "2026-12-22T10:58:45+08:00",
-    "reported_cycles": 2,
-    "expected": 2,
-    "post_read": "2026-12-22T10:58:17+08:00 2/5 OK，无计算进程，fuser=1/1，守卫、容器与端口均已释放，/home 可用整 GiB 65",
-    "no_process_after": true,
+    "port": 19749,
+    "server": "127.0.0.1",
+    "network": "none",
+    "max_seconds": 3510,
+    "inputs": "e697d9f6e155af51f91abf3f35ed69881d4bfe478c145c312bf5090cdffa961a",
+    "wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx219b",
+    "at": "2026-12-22T16:02:24+08:00",
+    "cold_precheck_seconds": 600,
+    "preheat_counted": false,
+    "phase": "FINISHED",
+    "container_id": "5ead5493027b",
+    "in_container_pid": 16,
+    "model_digest": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "preflight": "FINISHED",
+    "idle_receipt": "3787459e0d6920541891dadf5dd11524",
+    "idle_worker_count": 2,
+    "cli": "first_group_only",
+    "world_dp_ep": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "worker_pids": [
+      162,
+      163
+    ],
+    "preheat_finished": true,
+    "first_activation": "f898c6814caba11e8afd17520dc354a7",
+    "server_exit": 0,
     "release": {
-      "completed": 2,
-      "elapsed": 670.2391278909054,
-      "exit": 0,
-      "removed": true
+      "healthy": true,
+      "idle": true,
+      "removed": true,
+      "fuser_clear": true
     },
-    "manifest": "d5fec8b863eaab4b4c08321c57032d4002b807ce98923ecb0d27641d6829f99c",
-    "archive": "826e04c6b9be434c6b99edad47da39799a798f51c8c8f15643b1ac7165211b00",
-    "evidence": {
-      "qprod215t-index.json": "58481bf99acec2acc2a8a2b1d4d5693287d6c9c34fcd469ba56c669e90a4ef9a",
-      "qprod215t-review.json": "4291933790ccb8cf1327428a8f86dbe2367c915d336ac05b50401cf7b7e073f9"
-    }
+    "phase_confirmed": "2026-12-22T16:24:28+08:00",
+    "port_clear": true,
+    "archive": "6bc11880b6b113ddc5880251fdaf8e0660288bab80eba8711ba4340f2855f61b",
+    "manual": true,
+    "scope": "通用现象三项双入口，现场未验，不计 41 行",
+    "installed": "9f0d7ad4e66c9ea3b960d2f7a90c9f4130764ad2020b0300c023cc753ded5eea",
+    "bounded_guard": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
+    "qualification_granted": false,
+    "window_ended": true,
+    "active": false
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7632,8 +7654,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod215t",
-    "next_action": "短期分支合回产品和验收源，复验精准路由与安装边界。",
-    "updated_at": "2026-12-22T16:26:36+08:00",
+    "next_action": "现象版当前任务完成。精准原队列分开接续，保留未授权项。第 31 行按 31-B、31-A、历史 F36 对照分别处理。",
+    "updated_at": "2026-12-22T16:28:21+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7900,8 +7922,8 @@
       "model_len": 1048576,
       "max_num_batched_tokens": 4096
     },
-    "last_device_wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
-    "development_wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
+    "last_device_wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
+    "development_wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
     "q4_84_migration": {
       "profile": "8181-derived private API1 DP2 TP2 EP4",
       "reference": "dev171",
@@ -8532,8 +8554,13 @@
         "ELF",
         "multi-member TP",
         "additional stacks"
-      ]
-    }
+      ],
+      "stage": "LOCAL_BLUE_VERIFIED_MERGED",
+      "active": false,
+      "instance_released": true,
+      "merged": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f"
+    },
+    "prior_precision_device_wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7"
   },
   "checks_only": {
     "vt8": {
@@ -9887,12 +9914,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-22T16:26:36+08:00",
-    "head_at_check": "c905a660fec7c290ee87422fa79830a2507c8270",
+    "at": "2026-12-22T16:28:21+08:00",
+    "head_at_check": "cbcab6f8d73b53af398030ca6fc3b5df2874d3c0",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "短期分支合回产品和验收源，复验精准路由与安装边界。",
-    "status": "现象版 dev219 两入口 × 三项蓝区同实例 6 轮收齐。144 响应，逐词元差异单列，双卡已释放，ZIP 离库复核通过，按本地范围冻结。",
+    "action": "现象版当前任务完成。精准原队列分开接续，保留未授权项。第 31 行按 31-B、31-A、历史 F36 对照分别处理。",
+    "status": "现象版实测与本地交付完成，双组启停清理取证完整，精确输出差异单列。主产品与验收分支已合回，45 项通过。未增加机理资格，未操作现场或发布。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10615,7 +10642,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "d938951eb4722a3a1074595b1779720429d0634bb70bb4e774b31fd0abd54a74",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "1b984ba080742f01655786780d848219c3581637d595e73b15c122efaebc6e00",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12077,12 +12104,15 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod215t-index.json": "58481bf99acec2acc2a8a2b1d4d5693287d6c9c34fcd469ba56c669e90a4ef9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/day-20261222.json": "b05ed7fc29883838e70794390e5185bb81d4bab14ca8c5e54dc2726518aa11c8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-20261222.md": "0bb549ec3302c494ef76b5d443f503045e04e8e126f12436d8f338fdbfecb696",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc1.json": "32dddd88f3a0a9658dcf3e0148304a5ca75784dd840a684f6c7b2717eeb71b5c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc1.json": "8a07d1a37d22cae08ec010072dbbc2bf10ddb54c4eb11e6f5a15f355e846faa8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-preview-dev218.json": "607f8ffd28756348f410d8350fd7b3f2d94823c8ac66568261b1d3f8eec37f71",
       "tools/service_validation/effects_window.py": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
       "tools/service_validation/effects_entry.sh": "ad78276d0cbfbf1a82307a77ca3cf3a00549dac1325c524a685292775f41bb4d",
       "tools/service_validation/effects_trial.py": "46c663d75b32df33312736bb2f4d5f3a31706b3c1611877ea7c97da1841853c1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-offline-dev219.json": "074212c1ca78ea0a45e740de6364289244c6b22e5db1002bb81e3fdd47a49079"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-offline-dev219.json": "074212c1ca78ea0a45e740de6364289244c6b22e5db1002bb81e3fdd47a49079",
+      "tools/service_validation/effect_live_review.py": "a754ba7797a21838652ef31f1dd3d790cdf7bdd3a164588d029d5b00c469d412",
+      "tools/service_validation/effect_receipts.py": "ae69c0c072ef04d6fb2dde5902aac97e0f6da561a10a399d3dbdc0984fc92042",
+      "tests/product_tools/test_effect_client.py": "8adfdf01d38a5a11fa7ac9e4570a11dfce00e40847be8cbedd30bfdac44673d1"
     },
     "preflight_only": [
       "qkl12",
@@ -24580,16 +24610,17 @@
     },
     "effects_rc1": {
       "record": "effects-rc1.json",
-      "sha256": "32dddd88f3a0a9658dcf3e0148304a5ca75784dd840a684f6c7b2717eeb71b5c",
-      "stage": "LOCAL_BLUE_VALIDATED",
+      "sha256": "8a07d1a37d22cae08ec010072dbbc2bf10ddb54c4eb11e6f5a15f355e846faa8",
+      "stage": "LOCAL_BLUE_VERIFIED_MERGED",
       "archive": "71b1b6ebc02ce9d2d9545e60ab486c620ec20f8c09282bfa5bde8f8ec278ddad",
       "commit": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f",
       "wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
       "dev_instance": null,
       "open_window": false,
       "live_qualified": true,
-      "merged": false,
-      "previous": "effects-offline-dev219.json"
+      "merged": true,
+      "previous": "effects-offline-dev219.json",
+      "installed_tests": 45
     },
     "precision31": {
       "after": "effects-rc1",
@@ -24722,7 +24753,59 @@
       },
       "phase_confirmed": "2026-12-22T16:24:28+08:00",
       "port_clear": true,
-      "archive": "6bc11880b6b113ddc5880251fdaf8e0660288bab80eba8711ba4340f2855f61b"
+      "archive": "6bc11880b6b113ddc5880251fdaf8e0660288bab80eba8711ba4340f2855f61b",
+      "manual": true,
+      "scope": "通用现象三项双入口，现场未验，不计 41 行",
+      "installed": "9f0d7ad4e66c9ea3b960d2f7a90c9f4130764ad2020b0300c023cc753ded5eea",
+      "bounded_guard": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
+      "qualification_granted": false,
+      "window_ended": true,
+      "active": false
+    },
+    "last_precision_window": {
+      "name": "qprod215t",
+      "manual": true,
+      "scope": "Qwen4 TP2 本地峰值/127，BF16 SUM 及首读者，单组局部双入口",
+      "wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
+      "installed": "50ccefa2dcea4dbc56fb831f562ee62fbfafc2678561c478be306f18a51ba5b7",
+      "inputs": "523c9a5053f4f592c0229e0d31f1c0ae331dd80dbd3cac0058e85696fcf9d055",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod215t",
+      "cards": [
+        2,
+        5
+      ],
+      "bounded_guard": "257eb71520a5d787998bba68e095e6a50c8eb557506c4667c7cc93346b9c225d",
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "RELEASED",
+      "reserved": "2026-12-22T10:45:49+08:00",
+      "controller": 176803,
+      "guard": 1797907558.8316586,
+      "check": "d89d962d985194df721a3556b4f572afe260b6c8d0217794ca279992f68efccb",
+      "check_state": "1bf2df0cce47401cff44c49654e7b1fc2fac85656a535afed2d1f4577232d413",
+      "deadline": 1797911158.8316586,
+      "guard_ended": true,
+      "guard_end": 1797908278.2504168,
+      "guard_stops": 0,
+      "checkpoint": "AUDIT_VERIFIED",
+      "observed": "2026-12-22T10:58:45+08:00",
+      "reported_cycles": 2,
+      "expected": 2,
+      "post_read": "2026-12-22T10:58:17+08:00 2/5 OK，无计算进程，fuser=1/1，守卫、容器与端口均已释放，/home 可用整 GiB 65",
+      "no_process_after": true,
+      "release": {
+        "completed": 2,
+        "elapsed": 670.2391278909054,
+        "exit": 0,
+        "removed": true
+      },
+      "manifest": "d5fec8b863eaab4b4c08321c57032d4002b807ce98923ecb0d27641d6829f99c",
+      "archive": "826e04c6b9be434c6b99edad47da39799a798f51c8c8f15643b1ac7165211b00",
+      "evidence": {
+        "qprod215t-index.json": "58481bf99acec2acc2a8a2b1d4d5693287d6c9c34fcd469ba56c669e90a4ef9a",
+        "qprod215t-review.json": "4291933790ccb8cf1327428a8f86dbe2367c915d336ac05b50401cf7b7e073f9"
+      }
     }
   },
   "device_hold": {
