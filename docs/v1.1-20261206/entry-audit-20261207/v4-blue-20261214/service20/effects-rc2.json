@@ -306,5 +306,108 @@
     },
     "summary": "124 蓝区 Qwen4 专用实例独立 NaN 验证，dcat 和注册表共 48 份响应。50 次采样调用，96 个有效位置每行一个，采样内层与 vLLM 原生计数均逐行匹配 96 个 NaN。原始 NaN、正负无穷均为零。开启期间贪心 8/8 与基线一致，随机 8/8 为六个 ID 0。清理后整段重现 13/16，双组撤销且后查计数不增长，卡 2、5 已释放。MRv1 仅 CPU 和源码。",
     "installed_check": "b9b9d3a6b39c4b53034a41ac61c671ad8c5e530bb875ef07aef785248e6a0cfe"
+  },
+  "dev223": {
+    "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\outputs\\dcat-effects-degrade-20261222\\dev223-tested\\DemonCAT-effects-degrade-dev223-blue-a88954e617d3.zip",
+    "zip": "a88954e617d34f800b9f23271bcc085d965fa5ccfa2c40b981d66a60946ef88e",
+    "candidate": {
+      "acceptance_commit": "d6522b0a6d013571b09105ed948de4faf3c90673",
+      "activation": "user-managed isolated instance only",
+      "branch": "codex/blue-v11-product-20261221",
+      "build_environment": {
+        "pip": "26.2.2",
+        "python": "3.12.14",
+        "setuptools": "84.2.1",
+        "wheel": "0.48.0"
+      },
+      "build_record": "fa2cb09a63122067554038ad29ed74428ac92b4e063a8505bc97e59e39d39d6a",
+      "clean_builds": 2,
+      "commit": "af91b1b2dad8ae14a170c6d1d2238a5ea09ede20",
+      "device_evidence": "evidence/live.json",
+      "devices_verified": true,
+      "extension": "dcatpfi_tools.effect_worker.EffectWorker",
+      "external_release": false,
+      "field_elf_verified": false,
+      "independent_worker_receipts": true,
+      "install_content_sha256": "2d2f048755492c770ecbe7aa9ae0bb4c962c49bcc9b3cd084dc1a0e891ec6668",
+      "kind": "effects-only",
+      "levels_exercised": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "live_stack": "Qwen4 W4A8 A2 MRv2",
+      "live_topology": {
+        "api": 1,
+        "dp": 2,
+        "ep": 2,
+        "tp": 1
+      },
+      "local_frozen": true,
+      "native_model_run": true,
+      "not_claimed": [
+        "yellow",
+        "precision",
+        "multi-member TP",
+        "production traffic"
+      ],
+      "precision_included_in_acceptance": false,
+      "previous_zip": "600bd3aa1346c703814d59e7ed94e84669af35ccf1eae31e596b338e92fa97be",
+      "protocol": "dcat.effect.1",
+      "qualification_granted": false,
+      "raw_rpc_confirmation": "first_group_only",
+      "reference_window": "qfx220a",
+      "scope": [
+        "effect.output_degrade"
+      ],
+      "sha256": "7a607a7d97f2417d84dd5aff28d611574c565bce9d5406ffa4c071d8e772e858",
+      "state": "LOCAL_BLUE_VALIDATED",
+      "test": "qfx223a",
+      "text_review": "69c5a86f1c2325740cfea1b8b549e7c53e75a688",
+      "tools_commit": "e7f65d25603f66f7f8a3b837fd2f41f8929b8557",
+      "verified_sources": 562,
+      "wheel": "demoncatpfi-0.5.0.dev2026122208-py3-none-any.whl"
+    },
+    "record": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\dcat-blue-1215-service-qfx223a",
+    "trial": {
+      "window": {
+        "name": "qfx223a",
+        "pid": 2835860,
+        "instance": "Qwen4-effects",
+        "model": "q4",
+        "dp": 2,
+        "tp": 1,
+        "ep": 2,
+        "api": 1,
+        "cards": [
+          2,
+          5
+        ],
+        "port": 19749,
+        "server": "127.0.0.1",
+        "network": "none",
+        "max_seconds": 3510,
+        "inputs": "facc0181316a52ea719d6ba6d144d17e25c9663cdd54f2b3adc62618def01fc0",
+        "wheel": "7a607a7d97f2417d84dd5aff28d611574c565bce9d5406ffa4c071d8e772e858",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx223a",
+        "at": "2026-12-22T18:01:52+08:00"
+      },
+      "archive": "f438d5b3391e35df4a41928d2b6e0852cf6f64817715116ce18e979f599da998",
+      "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\dcat-blue-1215-service-qfx223a",
+      "verified": "5f39789ade1f91846817af7888a23468e671f46dabaf3cc9df92cc6a9a708f2a",
+      "release": {
+        "fuser_clear": true,
+        "healthy": true,
+        "idle": true,
+        "removed": true
+      },
+      "responses": 144,
+      "cycles": 3,
+      "native_dp_response": "first_group_only",
+      "independent_logs": true,
+      "at": "2026-12-22T18:39:36+08:00"
+    },
+    "summary": "蓝区 124 的真实 Qwen4 W4A8、MRv2、单 API、DP2×TP1/EP2 上，用 dcat 跑低高档、注册表跑中档，三轮共 144 份响应。两组独立核清理撤销、在途清零与后查计数。三档改分 972/4488、1912/4502、2909/4548，终止保护跳过 2、2、3 个位置。各档短答首答正确均为基线 8/8，开启 7/8、4/8、2/8，清理后 8/8。含长题按每档 16 组人工配对，明确正确转错 0、3、7，正确转未决 2、3、4。长题基线 19/24、开启 24/24 达到 512 词元上限。代码整份均未核准，片段另计。清理后词元逐项相同 42/48，剩余 6 组差异未定因。独立安装、卸载、缺第二组日志拒绝均复核。实例正常退出，端口和卡 2、5 均已释放。",
+    "installed_check": "b5ba5f0cedea01fa3f543b86a363778acfeb0cc79eabef8b68dd8eb4062d18e5"
   }
 }

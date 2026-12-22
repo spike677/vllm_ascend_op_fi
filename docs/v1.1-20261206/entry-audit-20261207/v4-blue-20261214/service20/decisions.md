@@ -1865,3 +1865,11 @@ dev215，wheel ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7�
 [独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-nan-20261222/dev222-tested/DemonCAT-effects-NaN-dev222-blue-8be9a9bbfe5c.zip) SHA256 `8be9a9bbfe5cbd11337f2852978af36e4eb70144228ec66f6427d7cd9003d70b`。产品 `7cae40b96`，验收 `032c01479`，原件 `1d1d6bd463d7720b2c582d33bcd15ebd361b9ebaeec3e6906e63309b295538be`。详见 [effects-rc2.json](effects-rc2.json)。
 
 dev223 另用干净环境作低、中、高三档和长短题对照，保留原生停止策略。其他模型未获得设备授权。
+
+## 2026-12-22 18:43 +08 · dev223 / qfx223a
+
+蓝区 124 的真实 Qwen4 W4A8、MRv2、单 API、DP2×TP1/EP2 上，用 dcat 跑低高档、注册表跑中档，三轮共 144 份响应。两组独立核清理撤销、在途清零与后查计数。三档改分 972/4488、1912/4502、2909/4548，终止保护跳过 2、2、3 个位置。各档短答首答正确均为基线 8/8，开启 7/8、4/8、2/8，清理后 8/8。含长题按每档 16 组人工配对，明确正确转错 0、3、7，正确转未决 2、3、4。长题基线 19/24、开启 24/24 达到 512 词元上限。代码整份均未核准，片段另计。清理后词元逐项相同 42/48，剩余 6 组差异未定因。独立安装、卸载、缺第二组日志拒绝均复核。实例正常退出，端口和卡 2、5 均已释放。
+
+[独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-degrade-20261222/dev223-tested/DemonCAT-effects-degrade-dev223-blue-a88954e617d3.zip) SHA256 `a88954e617d34f800b9f23271bcc085d965fa5ccfa2c40b981d66a60946ef88e`。产品 `af91b1b2d`，验收 `d6522b0a6`，原件 `f438d5b3391e35df4a41928d2b6e0852cf6f64817715116ce18e979f599da998`。详见 [effects-rc2.json](effects-rc2.json)。
+
+四项常规保留 dev221，NaN 仅用独立 dev222，三档输出退化只认 dev223。所有实测绑定各自制品，未发布。新增真实模型及黄区现场 ELF、多成员 TP 尚需对应资源和授权。本轮专用设备任务已收尾，未安排自动续窗。精准机理按原队列独立承接第 31-B 条，不挪用现象证据。
