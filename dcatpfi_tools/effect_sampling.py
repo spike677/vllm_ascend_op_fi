@@ -4,7 +4,7 @@ import inspect
 import threading
 from collections import Counter
 
-from .effect_distribution import Distribution, Row, require
+from .effect_distribution import Distribution, HISTORY, Row, require
 
 _MISSING = object()
 
@@ -44,7 +44,7 @@ def _v2(sampler, batch, params, seed):
     prompt,prefill,end = (_state(getattr(state,k))[idx].long()
                           for k in ('prompt_len','prefill_len','total_len'))
     # Only gather the short suffix. No full sequence or vocabulary copy to host.
-    offsets = end[:,None] + torch.arange(-4,0,device=idx.device)
+    offsets = end[:,None] + torch.arange(-HISTORY,0,device=idx.device)
     known = (offsets >= prompt[:,None]) & (offsets >= 0)
     suffix = tokens[idx[:,None],offsets.clamp(0,tokens.shape[1]-1)].long()
     suffix = torch.where(known,suffix,-1)
@@ -58,7 +58,7 @@ def _v2(sampler, batch, params, seed):
             rows.append(None)
             continue
         require(p+1==stop, 'EFFECT_POSITION')
-        size = min(4,stop-start)
+        size = min(HISTORY,stop-start)
         valid = tuple(tail[-size:]) if size else ()
         require(all(t>=0 for t in valid),'EFFECT_HISTORY')
         given = getattr(settings,'seeds_set',None)
@@ -97,7 +97,7 @@ def _v1(runner, metadata, prior, seed):
             continue
         request = runner.requests[key]
         full = tails[i]
-        words = list(full[-4:])
+        words = list(full[-HISTORY:])
         async_tail = words and words[-1]==-1
         if async_tail:
             words[-1] = previous.get(key,-1)
@@ -108,8 +108,12 @@ def _v1(runner, metadata, prior, seed):
             suffix.append(int(word))
         tail = tuple(reversed(suffix))
         item = prior.get(key)
-        if async_tail and len(tail)==1 and item and item[0] is request and item[1]+1==len(full):
-            tail = (*item[2],*tail)[-4:]
+        if async_tail and tail and item and item[0] is request and item[1]+1==len(full):
+            # A partial host refresh may expose several committed words.
+            # Extend only when the overlapping suffix actually agrees.
+            joined = (*item[2],tail[-1])[-HISTORY:]
+            if joined[-len(tail):]==tail:
+                tail = joined
         if tail:
             latest[key]=(request,len(full),tail)
         param = getattr(request,'sampling_params',None)

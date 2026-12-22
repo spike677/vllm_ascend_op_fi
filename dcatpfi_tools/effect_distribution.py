@@ -2,7 +2,9 @@
 import hashlib
 from dataclasses import dataclass
 
-NAMES = ('effect.repeat', 'effect.garbled', 'effect.rare_char')
+NAMES = ('effect.repeat', 'effect.garbled', 'effect.rare_char', 'effect.output_degrade')
+HISTORY = 12
+_RATES = {'low':(12,22),'medium':(24,43),'high':(36,64)}
 # (local spread multiplier, absolute cap in logit units). Native penalties
 # follow this point in MRv2 and precede it in MRv1. Initial, uncalibrated tiers.
 LEVELS = {
@@ -10,11 +12,13 @@ LEVELS = {
     'MRv2': {'low': (0.9, 2.), 'medium': (2.5, 5.5), 'high': (5.5, 11.)},
 }
 # Rare content tokens have a wider gap than a recent continuation. Give the
-# entire verified set a larger finite budget. Never fit it to an argmax gap.
+# selected subset a larger finite budget. Never fit it to an argmax gap.
 def budget_for(kind, name, level):
     gain, cap = LEVELS[kind][level]
     if name == NAMES[2]:
         return 2*gain, 2*cap
+    if name == NAMES[1] and level == 'high':
+        return gain*2, cap
     return gain, cap
 
 
@@ -75,10 +79,14 @@ def _repeat(tail):
     return (tail[-1],)
 
 
+def _key(row):
+    raw = f'{row.request!r}/{row.position}/{row.seed}'.encode()
+    return int.from_bytes(hashlib.blake2s(raw,digest_size=8).digest(),'big')
+
+
 def _noise(ids, row):
     import torch
-    raw = f'{row.request!r}/{row.position}/{row.seed}'.encode()
-    h = int.from_bytes(hashlib.blake2s(raw,digest_size=8).digest(),'big')
+    h = _key(row)
     # Stateless by logical request, step, seed and global token. Include
     # neither rank nor slot. Stay in exact int64 arithmetic before scaling.
     n = (ids * (1 + h % 1000002) + (h >> 17) % 1000003) % 1000003
@@ -91,18 +99,33 @@ class Distribution:
         self.gain,self.cap = budget_for(kind,name,level)
         self.width,self.name = width,name
         self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=name==NAMES[2])
-        self.tokenizer = tokenizer
+        self.level = level
+        self.rare_rate,self.degrade_rate = _RATES[level]
+        require(name in NAMES, "EFFECT_UNKNOWN")
         self.mask = None
         require(name != NAMES[2] or self.rare, 'EFFECT_NO_RARE_TOKENS')
 
-    def _candidates(self,row):
-        if self.name == NAMES[0]:
-            return [t for t in _repeat(row.tail) if t in self.usable]
-        suffix = list(row.tail[-4:])
-        decode = self.tokenizer.decode
-        text = decode(suffix,skip_special_tokens=False) if suffix else ''
-        return [t for t,ch in self.rare.items() if not suffix or
-                decode(suffix+[t],skip_special_tokens=False)==text+ch]
+    def _rare(self,row):
+        # The shortlist is validated with the service tokenizer at prepare.
+        # Content masks are applied again on device. No tokenizer in the hot path.
+        seed = _key(row).to_bytes(8,'big')
+        recent = set(row.tail[-HISTORY:])
+        ranked = sorted((hashlib.blake2s(seed+t.to_bytes(8,'big'),digest_size=8).digest(),t)
+                        for t in self.rare if t not in recent)
+        return [(t,0.63+0.37*int.from_bytes(h[4:],'big')/(2**32-1)) for h,t in ranked[:12]]
+
+    def _degrade(self,raw,ranked,budget,row):
+        import torch
+        # Only the leading content band competes. Leave the fifth score
+        # and all ties at that boundary alone. Do not lower below the band.
+        ids = ranked.indices[:4]
+        head = ranked.values[:4]
+        floor = ranked.values[4] if self.width>4 else raw.new_tensor(-torch.inf)
+        noise = _noise(ids,row)
+        penalty = budget*(0.84+0.16*noise)
+        rival = (head[0]-head).clamp(min=0).minimum(budget*0.22) * noise
+        change = torch.where(head==head[0],-penalty,rival)
+        return ids,torch.where(head>floor,change.maximum(floor-head),0.)
 
     def apply(self, logits, rows):
         """Copy once. Count changes to the actual dtype, before delegation."""
@@ -119,9 +142,14 @@ class Distribution:
         for i,row in enumerate(rows):
             if row is None:
                 continue
+            if self.name==NAMES[2] and _key(row)%100 >= self.rare_rate:
+                continue
+            if self.name==NAMES[3] and _key(row)%100 >= self.degrade_rate:
+                continue
             raw = logits[i].float()
             live = self.mask & torch.isfinite(raw)
-            top = raw.masked_fill(~live,-torch.inf).topk(min(32,self.width)).values
+            ranked = raw.masked_fill(~live,-torch.inf).topk(min(32,self.width))
+            top = ranked.values
             count = torch.isfinite(top).sum()
             # A degenerate row, NaN or +inf is left untouched. Negative
             # infinity is a native mask and is never selected for writing.
@@ -135,10 +163,23 @@ class Distribution:
                 ids = torch.arange(self.width,device=raw.device,dtype=torch.int64)
                 # Flatten the leading content scores and add bounded noise
                 # without consuming the sampler RNG or reordering any masks.
-                strength = (budget/11.).clamp(max=0.9)
-                change = (quantile(3)-raw).clamp(max=0.)*strength + budget*_noise(ids,row)*0.65
+                noise = _noise(ids,row)
+                if self.level=='high':
+                    change = (quantile(4)-raw).clamp(max=0.) + budget*noise
+                else:
+                    strength = (budget/11.).clamp(max=0.9)
+                    change = (quantile(3)-raw).clamp(max=0.)*strength + budget*noise*0.65
+            elif self.name==NAMES[3]:
+                ids,change = self._degrade(raw,ranked,budget,row)
+            elif self.name==NAMES[2]:
+                picks = self._rare(row)
+                if not picks:
+                    continue
+                candidates,weights = zip(*picks)
+                ids = torch.tensor(candidates,dtype=torch.long,device=raw.device)
+                change = budget*torch.tensor(weights,dtype=torch.float32,device=raw.device)
             else:
-                candidates = self._candidates(row)
+                candidates = [t for t in _repeat(row.tail[-4:]) if t in self.usable]
                 if not candidates:
                     continue
                 ids = torch.tensor(candidates,dtype=torch.long,device=raw.device)
