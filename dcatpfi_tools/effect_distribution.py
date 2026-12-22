@@ -32,7 +32,7 @@ class Row:
     tail: tuple
 
 
-def vocabulary(tokenizer, width, eos=()):
+def vocabulary(tokenizer, width, eos=(), *, check_rare=True):
     vocab = set(tokenizer.get_vocab().values())
     protected = set(tokenizer.all_special_ids).union(eos)
     for key in ('eos_token_id','bos_token_id','pad_token_id','unk_token_id'):
@@ -44,6 +44,8 @@ def vocabulary(tokenizer, width, eos=()):
     usable = frozenset(i for i in vocab if i < width and i not in protected)
     require(len(usable) >= 2, 'EFFECT_NO_CONTENT')
     rare = {}
+    if not check_rare:
+        return usable, rare
     for ch in dict.fromkeys(RARE):
         ids = tokenizer.encode(ch,add_special_tokens=False)
         if len(ids) == 1 and ids[0] in usable and tokenizer.decode(
@@ -79,7 +81,7 @@ class Distribution:
     def __init__(self, kind, name, level, tokenizer, width, eos):
         self.gain,self.cap = LEVELS[kind][level]
         self.width,self.name = width,name
-        self.usable,self.rare = vocabulary(tokenizer,width,eos)
+        self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=name==NAMES[2])
         self.tokenizer = tokenizer
         self.mask = None
         require(name != NAMES[2] or self.rare, 'EFFECT_NO_RARE_TOKENS')

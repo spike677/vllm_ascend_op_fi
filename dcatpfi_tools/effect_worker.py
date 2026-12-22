@@ -68,7 +68,10 @@ class _State:
             return self.last
         h = self.hook
         with h.lock:
+            visibility = ('observed' if h.counts['calls'] else
+                          'no_sample_call' if h.counts['no_sample_call'] else 'unverified')
             return dict(runner=h.kind, vocab=h.algorithm.width, pending=h.pending,
+                        sample_boundary=visibility,
                         rare_candidates=len(h.algorithm.rare), lexicon=LEXICON,
                         counters=dict(h.counts), sampling_error=h.reason,
                         attached=h.bound())
@@ -79,7 +82,7 @@ class _State:
                 require(self.hook.bound() and self.hook.runner is worker.model_runner,
                         'EFFECT_BINDING_DRIFT')
                 require(not self.hook.reason, self.hook.reason)
-            require(self.phase != 'uncertain', 'EFFECT_CLEAN_REQUIRED')
+            require(self.phase not in ('uncertain','refused'), 'EFFECT_CLEAN_REQUIRED')
             return
         nonce, name, level = key
         if action == 'prepare' and self.key != key:
