@@ -1,0 +1,108 @@
+{
+  "previous": "effects-rc1.json",
+  "precision_rows_added": 0,
+  "published": false,
+  "yellow_verified": false,
+  "dev220": {
+    "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\outputs\\dcat-effects-rc2-20261222\\dev220-tested\\DemonCAT-effects-RC2-dev220-blue-600bd3aa1346.zip",
+    "zip": "600bd3aa1346c703814d59e7ed94e84669af35ccf1eae31e596b338e92fa97be",
+    "candidate": {
+      "acceptance_commit": "c6468d799cb23d1f5b47d5d3e6326624492e106d",
+      "activation": "user-managed isolated instance only",
+      "branch": "codex/blue-v11-product-20261221",
+      "build_environment": {
+        "pip": "26.2.2",
+        "python": "3.12.14",
+        "setuptools": "84.2.1",
+        "wheel": "0.48.0"
+      },
+      "build_record": "7437d01cd7d1953e97636468ac5101f7ed03911296844915b09a8fd48e210609",
+      "clean_builds": 2,
+      "commit": "ccf146ce865280cdb8e2cd1653dd9f9aa84f4cb8",
+      "device_evidence": "evidence/live.json",
+      "devices_verified": true,
+      "extension": "dcatpfi_tools.effect_worker.EffectWorker",
+      "external_release": false,
+      "field_elf_verified": false,
+      "independent_worker_receipts": true,
+      "install_content_sha256": "e7a99288dde583b4aa9a406fec69d91db973d02ec7fb408abaae4212fa88d6d5",
+      "kind": "effects-only",
+      "level_exercised": "high",
+      "live_stack": "Qwen4 W4A8 A2 MRv2",
+      "live_topology": {
+        "api": 1,
+        "dp": 2,
+        "ep": 2,
+        "tp": 1
+      },
+      "local_frozen": true,
+      "native_model_run": true,
+      "not_claimed": [
+        "yellow",
+        "precision",
+        "multi-member TP",
+        "production traffic",
+        "NaN"
+      ],
+      "precision_included_in_acceptance": false,
+      "previous_zip": "71b1b6ebc02ce9d2d9545e60ab486c620ec20f8c09282bfa5bde8f8ec278ddad",
+      "protocol": "dcat.effect.1",
+      "qualification_granted": false,
+      "raw_rpc_confirmation": "first_group_only",
+      "reference_window": "qfx219b",
+      "scope": [
+        "effect.repeat",
+        "effect.garbled",
+        "effect.rare_char",
+        "effect.output_degrade"
+      ],
+      "sha256": "3039c6f904d965ebecad10434dbaf041dae7e5bf0d8f649c6f15b2ccf0bbf8d7",
+      "state": "LOCAL_BLUE_VALIDATED",
+      "test": "qfx220a",
+      "tools_commit": "481178b83491e52ff7408a62373decc61bb6c65b",
+      "verified_sources": 560,
+      "wheel": "demoncatpfi-0.5.0.dev2026122205-py3-none-any.whl"
+    },
+    "record": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\dcat-blue-1215-service-qfx220a",
+    "trial": {
+      "window": {
+        "name": "qfx220a",
+        "pid": 2242707,
+        "instance": "Qwen4-effects",
+        "model": "q4",
+        "dp": 2,
+        "tp": 1,
+        "ep": 2,
+        "api": 1,
+        "cards": [
+          2,
+          5
+        ],
+        "port": 19749,
+        "server": "127.0.0.1",
+        "network": "none",
+        "max_seconds": 3510,
+        "inputs": "f4e13dc061f5fbc97ce455dbb956b2c2bfa893af1460b9e2fd9ddce2af56c68f",
+        "wheel": "3039c6f904d965ebecad10434dbaf041dae7e5bf0d8f649c6f15b2ccf0bbf8d7",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx220a",
+        "at": "2026-12-22T16:48:16+08:00"
+      },
+      "archive": "c87ec9842f94921f071abe16c2780a18809a1a9c521b469f8a4d9802ac428fb7",
+      "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\dcat-blue-1215-service-qfx220a",
+      "verified": "012c72236f394a814662b22c2af62897058a55c40a25796ba9ae98d09446017f",
+      "release": {
+        "fuser_clear": true,
+        "healthy": true,
+        "idle": true,
+        "removed": true
+      },
+      "responses": 288,
+      "cycles": 8,
+      "native_dp_response": "first_group_only",
+      "independent_logs": true,
+      "at": "2026-12-22T17:14:12+08:00"
+    },
+    "summary": "蓝区 124 卡 2、5 双组各自确认 8 轮，288 份响应。清理时均无在途、包装撤销、后续计数不增长，整段重现 61/96。两卡释放。137 字版的生僻字相邻重复由 620/752 降至 5/752，输出首答 46/48 → 7/48 → 46/48，含 26 条未识别首答。乱码未证优于旧版。",
+    "installed_check": "8846773dda119dec4606e259934253785ff4ed4378f91e5020eed09a59e3ae3b"
+  }
+}

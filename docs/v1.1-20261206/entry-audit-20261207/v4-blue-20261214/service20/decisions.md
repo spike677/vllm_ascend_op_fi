@@ -1841,3 +1841,11 @@ dev215，wheel ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7�
 产品 `e3e81adc6`，工具 `d5598da38`。本次只交付三项通用现象的待实测候选，范围和机理台账相互独立。dev218 预览及记录留档。新增每次 RPC 的独立 receipt 和 Worker 原生日志，避免同代清理重试时混入旧回执。按实际启动 TP/DP 成员及 boot，用 `tools/service_validation/effect_receipts.py` 的 `cycle` 依次核 inject、活动 query、clean、清理后 query 与相应日志。缺员、重复、错组、换代和隐藏组拒绝均不能签收。离线核实不改变客户端 first_group_only 的含义。日志不含原始别名、词元、输入和分数。
 
 44 项安装包测试通过。归档四栈与固定前缀分数回放已在 dev219 安装包复核，计算和采样适配与 dev218 相同。候选 ZIP SHA256 `d37a2f7757f27d430bf7655c92df6cf12d47d55a4d309aa2295ae3c36e7dbba4`，wheel SHA256 `68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf`。已从 ZIP 在临时空环境核安装、入口和卸载。前窗已释放，未启动新的开发实例。仍待用户自启的合规实例或单独的开发实例许可。真实生成、持续与中途清理、DP2 现场独立收据和新请求通过后再冻结并合入。当前产品分支仍在 dev216，短期分支仅四个现象模块与版本变动，祖先及构建输入一致性已核。
+
+## 2026-12-22 17:17 +08 · dev220 / qfx220a
+
+蓝区 124 卡 2、5 双组各自确认 8 轮，288 份响应。清理时均无在途、包装撤销、后续计数不增长，整段重现 61/96。两卡释放。137 字版的生僻字相邻重复由 620/752 降至 5/752，输出首答 46/48 → 7/48 → 46/48，含 26 条未识别首答。乱码未证优于旧版。
+
+[独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev220-tested/DemonCAT-effects-RC2-dev220-blue-600bd3aa1346.zip) SHA256 `600bd3aa1346c703814d59e7ed94e84669af35ccf1eae31e596b338e92fa97be`。产品 `ccf146ce8`，验收 `c6468d799`，原件 `c87ec9842f94921f071abe16c2780a18809a1a9c521b469f8a4d9802ac428fb7`。详见 [effects-rc2.json](effects-rc2.json)。
+
+保持 dev219 和本次封包。dev221 仅以新制品复核分级候选、改进乱码和共同准备及撤销。其后单独验证 NaN。不改精准台账，31-B 另排。
