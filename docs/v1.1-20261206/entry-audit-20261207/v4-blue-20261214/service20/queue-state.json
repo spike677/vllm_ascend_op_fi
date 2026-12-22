@@ -7654,8 +7654,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod215t",
-    "next_action": "单独验证 dev222 的 effect.nan，核对原生统计与实际采样分数。随后用 dev223 配对长短题和三档强度。保持所有旧包，另一模型未获设备授权。",
-    "updated_at": "2026-12-22T17:47:30+08:00",
+    "next_action": "dev223 另用干净环境作低、中、高三档和长短题对照，保留原生停止策略。其他模型未获得设备授权。",
+    "updated_at": "2026-12-22T18:01:27+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8556,7 +8556,7 @@
         "multi-member TP",
         "additional stacks"
       ],
-      "stage": "dev221 archived",
+      "stage": "dev222 archived",
       "active": null,
       "instance_released": true,
       "merged": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f",
@@ -8642,6 +8642,46 @@
           "at": "2026-12-22T17:46:20+08:00",
           "bundle": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev221-tested/DemonCAT-effects-RC2-dev221-blue-bd459cd79df0.zip",
           "zip": "bd459cd79df07e0d78038da5905a5bfd9549484d5c2593410335063aef974761"
+        },
+        "dev222": {
+          "window": {
+            "name": "qfx222a",
+            "pid": 2722802,
+            "instance": "Qwen4-effects",
+            "model": "q4",
+            "dp": 2,
+            "tp": 1,
+            "ep": 2,
+            "api": 1,
+            "cards": [
+              2,
+              5
+            ],
+            "port": 19749,
+            "server": "127.0.0.1",
+            "network": "none",
+            "max_seconds": 3510,
+            "inputs": "cf74b050ec27d18812066350e20db9962583f0513762ee897f0a8edfdaf1eba9",
+            "wheel": "7a1fc492400a1d5188dca007b8c6307d916763e56f553548a661f7e7509ce3c5",
+            "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx222a",
+            "at": "2026-12-22T17:47:46+08:00"
+          },
+          "archive": "1d1d6bd463d7720b2c582d33bcd15ebd361b9ebaeec3e6906e63309b295538be",
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\dcat-blue-1215-service-qfx222a",
+          "verified": "a305a8b2dcbbc55a417c6f8ce11116e6cbde6215db982cae4a5db56bd977795b",
+          "release": {
+            "fuser_clear": true,
+            "healthy": true,
+            "idle": true,
+            "removed": true
+          },
+          "responses": 48,
+          "cycles": 2,
+          "native_dp_response": "first_group_only",
+          "independent_logs": true,
+          "at": "2026-12-22T18:00:43+08:00",
+          "bundle": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-nan-20261222/dev222-tested/DemonCAT-effects-NaN-dev222-blue-8be9a9bbfe5c.zip",
+          "zip": "8be9a9bbfe5cbd11337f2852978af36e4eb70144228ec66f6427d7cd9003d70b"
         }
       }
     },
@@ -9999,12 +10039,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-22T17:47:30+08:00",
+    "at": "2026-12-22T18:01:27+08:00",
     "head_at_check": "cbcab6f8d73b53af398030ca6fc3b5df2874d3c0",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "单独验证 dev222 的 effect.nan，核对原生统计与实际采样分数。随后用 dev223 配对长短题和三档强度。保持所有旧包，另一模型未获设备授权。",
-    "status": "124 蓝区 Qwen4 的四个常规现象完成 8/8 轮、288 份响应，双组独立撤销、后查计数稳定，卡 2、5 已健康释放。清理后整段重现 68/96。两组同一候选池 732 字，复用耗时 119/100 ms，开启时 153 种候选字，相邻重复 4/730。乱码有 7/16 份出现替换字符，一份输出可见保留标记。退化首答 46→11→46，48 份开启均截断，基线正确明确转错 14，另有 18 条未决。区分人工复核与首答计分。",
+    "action": "dev223 另用干净环境作低、中、高三档和长短题对照，保留原生停止策略。其他模型未获得设备授权。",
+    "status": "124 蓝区 Qwen4 专用实例独立 NaN 验证，dcat 和注册表共 48 份响应。50 次采样调用，96 个有效位置每行一个，采样内层与 vLLM 原生计数均逐行匹配 96 个 NaN。原始 NaN、正负无穷均为零。开启期间贪心 8/8 与基线一致，随机 8/8 为六个 ID 0。清理后整段重现 13/16，双组撤销且后查计数不增长，卡 2、5 已释放。MRv1 仅 CPU 和源码。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10719,7 +10759,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "93204972ae9318e0eed95574a2b50fab1a75d11ea209729a7098fa49b1a174ea",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "6a36f5d196d965a30887d45d0a394a76aa8df811d4ec0688b8a948af0149eaaf",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -10727,7 +10767,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ec0e870c6c1cd6313f8de4467aa9312c3a8fa81b01a1a3f8ff2a63320ba2bdbd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "fce9a2f33ae7e0f7a9a1231cc9419cb2d58c14eabfdf34aeb24c4c99202da795",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12198,7 +12238,7 @@
       "tools/service_validation/effect_live_review.py": "a754ba7797a21838652ef31f1dd3d790cdf7bdd3a164588d029d5b00c469d412",
       "tools/service_validation/effect_receipts.py": "ae69c0c072ef04d6fb2dde5902aac97e0f6da561a10a399d3dbdc0984fc92042",
       "tests/product_tools/test_effect_client.py": "8adfdf01d38a5a11fa7ac9e4570a11dfce00e40847be8cbedd30bfdac44673d1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc2.json": "e8218da6a63a4c8f4d267d620b2362b7037dd4ce63d52bc78378649cc5371e34"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc2.json": "350bd3379c6285f4cd2d625da737ac6b47078aace397ec4a74a08d5dd5dc31fd"
     },
     "preflight_only": [
       "qkl12",

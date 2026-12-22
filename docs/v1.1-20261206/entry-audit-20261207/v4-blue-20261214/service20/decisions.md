@@ -1857,3 +1857,11 @@ dev215，wheel ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7�
 [独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev221-tested/DemonCAT-effects-RC2-dev221-blue-bd459cd79df0.zip) SHA256 `bd459cd79df07e0d78038da5905a5bfd9549484d5c2593410335063aef974761`。产品 `f8d748c33`，验收 `e6f534c70`，原件 `5890edbb4eec882fbb4731fc5917a036b6b99830d69dfd136bbc79bbaae3335a`。详见 [effects-rc2.json](effects-rc2.json)。
 
 单独验证 dev222 的 effect.nan，核对原生统计与实际采样分数。随后用 dev223 配对长短题和三档强度。保持所有旧包，另一模型未获设备授权。
+
+## 2026-12-22 18:01 +08 · dev222 / qfx222a
+
+124 蓝区 Qwen4 专用实例独立 NaN 验证，dcat 和注册表共 48 份响应。50 次采样调用，96 个有效位置每行一个，采样内层与 vLLM 原生计数均逐行匹配 96 个 NaN。原始 NaN、正负无穷均为零。开启期间贪心 8/8 与基线一致，随机 8/8 为六个 ID 0。清理后整段重现 13/16，双组撤销且后查计数不增长，卡 2、5 已释放。MRv1 仅 CPU 和源码。
+
+[独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-nan-20261222/dev222-tested/DemonCAT-effects-NaN-dev222-blue-8be9a9bbfe5c.zip) SHA256 `8be9a9bbfe5cbd11337f2852978af36e4eb70144228ec66f6427d7cd9003d70b`。产品 `7cae40b96`，验收 `032c01479`，原件 `1d1d6bd463d7720b2c582d33bcd15ebd361b9ebaeec3e6906e63309b295538be`。详见 [effects-rc2.json](effects-rc2.json)。
+
+dev223 另用干净环境作低、中、高三档和长短题对照，保留原生停止策略。其他模型未获得设备授权。
