@@ -44,6 +44,55 @@ class ModelKit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'DELTA_'):
                 kit.declared_delta(data,bad)
 
+    def test_blue_evidence_never_joins_across_instances_or_counts_partial_entries(self):
+        from hashlib import sha256
+        spec=dict(primary=9,protocol='q4-combined',public='quant.saturation',
+                  recovery='ONLINE_CHECK_REQUIRED')
+        roster=dict(schema='model.1.review-delta.1',permission=False,
+                    qualification_granted=False,entries={'internal':spec})
+        blue=dict(api_count=1,archive='archive',boots=['a','b'],hardware='A2',
+                  image='image',inputs='inputs',model='model',tp=[[0],[1]],scope='scope',
+                  release=dict(completed=2,exit=0,removed=True),run='one')
+        identity=dict(wheel='wheel',installed='install',software_commit='commit',
+                      qualification_granted=False,yellow_elf=False)
+        sides=[dict(generation=g,operation=[str(g)+'on',str(g)+'off'],variant='internal',
+                    public=spec['public'],program=prog,changed=[False],restored_equal=[False],
+                    continued=True,states_restored=True,qualification_granted=False)
+               for g,prog in enumerate(('dcat','dcatpfi-registry'),1)]
+        manifest=dict(source='external',profile='q4',digest='d',effective='d')
+        raw=dict(**deepcopy(blue),**identity,cycles=sides,model_release=deepcopy(manifest))
+        entries=[dict(generation=c['generation'],operation=c['operation'][:],entry=c['program'],
+                      actual_reads=True,variant=c['variant'],public=c['public'],audited=True,
+                      continued=True,clean_verified=True,changed=0,comparisons=1,restored_equal=0)
+                 for c in sides]
+        idx=dict(**identity,blue=blue,manifest=manifest,blue_device_proven=True,guard_stops=0,
+                 field_device=False,persistent_write=False,published=False,cycles=entries,
+                 window='trial',client='client')
+        def check(i,r):
+            b=kit.compact(r)
+            return kit.blue_evidence(roster,dict(i,replay_sha256=sha256(b).hexdigest()),b)
+        self.assertEqual(check(idx,raw)['primary'],[9])
+        for mutation in (
+                lambda i,r:r.update(wheel='another'),
+                lambda i,r:r.update(run='other'),
+                lambda i,r:r['boots'].reverse(),
+                lambda i,r:r['model_release'].update(effective='different'),
+                lambda i,r:i['cycles'][0].update(clean_verified=False),
+                lambda i,r:r['cycles'][0].update(states_restored=False),
+                lambda i,r:r['cycles'][1].update(operation=r['cycles'][0]['operation']),
+                lambda i,r:i['cycles'][1].update(restored_equal=1),
+                lambda i,r:r['cycles'][1].update(variant='unknown'),
+                lambda i,r:i.update(qualification_granted=True)):
+            i,r=deepcopy(idx),deepcopy(raw)
+            mutation(i,r)
+            with self.assertRaisesRegex(ValueError,'BLUE_'):
+                check(i,r)
+        raw['cycles'].pop()
+        idx['cycles'].pop()
+        blue['release']['completed']=raw['release']['completed']=1
+        with self.assertRaisesRegex(ValueError,'BLUE_ENTRIES'):
+            check(idx,raw)
+
     def test_pin_release_and_restart_in_new_directory_only(self):
         import hashlib
         from tools.service_release import paired_prepare as prepare

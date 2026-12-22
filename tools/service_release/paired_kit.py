@@ -398,6 +398,68 @@ def declared_delta(history, rows):
                 device_test=False,permission=False,qualification_granted=False)
 
 
+def blue_evidence(roster, index, replay_bytes):
+    """Check one completed run, never fill a missing entry from another wheel or service."""
+    need(roster['schema']=='model.1.review-delta.1' and not roster['permission']
+         and not roster['qualification_granted'], 'BLUE_ROSTER')
+    need(sha256(replay_bytes).hexdigest()==index['replay_sha256'], 'BLUE_REPLAY_DIGEST')
+    report=loads(replay_bytes)
+    blue=index['blue']
+    need(index['blue_device_proven'] is True and index['guard_stops']==0
+         and all(index[k] is False for k in ('persistent_write','qualification_granted','published',
+                                             'yellow_elf','field_device'))
+         and report['qualification_granted'] is False and report['yellow_elf'] is False,
+         'BLUE_BOUNDARY')
+    need(all(report[k]==blue[k] for k in ('api_count','archive','boots','hardware','image','inputs',
+                                          'model','release','run','scope','tp'))
+         and all(index[k]==report[k] for k in ('wheel','installed','software_commit'))
+         and report['model_release']==index['manifest']
+         and len(blue['boots'])==len(set(blue['boots']))==2 and blue['api_count']==1,
+         'BLUE_IDENTITY')
+    external=index['manifest'] is not None
+    if external:
+        manifest=index['manifest']
+        need(manifest['source']=='external' and manifest['profile']=='q4'
+             and manifest['digest']==manifest['effective'] and blue['tp']==[[0],[1]],
+             'BLUE_MODEL')
+    else:
+        need(index.get('external') is False and blue['tp']==[[0,1]]
+             and index['stage']=='BLUE_SINGLE_GROUP_TP2', 'BLUE_SINGLE')
+    release=blue['release']
+    count=len(index['cycles'])
+    need(release['exit']==0 and release['removed'] is True and count>0
+         and release['completed']==count==len(report['cycles']), 'BLUE_RELEASE')
+    operations=set()
+    seen={}
+    for i,(row,raw) in enumerate(zip(index['cycles'],report['cycles'],strict=True),1):
+        name=raw['variant']
+        target=roster['entries'].get(name)
+        need(target and target['recovery']=='ONLINE_CHECK_REQUIRED'
+             and (external or target['protocol']=='q4-dp-sum')
+             and target['public']==raw['public']==row.get('public',row.get('name'))
+             and row.get('variant',name)==name and row.get('row',target['primary'])==target['primary'],
+             'BLUE_VARIANT')
+        pair=raw['operation']
+        need(i==row['generation']==raw['generation'] and row['entry']==raw['program']
+             and pair==row.get('operation',row.get('operations')) and len(pair)==len(set(pair))==2
+             and operations.isdisjoint(pair), 'BLUE_OWNER')
+        operations.update(pair)
+        need(all(row[k] is True for k in ('actual_reads','audited','continued','clean_verified'))
+             and raw['continued'] is True and raw['states_restored'] is True
+             and raw['qualification_granted'] is False, 'BLUE_RECOVERY')
+        on,off=raw['changed'],raw['restored_equal']
+        need(all(type(v) is bool for v in (*on,*off)) and len(on)==len(off)==row['comparisons']>0
+             and sum(on)==row['changed'] and sum(off)==row.get('restored_equal',row.get('off_equal')),
+             'BLUE_OUTCOMES')
+        seen.setdefault(name,[]).append(row['entry'])
+    need(all(entries==['dcat','dcatpfi-registry'] for entries in seen.values()),'BLUE_ENTRIES')
+    return dict(window=index['window'],run=blue['run'],wheel=index['wheel'],installed=index['installed'],
+                client=index['client'],profile=blue['tp'],external=external,
+                names=sorted(seen),primary=sorted({roster['entries'][k]['primary'] for k in seen}),
+                cycles=count,archive=blue['archive'],review_sha256=index['replay_sha256'],
+                field_device=False,qualification_granted=False)
+
+
 def pack(files, output):
     with zipfile.ZipFile(output, 'x') as archive:
         for path, data in sorted(files.items()):
