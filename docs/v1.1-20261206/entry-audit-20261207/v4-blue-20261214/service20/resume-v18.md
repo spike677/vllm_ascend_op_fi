@@ -1,5 +1,7 @@
 # 跨会话接续
 
+[三份候选说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222.md) · [本地验证合集](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222-5b5f55683ac0.zip) SHA256 `5b5f55683ac0c30676baafc571a55e2db0a09f1cc0c1a49ae24f8ab03bb87429`。三个原包逐字节复核，共 13 轮、480 份响应。按用途各用独立环境。未对外发布。
+
 ## 2026-12-22 18:43 +08 · dev223 / qfx223a
 
 蓝区 124 的真实 Qwen4 W4A8、MRv2、单 API、DP2×TP1/EP2 上，用 dcat 跑低高档、注册表跑中档，三轮共 144 份响应。两组独立核清理撤销、在途清零与后查计数。三档改分 972/4488、1912/4502、2909/4548，终止保护跳过 2、2、3 个位置。各档短答首答正确均为基线 8/8，开启 7/8、4/8、2/8，清理后 8/8。含长题按每档 16 组人工配对，明确正确转错 0、3、7，正确转未决 2、3、4。长题基线 19/24、开启 24/24 达到 512 词元上限。代码整份均未核准，片段另计。清理后词元逐项相同 42/48，剩余 6 组差异未定因。独立安装、卸载、缺第二组日志拒绝均复核。实例正常退出，端口和卡 2、5 均已释放。

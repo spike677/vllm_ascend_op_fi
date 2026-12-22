@@ -1873,3 +1873,5 @@ dev223 另用干净环境作低、中、高三档和长短题对照，保留原�
 [独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-degrade-20261222/dev223-tested/DemonCAT-effects-degrade-dev223-blue-a88954e617d3.zip) SHA256 `a88954e617d34f800b9f23271bcc085d965fa5ccfa2c40b981d66a60946ef88e`。产品 `af91b1b2d`，验收 `d6522b0a6`，原件 `f438d5b3391e35df4a41928d2b6e0852cf6f64817715116ce18e979f599da998`。详见 [effects-rc2.json](effects-rc2.json)。
 
 四项常规保留 dev221，NaN 仅用独立 dev222，三档输出退化只认 dev223。所有实测绑定各自制品，未发布。新增真实模型及黄区现场 ELF、多成员 TP 尚需对应资源和授权。本轮专用设备任务已收尾，未安排自动续窗。精准机理按原队列独立承接第 31-B 条，不挪用现象证据。
+
+[三份候选说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222.md) · [本地验证合集](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222-5b5f55683ac0.zip) SHA256 `5b5f55683ac0c30676baafc571a55e2db0a09f1cc0c1a49ae24f8ab03bb87429`。三个原包逐字节复核，共 13 轮、480 份响应。按用途各用独立环境。未对外发布。
