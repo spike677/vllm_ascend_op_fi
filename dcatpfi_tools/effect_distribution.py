@@ -45,6 +45,9 @@ class Row:
     seed: int
     # A bounded suffix of committed output only.
     tail: tuple
+    # Declared stop tokens are never changed, even before minimum length.
+    reserved: tuple = ()
+    termination: tuple | None = None
 
 
 def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report=None):
@@ -149,6 +152,9 @@ class Distribution:
         self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=name==NAMES[2],
                                           cached=cached,report=self.pool)
         self.pool_ids=tuple(sorted(self.rare))
+        self.eos=tuple(sorted({i for i in (*eos,getattr(tokenizer,'eos_token_id',None))
+                               if type(i) is int and 0<=i<width}))
+        self.end_skips=0
         self.level = level
         self.rare_rate,self.degrade_rate = _RATES[level]
         require(name in NAMES, "EFFECT_UNKNOWN")
@@ -176,7 +182,7 @@ class Distribution:
                     break
         return chosen
 
-    def _degrade(self,raw,ranked,budget,row):
+    def _degrade(self,raw,ranked,scale,row):
         import torch
         # Only the leading content band competes. Leave the fifth score
         # and all ties at that boundary alone. Do not lower below the band.
@@ -184,6 +190,13 @@ class Distribution:
         head = ranked.values[:4]
         floor = ranked.values[4] if self.width>4 else raw.new_tensor(-torch.inf)
         noise = _noise(ids,row)
+        # Local dispersion, nearest gap and width of the leading band are
+        # distinct statistics. No adjustment is sized to force an overtake.
+        finite=torch.where(torch.isfinite(head),head,head[0])
+        gap=(finite[0]-finite[1]).clamp(min=0)
+        span=(finite[0]-finite[-1]).clamp(min=0)
+        contrast=0.60+0.45*gap/(gap+scale)+0.25*span/(span+scale)
+        budget=(scale*self.gain*contrast).clamp(max=self.cap)
         penalty = budget*(0.84+0.16*noise)
         rival = (head[0]-head).clamp(min=0).minimum(budget*0.22) * noise
         change = torch.where(head==head[0],-penalty,rival)
@@ -201,6 +214,7 @@ class Distribution:
                                      device=logits.device,dtype=torch.bool)
         out = logits.clone()
         deltas=[]
+        guarded=[]
         for i,row in enumerate(rows):
             if row is None:
                 continue
@@ -210,6 +224,9 @@ class Distribution:
                 continue
             raw = logits[i].float()
             live = self.mask & torch.isfinite(raw)
+            if self.name==NAMES[3] and row.reserved:
+                ids=torch.tensor(row.reserved,dtype=torch.long,device=raw.device)
+                live[ids]=False
             ranked = raw.masked_fill(~live,-torch.inf).topk(min(32,self.width))
             top = ranked.values
             count = torch.isfinite(top).sum()
@@ -235,7 +252,7 @@ class Distribution:
                     strength = (budget/11.).clamp(max=0.9)
                     change = (quantile(3)-raw).clamp(max=0.)*strength + budget*noise*0.65
             elif self.name==NAMES[3]:
-                ids,change = self._degrade(raw,ranked,budget,row)
+                ids,change = self._degrade(raw,ranked,scale,row)
             elif self.name==NAMES[2]:
                 picks = self._rare(row)
                 if not picks:
@@ -254,10 +271,25 @@ class Distribution:
             # Rounding to a coarser dtype must not defeat the absolute cap.
             difference = (after.float()-before).abs()
             write = ok & live[ids] & torch.isfinite(after) & (difference>0) & (difference<=self.cap)
+            if self.name==NAMES[3]:
+                stop_ids=self.eos if row.termination is None else row.termination
+                if stop_ids:
+                    stops=torch.tensor(stop_ids,dtype=torch.long,device=raw.device)
+                    stop=raw[stops].amax()
+                    # Do not promote EOS over content by suppressing the
+                    # leader. Include dtype rounding and unchanged positions.
+                    best=torch.where(write,after.float(),ranked.values[:4]).amax()
+                    near=(stop>=top[0]-0.5)|(stop>=best-0.125)
+                    guarded.append((near & ok & write.any()).long())
+                    write=write & ~near
             out[i,ids] = torch.where(write,after,logits[i,ids])
             deltas.append(write.sum())
         if not deltas:
             return logits,0,0
         changed = torch.stack(deltas)
-        n,m = torch.stack(((changed>0).sum(),changed.sum())).tolist()
+        stats=[(changed>0).sum(),changed.sum()]
+        if guarded:
+            stats.append(torch.stack(guarded).sum())
+        n,m,*events=torch.stack(stats).tolist()
+        self.end_skips+=sum(events)
         return out,int(n),int(m)

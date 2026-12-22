@@ -4,7 +4,7 @@ import inspect
 import threading
 from collections import Counter
 
-from .effect_distribution import Distribution, HISTORY, Row, require
+from .effect_distribution import Distribution, HISTORY, NAMES, Row, require
 
 _MISSING = object()
 
@@ -17,7 +17,23 @@ def _state(t):
     return t.gpu if hasattr(t,'gpu') else t
 
 
-def _v2(sampler, batch, params, seed):
+def _with_stops(row,params,eos,width,generated):
+    # The runner owns the resolved stop set. Protect its columns throughout,
+    # and only consider active termination after the native minimum length.
+    direct=set(getattr(params,'stop_token_ids',None) or ())
+    all_ids=set(getattr(params,'all_stop_token_ids',None) or ())
+    configured={i for i in (getattr(params,'eos_token_id',None),) if i is not None}
+    reserved=direct|all_ids|configured|set(eos)
+    require(all(type(k) is int and k>=0 for k in reserved),'EFFECT_STOP_ID')
+    reserved={k for k in reserved if k<width}
+    active=direct & reserved if getattr(params,'ignore_eos',False) else reserved
+    minimum=getattr(params,'min_tokens',0) or 0
+    require(type(minimum) is int and minimum>=0,'EFFECT_MIN_TOKENS')
+    return Row(row.request,row.position,row.seed,row.tail,tuple(sorted(reserved)),
+               tuple(sorted(active)) if generated>=minimum else ())
+
+
+def _v2(sampler, batch, params, seed, guard=None):
     import torch
     state = sampler.req_states
     raw_slots = params['idx_mapping_np']
@@ -63,11 +79,12 @@ def _v2(sampler, batch, params, seed):
         require(all(t>=0 for t in valid),'EFFECT_HISTORY')
         given = getattr(settings,'seeds_set',None)
         salt = int(settings.seeds.np[a]) if given is not None and given[a] else seed
-        rows.append(Row(keys[i],int(p),salt,valid))
+        row=Row(keys[i],int(p),salt,valid)
+        rows.append(row if guard is None else guard(row,a,stop-start))
     return rows
 
 
-def _v1(runner, metadata, prior, seed):
+def _v1(runner, metadata, prior, seed, guard=None):
     batch = runner.input_batch
     ids = batch.req_ids
     require(metadata is batch.sampling_metadata and len(set(ids))==len(ids),'EFFECT_BATCH')
@@ -118,7 +135,8 @@ def _v1(runner, metadata, prior, seed):
             latest[key]=(request,len(full),tail)
         param = getattr(request,'sampling_params',None)
         explicit = getattr(param,'seed',None)
-        rows.append(Row(key,len(full),seed if explicit is None else int(explicit),tail))
+        row=Row(key,len(full),seed if explicit is None else int(explicit),tail)
+        rows.append(row if guard is None else guard(row,param,len(full)))
     prior.clear()
     prior.update(latest)
     return rows
@@ -166,6 +184,49 @@ class Sampling:
                         for obj,key in ((runner,self.entry),(self.sampler,'sample'))]
         self.step_sig,self.sample_sig = (inspect.signature(v[2]) for v in self.methods)
 
+        self.stop_slots={}
+        self.guard=self._request_guard if name==NAMES[3] else None
+        if self.guard and self.kind=='MRv2':
+            add=getattr(self.sampler,'add_request',None)
+            require(callable(add),'EFFECT_REQUEST_INTERFACE')
+            self.add_sig=inspect.signature(add)
+            require({'req_idx','sampling_params'}<=self.add_sig.parameters.keys(),
+                    'EFFECT_REQUEST_INTERFACE')
+            self.methods.append((self.sampler,'add_request',add,
+                                 vars(self.sampler).get('add_request',_MISSING)))
+            self.callbacks.append(self._on_add)
+
+    def _on_add(self,base,*args,**kwargs):
+        # Keep at most one entry per runner slot. Only requests registered
+        # during this session can be paired with their sampling parameters.
+        result=base(*args,**kwargs)
+        with self.lock:
+            if self.bound():
+                try:
+                    a=self.add_sig.bind(*args,**kwargs).arguments
+                    slot=int(a['req_idx'])
+                    owner=self.sampler.req_states.index_to_req_id[slot]
+                    # Do not retain complete request objects after they finish.
+                    from types import SimpleNamespace
+                    p=a['sampling_params']
+                    self.stop_slots[slot]=(owner,SimpleNamespace(
+                        stop_token_ids=tuple(getattr(p,'stop_token_ids',None) or ()),
+                        all_stop_token_ids=tuple(getattr(p,'all_stop_token_ids',None) or ()),
+                        eos_token_id=getattr(p,'eos_token_id',None),
+                        ignore_eos=getattr(p,'ignore_eos',False),min_tokens=getattr(p,'min_tokens',0)))
+                except Exception:
+                    self.reason='EFFECT_STOP_OWNER'
+        return result
+
+    def _request_guard(self,row,source,generated):
+        if self.kind=='MRv2':
+            entry=self.stop_slots.get(source)
+            source=entry[1] if entry and entry[0]==row.request else None
+        if source is None:
+            self.counts['unknown_stop_policy']+=1
+            return None
+        return _with_stops(row,source,self.algorithm.eos,self.algorithm.width,generated)
+
     def bound(self):
         return (self.runner.sampler is self.active_sampler and len(self.hooks)==len(self.methods) and
                 all(getattr(obj,k,None) is wrapper for obj,k,_,_,wrapper in self.hooks))
@@ -208,11 +269,13 @@ class Sampling:
             values = self.sample_sig.bind(*args,**kw)
             values.apply_defaults()
             a = values.arguments
-            rows = (_v2(self.sampler,frame[0],a,self.seed) if self.kind=='MRv2'
-                    else _v1(self.runner,a['sampling_metadata'],self.tail,self.seed))
+            rows = (_v2(self.sampler,frame[0],a,self.seed,self.guard) if self.kind=='MRv2'
+                    else _v1(self.runner,a['sampling_metadata'],self.tail,self.seed,self.guard))
             active = sum(r is not None for r in rows)
             out,changed,words = self.algorithm.apply(a['logits'],rows)
             a['logits']=out
+            if self.guard:
+                self.counts['end_guard']=self.algorithm.end_skips
         except Exception as exc:
             label = str(exc)
             self.reason=label if label.startswith('EFFECT_') else type(exc).__name__
@@ -258,4 +321,5 @@ class Sampling:
                     setattr(obj,k,saved)
                 require(vars(obj).get(k,_MISSING) is saved and getattr(obj,k)==base,'EFFECT_RESTORE')
                 self.hooks.pop()
+            self.stop_slots.clear()
             self.tail.clear()

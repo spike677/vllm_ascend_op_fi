@@ -53,6 +53,18 @@ def _create(worker, name, level, cache):
     eos = getattr(model.hf_text_config, 'eos_token_id', None)
     if type(eos) is int:
         eos = [eos]
+    if name==NAMES[3]:
+        ids=set(eos or ())
+        # Read the loaded model's optional generation defaults once per
+        # activation, never fetch a generation config on a decode step.
+        read=getattr(model,'try_get_generation_config',None)
+        settings=read() if callable(read) else {}
+        for source in (settings or {},getattr(model,'override_generation_config',None) or {}):
+            extra=source.get('eos_token_id')
+            if extra is not None:
+                ids.update([extra] if type(extra) is int else extra)
+        require(all(type(i) is int and i>=0 for i in ids),'EFFECT_EOS')
+        eos=sorted(ids)
     if name==NAN:
         from .effect_nan import NanSampling
         require(os.environ.get('VLLM_COMPUTE_NANS_IN_LOGITS')=='1','EFFECT_NAN_STATS_DISABLED')
@@ -82,6 +94,7 @@ class _State:
                         sample_boundary=visibility,
                         rare_candidates=len(h.algorithm.rare), lexicon=LEXICON, pool=h.algorithm.pool,
                         score_cap=h.algorithm.cap, spread_gain=h.algorithm.gain,
+                        eos_guard=getattr(h.algorithm,'eos',()) if h.guard else None,
                         counters=dict(h.counts), sampling_error=h.reason,
                         attached=h.bound())
 

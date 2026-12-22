@@ -118,7 +118,7 @@ def review(msg, reply, expected=None):
     if phase=='active':
         require(all(r['attached'] is True and not r.get('sampling_error')
                     and r['vocab']==first['vocab'] and r['runner']==first['runner']
-                    and r['rare_candidates']==first['rare_candidates'] and
+                    and r['rare_candidates']==first['rare_candidates'] and r.get('eos_guard')==first.get('eos_guard') and
                     r.get('pool',{}).get('pool_sha256')==first.get('pool',{}).get('pool_sha256') for r in rows),
                 'EFFECT_INACTIVE')
     if phase=='clean':
