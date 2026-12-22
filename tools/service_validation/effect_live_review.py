@@ -8,6 +8,7 @@ import re
 from dcatpfi_tools.effect_distribution import NAMES, RARE, require
 from dcatpfi_tools.service_install import installed_files
 from tools.service_validation.effect_receipts import cycle
+from tools.service_validation.effect_questions import QUESTIONS, answers
 
 
 def read(p):
@@ -24,6 +25,7 @@ def text_observations(records):
     text=[r['text'] for r in records]
     rare=Counter(ch for s in text for ch in s if ch in RARE)
     return dict(samples=len(text),tokens=sum(map(len,words)),chars=sum(map(len,text)),
+                pairs=sum(max(len(w)-1,0) for w in words),
                 adjacent=sum(a==b for w in words for a,b in zip(w,w[1:])),
                 longest_run=max((len(list(g)) for w in words for _,g in groupby(w)),default=0),
                 shortlist_chars=sum(rare.values()),shortlist=dict(rare),
@@ -38,7 +40,8 @@ def text_observations(records):
 def responses(folder, mode, keys, times):
     stages=('baseline','active','after')
     buckets={s:[] for s in stages}
-    for i in range(4):
+    graded=folder.name.endswith('effect.output_degrade')
+    for i in range(len(QUESTIONS) if graded else 4):
         params=None
         for stage in stages:
             obj=read(folder/f'{stage}-{mode}-{i}.json')
@@ -48,6 +51,8 @@ def responses(folder, mode, keys, times):
                     and arg['model']=='acceptance' and arg['seed']==42+i
                     and arg['return_token_ids'] and obj['requested_dp']==i%2
                     and (params is None or arg==params), 'REQUEST')
+            if graded:
+                require(arg['prompt']==QUESTIONS[i][1] and arg['max_tokens']==16,'QUESTION')
             lo,hi=times[stage]
             require(lo<=obj['start']<=obj['end']<=hi and body['id'] not in keys,'REQUEST_TIME')
             params=arg
@@ -69,7 +74,7 @@ def responses(folder, mode, keys, times):
         return hashlib.sha256(json.dumps(row['token_ids'],separators=(',',':')).encode()).hexdigest()
     cold=[read(folder.parent/f'warmup-{i}.json') for i in range(4)]
     reference=[]
-    if mode=='greedy':
+    if mode=='greedy' and not graded:
         for i,c in enumerate(cold):
             other=read(folder/f'baseline-{mode}-{i}.json')
             require({**c['payload'],'max_tokens':48}==other['payload'] and c['end']<=other['start'],
@@ -77,7 +82,14 @@ def responses(folder, mode, keys, times):
             words=c['response']['choices'][0]['token_ids']
             reference.append(dict(length=len(words),**{s:buckets[s][i]['token_ids'][:len(words)]==words
                                                        for s in ('baseline','after')}))
-    return dict(exact_sequences_vs_before=comparison,
+    accuracy={}
+    if graded:
+        for s in stages:
+            marked=answers([r['text'] for r in buckets[s]])
+            accuracy[s]=dict(per_question=marked,correct=sum(r['correct'] for r in marked),
+                lost=sum(a['correct'] and not b['correct'] for a,b in zip(
+                    accuracy.get('baseline',{}).get('per_question',marked),marked,strict=True)))
+    return dict(accuracy=accuracy,exact_sequences_vs_before=comparison,
                 token_sha256={s:[token_digest(r) for r in buckets[s]] for s in stages},
                 first_after_delta=[first_delta(a,b) for a,b in zip(buckets['baseline'],buckets['after'])],
                 cold_prefix_only=reference,**{s:text_observations(buckets[s]) for s in stages})
@@ -186,6 +198,7 @@ def evaluate(directory):
                 c['end']>=c['start'] for c in cold),'WARMUP')
     forced=any('[shutdown] force killing' in line or 'manager: force killing' in line for line in lines)
     keys,generations=set(),set()
+    require(tuple(meta['scope'])==NAMES,'SCOPE')
     runs=[verify(d/(('registry-' if reg else 'dcat-')+name),name,reg,lines,keys,boots,generations)
           for reg in (False,True) for name in NAMES]
     return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),

@@ -118,7 +118,7 @@ class TestDistribution(unittest.TestCase):
                         x[3,:]=-torch.inf
                         x[4,1:]=-torch.inf
                         before=x.clone()
-                        rows=[Row('abc',1,17,(4,))]*5+[None]
+                        rows=[Row('abc',1,4,(4,))]*5+[None]
                         out,count,changed=d.apply(x,rows)
                         self.assertEqual(count,1)
                         self.assertGreater(changed,0)
@@ -154,11 +154,48 @@ class TestDistribution(unittest.TestCase):
             self.assertTrue(torch.equal(x[1],y[1]))
             self.assertTrue(bool((y[0,8:10]>x[0,8:10]).all()))
 
+    def test_rare_cooldown_frequency_and_diversity(self):
+        from dcatpfi_tools.effect_distribution import RARE
+        tok=Tokenizer()
+        tok.glyphs='0123456789xy'+RARE
+        n=len(tok.glyphs)
+        d=Distribution('MRv2',NAMES[2],'high',tok,n,())
+        history=tuple(range(12,24))
+        tok.decode=lambda *a,**k:self.fail('decode after prepare')
+        rows=[Row('one',p,42,history) for p in range(500)]
+        raw=torch.zeros(len(rows),n)
+        raw[:,34]=-torch.inf
+        result,hits,count=d.apply(raw,rows)
+        self.assertTrue(150<=hits<=200)
+        self.assertTrue(hits*11<=count<=hits*12)
+        self.assertTrue(torch.equal(result[:,:24],raw[:,:24]))
+        self.assertTrue((result[:,34]==-torch.inf).all())
+        self.assertGreater(result[0:50].unique().numel(),20)
+        self.assertTrue(torch.equal(result,d.apply(raw,rows[::-1])[0].flip(0)))
+        tiny=Distribution('MRv1',NAMES[2],'high',Tokenizer(),W,())
+        self.assertEqual(tiny.apply(scores(1),[Row('a',4,0,(8,9))])[1:],(0,0))
+
+    def test_degrade_keeps_tail_masks_specials_and_can_miss(self):
+        d=Distribution('MRv1',NAMES[3],'high',Tokenizer(),W,(7,))
+        rows=[Row('one',p,42,()) for p in range(60)]
+        raw=scores(len(rows))
+        raw[:,:5]=torch.tensor([5.,4.,3.,2.,1.])
+        raw[:,10:]=100.
+        out,hits,count=d.apply(raw,rows)
+        self.assertTrue(0<hits<len(rows) and hits<=count<=4*hits)
+        self.assertTrue(torch.equal(raw[:,4:],out[:,4:]))
+        self.assertTrue((out[:,:4]>=1.).all())
+        self.assertTrue(torch.isfinite(raw).equal(torch.isfinite(out)))
+        self.assertTrue((raw[:,0]>out[:,0]).any())
+        raw[:,0]=200.
+        out,_,_=d.apply(raw,rows)
+        self.assertTrue(raw.argmax(1).equal(out.argmax(1)))
+
     def test_empty_and_rare(self):
         tok=Tokenizer()
         tok.encode=lambda *a,**k:[1,2]
         with self.assertRaisesRegex(ValueError,'NO_RARE'):
-            Distribution('MRv1',NAMES[-1],'low',tok,W,())
+            Distribution('MRv1',NAMES[2],'low',tok,W,())
         d=Distribution('MRv1',NAMES[0],'high',tok,W,())
         self.assertEqual(d.apply(scores(),[Row('a',0,1,()),None])[1:],(0,0))
         with self.assertRaisesRegex(ValueError,'FULL_LOGITS'):
@@ -166,6 +203,35 @@ class TestDistribution(unittest.TestCase):
 
 
 class TestSamplers(unittest.TestCase):
+    def test_long_async_and_reassigned_history(self):
+        from dcatpfi_tools.effect_sampling import _v1,_v2
+        r=V1()
+        b=r.input_batch
+        b.prev_req_id_to_index={'a':1,'b':0}
+        prev={}
+        for n in range(16):
+            b.req_output_token_ids=[[-1]*(n+1),[-1]]
+            b.prev_sampled_token_ids=torch.tensor([[40],[n]])
+            a,_=_v1(r,b.sampling_metadata,prev,42)
+        self.assertEqual(a.tail,tuple(range(4,16)))
+        r.requests['a']=NS()
+        b.req_output_token_ids=[[-1]*17,[]]
+        b.prev_sampled_token_ids[1,0]=77
+        self.assertEqual(_v1(r,b.sampling_metadata,prev,42)[0].tail,(77,))
+        r=V2()
+        s=r.sampler.req_states
+        s.all_token_ids.gpu=torch.arange(60).reshape(3,20)
+        s.total_len.gpu[2]=18
+        ix=torch.tensor([0,2])
+        args=dict(idx_mapping_np=[0,2],idx_mapping=ix,expanded_idx_mapping=ix,
+                  expanded_local_pos=ix*0,pos=torch.tensor([2,17]))
+        b,a=_v2(r.sampler,r.batch,args,42)
+        self.assertEqual(a.tail,tuple(range(46,58)))
+        self.assertEqual(b.tail,(2,))
+        s.index_to_req_id[2]='other'
+        with self.assertRaisesRegex(ValueError,'OWNER'):
+            _v2(r.sampler,r.batch,args,42)
+
     def test_async_reorder_reset(self):
         r=V1()
         s=r.sampler

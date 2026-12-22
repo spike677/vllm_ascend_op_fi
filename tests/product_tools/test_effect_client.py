@@ -96,7 +96,7 @@ class Control(unittest.TestCase):
         self.assertEqual(status,code,out.getvalue()[:300])
         return json.loads(out.getvalue())
 
-    def test_both_entries_and_three_effects(self):
+    def test_both_entries_and_all_normal_effects(self):
         self.assertEqual(self.run_cli('list')['configured'],dict.fromkeys(client.NAMES,'high'))
         for name in client.NAMES:
             a=self.run_cli('inject '+name)

@@ -14,6 +14,7 @@ from dcatpfi_tools.effect_distribution import NAMES, require
 from dcatpfi_tools.effect_worker import EffectWorker
 from dcatpfi_tools.service_install import installed_files
 from effect_receipts import cycle
+from effect_questions import QUESTIONS
 from replica_resources import attest
 
 
@@ -75,8 +76,11 @@ def warmup():
 
 
 def wave(folder, label, mode):
+    graded=folder.name.endswith('effect.output_degrade')
+    prompts=[q[1] for q in QUESTIONS] if graded else PROMPTS
+
     def generate(i):
-        params=dict(model=MODEL,prompt=PROMPTS[i],max_tokens=48,temperature=0 if mode=='greedy' else 0.85,
+        params=dict(model=MODEL,prompt=prompts[i],max_tokens=16 if graded else 48,temperature=0 if mode=='greedy' else 0.85,
                     top_p=1.0,seed=42+i,return_token_ids=True)
         started=time.time()
         result=request('/v1/completions',params,i%2)
@@ -84,7 +88,8 @@ def wave(folder, label, mode):
         save(folder/(label+'-'+mode+'-'+str(i)+'.json'),record)
         require(len(result['choices'])==1 and result['usage']['completion_tokens']>0,'EMPTY_RESPONSE')
     with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(generate,range(len(PROMPTS))))
+        for start in range(0,len(prompts),4):
+            list(pool.map(generate,range(start,min(start+4,len(prompts)))))
     print(folder.name,label,mode,'OK',flush=True)
 
 
