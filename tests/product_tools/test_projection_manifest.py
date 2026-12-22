@@ -135,7 +135,7 @@ def selected_fixture(selection, folder):
 class ManifestContract(unittest.TestCase):
     def test_contract_types_and_scope(self):
         _,doc=release()
-        self.assertEqual(len(doc["contracts"]),9)
+        self.assertEqual(len(doc["contracts"]),10)
         self.assertEqual({x["row"] for x in doc["contracts"]},{2,9,10,11,20,21,31,37})
         self.assertEqual(doc["models"]["q4"]["dynamic_weights"],30760)
         self.assertEqual(doc["models"]["v41"]["dynamic_weights"],46248)

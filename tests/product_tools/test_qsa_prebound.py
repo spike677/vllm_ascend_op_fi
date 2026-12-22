@@ -255,7 +255,8 @@ class Prebound(unittest.TestCase):
         with patch.dict(os.environ,DCAT_DEDICATED_TASK='qsa-readers',
                         DCAT_DEDICATED_DP='isolated-q4-1x2'):
             from dcatpfi_tools.service_dedicated_worker import scope
-            self.assertEqual(scope(),q.READERS)
+            self.assertEqual(scope(),q.READERS+(q.SCALE_PREDECESSOR,))
+            self.assertNotIn(q.SCALE_PREDECESSOR,q.READERS)
             self.assertFalse(set(scope()) & set(q.NAMES))
 
     def test_lifecycle_each_name(self):

@@ -31,6 +31,7 @@ ADDRESS=PROFILE.get('protocol')=='kv-address'
 require(ADDRESS==(os.environ.get('DCAT_DEDICATED_TASK')=='kv-address'),'ADDRESS_TASK')
 RELOAD=PROFILE.get('protocol')=='projection-reload'
 READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
+PREDECESSOR=READ_EDGES and PROFILE.get('exercise')==cases.QSA_PREDECESSOR
 BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
 ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
@@ -135,6 +136,9 @@ if PRODUCERS:
     else:
         from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
         PRODUCTION_NAMES=NAMES+READERS if BOUNDARY or DP_QUERIES else READERS if READ_EDGES else NAMES
+    if READ_EDGES:
+        from fault_injection.b3.service_catalogue import SCALE_PREDECESSOR
+        PRODUCTION_NAMES=READERS+(SCALE_PREDECESSOR,)
     if DP_SCALES:
         from fault_injection.b3.service_qsa_replicas import SCALES as PRODUCTION_NAMES
     elif SNAPSHOTS and not W13:
@@ -153,7 +157,7 @@ if PRODUCERS:
         if ROUTE_CONTROL:
             expected['route_control']='no-grant.1'
     if 'exercise' in PROFILE:
-        require(COMBINED or EP_STACK or PROFILE['protocol']=='q4-dp-queries' and not NUMERIC or
+        require(PREDECESSOR or COMBINED or EP_STACK or PROFILE['protocol']=='q4-dp-queries' and not NUMERIC or
                 V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
     if NUMERIC:
@@ -268,6 +272,8 @@ def paired_control():
 def initialize():
     require(not os.environ.get('DCAT_TP_PROFILE') and not os.environ.get('DCAT_QUANT_SAMPLE'),
             'INHERITED_PROFILE')
+    if PREDECESSOR:
+        os.environ['DCAT_QSA_OBSERVER']='scale-edge-msprobe.1'
     if COMBINED or PROFILE.get('protocol')=='q4-dp-queries':
         os.environ['DCAT_QSA_AXIS']='acceptance'
     if DP_EXPERT:
@@ -413,6 +419,8 @@ def check():
         if SNAPSHOTS:
             from fault_injection.b3.service_projection_snapshots import PersistentStep, STRATEGY
             units=('persistent_scale',) if W13 or DP_SCALES else PersistentStep.units
+        if READ_EDGES:
+            units=(*units,'adjacent_scale')
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
@@ -492,7 +500,7 @@ def check():
         require(callable(get_current_vllm_config_or_none) and context['name']=='set_current_vllm_config'
                 and context['module']=='vllm.config.vllm','RELOAD_CONFIG_API')
         digest,document=plan.installed()
-        require(len(dp.scope())==len(document['contracts'])==9 and not document['executable']
+        require(len(dp.scope())==len([c for c in document['contracts'] if c['unit']!='adjacent_scale'])==9 and not document['executable']
                 and callable(service_reload_control.command) and callable(service_reload_evidence.observe)
                 and callable(DedicatedWorker.dcat_reload_evidence),'RELOAD_INSTALL')
         from vllm_ascend.patch.platform.patch_qwen4_config import Qwen4MoeConfig
@@ -587,6 +595,16 @@ def check():
     with lease(ROOT,True) as held:
         with lease(ROOT,False) as admitted:
             require(held and not admitted,'LEASE')
+    if PREDECESSOR:
+        import dcat_qsa_observer
+        require(TP2 and not V41 and EXERCISES==[cases.PREDECESSOR_NAME] and not DP_QUERIES,
+                'PREDECESSOR_TOPOLOGY')
+        ChatCompletionRequest.model_validate(cases.text_request(0,length=8))
+        from dcatpfi_tools.b3_display import description
+        from fault_injection.b3.service_catalogue import describe
+        for n in ORDER:
+            require(all(description(describe(n,'q4',site=PROFILE['protocol']))),'DISPLAY_HANDLER')
+        dcat_qsa_observer.check()
     require(callable(DedicatedWorker.dcat_visual_step),'WORKER')
     export=OUT/'registry.cfe'
     sp.run(['dcatpfi-registry','export-cfe','--output',str(export)],check=True,timeout=90)
@@ -635,11 +653,11 @@ def infer(label,indices,*,previous=False,variant=None):
     images=cases.images()
     # The first image compiles the QSA kernels before any binding is armed.
     # Reuse the cold image protocol only here. Never retry a timed out call.
-    timeout=300 if TP2 and not V41 and label=='warmup' else 140
+    timeout=640 if PREDECESSOR and label.startswith('scale-') else 300 if TP2 and not V41 and label=='warmup' else 140
     # Two distinct decode predecessors, a redirected store and a later reader.
-    length=8 if ADDRESS else TEXT_LENGTH
+    length=8 if ADDRESS or PREDECESSOR else TEXT_LENGTH
     def one(index):
-        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_VISUAL and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
+        payload=(cases.text_request(index,length=length) if PREDECESSOR else cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_VISUAL and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
                  and label not in ('warmup','cache-decode')
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
                  else cases.text_request(index,length=length,variant=variant) if DP_TEXT or CACHE_DELTA or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
@@ -712,7 +730,7 @@ def authorize():
         # intervention here: no-fault repeats do not model a clean transition.
         infer('warmup',[6])
         idle('control-initial')
-        for i in range(8):
+        for i in range(0 if PREDECESSOR else 8):
             require(not (ROOT/'permit.json').exists() and not (ROOT/'isolated').exists(),
                     'EXPECTED_UNAUTHORIZED_CONTROL')
             infer('control-'+str(i),[0])
@@ -1223,6 +1241,11 @@ def run():
             if not (READ_EDGES or DP_CACHE or CACHE_DELTA):
                 infer('warmup',[6])
             for name in selected:
+                if PREDECESSOR:
+                    import qsa_scale_trial
+                    require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
+                    done.append(qsa_scale_trial.run(sys.modules[__name__],name))
+                    continue
                 for registry in ((False,) if NUMERIC else (False,True)):
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))

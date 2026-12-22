@@ -6,7 +6,7 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,combined=False,bound_cycles=False,model_file=None,quant_delta=False,text_delta=False,cache_delta=False,route_delta=False,tail_delta=False,roles_delta=False,attention_delta=False,visual_delta=False,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False,saturation_soak=False,norm_only=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False,saturation_soak=False,norm_only=False,predecessor_only=False):
     if type(norm_only) is not bool or norm_only and (
             dp_text is not True or text_control or model!='q4' or type(api_count) is not int or api_count!=1):
         raise ValueError('NORM_ONLY_SCOPE')
@@ -54,6 +54,11 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
             or qsa_shared_only or stack_shared_only or route_waves or route_control
             or quant_sample or quant_rounding or quant_fixed or route_fixed or gate_gain):
         raise ValueError('INDIVIDUAL_PROFILE')
+    if type(predecessor_only) is not bool or predecessor_only and (
+            projection != 'qsa-readers' or model!='q4' or api_count!=1
+            or individual_only or qsa_shared_only or saturation_soak or quant_sample or
+            quant_rounding or quant_fixed or route_fixed or gate_gain or norm_only):
+        raise ValueError('PREDECESSOR_SCOPE')
     if type(qsa_shared_only) is not bool or qsa_shared_only and (
             projection != 'q4-dp-queries' or model!='q4' or api_count!=1
             or quant_sample or quant_rounding or quant_fixed or route_fixed or gate_gain):
@@ -361,6 +366,13 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if individual_only:
         from .visual_cases import QSA_INDIVIDUAL,STACK_INDIVIDUAL
         profile['exercise']=QSA_INDIVIDUAL if dp_queries else STACK_INDIVIDUAL
+    if predecessor_only:
+        for filename in ('dcat_qsa_observer.py','qsa_scale_trial.py','qsa_scale_window.py'):
+            content=(HERE/filename).read_bytes()
+            compile(content,filename,'exec')
+            write(dest/filename,content)
+        from .visual_cases import QSA_PREDECESSOR
+        profile['exercise']=QSA_PREDECESSOR
     if qsa_shared_only:
         from .visual_cases import QSA_SHARED
         profile['exercise']=QSA_SHARED

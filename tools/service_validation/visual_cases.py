@@ -157,6 +157,8 @@ DIRECT = 'v41-shared-direct-v1'
 ROUTED_DIRECT = 'v41-routed-direct-v1'
 STACK_SHARED = 'q4-ep-stack-shared-v1'
 QSA_SHARED = 'q4-dp-queries-shared-v1'
+QSA_PREDECESSOR = 'qsa-main-previous-scale-tp2-v1'
+PREDECESSOR_NAME = 'b3.row31.previous_token_scale'
 QSA_INDIVIDUAL = 'q4-dp-queries-individual-v1'
 STACK_INDIVIDUAL = 'q4-ep-stack-individual-v1'
 # Fixed set of transient operations independent of cross-request scale sharing.
@@ -259,6 +261,10 @@ def direct_targets(task, names, exercise):
             require(names==BOUND_NAMES+QUANT_NAMES,'DELTA_TARGETS')
             return list(QUANT_NAMES)
         return list(BOUND_NAMES)
+    if exercise==QSA_PREDECESSOR:
+        require(task=='qsa-readers' and len(names)==len(set(names)) and PREDECESSOR_NAME in names,
+                'PREDECESSOR_ROSTER')
+        return [PREDECESSOR_NAME]
     if exercise == SATURATION_SOAK:
         if task == 'q4-combined':
             require(list(names)==['b3.row9.quant_saturation'], 'COMBINED_TARGET')

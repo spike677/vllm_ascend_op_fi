@@ -44,9 +44,9 @@ class QuantRoles(unittest.TestCase):
 
     def test_mode_to_actual_unit(self):
         rows=contract_rows()
-        self.assertEqual((len(rows),len({r['row'] for r in rows})),(9,8))
+        self.assertEqual((len(rows),len({r['row'] for r in rows})),(10,8))
         self.assertEqual({r['mode'] for r in rows},EDGES.keys())
-        self.assertEqual(len({semantics(r['name'])['primitive'] for r in rows}),9)
+        self.assertEqual(len({semantics(r['name'])['primitive'] for r in rows}),10)
         for row in rows:
             edge=semantics(row['name'])
             self.assertEqual(edge['unit'],UNITS[row['mode']])

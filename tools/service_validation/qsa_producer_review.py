@@ -17,7 +17,11 @@ def amount(x):
     return type(x) is int and x >= 0
 
 
-def validate_operand(report,mode):
+def validate_operand(report,mode,readers=None):
+    if mode=='previous_scale':
+        from fault_injection.b3.service_quant_roles import verify_scale_edge
+        require(readers is not None,'SCALE_PREDECESSOR_SITE')
+        return verify_scale_edge(report,readers)
     ev=report['events']
     changed=sum(report['changed_rows'].values())
     require(report['recovery_required'] is False and ev['intact_pairs']==report['readers'],
@@ -517,7 +521,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                 proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
                 prior[r,'branches']=rep['reader_routes']
             if not resident and contract['unit']!='producer':
-                proof['read_operands']=validate_operand(rep,contract['mode'])
+                proof['read_operands']=validate_operand(rep,contract['mode'],dispatch.get('readers') if contract['mode']=='previous_scale' else None)
             for k in ('valid_rows','physical_rows','changed_rows','physical_reads','multi_reads',
                       'multi_changed_rows','producer_members','routes','route_sizes','events'):
                 for path,count in prior.get((r,k),{}).items():

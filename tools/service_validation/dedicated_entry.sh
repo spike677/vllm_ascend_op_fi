@@ -74,5 +74,10 @@ if [[ "$2" == v41 ]]; then
 fi
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
+if [[ "$protocol" == qsa-readers && -f /trial/dcat_qsa_observer.py ]]; then
+  target="$(python -I -c "import sysconfig;print(sysconfig.get_path('purelib'))")/dcat_qsa_observer.py"
+  test ! -e "$target"
+  install -m 0444 /trial/dcat_qsa_observer.py "$target"
+fi
 export VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS=22
 exec timeout -k 45s 3350s python -B /trial/dedicated_trial.py "$1"
