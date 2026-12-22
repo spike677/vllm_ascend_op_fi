@@ -131,6 +131,41 @@ class Control(unittest.TestCase):
         self.run_cli('query effect.repeat',code=4)
         self.run_cli('clean effect.garbled')
 
+    def test_independent_per_worker_log_cycle(self):
+        from tools.service_validation.effect_receipts import cycle
+        self.native=Native(((3,1),(0,2)))
+        self.native.visible='first'
+        def send(verb):
+            return self.run_cli(verb+' effect.repeat',code=3)
+        with self.assertLogs('vllm.dcat.effects',level='INFO') as captured:
+            a=send('inject')
+            for w in self.native.workers[2:]:
+                w.model_runner._sample(scores())
+            q=send('query')
+            hidden=self.native.workers[-1]._dcat_effect_state.hook
+            hidden.pending=1
+            bad=send('clean')
+            hidden.pending=0
+            done=send('clean')
+            last=send('query')
+        self.assertEqual(bad['phase'],'clean')
+        self.assertNotEqual(bad['receipt'],done['receipt'])
+        lines=captured.output
+        self.assertFalse(any('"model":' in line or 'logits' in line or 'req_ids' in line for line in lines))
+        controls=[a,q,done,last]
+        report=cycle(controls,lines,self.native.groups,'model')
+        self.assertTrue(report['all_hooks_removed'])
+        self.assertFalse(report['counters_per_worker'][3])
+        self.assertEqual(report['counters_per_worker'][2]['changed'],2)
+        for chain,log,groups in (
+                ([a,q,bad,last],lines,self.native.groups),
+                (controls,lines[:-1],self.native.groups),
+                (controls,lines+lines[-1:],self.native.groups),
+                (controls,lines,((3,0),(1,2))),
+                (controls,lines[:-1]+[lines[-1].replace(self.native.workers[-1]._dcat_effect_state.boot,'f'*32)],self.native.groups)):
+            with self.assertRaises(ValueError):
+                cycle(chain,log,groups,'model')
+
     def test_hidden_dp_rejection_and_retry(self):
         self.native=Native(((3,1),(0,2)))
         self.native.visible='first'
