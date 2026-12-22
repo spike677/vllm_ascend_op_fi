@@ -1,5 +1,13 @@
 # 跨会话接续
 
+## 2026-12-22 15:41 +08 · 通用现象 RC1 当前候选 dev219
+
+[独立本地候选](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/DemonCAT-effects-RC1-dev219-d37a2f7757f2.zip) · [配置与回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/README.md) · [验收边界](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/verification.md) · [索引](effects-rc1.json)
+
+产品 `e3e81adc6`，工具 `d5598da38`。本次只交付三项通用现象的待实测候选，范围和机理台账相互独立。dev218 预览及记录留档。新增每次 RPC 的独立 receipt 和 Worker 原生日志，避免同代清理重试时混入旧回执。按实际启动 TP/DP 成员及 boot，用 `tools/service_validation/effect_receipts.py` 的 `cycle` 依次核 inject、活动 query、clean、清理后 query 与相应日志。缺员、重复、错组、换代和隐藏组拒绝均不能签收。离线核实不改变客户端 first_group_only 的含义。日志不含原始别名、词元、输入和分数。
+
+44 项安装包测试通过。归档四栈与固定前缀分数回放已在 dev219 安装包复核，计算和采样适配与 dev218 相同。候选 ZIP SHA256 `d37a2f7757f27d430bf7655c92df6cf12d47d55a4d309aa2295ae3c36e7dbba4`，wheel SHA256 `68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf`。已从 ZIP 在临时空环境核安装、入口和卸载。前窗已释放，未启动新的开发实例。仍待用户自启的合规实例或单独的开发实例许可。真实生成、持续与中途清理、DP2 现场独立收据和新请求通过后再冻结并合入。当前产品分支仍在 dev216，短期分支仅四个现象模块与版本变动，祖先及构建输入一致性已核。
+
 ## 2026-12-22 15:38 +08 · 通用现象 RC1 · 离线候选
 
 [验收索引](effects-rc1.json) · [候选包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/DemonCAT-effects-RC1-dev218-720ce99689b5.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/README.md) · [证据及待验边界](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/verification.md)。

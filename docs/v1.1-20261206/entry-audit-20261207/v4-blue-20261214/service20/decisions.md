@@ -1833,3 +1833,11 @@ dev215，wheel ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7�
 首版普通 MRv2 曾误将含正常词元的 decode_query_len 认作草稿数，按实际配置和当步修正。历史 qse32 未注入分数的生僻字初档 0/31 最高分改变，独立调档后 17/31，qte41 另 6/8。固定前缀分数回放不等于新生成或原生分词器实测。原生 DPLB 只回首组的反例已复现。每个成员回执、真实调用、分数变化、文本表现和恢复分列。采样器未到达、无有效历史、受限候选等不可记命中。
 
 15:28 +08 只读核对 124 卡 2/5 均 OK，无计算进程，fuser 均 1，/home 可用整 GiB 66。上一窗已释放，专用容器与守卫未在运行。旧精准启动器会取消开发模式，DedicatedWorker 继续拒绝该模式。用户自启且已获准的独占开发实例或对新开发实例的明确授权尚缺。未开窗、未动服务、未发布。下一项是在相同制品上测贪心、随机、混合、持续启停、文本现象、真实 TP 采样归属和 DP2 逐组清理。只确认首组时不能认定完成。通过后冻结现象版并把短期分支增量合回唯一产品主线，复核同名命令、安装和精准路由。已核当前合回路径仅涉及三份现象模块和版本文件。原 41 行台账、机理资格与待现场项不变。
+
+## 2026-12-22 15:41 +08 · 通用现象 RC1 当前候选 dev219
+
+[独立本地候选](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/DemonCAT-effects-RC1-dev219-d37a2f7757f2.zip) · [配置与回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/README.md) · [验收边界](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/verification.md) · [索引](effects-rc1.json)
+
+产品 `e3e81adc6`，工具 `d5598da38`。本次只交付三项通用现象的待实测候选，范围和机理台账相互独立。dev218 预览及记录留档。新增每次 RPC 的独立 receipt 和 Worker 原生日志，避免同代清理重试时混入旧回执。按实际启动 TP/DP 成员及 boot，用 `tools/service_validation/effect_receipts.py` 的 `cycle` 依次核 inject、活动 query、clean、清理后 query 与相应日志。缺员、重复、错组、换代和隐藏组拒绝均不能签收。离线核实不改变客户端 first_group_only 的含义。日志不含原始别名、词元、输入和分数。
+
+44 项安装包测试通过。归档四栈与固定前缀分数回放已在 dev219 安装包复核，计算和采样适配与 dev218 相同。候选 ZIP SHA256 `d37a2f7757f27d430bf7655c92df6cf12d47d55a4d309aa2295ae3c36e7dbba4`，wheel SHA256 `68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf`。已从 ZIP 在临时空环境核安装、入口和卸载。前窗已释放，未启动新的开发实例。仍待用户自启的合规实例或单独的开发实例许可。真实生成、持续与中途清理、DP2 现场独立收据和新请求通过后再冻结并合入。当前产品分支仍在 dev216，短期分支仅四个现象模块与版本变动，祖先及构建输入一致性已核。
