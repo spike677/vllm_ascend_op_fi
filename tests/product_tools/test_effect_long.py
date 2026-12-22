@@ -114,3 +114,15 @@ class Boundary(unittest.TestCase):
                 review(api.OUT,evidence.output[:-1],set(),boots,set(),receipts)
             with self.assertRaisesRegex(ValueError,'WORKER'):
                 review(api.OUT,evidence.output,set(),{**boots,1:'wrong'},set(),receipts)
+
+    def test_ambiguous_truncation_and_explicit_conversions(self):
+        from tools.service_validation.effect_long_summary import stats
+        def rec(label,before):
+            return dict(answer=label,first_correct=None,readable=True,relevant=True,
+                        finish='native_stop' if before else 'length',tokens=1 if before else 2,
+                        matched_before=before,adjacent=0,max_run=1,fragments=False,
+                        replacement_count=0,code=None)
+        items=[dict(baseline=rec(a,True),active=rec(b,False)) for a,b in zip('CCCFWS','WFNUCS')]
+        r=stats(items,'active')
+        self.assertEqual((r['correct'],r['lost'],r['gain'],r['ambiguous']),(3,1,1,2))
+        self.assertEqual((r['became_length'],r['truncated']),(6,6))
