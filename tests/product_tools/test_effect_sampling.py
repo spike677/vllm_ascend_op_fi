@@ -59,7 +59,7 @@ class V1Sampler:
 class V1:
     def __init__(self):
         self.sampler = V1Sampler()
-        self.requests = {'a':NS(sampling_params=NS(seed=44)), 'b':NS()}
+        self.requests = {'a':NS(sampling_params=NS(seed=44)), 'b':NS(sampling_params=NS())}
         self.num_discarded_requests = 0
         self.discard_request_indices = NS(np=[1])
         self.input_batch = NS(req_ids=['a','b'], req_output_token_ids=[[4],[2]],
@@ -79,6 +79,9 @@ class V2Sampler:
             prefill_len=NS(gpu=torch.tensor([2,1,3])),
             total_len=NS(gpu=torch.tensor([3,1,5])),
             all_token_ids=NS(gpu=torch.tensor([[1,2,4,9,9,8],[9]*6,[9,9,3,2,3,9]])))
+
+    def add_request(self, req_idx, sampling_params):
+        self.last_added=(req_idx,sampling_params)
 
     def sample(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
                pos, input_ids, expanded_local_pos, seq_lens_upper_bound_np,
@@ -113,6 +116,8 @@ class TestDistribution(unittest.TestCase):
                         bound = normal_budget * (2 if name==NAMES[2] else 1)
                         d = Distribution(kind,name,level,Tokenizer(),W,(7,))
                         x = scores(6).to(dtype)
+                        if name==NAMES[3]:
+                            x[:,7]=-3.
                         x[1,4]=torch.nan
                         x[2,5]=torch.inf
                         x[3,:]=-torch.inf
@@ -400,3 +405,73 @@ class TestSamplers(unittest.TestCase):
         self.assertEqual(h.counts['no_sample_call'],1)
         self.assertEqual(h.counts['calls'],0)
         h.detach()
+
+class TestEnds(unittest.TestCase):
+    def test_promotion_and_near_stop_owned_by_runner(self):
+        d=Distribution('MRv2',NAMES[3],'high',Tokenizer(),W,(7,))
+        rows=[Row('a',i,42,()) for i in range(36)]
+        raw=scores(len(rows))
+        raw[:,0]=3.
+        for eos in (3.1,2.95,1.55):
+            raw[:,7]=eos
+            out,m,n=d.apply(raw,rows)
+            self.assertTrue(out.equal(raw))
+            self.assertEqual((m,n),(0,0))
+        self.assertGreater(d.end_skips,0)
+        raw[:,7]=-torch.inf
+        self.assertGreater(d.apply(raw,rows)[1],0)
+
+    def test_stop_ids_minimum_and_ignored_eos(self):
+        from dcatpfi_tools.effect_sampling import _with_stops
+        p=NS(ignore_eos=False,stop_token_ids=[3],all_stop_token_ids=[3,7,8],
+             min_tokens=3,eos_token_id=7)
+        row=Row('a',4,2,())
+        def guard(n):
+            return _with_stops(row,p,(7,),W,n)
+        self.assertEqual(guard(2).termination,())
+        self.assertEqual(guard(3).termination,(3,7,8))
+        p.ignore_eos=True
+        self.assertEqual(guard(3).termination,(3,))
+        self.assertEqual(guard(3).reserved,(3,7,8))
+        raw=scores(40)
+        raw[:,7]=2.
+        raw[:,3]=3.
+        d=Distribution('MRv1',NAMES[3],'high',Tokenizer(),W,(7,))
+        from dataclasses import replace
+        policy=guard(4)
+        rows=[replace(policy,position=i) for i in range(40)]
+        self.assertTrue(raw.equal(d.apply(raw,rows)[0]))
+        raw[:,3]=-torch.inf
+        out,n,_=d.apply(raw,rows)
+        self.assertGreater(n,0)
+        self.assertTrue(out[:,[3,7,8]].equal(raw[:,[3,7,8]]))
+
+    def test_reassigned_slot_unknown_and_cleanup(self):
+        r=V2()
+        h=hook(r,NAMES[3])
+        add=r.sampler.add_request
+        h.attach()
+        p=NS(stop_token_ids=[9])
+        r.sampler.add_request(2,p)
+        row=Row('a',1,2,())
+        p.stop_token_ids.clear()
+        self.assertIn(9,h.guard(row,2,0).reserved)
+        self.assertIsNone(h.guard(Row('b',1,2,()),2,0))
+        r.sampler.req_states.index_to_req_id[2]='new'
+        r.sampler.add_request(2,NS(stop_token_ids=[0]))
+        self.assertIsNone(h.guard(row,2,1))
+        self.assertEqual(h.guard(Row('new',1,2,()),2,0).termination,(0,7))
+        h.detach()
+        self.assertFalse(h.stop_slots)
+        self.assertEqual(add,r.sampler.add_request)
+
+    def test_neighbor_gap_span_and_local_dispersion(self):
+        d=Distribution('MRv2',NAMES[3],'low',Tokenizer(),W,(7,))
+        a=torch.tensor([[40.,18,17,16,14,13,12,11,10,9,8,7],
+                        [40.,39,17,16,14,13,12,11,10,9,8,7],
+                        [40.,39,38,37,14,13,12,11,10,9,8,7]])
+        def penalty(x,std=1.):
+            _,change=d._degrade(x,x.topk(W),torch.tensor(std),Row('a',1,2,()))
+            return change[0].item()
+        self.assertTrue(penalty(a[0])<penalty(a[1])<penalty(a[2]))
+        self.assertLess(penalty(a[1],1.3),penalty(a[1]))

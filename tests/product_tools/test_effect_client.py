@@ -105,7 +105,10 @@ class Control(unittest.TestCase):
             gen=a['generation']
             self.assertEqual(self.run_cli('enable',section(name),registry=True)['generation'],gen)
             for w in self.native.workers:
-                w.model_runner._sample(scores())
+                x=scores()
+                if name==client.NAMES[3]:
+                    x[:,7]=-3.  # End marker safely below the competing band.
+                w.model_runner._sample(x)
             q=self.run_cli('status',name,registry=True)
             self.assertTrue(q['same_operation'])
             for r in q['workers']:
@@ -116,6 +119,21 @@ class Control(unittest.TestCase):
             self.assertEqual(q['generation'],gen)
             for w in self.native.workers:
                 self.assertEqual(w.model_runner._sample(scores()).tolist(),[0,0])
+
+    def test_termination_guard_and_generation_defaults(self):
+        name=client.NAMES[3]
+        for w in self.native.workers:
+            m=w.vllm_config.model_config
+            m.try_get_generation_config=lambda:dict(eos_token_id=8)
+            m.override_generation_config=dict(eos_token_id=[9])
+        self.run_cli('inject '+name)
+        for w in self.native.workers:
+            w.model_runner._sample(scores())
+        for r in self.run_cli('status',name,registry=True)['workers']:
+            self.assertEqual(r['eos_guard'],[7,8,9])
+            self.assertEqual(r['counters']['changed'],0)
+            self.assertEqual(r['counters']['end_guard'],2)
+        self.assertEqual(self.run_cli('clean '+name)['phase'],'clean')
 
     def test_nan_explicit_and_own_instance(self):
         from test_effect_nan import DiagnosticRunner

@@ -32,6 +32,8 @@ def exercise(factory, stack, api, padded):
         runner.num_speculative_steps=0
         runner.decode_query_len=s.num_speculative_tokens=1
         s.req_states=fixture.sampler.req_states
+        # Replay runner registration as well as score dispatch.
+        s.add_request=fixture.sampler.add_request
         b=fixture.batch
         idx=torch.tensor(b.local)
         b.idx_mapping_np=np.array(b.local)
@@ -91,10 +93,15 @@ def exercise(factory, stack, api, padded):
         for pair in ((0.,0.),(1.,1.),(0.,1.)):
             t=torch.tensor(pair)
             x=scores()
+            if name==NAMES[3]:
+                x[:,7]=-4.
             raw=x.clone()
             start=len(observed)
             base=take(x,t)
             h.attach()
+            if api=='MRv2' and name==NAMES[3]:
+                for k in b.local:
+                    s.add_request(k,NS(stop_token_ids=[]))
             changed=take(x,t)
             assert not h.reason,h.reason
             h.detach()
