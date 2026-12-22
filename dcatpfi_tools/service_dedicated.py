@@ -271,6 +271,10 @@ class PairedControl:
             FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() and not (ep_layers() or ep_routes()) else impl.FILTER
             if dp_persistent() and type(payload) is dict and payload.get('name') in impl.WEIGHTS:
                 FILTER=impl.weight_filter(self.weight_layers)
+            from fault_injection.b3.service_catalogue import SCALE_PREDECESSOR
+            if (type(payload) is dict and payload.get('name')==SCALE_PREDECESSOR
+                    and 'target_filter' not in payload and SCALE_PREDECESSOR in scope()):
+                payload=dict(payload,target_filter=FILTER)
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
                 summary=getattr(self,'combined_startup',None)

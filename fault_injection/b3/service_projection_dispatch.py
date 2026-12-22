@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from .service_projection_events import Edge, ProductionStep, require
 from .service_projection_plan import UNITS, PRODUCER_ADAPTER
-from .service_projection_readers import ReaderStep
+from .service_projection_readers import ReaderStep, PredecessorStep
 from .service_projection_snapshots import PersistentStep
 from .service_catalogue import CONTRACTS, PROJECTION
 from .environment import fingerprint
@@ -21,6 +21,7 @@ _ADAPTERS = MappingProxyType({
     unit:(step,version)
     for step,version in ((ProductionStep,PRODUCER_ADAPTER),
                          (ReaderStep,'linear_reader.1'),
+                         (PredecessorStep,'shared_predecessor.1'),
                          (PersistentStep,'linear_snapshot.1'))
     for unit in step.units
 })
@@ -101,6 +102,8 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None,sh
             down={i for _,g in physical for r,i,_ in g if r=='shared_down'}
             require(up and up==down,'SHARED_PAIR_REQUIRED')
         require(qsa or queries or shared,'READER_DOMAIN')
+        if step is PredecessorStep:
+            require(qsa and separate,'PREDECESSOR_SEPARATE_PAIR')
     return LinearSet(view['manifest'],view['selection'],view['binding'],name,
                      physical,tuple(separate),spec.version,epoch)
 
@@ -148,6 +151,12 @@ class BoundDispatch:
         self.paths={id(m):k for k,m in self.modules.items()}
         require(len(self.paths)==len(self.modules),'DUPLICATE_MODULE')
         self.shared=dict(scope.separate)
+        self.history=None
+        if self.step_type is PredecessorStep:
+            from .service_scale_history import History
+            require(self.shared and len(self.modules)==2*len(self.shared) and callable(current_stream)
+                    and len(identity['tp'])>=1,'PREDECESSOR_SITE')
+            self.history=History(scope.separate,identity['runtime']['capacity'])
         self.events=Counter()
         self.routes=Counter()
         self.reads=Counter()
@@ -204,6 +213,9 @@ class BoundDispatch:
         self.check_targets(pins)
         if self.step_type is PersistentStep:
             self.step=PersistentStep(self.spec,self.modules,self.lease)
+        elif self.step_type is PredecessorStep:
+            self.step=PredecessorStep(self.spec,self.modules,measure=self.measure,
+                                     current_stream=self.current_stream,history=self.history)
         elif self.step_type is ReaderStep:
             require(callable(self.current_stream),'READ_STREAM')
             self.step=ReaderStep(self.spec,self.modules,measure=self.measure,current_stream=self.current_stream)
@@ -279,6 +291,8 @@ class BoundDispatch:
         return outcome
 
     def abort(self,error):
+        if self.history is not None:
+            self.history.clear()
         if self.failure is None:
             self.failure=(self.step.first_error if self.step else None) or str(error)[:160]
             self.events['failed']+=1
@@ -290,6 +304,8 @@ class BoundDispatch:
 
     def report(self):
         extra={} if self.lease is None else dict(snapshot=self.lease.evidence())
+        if self.history is not None:
+            extra['scale_history']=self.history.report()
         if self.observer is not None:
             extra['numeric_sample']=self.observer.report()
         return dict(**extra,ticket=self.scope.ticket,events=dict(self.events),routes=dict(self.routes),

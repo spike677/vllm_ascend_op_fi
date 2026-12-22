@@ -176,6 +176,9 @@ def _linear_status(report, readers, engine, *, mode=None):
             and events.get('valid_rows_read',0) == valid*len(paths)
             and report['attempts'] == dict(attempts=count,hits=hits,consumed=count,skips=count-hits,failed=0),
             'COMBINED_READER_COUNTS')
+    if mode == 'previous_scale':
+        from fault_injection.b3.service_quant_roles import verify_scale_edge
+        verify_scale_edge(report,readers)
     if mode in ('transfer','shared_int8'):
         changed=report['changed_rows']
         require(changed.keys()==qrows.keys() and all(type(n) is int and 0 <= n <= valid

@@ -21,8 +21,10 @@ class ReaderStep(ProductionStep):
         self.uncertain = False
         self.stores = {storage(x) for _,w,s in self.targets.values() for x in (w,s)}
 
+    _validate_original = staticmethod(validate_pair)
+
     def _transform(self, source, raw, spans):
-        validate_pair(source, raw, spans)
+        self._validate_original(source, raw, spans)
         require(not self.stores.intersection(map(storage, (source, *raw))), 'READ_ALIAS')
         q, scale = raw
         for t in (q,scale):
@@ -96,3 +98,93 @@ class ReaderStep(ProductionStep):
             self.events['scaled_rows']+=count
         self.events['intact_pairs']+=1
         return out,changed
+
+
+class PredecessorStep(ReaderStep):
+    """Asymmetric scale transfer, one history per bound shared producer."""
+    units = ('adjacent_scale',)
+
+    def __init__(self, spec, modules, *, measure, current_stream, history):
+        super().__init__(spec,modules,measure=measure,current_stream=current_stream)
+        require(spec.mode == 'previous_scale' and history is not None
+                and set(modules)=={p for pair in history.pairs.items() for p in pair},
+                'PREDECESSOR_READERS')
+        self.history = history
+        self.shared = {}
+        self.mains = {id(modules[main]):main for main in history.pairs}
+        self.owners = {path:main for main,side in history.pairs.items() for path in (main,side)}
+        self.paths_by_id = {id(modules[p]):main for p,main in self.owners.items()}
+
+    def produce(self, source, raw, spans, readers, stream):
+        paths = tuple(e.path for e in readers)
+        h = self.history
+        owner = self.owners.get(paths[0])
+        require(owner is not None and paths in ((owner,), (h.pairs[owner],), (owner,h.pairs[owner]))
+                and h.spans == spans and h.stream == stream, 'PREDECESSOR_ROUTE')
+        shared = len(paths) == 2
+        require(self.shared.setdefault(owner,shared)==shared, 'PREDECESSOR_SWITCH')
+        return super().produce(source,raw,spans,readers,stream)
+
+    def _validate_original(self, source, raw, spans):
+        from .service_projection_events import _pair_layout
+        _pair_layout(source,raw,spans)
+        require(bool(torch.isfinite(source[:spans[-1].stop]).all().item()), 'INVALID_ACTIVE_VALUES')
+
+    def _validate_scales(self, scales, spans):
+        # This step never supplies a producer scale. The original may be
+        # invalid. Such rows are counted and passed through bit for bit.
+        require(scales.dtype == torch.float32, 'PREDECESSOR_SCALE')
+
+    def _deliver(self,p,rows,obj,op,args,kwargs):
+        require(self.current_stream()==p.stream and rows >= p.spans[-1].stop, 'READ_BOUNDARY')
+        q, raw = p.codes[:rows], kwargs['pertoken_scale']
+        codes, scales = p.reference
+        main = self.mains.get(id(obj))
+        shared = self.shared[self.paths_by_id[id(obj)]]
+        active = shared and main is not None
+        if main is not None and not shared:
+            self.history.local(main)
+        read = self.history.plan(main,raw,p.spans,p.stream) if active else None
+        seen = []
+        stats = SqueezeCounters()
+        def call(*a,**kw):
+            x = a[0] if a else kw.get('x1')
+            s = kw['pertoken_scale']
+            require(not seen and same(x,q) and torch.equal(x,codes[:rows])
+                    and self.current_stream()==p.stream,'CALL_ONCE')
+            if read is None:
+                require(s is raw,'CONTROL_SCALE')
+            else:
+                require(s is read.operand and storage(s) not in self.stores
+                        and storage(s) not in (storage(q),storage(raw),storage(p.source)),
+                        'PREDECESSOR_ALIAS')
+            seen.append(True)
+            return op(*a,**kw)
+
+        try:
+            out = invoke_qmm(call,args,kwargs,module=obj,source=p.source[:rows],
+                             produced=(q,p.scales[:rows]),spans=p.spans,spec=self.spec,
+                             stats=stats,scale_read=read)
+        finally:
+            self.uncertain=True
+            require(self.current_stream()==p.stream and torch.equal(p.codes,codes)
+                    and torch.equal(p.scales.view(torch.int32),scales.view(torch.int32)),
+                    'READ_RESTORE')
+            self.uncertain=False
+        require(seen and stats.counts['consumed']==1, 'PREDECESSOR_ACCOUNTING')
+        valid = p.spans[-1].stop
+        if active:
+            self.events.update(read.counts)
+            self.events['target_rows'] += valid
+            self.events['scaled_rows'] += read.counts['changed_scale']
+            changes = read.changes
+        else:
+            label = 'control_rows' if shared else 'unshared_rows'
+            self.events[label] += valid
+            changes = tuple(q.new_zeros((s.stop-s.start,),dtype=torch.bool) for s in p.spans)
+        self.events['intact_pairs'] += 1
+        return out, changes
+
+    def finish(self):
+        require(self.consumed == set(self.targets), 'PREDECESSOR_READERS')
+        return super().finish()

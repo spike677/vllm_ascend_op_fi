@@ -219,6 +219,15 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
 def check_local_variant(runner, profile, name, target, config, selection):
     """Test observable requirements after role selection. Grants no trial permission."""
     spec = RECIPES[name]
+    if spec.mode == 'previous_scale':
+        from .service_qsa_prebound import Target, Inventory
+        from .service_qsa_replicas import Inventory as Replicas
+        require(type(target) is Target and type(target.inventory) in (Inventory,Replicas)
+                and target.inventory.runner is runner and target.inventory.targets[name] is target
+                and selection == target.facts and target.scope.name == name
+                and target.scope.ticket == selection['ticket']
+                and target.scope.separate and config['runner']=='v2',
+                'QSA_SCALE_PREDECESSOR_TARGET')
     if CONTRACTS[name].role == PATCH and spec.mode in ('patch_truncate_fp16','patch_asymmetric'):
         require(selection['dispatch']['operation']=='conv3d','PATCH_CONV_REQUIRED')
     if spec.mode == 'shared_int8':

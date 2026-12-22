@@ -10,7 +10,7 @@ import torch
 
 from .environment import fingerprint
 from .service_admission import deployment, location_identity, ownership, permit
-from .service_catalogue import CONTRACTS, PROJECTION
+from .service_catalogue import CONTRACTS, PROJECTION, SCALE_PREDECESSOR
 from .service_profiles import PROFILES, Q4
 from .service_projection_dispatch import BoundDispatch, adapter, selection
 from .service_projection_events import ProductionStep, require
@@ -201,6 +201,7 @@ class Inventory:
 
     snapshot_cohorts = (PERSISTENT,)
     receipt_layout = None
+    extra_cohorts = (READERS+(SCALE_PREDECESSOR,),)
 
     def __init__(self,runner,identity,cache,ops,*,names=NAMES,weight_layers=None,combined=False):
         self.runner,self.identity,self.cache=runner,identity,cache
@@ -208,11 +209,12 @@ class Inventory:
         evidence={}
         resident=names in self.snapshot_cohorts
         require(not combined or (not resident and names==NAMES+READERS),'QSA_COMBINED_ONLY')
-        self.exclusions=fused_exclusions(cache) if combined else []
+        has_edge=any(CONTRACTS[n].mode=='previous_scale' for n in names)
+        self.exclusions=fused_exclusions(cache) if combined or has_edge else []
         omit=tuple(row['layer'] for row in self.exclusions)
         self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format,evidence,
                                      **(dict(omit=omit) if omit else {}))
-        self.joint=joint_layers(runner,identity,cache,ops,evidence,self.exclusions)
+        self.joint=joint_layers(runner,identity,cache,ops,evidence,self.exclusions) if combined else ()
         visible={o['layer'] for _,o,_ in self.joint}
         self.fusions=[p for p in self.exclusions if p['layer'] in visible]
         self.production_layers=tuple(sorted(self.layers+self.joint,key=lambda w:w[1]['layer'])) if visible else self.layers
@@ -227,7 +229,8 @@ class Inventory:
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
-        require(resident or names in (NAMES,READERS,NAMES+READERS),'COHORT')
+        require(resident or names in (NAMES,READERS,NAMES+READERS) or
+                (not combined and names in self.extra_cohorts),'COHORT')
         if weight_layers is not None:
             require(resident and any(CONTRACTS[n].mode=='weight' for n in names)
                     and type(weight_layers) is tuple and weight_layers
@@ -241,6 +244,16 @@ class Inventory:
             wanted=weight_layers if CONTRACTS[name].mode=='weight' else None
             merged=self.visible_pairs(name)
             layers=self.production_layers if merged else self.layers
+            edge = CONTRACTS[name].mode=='previous_scale'
+            if has_edge and self.exclusions and not edge:
+                # This cohort has no audited partial selection for the other modes.
+                continue
+            if edge:
+                require(not combined and not merged, 'PREDECESSOR_SCOPE')
+                layers=tuple(v for v in layers if v[2]['share_eligible'])
+                if not layers:
+                    continue
+                wanted=tuple(sorted(v[1]['layer'] for v in layers))
             if self.exclusions and not layers:
                 continue
             if self.exclusions:
@@ -269,6 +282,11 @@ class Inventory:
                 dispatch['excluded_pairs']=omitted
             if merged:
                 dispatch['fused_pairs']=merged
+            if CONTRACTS[name].mode=='previous_scale':
+                dispatch['scale_edge']=dict(target='qkv', control='index', requires='shared',
+                                            selector='eligible_pairs', distance=1,
+                                            unshared=sorted(row['layer'] for _,_,row in self.layers
+                                                            if not row['share_eligible']))
             if name in NAMES:
                 # The bound structure is shared. Which call produced the packet
                 # is established per event by QsaProduction.project/dq/qmm.
@@ -305,7 +323,11 @@ class Inventory:
         if not self.qsa_entry:
             return
         if scope.name not in NAMES:
-            require(not self.reader_review_pending,'QSA_READER_REVIEW_REQUIRED')
+            if CONTRACTS[scope.name].mode=='previous_scale':
+                eligible={(r['qkv'],r['index']) for _,_,r in self.layers if r['share_eligible']}
+                require(eligible and set(scope.separate)==eligible,'QSA_PREDECESSOR_CLOSURE')
+            else:
+                require(not self.reader_review_pending,'QSA_READER_REVIEW_REQUIRED')
         framework=self.cache.producer_binding['framework']
         if self.entry_methods is None:
             require(scope.name in PERSISTENT,'QSA_READER_REVIEW_REQUIRED')
@@ -371,17 +393,47 @@ class Session(QsaProduction):
         super().__init__(dispatch,ops)
         self.module=target
 
+    def prepare(self,base,scheduler_output,*args,**kwargs):
+        batch=super().prepare(base,scheduler_output,*args,**kwargs)
+        history=self.dispatch.history
+        if history is not None and self.frame is not None:
+            from .service_qsa_production import _stream
+            rows,_=self.frame
+            spans=self._spans(scheduler_output.total_num_scheduled_tokens)
+            require(spans[-1].stop==scheduler_output.total_num_scheduled_tokens,'PREDECESSOR_ROWS')
+            history.prepare(batch,rows,spans,_stream())
+        return batch
+
     def execute(self,base,scheduler_output,*args,**kwargs):
         for plan,_,_ in self.module.inventory.layers:
             plan.current()
-        return super().execute(base,scheduler_output,*args,**kwargs)
+        h=self.dispatch.history
+        if h is None or self.module.inventory.method!=METHOD:
+            return super().execute(base,scheduler_output,*args,**kwargs)
+        try:
+            h.retire(scheduler_output)
+            if scheduler_output.total_num_scheduled_tokens==0:
+                require(not scheduler_output.num_scheduled_tokens,'QSA_EMPTY_SCHEDULE')
+                return base(scheduler_output,*args,**kwargs)
+            result=super().execute(base,scheduler_output,*args,**kwargs)
+            h.commit()
+            return result
+        except Exception as exc:
+            self.dispatch.abort(exc)
+            raise
 
     def detach(self):
         require(not self.dispatch.uncertain, 'READER_RECOVERY_REQUIRED')
         super().detach()
+        if self.dispatch.history is not None:
+            self.dispatch.history.clear()
 
     def report(self):
-        return producer_report(super().report(),self.dispatch.uncertain)
+        rep=producer_report(super().report(),self.dispatch.uncertain)
+        if self.dispatch.history is not None and rep['first_failure'] is None:
+            from .service_quant_roles import verify_scale_edge
+            verify_scale_edge(rep,self.module.facts['dispatch']['readers'])
+        return rep
 
 
 def producer_report(result,uncertain):
@@ -561,7 +613,12 @@ class ProducerBinding(Binding):
                 return dict(result,unmodified=self._before)
             if stage=='applied':
                 require(self._before is not None,'NO_PREPARED_WEIGHTS')
+        history = self.live.dispatch.history if name==SCALE_PREDECESSOR and self.live is not None else None
         result=super().step(stage,stamp,name)
+        if history is not None and self.live is None:
+            require(not history.last and not history.lifetimes and history.pending is None
+                    and history.positions is None and not history.tails, 'PREDECESSOR_RELEASE')
+            result['scale_history_released']=True
         if stage=='applied' and stamp['action']=='enable' and self._journal is not None:
             result['written']=self._journal.evidence()
         if 'physical_recovery' in result.get('final',{}):

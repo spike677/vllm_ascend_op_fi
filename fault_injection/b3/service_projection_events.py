@@ -146,6 +146,11 @@ class ProductionStep:
             scales = torch.cat((scales, scale[end:]))
         return codes, scales, (end, count)
 
+    def _validate_scales(self, scales, spans):
+        for span in spans:
+            s=scales[span.start:span.stop]
+            require(bool((torch.isfinite(s) & (s>0)).all().item()),'INVALID_SCALE')
+
     def produce(self, source, raw, spans, readers, stream):
         self._ready()
         try:
@@ -166,9 +171,7 @@ class ProductionStep:
                 codes, scales, prefix_counts = self._saturate_prefix(source, raw, spans, readers)
             else:
                 codes, scales, skip = self._transform(source, raw, spans)
-                for span in spans:
-                    s=scales[span.start:span.stop]
-                    require(bool((torch.isfinite(s) & (s>0)).all().item()),'INVALID_SCALE')
+                self._validate_scales(scales,spans)
             changed = []
             for s in (() if self.retain_input or prefix_counts else spans):
                 rows=slice(s.start,s.stop)

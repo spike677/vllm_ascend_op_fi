@@ -18,11 +18,14 @@ from .service_qsa_input import _JOINT_OP
 from . import service_qsa_prebound as local
 from .environment import fingerprint
 from .service_admission import deployment, location_identity, permit
+from .service_catalogue import SCALE_PREDECESSOR
 from .service_projection_events import require
 from .service_qsa_input import observe_source
 
 FILTER = local.FILTER
 TRANSIENT = local.NAMES + local.READERS
+# CPU coverage of replicated bindings is separate from the TP service grant.
+QUERY_NAMES = TRANSIENT + (SCALE_PREDECESSOR,)
 # Full TP1 weight copies exceed the independent backup budget. This
 # full selection admits scales alone. Weights require explicit layer IDs.
 SCALES = tuple(n for n in local.PERSISTENT if local.CONTRACTS[n].mode == 'weight_scale')
@@ -151,11 +154,12 @@ def receipt_layout(cache, scope):
 class Inventory(local.Inventory):
     receipt_layout = staticmethod(receipt_layout)
     snapshot_cohorts = (SCALES, local.PERSISTENT)
+    extra_cohorts = (QUERY_NAMES,)
 
     def __init__(self, runner, identity, cache, ops, *, names, weight_layers=None, combined=False):
         local_group(identity)
         require((names==local.PERSISTENT)==(weight_layers is not None), 'QSA_WEIGHT_EXPLICIT')
-        require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names
+        require(names in (TRANSIENT, QUERY_NAMES, SCALES, local.PERSISTENT) and names
                 and cache.profile == 'q4' and runner.batch_sharder is None
                 and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
         # Provenance belongs to the member's evidence, not the shared route.
@@ -175,10 +179,12 @@ class Inventory(local.Inventory):
     def resolve(self, name, boots):
         from .service_profiles import PROFILES
         from .service_worker import check_local_variant
+        require(name in self.targets, 'PREDECESSOR_NO_SEPARATE_SHARED_READER'
+                if name==SCALE_PREDECESSOR else 'QSA_FUSED_SCOPE')
         target = self.targets[name]
         env = self.identity
         members = local_group(env)
-        require(name in TRANSIENT + local.PERSISTENT and self.runner.execute_model == self.execute and
+        require(name in QUERY_NAMES + local.PERSISTENT and self.runner.execute_model == self.execute and
                 self.runner.prepare_inputs == self.prepare and
                 env['runtime'] == deployment(self.runner), 'QSA_REPLICA_CHANGED')
         self.check_entry(target.scope,install=True)
@@ -194,10 +200,21 @@ def verify_sites(rows, owners, identities, name, *, weight_layers=None):
     require((name in WEIGHTS)==(weight_layers is not None), 'QSA_WEIGHT_EXPLICIT')
     if weight_layers is not None:
         weight_filter(weight_layers)
-    require(name in TRANSIENT + local.PERSISTENT and len(rows) == len(identities) == len(owners.members)
+    require(name in QUERY_NAMES + local.PERSISTENT and len(rows) == len(identities) == len(owners.members)
             and len(owners.tp) == 2 and [r['rank'] for r in rows] == list(owners.members)
             and len({r['ticket'] for r in rows}) == len(rows), 'QSA_REPLICA_MEMBERS')
     dispatch = rows[0]['dispatch']
+    if name==SCALE_PREDECESSOR:
+        edge=dispatch['scale_edge']
+        selected=dispatch['geometry']['layers']
+        excluded=[row['layer'] for row in dispatch.get('excluded_pairs',())]
+        axis=selected+excluded+edge['unshared']
+        require(edge==dict(target='qkv',control='index',requires='shared',distance=1,
+                selector='eligible_pairs',unshared=edge['unshared']) and
+                all(type(i) is int and i>=0 for i in axis) and len(axis)==len(set(axis)) and
+                all(r['share_eligible'] is True for r in dispatch['readers']) and
+                len({r[k] for r in dispatch['readers'] for k in ('qkv','index')})==2*len(selected),
+                'PREDECESSOR_SITE')
     if weight_layers is not None:
         weight_paths(dispatch,weight_layers)
     spec = local.CONTRACTS[name]
@@ -421,6 +438,20 @@ class Session(local.Session):
         return result
 
     def execute(self, base, scheduler_output, *args, **kwargs):
+        history = self.dispatch.history
+        if history is None:
+            return self._execute(base, scheduler_output, *args, **kwargs)
+        try:
+            result = self._execute(base, scheduler_output, *args, **kwargs)
+            # Only after both QMMs and every outer dispatch check succeeded.
+            if history.positions is not None:
+                history.commit()
+            return result
+        except Exception as error:
+            self.dispatch.abort(error)
+            raise
+
+    def _execute(self, base, scheduler_output, *args, **kwargs):
         inv = self.module.inventory
         require(base == inv.execute and self.thread is self.frame is self.scope is None
                 and self.dispatch.step is None, 'QSA_REPLICA_REENTRY')
@@ -428,6 +459,8 @@ class Session(local.Session):
         call.apply_defaults()
         dummy = call.arguments['dummy_run']
         require(type(dummy) is bool and call.arguments['is_profile'] is False, 'QSA_REPLICA_PROFILE')
+        if not dummy and self.dispatch.history is not None:
+            self.dispatch.history.retire(scheduler_output)
         if dummy or scheduler_output.total_num_scheduled_tokens == 0:
             if dummy:
                 self.dummy += 1
@@ -533,7 +566,7 @@ class ProducerBinding(local.ProducerBinding):
 
     def step(self,stage,stamp,name,*,operation=None,vote=None):
         record=super().step(stage,stamp,name,operation=operation,vote=vote)
-        if stage == 'drained' and stamp['action'] == 'enable' and name in TRANSIENT:
+        if stage == 'drained' and stamp['action'] == 'enable' and name in QUERY_NAMES:
             record['scope'] = self.target.scope.ticket
         if name in WEIGHTS and stamp['action']=='enable' and stage=='applied':
             record['protected']=self.protected()

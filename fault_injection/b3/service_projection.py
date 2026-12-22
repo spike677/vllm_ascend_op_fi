@@ -20,7 +20,9 @@ class Projection:
         gain = self.gain
         if type(gain) not in (int, float) or not math.isfinite(gain):
             raise ValueError("QMM_GAIN")
-        if self.mode in ("previous", "floor_fixed"):
+        if self.mode == "previous_scale":
+            valid = type(gain) is int and gain == 1
+        elif self.mode in ("previous", "floor_fixed"):
             valid = gain == 1
         elif self.mode in ("saturation", "transfer"):
             valid = 0 < gain < 1
@@ -49,6 +51,7 @@ def transform_projection(x, q, scale, spans, spec):
     _layout(x, q, scale)
     validate_spans(spans, len(q))
     mode = spec.mode
+    require(mode != 'previous_scale', 'QMM_PREDECESSOR_REQUIRES_READER')
     if mode in ('weight', 'weight_scale'):
         return q, scale, None
     nq = q if mode == 'transfer' else q.clone()
