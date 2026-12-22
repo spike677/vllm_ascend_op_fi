@@ -83,6 +83,9 @@ def locations():
         'requant_scale':Sources('!quant_squeeze:_encode !quant_squeeze:transform',linear+' '+grouped,packets,v),
         'previous':Sources('projection:transform_projection expert_packets:previous_call',
                            linear+' '+grouped,packets+' qsa_input:QsaInputSwap._guarded_pair',v),
+        'previous_scale':Sources('scale_history:predecessor',
+            'scale_history:History.plan projection_readers:PredecessorStep._deliver !quant_squeeze_join:invoke_qmm',
+            'qsa_prebound:Session.prepare qsa_prebound:Session.execute scale_history:History.commit'),
         'transfer':Sources('!primitives:transfer_scale',linear+' '+grouped,packets,v+' shared_inputs:Session._scale'),
         'floor_fixed':Sources('!primitives:fixed_floor projection:transform_projection',linear+' '+grouped,packets,v),
         'norm_output':Sources('!primitives:norm_output '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
@@ -144,7 +147,7 @@ def selection_sources(model, protocol, mode):
     The protocol comes from the linked original selection, not a row number.
     This only narrows code comparison. No activation or grade is inferred.
     """
-    queries = {'q4': {'qsa-boundary', 'qsa-snapshots', 'q4-dp-persistent', 'q4-dp-queries'},
+    queries = {'q4': {'qsa-readers', 'qsa-boundary', 'qsa-snapshots', 'q4-dp-persistent', 'q4-dp-queries'},
                'v41': {'v41-queries', 'v41-batched-queries', 'v41-snapshots'}}
     gates = {'v41-shared-snapshots', 'v41-shared-inputs', 'v41-batched-shared'}
     grouped = {'q4-grouped-activation', 'q4-grouped-scale', 'q4-w13-snapshots'}
@@ -159,7 +162,8 @@ def selection_sources(model, protocol, mode):
     route_reader = routed or protocol in grouped
     w13 = route_reader and snapshots
     _check(not w13 or mode == 'weight_scale', 'UNMAPPED_PACKED_WEIGHT')
-    _check(mode in ('weight','weight_scale','previous','transfer','shared_int8',
+    _check(mode!='previous_scale' or model=='q4' and protocol=='qsa-readers','SELECTION_PREDECESSOR')
+    _check(mode in ('weight','weight_scale','previous','transfer','previous_scale','shared_int8',
                     'saturation','requant','requant_scale','floor_fixed'), 'SELECTION_MODE')
     _check((protocol != 'q4-ep-previous' or mode == 'previous') and
            (protocol != 'q4-grouped-scale' or mode == 'transfer') and
@@ -183,6 +187,8 @@ def selection_sources(model, protocol, mode):
     elif mode == 'previous':
         calc = ('expert_packets:previous_call' if gate or route_reader
                 else 'projection:transform_projection')
+    elif mode == 'previous_scale':
+        common += ['scale_history:History.'+k for k in ('retire','prepare','plan','commit','clear')]
     elif mode != 'transfer':
         if mode == 'shared_int8' and routed:
             calc = '!quant_squeeze:shared_codes'
@@ -208,6 +214,9 @@ def selection_sources(model, protocol, mode):
         common += ['projection_events:ProductionStep.produce','projection_events:ProductionStep.consume']
         if snapshots:
             common.append('projection_snapshots:PersistentStep._deliver')
+        elif mode == 'previous_scale':
+            common += ['projection_readers:PredecessorStep._deliver','!quant_squeeze_join:invoke_qmm']
+            adapter += ['qsa_prebound:Session.execute','qsa_prebound:Session.prepare','quant_roles:verify_scale_edge']
         elif mode in ('previous','transfer'):
             common += ['projection_readers:ReaderStep._deliver','!quant_squeeze_join:invoke_qmm']
         else:
@@ -434,6 +443,7 @@ def _binding_inputs(model,mode):
         'first_key_mass':_needs('按请求核可见键顺序、页槽与首个可重放行，只重复键质量，sink 计一次',*cache),
         'variance_over':_needs('有效归一化行的二阶矩上调和实际读者，保留原稳定项',v,m),
         'variance_under':_needs('有效归一化行的二阶矩下调和实际读者，保留原稳定项',v,m),
+        'previous_scale':_needs('主读者借用同请求同代相邻位置原尺度。旁读、原码、权重和补齐不变',v,b,i,p,m,s),
         'transfer':_needs('只改目标读者乘数，码、生产尺度及其它读者保持',v,m),
         'patch_input_e4m3fn':_needs('图块有效输入与实际投影边界',v,m),
         'floor_fixed':_needs('固定尺度和有效输入，核原编码与向下取整后的实际读取',v,m),
@@ -453,6 +463,7 @@ _ALTERNATIVES = {
     'image_previous': ('previous','different_operand'),
     'variance_under': ('variance_over','parameter_direction'),
     'misdirect_k': ('misdirect_kv','compatibility_variant'),
+    'previous_scale': ('transfer','different_cause'),
 }
 
 
