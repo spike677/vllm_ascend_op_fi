@@ -73,6 +73,7 @@ class _State:
             return dict(runner=h.kind, vocab=h.algorithm.width, pending=h.pending,
                         sample_boundary=visibility,
                         rare_candidates=len(h.algorithm.rare), lexicon=LEXICON,
+                        score_cap=h.algorithm.cap, spread_gain=h.algorithm.gain,
                         counters=dict(h.counts), sampling_error=h.reason,
                         attached=h.bound())
 
