@@ -77,10 +77,11 @@ def warmup():
 
 def wave(folder, label, mode):
     graded=folder.name.endswith('effect.output_degrade')
+    diagnostic=folder.name.endswith('effect.nan')
     prompts=[q[1] for q in QUESTIONS] if graded else PROMPTS
 
     def generate(i):
-        params=dict(model=MODEL,prompt=prompts[i],max_tokens=16 if graded else 48,temperature=0 if mode=='greedy' else 0.85,
+        params=dict(model=MODEL,prompt=prompts[i],max_tokens=16 if graded else (6 if diagnostic else 48),temperature=0 if mode=='greedy' else 0.85,
                     top_p=1.0,seed=42+i,return_token_ids=True)
         started=time.time()
         result=request('/v1/completions',params,i%2)
@@ -218,7 +219,9 @@ if __name__=='__main__':
     save(config,dict(default=dict(model=MODEL,port=PORT)))
     listing=sp.check_output(['dcat','list','--effects'],text=True,timeout=40)
     save('identity.json',dict(installed=installed,listing=json.loads(listing),config=json.loads(config.read_text()),
-                              network=os.listdir('/sys/class/net'),dev=os.getenv('VLLM_SERVER_DEV_MODE')))
+                              network=os.listdir('/sys/class/net'),dev=os.getenv('VLLM_SERVER_DEV_MODE'),
+                              native_nan=os.getenv('VLLM_COMPUTE_NANS_IN_LOGITS'),
+                              raises=os.getenv('VLLM_RAISE_ON_LOGIT_NANS')))
     if sys.argv[1]=='--imports':
         precheck()
     else:

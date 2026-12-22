@@ -77,7 +77,7 @@ def responses(folder, mode, keys, times):
     if mode=='greedy' and not graded:
         for i,c in enumerate(cold):
             other=read(folder/f'baseline-{mode}-{i}.json')
-            require({**c['payload'],'max_tokens':48}==other['payload'] and c['end']<=other['start'],
+            require({**c['payload'],'max_tokens':6 if folder.name.endswith('effect.nan') else 48}==other['payload'] and c['end']<=other['start'],
                     'COLD_COMPARISON')
             words=c['response']['choices'][0]['token_ids']
             reference.append(dict(length=len(words),**{s:buckets[s][i]['token_ids'][:len(words)]==words
@@ -202,6 +202,8 @@ def evaluate(directory):
     active=tuple(meta['scope'])
     require(active in (NAMES,('effect.rare_char',),('effect.nan',))
             and active==tuple(read(d/'launch.json').get('scope',NAMES)),'SCOPE')
+    if active==('effect.nan',):
+        require(identity.get('native_nan')=='1','NATIVE_NAN_FLAG')
     runs=[verify(d/(('registry-' if reg else 'dcat-')+name),name,reg,lines,keys,boots,generations)
           for reg in (False,True) for name in active]
     return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),

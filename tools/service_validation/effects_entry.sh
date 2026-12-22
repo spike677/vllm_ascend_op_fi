@@ -22,6 +22,10 @@ IFS=: read -ra paths <<< "$PYTHONPATH"
 for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 4
 done
+if python -I -B -c 'import json;raise SystemExit(json.load(open("/trial/manifest.json"))["scope"]!=["effect.nan"])'; then
+  # Explicit isolated diagnostics only. Preserve any native raise policy.
+  export VLLM_COMPUTE_NANS_IN_LOGITS=1
+fi
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
 export VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS=22

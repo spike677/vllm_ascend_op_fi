@@ -117,6 +117,27 @@ class Control(unittest.TestCase):
             for w in self.native.workers:
                 self.assertEqual(w.model_runner._sample(scores()).tolist(),[0,0])
 
+    def test_nan_explicit_and_own_instance(self):
+        from test_effect_nan import DiagnosticRunner
+        self.assertNotIn('effect.nan',self.run_cli('list')['configured'])
+        with patch.dict(os.environ,{'VLLM_COMPUTE_NANS_IN_LOGITS':'1'}):
+            for w in self.native.workers:
+                w.model_runner=DiagnosticRunner()
+                w.model_runner.tokenizer=Tokenizer()
+            self.run_cli('inject effect.nan')
+            for w in self.native.workers:
+                r=w.model_runner
+                r.sample(scores(),r.batch)
+            result=self.run_cli('status','effect.nan',registry=True)
+            for row in result['workers']:
+                self.assertEqual(row['counters']['native_nans'],2)
+            self.run_cli('disable','effect.nan',registry=True)
+            self.run_cli('inject effect.repeat',code=4)
+
+    def test_nan_disabled_by_default_at_prepare(self):
+        self.run_cli('inject effect.nan',code=4)
+        self.assertTrue(all(not getattr(w,'_dcat_effect_state').hook for w in self.native.workers))
+
     def test_late_cleanup_and_old_generation(self):
         self.declare(effects={'effect.repeat':{'level':'medium'}})
         a=self.run_cli('inject effect.repeat')
