@@ -96,6 +96,7 @@ def review(msg, reply, expected=None):
     errors = [str(r.get('reason','EFFECT_REFUSED')) for r in rows if r['ok'] is not True]
     if errors:
         return dict(confirmation='failed',reason=errors,workers=rows)
+    require(all(r['receipt']==msg['receipt'] for r in rows), 'EFFECT_RECEIPT')
     scope = _members(rows)
     first = rows[0]
     key = {k:first[k] for k in ('generation','effect','level')}
@@ -123,7 +124,7 @@ def review(msg, reply, expected=None):
         require(not any(r.get('attached') or r.get('pending') for r in rows), 'EFFECT_ATTACHED')
     # TP duplicates and sharded samplers have different ownership. Never sum
     # worker counters or extrapolate them to a hidden engine.
-    return dict(confirmation=scope,phase=phase,**key,workers=rows)
+    return dict(confirmation=scope,phase=phase,receipt=msg['receipt'],**key,workers=rows)
 
 
 def _identity(r):
@@ -161,7 +162,7 @@ def _run(target, action, name, level, path):
     require(sum(entry['id']==model for entry in aliases)==1, 'EFFECT_ALIAS')
     state = json.loads(path.read_text()) if path.exists() else None
     def rpc(op, record=None):
-        msg = dict(protocol=PROTOCOL,model=model,action=op)
+        msg = dict(protocol=PROTOCOL,model=model,action=op,receipt=secrets.token_hex(16))
         if op!='query':
             msg.update(record['key'])
         return review(msg,_request(port,msg),record)
