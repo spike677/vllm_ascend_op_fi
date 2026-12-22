@@ -18,6 +18,7 @@ DYNAMIC=('fault_injection.b3.service_worker:ServiceExtension',
          'dcatpfi_tools.service_dedicated:PairedControl',
          'dcatpfi_tools.service_dedicated_single:SingleDiscovery',
          'dcatpfi_tools.service_dedicated_worker:DedicatedWorker',
+         'dcatpfi_tools.effect_worker:EffectWorker',
          'dcatpfi_tools.service_dedicated_gate:Middleware')
 BUILD_ONLY=('fault_injection.native_build', 'fault_injection.native_adapters.attention28',
             'fault_injection.strategy')

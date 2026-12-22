@@ -1,0 +1,279 @@
+"""Short deterministic effect checks with real torch tensors and no server."""
+import json
+import os
+import sys
+import threading
+import unittest
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+import torch
+
+from dcatpfi_tools.effect_distribution import Distribution, LEVELS, NAMES, Row
+from dcatpfi_tools.effect_sampling import Sampling
+from dcatpfi_tools.effect_worker import EffectWorker, PROTOCOL
+
+W = 12
+
+
+class Tokenizer:
+    all_special_ids = [11]
+    pad_token_id = 10
+    glyphs = '01234567龘爨xy'
+
+    def get_vocab(self):
+        return {s:i for i,s in enumerate(self.glyphs)}
+
+    def encode(self, text, **_):
+        return [self.glyphs.index(text)] if text in self.glyphs else [3,4]
+
+    def decode(self, ids, **_):
+        return ''.join(self.glyphs[i] for i in ids)
+
+
+def scores(n=2):
+    v = torch.zeros(n,W)
+    v[:,0] = 1.
+    v[:,5] = -torch.inf
+    return v
+
+
+def hook(r, name=NAMES[0], level='high'):
+    return Sampling(r,Tokenizer(),W,(7,),13,name,level)
+
+
+class V1Sampler:
+    calls = 0
+    def __call__(self, logits, sampling_metadata):
+        self.raw = logits.log_softmax(dim=-1)
+        copy = logits.clone()
+        copy[:,6] = -torch.inf  # existing native constraint
+        return self.sample(copy, sampling_metadata)
+
+    def sample(self, logits, sampling_metadata):
+        self.seen = logits
+        self.calls += 1
+        return logits.argmax(-1)
+
+
+class V1:
+    def __init__(self):
+        self.sampler = V1Sampler()
+        self.requests = {'a':NS(sampling_params=NS(seed=44)), 'b':NS()}
+        self.num_discarded_requests = 0
+        self.discard_request_indices = NS(np=[1])
+        self.input_batch = NS(req_ids=['a','b'], req_output_token_ids=[[4],[2]],
+                              sampling_metadata=NS(output_token_ids=[]))
+
+    def _sample(self,logits,spec_decode_metadata=None):
+        return self.sampler(logits[:2], self.input_batch.sampling_metadata)
+
+
+class V2Sampler:
+    calls = 0
+    def __init__(self):
+        self.req_states = NS(
+            req_id_to_index={'a':2,'b':0}, index_to_req_id={0:'b',2:'a'},
+            prompt_len=NS(gpu=torch.tensor([2,1,2])),
+            prefill_len=NS(gpu=torch.tensor([2,1,3])),
+            total_len=NS(gpu=torch.tensor([3,1,5])),
+            all_token_ids=NS(gpu=torch.tensor([[1,2,4,9,9,8],[9]*6,[9,9,3,2,3,9]])))
+
+    def sample(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+               pos, input_ids, expanded_local_pos, seq_lens_upper_bound_np,
+               return_logprobs=False):
+        self.calls += 1
+        self.seen = logits.clone()
+        logits[:,6] = -torch.inf
+        return logits.argmax(-1)
+
+
+class V2:
+    def __init__(self):
+        self.sampler = V2Sampler()
+        self.batch = NS(req_ids=['a','b'],idx_mapping_np=[2,0],num_draft_tokens=0,
+                        local=[2,0],p=[4,2])
+
+    def sample(self,hidden_states,input_batch,grammar_output=None):
+        slots = torch.tensor(input_batch.local)
+        self.raw = hidden_states.clone()
+        result = self.sampler.sample(hidden_states,slots,slots,input_batch.local,
+            torch.tensor(input_batch.p),None,slots*0,None)
+        self.after = hidden_states
+        return result
+
+
+class TestDistribution(unittest.TestCase):
+    def test_budget_and_exclusions(self):
+        for dtype in (torch.float32,torch.bfloat16,torch.float16):
+            for kind,levels in LEVELS.items():
+                for name in NAMES:
+                    for level,(_,bound) in levels.items():
+                        d = Distribution(kind,name,level,Tokenizer(),W,(7,))
+                        x = scores(6).to(dtype)
+                        x[1,4]=torch.nan
+                        x[2,5]=torch.inf
+                        x[3,:]=-torch.inf
+                        x[4,1:]=-torch.inf
+                        before=x.clone()
+                        rows=[Row('abc',1,17,(4,))]*5+[None]
+                        out,count,changed=d.apply(x,rows)
+                        self.assertEqual(count,1)
+                        self.assertGreater(changed,0)
+                        torch.testing.assert_close(x,before,equal_nan=True)
+                        torch.testing.assert_close(out[1:],before[1:],equal_nan=True)
+                        self.assertTrue(torch.equal(out[0,[5,7,10,11]],x[0,[5,7,10,11]]))
+                        diff=(out[0]!=x[0]).nonzero().flatten()
+                        self.assertLessEqual((out[0,diff]-x[0,diff]).abs().max(),bound)
+                        if name==NAMES[2]:
+                            self.assertEqual(diff.tolist(),[8,9])
+                        if name==NAMES[0]:
+                            self.assertEqual(diff.tolist(),[4])
+
+    def test_tp_matching_no_rng_or_rank(self):
+        rows=[Row('a',9,44,()),Row('b',9,44,())]
+        d=Distribution('MRv2',NAMES[1],'high',Tokenizer(),W,())
+        old=torch.random.get_rng_state()
+        a,_,_=d.apply(scores(),rows)
+        b,_,_=d.apply(scores(),rows[::-1])
+        self.assertTrue(torch.equal(a,b.flip(0)))
+        self.assertFalse(torch.equal(a[0],a[1]))
+        self.assertTrue(torch.equal(old,torch.random.get_rng_state()))
+
+    def test_empty_and_rare(self):
+        tok=Tokenizer()
+        tok.encode=lambda *a,**k:[1,2]
+        with self.assertRaisesRegex(ValueError,'NO_RARE'):
+            Distribution('MRv1',NAMES[-1],'low',tok,W,())
+        d=Distribution('MRv1',NAMES[0],'high',tok,W,())
+        self.assertEqual(d.apply(scores(),[Row('a',0,1,()),None])[1:],(0,0))
+        with self.assertRaisesRegex(ValueError,'FULL_LOGITS'):
+            d.apply(scores()[:,:6],[None,None])
+
+
+class TestSamplers(unittest.TestCase):
+    def test_async_reorder_reset(self):
+        r=V1()
+        s=r.sampler
+        original=s.sample
+        h=hook(r)
+        h.attach()
+        b=r.input_batch
+        b.prev_req_id_to_index={'a':1,'b':0}
+        for i,t in enumerate((3,2,3)):
+            b.req_output_token_ids=[[-1]*(i+1),[-1]]
+            b.prev_sampled_token_ids=torch.tensor([[4],[t]])
+            out=r._sample(scores(4))
+        self.assertEqual(out.tolist(),[2,4])
+        self.assertEqual(s.calls,3)
+        self.assertEqual(h.tail['a'][2],(3,2,3))
+        self.assertTrue(torch.equal(s.raw,scores().log_softmax(-1)))
+        self.assertTrue(s.seen[:,6].isneginf().all())
+        r.requests['a']=NS()
+        b.req_output_token_ids=[[-1]*4,[-1]]
+        b.prev_sampled_token_ids=torch.tensor([[4],[2]])
+        r.num_discarded_requests=1
+        self.assertEqual(r._sample(scores()).tolist(),[2,0])
+        self.assertEqual(h.tail['a'][2],(2,))
+        b.prev_req_id_to_index={}
+        self.assertEqual(r._sample(scores()).tolist(),[0,0])
+        h.detach()
+        self.assertIs(r.sampler,s)
+        self.assertEqual(s.sample,original)
+        self.assertFalse(h.tail)
+        self.assertNotIn('_sample',vars(r))
+        self.assertNotIn('sample',vars(s))
+
+    def test_v2_shard_history_and_no_prompt(self):
+        r=V2()
+        h=hook(r)
+        h.attach()
+        self.assertEqual(r.sample(scores(),r.batch).tolist(),[2,4])
+        self.assertTrue(torch.equal(r.after,r.raw))
+        r.batch.local,r.batch.p=[0],[2]
+        self.assertEqual(r.sample(scores(1),r.batch).tolist(),[4])
+        state=r.sampler.req_states
+        state.prompt_len.gpu[0]=3
+        state.prefill_len.gpu[0]=3
+        self.assertEqual(r.sample(scores(1),r.batch).tolist(),[0])
+        r.batch.p=[1]
+        self.assertEqual(r.sample(scores(1),r.batch).tolist(),[0])
+        self.assertEqual(h.counts['skipped'],1)
+        self.assertEqual(h.counts['changed'],3)
+        h.detach()
+
+    def test_drift_and_bad_slot_fail_open_for_native(self):
+        r=V2()
+        h=hook(r)
+        h.attach()
+        r.batch.local=[-1,2]
+        r.sample(scores(),r.batch)
+        self.assertEqual(h.reason,'EFFECT_SLOT')
+        self.assertEqual(r.sampler.calls,1)
+        old=r.sampler
+        r.sampler=V2Sampler()
+        with self.assertRaisesRegex(ValueError,'OWNER'):
+            h.detach()
+        r.sampler=old
+        h.detach()
+
+    def test_preexisting_override_and_failure_once(self):
+        r=V1()
+        calls=[]
+        def existing(logits,sampling_metadata):
+            calls.append(1)
+            raise RuntimeError('native')
+        r.sampler.sample=existing
+        h=hook(r)
+        h.attach()
+        with self.assertRaisesRegex(RuntimeError,'native'):
+            r._sample(scores())
+        self.assertEqual(calls,[1])
+        self.assertFalse(h.pending)
+        h.detach()
+        self.assertIs(r.sampler.sample,existing)
+
+    def test_busy_concurrent_clean_and_duplicate(self):
+        r=V1()
+        barrier,release=threading.Event(),threading.Event()
+        def blocked(logits,sampling_metadata):
+            barrier.set()
+            release.wait(4)
+            return logits
+        r.sampler.sample=blocked
+        h=hook(r)
+        h.attach()
+        t=threading.Thread(target=r._sample,args=(scores(),))
+        t.start()
+        self.assertTrue(barrier.wait(2))
+        try:
+            with self.assertRaisesRegex(ValueError,'BUSY'):
+                h.detach()
+        finally:
+            release.set()
+            t.join()
+        h.detach()
+
+    def test_spec_and_replay(self):
+        r=V2()
+        r.sampler.trace_replay_state=object()
+        with self.assertRaisesRegex(ValueError,'REPLAY'):
+            hook(r)
+        r.sampler.trace_replay_state=None
+        h=hook(r)
+        h.attach()
+        r.batch.num_draft_tokens=1
+        r.sample(scores(),r.batch)
+        self.assertEqual(h.counts['unsupported_draft'],1)
+        self.assertEqual(h.counts['calls'],0)
+        h.detach()
+
+    def test_actual_sampler_never_called(self):
+        r=V2()
+        r.sample=lambda hidden_states,input_batch:None
+        h=hook(r)
+        h.attach()
+        self.assertIsNone(r.sample(scores(),r.batch))
+        self.assertEqual(h.counts['no_sample_call'],1)
+        self.assertEqual(h.counts['calls'],0)
+        h.detach()
