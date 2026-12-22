@@ -7632,8 +7632,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod215t",
-    "next_action": "第 12、19、23、39 行的新交付链需要两个 TP2 组。第 38 行还缺双组数据 SUM。第 2、21 行联合只读，未授权写入或重启。现场单 API、四成员、实际分派和 ELF 待验。未改冻结包，未发布。",
-    "updated_at": "2026-12-22T10:59:31+08:00",
+    "next_action": "用户自启且已授权的独占开发实例上核真实文本、TP 采样归属及 DP2 逐组恢复。通过后冻结并合回。 精准线续接项保留。第 12、19、23、39 行的新交付链需要两个 TP2 组。第 38 行还缺双组数据 SUM。第 2、21 行联合只读，未授权写入或重启。现场单 API、四成员、实际分派和 ELF 待验。未改冻结包，未发布。",
+    "updated_at": "2026-12-22T15:38:06+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8509,7 +8509,18 @@
       2,
       21
     ],
-    "device_retry": false
+    "device_retry": false,
+    "effects": {
+      "scope": [
+        "effect.repeat",
+        "effect.garbled",
+        "effect.rare_char"
+      ],
+      "review": "effects-rc1.json",
+      "fresh_inference_required": true,
+      "require_all_engines_for_clean": true,
+      "precision_unchanged": true
+    }
   },
   "checks_only": {
     "vt8": {
@@ -9863,12 +9874,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-22T10:59:31+08:00",
+    "at": "2026-12-22T15:38:06+08:00",
     "head_at_check": "c905a660fec7c290ee87422fa79830a2507c8270",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "第 12、19、23、39 行的新交付链需要两个 TP2 组。第 38 行还缺双组数据 SUM。第 2、21 行联合只读，未授权写入或重启。现场单 API、四成员、实际分派和 ELF 待验。未改冻结包，未发布。",
-    "status": "本次 6 窗 26 轮，蓝区合计 10 个成功窗口、56 轮。每项均分别核查 dcat 和注册表的消费、持续生效、清理恢复及审计。跨 9 个 wheel 实测 28 个公开操作、24 个主库行。其中外置清单双引擎 27 项和内置单组 TP2 局部 1 项。设备及端口已释放。",
+    "action": "用户自启且已授权的独占开发实例上核真实文本、TP 采样归属及 DP2 逐组恢复。通过后冻结并合回。 精准线续接项保留。第 12、19、23、39 行的新交付链需要两个 TP2 组。第 38 行还缺双组数据 SUM。第 2、21 行联合只读，未授权写入或重启。现场单 API、四成员、实际分派和 ELF 待验。未改冻结包，未发布。",
+    "status": "三项通用现象 dev218 已独立离库验包。新实例未实测，未冻结、未合回。原 41 行双入口和 124 退窗结果保持。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10568,7 +10579,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "3e1c47d40a221904d577bfb0b089afc212a4b2cfb1f7ac82e51ac65740857884",
+      "docs/PLAN-v1.md": "ca79d9f7dbf1968c79d333eb66d354a1a3c74f558e81c9071c94c1a1e8fb3c28",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -10583,7 +10594,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "f4948bb72f39963fef6ac6192e8c4d0971b222dec4b232340f2a180ed60b35e0",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "c8717eb92f8e197f2dbe5e1778dd1fbcb99ff7f88af0d73c2aea5c9a7351e86e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -10591,7 +10602,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "662f534fac479fa7c436e0fe0da27583884fec08a8c988c0e2634177117a7bee",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "1fdd20633f9430f9dc8976f3d9683fb1602ca04a32ce024961ad27cb88cbf428",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12052,7 +12063,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod215t-review.json": "4291933790ccb8cf1327428a8f86dbe2367c915d336ac05b50401cf7b7e073f9",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod215t-index.json": "58481bf99acec2acc2a8a2b1d4d5693287d6c9c34fcd469ba56c669e90a4ef9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/day-20261222.json": "b05ed7fc29883838e70794390e5185bb81d4bab14ca8c5e54dc2726518aa11c8",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-20261222.md": "0bb549ec3302c494ef76b5d443f503045e04e8e126f12436d8f338fdbfecb696"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-20261222.md": "0bb549ec3302c494ef76b5d443f503045e04e8e126f12436d8f338fdbfecb696",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc1.json": "607f8ffd28756348f410d8350fd7b3f2d94823c8ac66568261b1d3f8eec37f71"
     },
     "preflight_only": [
       "qkl12",
@@ -24547,6 +24559,18 @@
         "qprod208x → dev211",
         "qprod213x 归档及 _Scheduled 空步复核"
       ]
+    },
+    "effects_rc1": {
+      "record": "effects-rc1.json",
+      "sha256": "607f8ffd28756348f410d8350fd7b3f2d94823c8ac66568261b1d3f8eec37f71",
+      "stage": "OFFLINE_CANDIDATE",
+      "archive": "720ce99689b56aca53faec84d3326b29c6ede48f795b67da48f347b4e44943b3",
+      "commit": "0dee1f98572d3effe730ce48314d925891eb19c8",
+      "wheel": "96e8efebd9345b57b0f6a071555bfaca837f5e746c03edb0531bf3d7477d9e28",
+      "dev_instance": null,
+      "open_window": false,
+      "live_qualified": false,
+      "merged": false
     }
   },
   "device_hold": {

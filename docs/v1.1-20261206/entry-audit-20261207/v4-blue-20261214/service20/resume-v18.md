@@ -1,5 +1,15 @@
 # 跨会话接续
 
+## 2026-12-22 15:38 +08 · 通用现象 RC1 · 离线候选
+
+[验收索引](effects-rc1.json) · [候选包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/DemonCAT-effects-RC1-dev218-720ce99689b5.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/README.md) · [证据及待验边界](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/verification.md)。
+
+先行范围仅为 `effect.repeat`、`effect.garbled`、`effect.rare_char`。从 dev216 产品 `15b68f25d` 分出 `codex/blue-effects-rc1-20261222`，独立工作树。候选 dev218 产品 `0dee1f985`，分离验收 `87c82af6c`，wheel SHA256 `96e8efebd9345b57b0f6a071555bfaca837f5e746c03edb0531bf3d7477d9e28`，ZIP SHA256 `720ce99689b56aca53faec84d3326b29c6ede48f795b67da48f347b4e44943b3`。沿用同源完整 wheel，在独立环境安装，不覆盖精准版、旧包或同名命令。离库 43 项通过，原生接口归档四栈 12 组、CPU 每种 Runner 1,200 批，另核包外旧入口 2 项。已从 ZIP 装入空环境核两个入口和卸载。
+
+首版普通 MRv2 曾误将含正常词元的 decode_query_len 认作草稿数，按实际配置和当步修正。历史 qse32 未注入分数的生僻字初档 0/31 最高分改变，独立调档后 17/31，qte41 另 6/8。固定前缀分数回放不等于新生成或原生分词器实测。原生 DPLB 只回首组的反例已复现。每个成员回执、真实调用、分数变化、文本表现和恢复分列。采样器未到达、无有效历史、受限候选等不可记命中。
+
+15:28 +08 只读核对 124 卡 2/5 均 OK，无计算进程，fuser 均 1，/home 可用整 GiB 66。上一窗已释放，专用容器与守卫未在运行。旧精准启动器会取消开发模式，DedicatedWorker 继续拒绝该模式。用户自启且已获准的独占开发实例或对新开发实例的明确授权尚缺。未开窗、未动服务、未发布。下一项是在相同制品上测贪心、随机、混合、持续启停、文本现象、真实 TP 采样归属和 DP2 逐组清理。只确认首组时不能认定完成。通过后冻结现象版并把短期分支增量合回唯一产品主线，复核同名命令、安装和精准路由。已核当前合回路径仅涉及三份现象模块和版本文件。原 41 行台账、机理资格与待现场项不变。
+
 ## 2026-12-22 10:59 +08 · Qwen4 蓝区双卡接续结果
 
 [结果及各轮输出](blue-20261222.md) · [机器索引](day-20261222.json) · [41 行](declared-blue-41.csv)。本次 6 窗 26 轮，蓝区合计 10 个成功窗口、56 轮。每项均分别核查 dcat 和注册表的消费、持续生效、清理恢复及审计。跨 9 个 wheel 实测 28 个公开操作、24 个主库行。其中外置清单双引擎 27 项和内置单组 TP2 局部 1 项。设备及端口已释放。
