@@ -1,0 +1,258 @@
+{
+  "blue": {
+    "api_count": 1,
+    "archive": "86f92cc1ac67be9368e4e99981e4f936cbebb13bd7c262e26ada866bc72bba2b",
+    "boots": [
+      "7c31f4bb1eb14a004ca2f92c7a57b337",
+      "17e622a06ec5ef60bb5cddafa9176c75"
+    ],
+    "hardware": "A2",
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "inputs": "0e28fa0f361760ccd879ef8ac38f1f306ebb5a08db66615215266555d173e0b3",
+    "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "release": {
+      "completed": 2,
+      "elapsed": 682.771355513949,
+      "exit": 0,
+      "removed": true
+    },
+    "run": "0e3f0a2194dd6b4cfabcd639d600e7aa",
+    "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+    "tp": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "blue_device_proven": true,
+  "candidate": "demoncatpfi-0.5.0.dev2026122130-py3-none-any.whl",
+  "client": "eab2ee8e49d7fd6fc333ecab3c3900f434cd31b3dd34c5bf2eb91ed2b884e5d0",
+  "client_check": "9a273940984e0cd54fe63aec1c3e976c7e9c5d0f902d359f1e72872fceaf5721",
+  "client_commit": "1f8f19784e0d8d5f09f0dd21b25833d68db0c6a4",
+  "cycles": [
+    {
+      "actual_reads": true,
+      "all_sites_read": true,
+      "audited": true,
+      "boundary_reads": 0,
+      "changed": 0,
+      "clean_verified": true,
+      "comparisons": 6,
+      "comparisons_scope": "all_matched_waves",
+      "continued": true,
+      "each_member": [
+        {
+          "engine": 0,
+          "observed_positions": 10,
+          "positions": 10,
+          "rank": 0,
+          "read": 210,
+          "tail": {
+            "changed": 210,
+            "changed_features": 13440,
+            "current_visible": 210,
+            "prefill_only": 20,
+            "read_tail": 210,
+            "restored_tail": 210,
+            "writers": 210
+          }
+        },
+        {
+          "engine": 1,
+          "observed_positions": 10,
+          "positions": 10,
+          "rank": 1,
+          "read": 210,
+          "tail": {
+            "changed": 210,
+            "changed_features": 13440,
+            "current_visible": 210,
+            "prefill_only": 30,
+            "read_tail": 210,
+            "restored_tail": 210,
+            "writers": 210
+          }
+        }
+      ],
+      "entry": "dcat",
+      "generation": 1,
+      "idle_dummy": {
+        "0": [
+          16,
+          16,
+          17
+        ],
+        "1": [
+          8,
+          8,
+          9
+        ]
+      },
+      "idle_no_forward": {
+        "0": [
+          4,
+          4,
+          4
+        ],
+        "1": [
+          6,
+          6,
+          6
+        ]
+      },
+      "individual_effect_attribution": false,
+      "missing": [],
+      "operation": [
+        "c86f22360b922f468c6a5d8318623f0d",
+        "5d3da765594b7a4bdc39e0f500c8bedc"
+      ],
+      "public": "kv.tail_corruption",
+      "restored_equal": 6,
+      "site": "language_model.model.layers.*.self_attn",
+      "variant": "b3.row41.kv_tail_corruption"
+    },
+    {
+      "actual_reads": true,
+      "all_sites_read": true,
+      "audited": true,
+      "boundary_reads": 0,
+      "changed": 0,
+      "clean_verified": true,
+      "comparisons": 6,
+      "comparisons_scope": "all_matched_waves",
+      "continued": true,
+      "each_member": [
+        {
+          "engine": 0,
+          "observed_positions": 10,
+          "positions": 10,
+          "rank": 0,
+          "read": 210,
+          "tail": {
+            "changed": 210,
+            "changed_features": 13440,
+            "current_visible": 210,
+            "prefill_only": 20,
+            "read_tail": 210,
+            "restored_tail": 210,
+            "writers": 210
+          }
+        },
+        {
+          "engine": 1,
+          "observed_positions": 10,
+          "positions": 10,
+          "rank": 1,
+          "read": 210,
+          "tail": {
+            "changed": 210,
+            "changed_features": 13440,
+            "current_visible": 210,
+            "prefill_only": 30,
+            "read_tail": 210,
+            "restored_tail": 210,
+            "writers": 210
+          }
+        }
+      ],
+      "entry": "dcatpfi-registry",
+      "generation": 2,
+      "idle_dummy": {
+        "0": [
+          16,
+          16,
+          17
+        ],
+        "1": [
+          8,
+          8,
+          9
+        ]
+      },
+      "idle_no_forward": {
+        "0": [
+          4,
+          4,
+          4
+        ],
+        "1": [
+          6,
+          6,
+          6
+        ]
+      },
+      "individual_effect_attribution": false,
+      "missing": [],
+      "operation": [
+        "675974e594b6bf72ad0d059b51ee5a22",
+        "de798ff1b70c3ad17c329651f0c4ebe2"
+      ],
+      "public": "kv.tail_corruption",
+      "restored_equal": 5,
+      "site": "language_model.model.layers.*.self_attn",
+      "variant": "b3.row41.kv_tail_corruption"
+    }
+  ],
+  "end": "2026-12-22T09:52:45+08:00",
+  "exercised": {
+    "b3.row41.kv_tail_corruption": "kv.tail_corruption"
+  },
+  "field_device": false,
+  "files_sha256": {
+    "tools.service_validation.combined_review": "66d34e1c1a7de760d92248f6615e6e0d9616e57e95351de19ec28956ae9c7bc4",
+    "tools.service_validation.combined_trial": "c04438e67c7fb520b3e915eaf1ba0daf6745bc1f48c34bd7f7fc9bb7fa35b58b",
+    "tools.service_validation.paired_text": "f6a4d33a52acc9fc7a68ba4803192eb9ff23ed01f25ef8933d2642f61ffc0da5"
+  },
+  "guard_stops": 0,
+  "installed": "12dc5c8af497b9a270612219c2002a3c5a94dcc5556062bfabf1bbe8cf917ad7",
+  "manifest": {
+    "api": 1,
+    "digest": "d4ae4a8f670ae5057b3ebd4f3084a4a9e2a25799954cf6e4651232e8433b4980",
+    "effective": "d4ae4a8f670ae5057b3ebd4f3084a4a9e2a25799954cf6e4651232e8433b4980",
+    "executable": false,
+    "profile": "q4",
+    "revision": 1,
+    "source": "external"
+  },
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod209x/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "2026-12-22 09:53:00 +08 2/5 OK，无计算进程，fuser=1/1，守卫、容器与端口均已释放，/home 67 GiB",
+  "published": false,
+  "qualification_granted": false,
+  "replay": "qprod209x-review.json",
+  "replay_sha256": "8c2b53056dcb44367b8c262eb994520b6618869208f7a161ce879c9abb7da5dc",
+  "review_commit": "1f8f19784e0d8d5f09f0dd21b25833d68db0c6a4",
+  "same_wheel": true,
+  "schema": "blue-q4-model1-evidence.1",
+  "scope": [
+    "attention.alias_write_loss",
+    "kv.key_quant.int4.token_post",
+    "kv.misdirect.in_block",
+    "kv.tail_corruption",
+    "moe.expert_overflow",
+    "moe.router_round",
+    "norm.output_gain",
+    "norm.variance_over",
+    "norm.variance_under",
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "rope.position_clip",
+    "rope.position_row_swap"
+  ],
+  "seal_commit": "1f8f19784e0d8d5f09f0dd21b25833d68db0c6a4",
+  "software_commit": "6adfdcc599a18a3b7416f3437dfb00f758905032",
+  "stage": "BLUE_DELTA_ONLY",
+  "start": "2026-12-22T09:40:28+08:00",
+  "version": "0.5.0.dev2026122130",
+  "wheel": "85580f2e85bff0bd03dd50f8eba65152baef4451228bed93c06e811afbbba257",
+  "window": "qprod209x",
+  "yellow_elf": false
+}
