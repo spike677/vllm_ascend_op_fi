@@ -14,6 +14,10 @@ def run(registry=False):
         check_owners()
         if os.environ.get('DCAT_CAPABILITY_DEPLOYMENT'):
             raise ValueError('SERVICE_LEGACY_DEPLOYMENT')
+        from .effect_client import route
+        result = route(sys.argv[1:], registry)
+        if result is not None:
+            return result
         # The legacy overlay also owns b3_cli, b3_registry and b3_public_names.
         # Resolve those modules only after checking installation ownership.
         from . import b3_cli, b3_registry
