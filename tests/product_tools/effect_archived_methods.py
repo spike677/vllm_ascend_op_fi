@@ -29,6 +29,8 @@ def exercise(factory, stack, api, padded):
     env.update(torch=torch)
     if api=='MRv2':
         fixture=V2()
+        runner.num_speculative_steps=0
+        runner.decode_query_len=s.num_speculative_tokens=1
         s.req_states=fixture.sampler.req_states
         b=fixture.batch
         idx=torch.tensor(b.local)
@@ -115,3 +117,91 @@ def replay(factory):
             for stack in ('q2','q3','v2','v3')
             for api in (('MRv2',) if stack.startswith('q') else ('MRv1','MRv2'))
             for padded in (False,True)]
+
+
+def rpc_replay(archive, root, stack):
+    """Replay the actual archived route + DPLB client. No socket or live server."""
+    import ast
+    import asyncio
+    import json
+    import os
+    from unittest.mock import patch
+    from dcatpfi_tools import effect_client as client
+    from test_effect_client import Native
+
+    location=root/'review19'/('q4' if stack.startswith('q') else 'v41')
+    route=location/'vllm/entrypoints/serve/dev/rpc/api_router.py'
+    node=next(n for n in ast.parse(route.read_bytes()).body if getattr(n,'name',None)=='collective_rpc')
+    node.decorator_list=[]
+    engine=root/'engine-check-52'/stack/'vllm/v1/engine/core_client.py'
+    extract=archive['extract']
+    methods=extract(engine,'AsyncMPClient','collective_rpc_async call_utility_all_async',
+                    dict(asyncio=asyncio))
+    methods.update(extract(engine,'DPLBAsyncMPClient','call_utility_async',dict(asyncio=asyncio)))
+    fake=Native(((3,1),(0,2)))
+    records=[]
+    async def transport(self,what,method,timeout,args,kwargs,*,engine):
+        assert what=='collective_rpc' and method=='dcat_effect' and timeout==30
+        assert len(args)==1 and isinstance(args[0],str)
+        msg=json.loads(args[0])
+        records.append((msg['action'],engine))
+        return [fake.call(w,msg) for w in fake.workers[2*engine:2*engine+2]]
+    methods['_call_utility_async']=transport
+    endpoint=type('Replay',(),methods)()
+    endpoint.core_engines=(0,1)
+    provided=extract(engine.with_name('async_llm.py'),'AsyncLLM','collective_rpc',{})
+    llm=type('Engine',(),provided)()
+    llm.engine_core=endpoint
+    env=dict(engine_client=lambda request:llm,JSONResponse=lambda content:content,json=json)
+    exec('from __future__ import annotations\n'+ast.unparse(node),env)
+    loop=archive['CPULoop']()
+    class Connection:
+        def __init__(self,host,port,timeout):
+            assert host=='127.0.0.1' and port==1234
+        def request(self,verb,path,body=None,headers=None):
+            if verb=='GET':
+                assert path=='/v1/models'
+                self.data=dict(data=[dict(id='model')])
+            else:
+                assert verb=='POST' and path=='/collective_rpc'
+                async def read():
+                    return json.loads(body)
+                self.data=loop.run_until_complete(env['collective_rpc'](NS(json=read)))
+        def getresponse(self):
+            return NS(status=200,read=lambda size:json.dumps(self.data).encode())
+        def close(self):
+            pass
+    try:
+        with patch.dict(os.environ,{'VLLM_SERVER_DEV_MODE':'1'},clear=True), patch.object(
+                client.http.client,'HTTPConnection',Connection):
+            target=dict(model='model',port=1234)
+            from tempfile import TemporaryDirectory
+            from pathlib import Path
+            with TemporaryDirectory() as folder:
+                path=Path(folder)/'record.json'
+                def send(op):
+                    ret=client._run(target,op,NAMES[0],'high',path)
+                    assert ret['confirmation']=='first_group_only',ret
+                    return ret
+                send('inject')
+                # Only one DP group has input. Show that its counters are invisible.
+                for w in fake.workers[2:]:
+                    assert w.model_runner._sample(scores()).tolist()==[4,2]
+                q=send('query')
+                assert all(not w['counters'] for w in q['workers'])
+                hidden=fake.workers[-1]._dcat_effect_state.hook
+                assert hidden.counts['changed']==2
+                hidden.pending=1
+                first=send('clean')
+                assert hidden.bound() and first['phase']=='clean'
+                hidden.pending=0
+                last=send('clean')
+                assert first['generation']==last['generation']
+                assert all(w._dcat_effect_state.phase=='clean' for w in fake.workers)
+                assert all(not vars(w.model_runner.sampler).get('sample') and
+                           w.model_runner._sample(scores()).tolist()==[0,0] for w in fake.workers)
+        assert len(records)==12 and [a for a,e in records if e==1]==[a for a,e in records if e==0]
+        return dict(stack=stack,engine_calls=len(records),first_group_only=True,
+                    hidden_busy_observed=True,retry_generation_unchanged=True,all_detached=True)
+    finally:
+        loop.close()

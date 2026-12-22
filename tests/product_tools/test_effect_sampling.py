@@ -70,6 +70,7 @@ class V1:
 
 
 class V2Sampler:
+    num_speculative_tokens = 1  # MRv2 passes decode_query_len
     calls = 0
     def __init__(self):
         self.req_states = NS(
@@ -253,6 +254,22 @@ class TestSamplers(unittest.TestCase):
             release.set()
             t.join()
         h.detach()
+
+    def test_normal_width_is_not_a_draft(self):
+        r=V2()
+        r.num_speculative_steps=0
+        r.decode_query_len=r.sampler.num_speculative_tokens=1
+        h=hook(r)
+        h.attach()
+        self.assertEqual(r.sample(scores(),r.batch).tolist(),[2,4])
+        h.detach()
+        r.num_speculative_steps=1
+        with self.assertRaisesRegex(ValueError,'DECODING_MODE'):
+            hook(r)
+        r.num_speculative_steps=0
+        r.decode_query_len=2
+        with self.assertRaisesRegex(ValueError,'DECODING_MODE'):
+            hook(r)
 
     def test_spec_and_replay(self):
         r=V2()
