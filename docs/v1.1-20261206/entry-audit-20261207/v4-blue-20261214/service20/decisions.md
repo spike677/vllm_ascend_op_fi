@@ -1849,3 +1849,11 @@ dev215，wheel ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7�
 [独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev220-tested/DemonCAT-effects-RC2-dev220-blue-600bd3aa1346.zip) SHA256 `600bd3aa1346c703814d59e7ed94e84669af35ccf1eae31e596b338e92fa97be`。产品 `ccf146ce8`，验收 `c6468d799`，原件 `c87ec9842f94921f071abe16c2780a18809a1a9c521b469f8a4d9802ac428fb7`。详见 [effects-rc2.json](effects-rc2.json)。
 
 保持 dev219 和本次封包。dev221 仅以新制品复核分级候选、改进乱码和共同准备及撤销。其后单独验证 NaN。不改精准台账，31-B 另排。
+
+## 2026-12-22 17:47 +08 · dev221 / qfx221a
+
+124 蓝区 Qwen4 的四个常规现象完成 8/8 轮、288 份响应，双组独立撤销、后查计数稳定，卡 2、5 已健康释放。清理后整段重现 68/96。两组同一候选池 732 字，复用耗时 119/100 ms，开启时 153 种候选字，相邻重复 4/730。乱码有 7/16 份出现替换字符，一份输出可见保留标记。退化首答 46→11→46，48 份开启均截断，基线正确明确转错 14，另有 18 条未决。区分人工复核与首答计分。
+
+[独立验证包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev221-tested/DemonCAT-effects-RC2-dev221-blue-bd459cd79df0.zip) SHA256 `bd459cd79df07e0d78038da5905a5bfd9549484d5c2593410335063aef974761`。产品 `f8d748c33`，验收 `e6f534c70`，原件 `5890edbb4eec882fbb4731fc5917a036b6b99830d69dfd136bbc79bbaae3335a`。详见 [effects-rc2.json](effects-rc2.json)。
+
+单独验证 dev222 的 effect.nan，核对原生统计与实际采样分数。随后用 dev223 配对长短题和三档强度。保持所有旧包，另一模型未获设备授权。

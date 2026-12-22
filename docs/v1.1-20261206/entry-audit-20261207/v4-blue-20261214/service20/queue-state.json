@@ -7654,8 +7654,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod215t",
-    "next_action": "保持 dev219 和本次封包。dev221 仅以新制品复核分级候选、改进乱码和共同准备及撤销。其后单独验证 NaN。不改精准台账，31-B 另排。",
-    "updated_at": "2026-12-22T17:17:12+08:00",
+    "next_action": "单独验证 dev222 的 effect.nan，核对原生统计与实际采样分数。随后用 dev223 配对长短题和三档强度。保持所有旧包，另一模型未获设备授权。",
+    "updated_at": "2026-12-22T17:47:30+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8556,7 +8556,7 @@
         "multi-member TP",
         "additional stacks"
       ],
-      "stage": "dev220 archived",
+      "stage": "dev221 archived",
       "active": null,
       "instance_released": true,
       "merged": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f",
@@ -8602,6 +8602,46 @@
           "at": "2026-12-22T17:14:12+08:00",
           "bundle": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev220-tested/DemonCAT-effects-RC2-dev220-blue-600bd3aa1346.zip",
           "zip": "600bd3aa1346c703814d59e7ed94e84669af35ccf1eae31e596b338e92fa97be"
+        },
+        "dev221": {
+          "window": {
+            "name": "qfx221a",
+            "pid": 2493542,
+            "instance": "Qwen4-effects",
+            "model": "q4",
+            "dp": 2,
+            "tp": 1,
+            "ep": 2,
+            "api": 1,
+            "cards": [
+              2,
+              5
+            ],
+            "port": 19749,
+            "server": "127.0.0.1",
+            "network": "none",
+            "max_seconds": 3510,
+            "inputs": "170a96b616449893fe6ee752207889b6843134ef55b345d36febfcd854910402",
+            "wheel": "534e2845494687ba9ce0dab5ed685415fdc83e81594f63a234be92e0b4d72868",
+            "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx221a",
+            "at": "2026-12-22T17:19:13+08:00"
+          },
+          "archive": "5890edbb4eec882fbb4731fc5917a036b6b99830d69dfd136bbc79bbaae3335a",
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\dcat-blue-1215-service-qfx221a",
+          "verified": "c51b0cefd59711566bc12720dec27ce5a0dbdc6dbe0f78932a7d1cee593a424f",
+          "release": {
+            "fuser_clear": true,
+            "healthy": true,
+            "idle": true,
+            "removed": true
+          },
+          "responses": 288,
+          "cycles": 8,
+          "native_dp_response": "first_group_only",
+          "independent_logs": true,
+          "at": "2026-12-22T17:46:20+08:00",
+          "bundle": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc2-20261222/dev221-tested/DemonCAT-effects-RC2-dev221-blue-bd459cd79df0.zip",
+          "zip": "bd459cd79df07e0d78038da5905a5bfd9549484d5c2593410335063aef974761"
         }
       }
     },
@@ -9959,12 +9999,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-22T17:17:12+08:00",
+    "at": "2026-12-22T17:47:30+08:00",
     "head_at_check": "cbcab6f8d73b53af398030ca6fc3b5df2874d3c0",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "保持 dev219 和本次封包。dev221 仅以新制品复核分级候选、改进乱码和共同准备及撤销。其后单独验证 NaN。不改精准台账，31-B 另排。",
-    "status": "蓝区 124 卡 2、5 双组各自确认 8 轮，288 份响应。清理时均无在途、包装撤销、后续计数不增长，整段重现 61/96。两卡释放。137 字版的生僻字相邻重复由 620/752 降至 5/752，输出首答 46/48 → 7/48 → 46/48，含 26 条未识别首答。乱码未证优于旧版。",
+    "action": "单独验证 dev222 的 effect.nan，核对原生统计与实际采样分数。随后用 dev223 配对长短题和三档强度。保持所有旧包，另一模型未获设备授权。",
+    "status": "124 蓝区 Qwen4 的四个常规现象完成 8/8 轮、288 份响应，双组独立撤销、后查计数稳定，卡 2、5 已健康释放。清理后整段重现 68/96。两组同一候选池 732 字，复用耗时 119/100 ms，开启时 153 种候选字，相邻重复 4/730。乱码有 7/16 份出现替换字符，一份输出可见保留标记。退化首答 46→11→46，48 份开启均截断，基线正确明确转错 14，另有 18 条未决。区分人工复核与首答计分。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10664,7 +10704,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "5aea35139a1435e22b627f22c2019f7e5c4efed7e0013a0934cda44d18c1c757",
+      "docs/PLAN-v1.md": "0294ab7c710915547424c95a984c144f9274567ea56e61b4885c0d04b7b6371f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -10679,7 +10719,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "bdff46ebb409b8cb44e09e952fe78592b9529724a93af3fe7bf9bf645d27b248",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "93204972ae9318e0eed95574a2b50fab1a75d11ea209729a7098fa49b1a174ea",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -10687,7 +10727,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "0204897d6cf04928895d601e122e9086e186f0601d07347ea27372013db26382",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ec0e870c6c1cd6313f8de4467aa9312c3a8fa81b01a1a3f8ff2a63320ba2bdbd",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12158,7 +12198,7 @@
       "tools/service_validation/effect_live_review.py": "a754ba7797a21838652ef31f1dd3d790cdf7bdd3a164588d029d5b00c469d412",
       "tools/service_validation/effect_receipts.py": "ae69c0c072ef04d6fb2dde5902aac97e0f6da561a10a399d3dbdc0984fc92042",
       "tests/product_tools/test_effect_client.py": "8adfdf01d38a5a11fa7ac9e4570a11dfce00e40847be8cbedd30bfdac44673d1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc2.json": "638a55c200e1554f58c34ea9981a7f17ef5ec1169cf9f8f09678f689b7f7ab3b"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc2.json": "e8218da6a63a4c8f4d267d620b2362b7037dd4ce63d52bc78378649cc5371e34"
     },
     "preflight_only": [
       "qkl12",
