@@ -1,0 +1,146 @@
+"""Bounded score changes for ordinary decoding. No token selection or model paths."""
+import hashlib
+from dataclasses import dataclass
+
+NAMES = ('effect.repeat', 'effect.garbled', 'effect.rare_char')
+# (local spread multiplier, absolute cap in logit units). Native penalties
+# follow this point in MRv2 and precede it in MRv1. Initial, uncalibrated tiers.
+LEVELS = {
+    'MRv1': {'low': (0.8, 2.), 'medium': (2.2, 5.), 'high': (5., 10.)},
+    'MRv2': {'low': (0.9, 2.), 'medium': (2.5, 5.5), 'high': (5.5, 11.)},
+}
+# Curated shortlist, not a Unicode block or a corpus frequency estimate.
+LEXICON = 'han-uncommon.1'
+RARE = ('龘靐齉爨麤鱻猋犇骉垚淼焱曌叒槑翊赟霁翳黻黼魑魅魍魉饕餮'
+        '踽踯躅蹀躞耄耋耆饔鬻罅黾谶缄缱绻倏娑窈窕鸾鹣鹜鹗鹧鸪鸩鸢'
+        '舛迤逶迥遐邃阙霭霰飨飧馔馥髯髻鬓魇魈鲲鳌魃鬣鳜麓黜黯鼐'
+        '羲爻熠烨煜煊珏瑾璟璨琰琮璎珞玑琅琊嵯峨嶙峋岫巉嵘岑崧岱'
+        '潺湍滂沱濯淙汨泠洵湮泱漪澹阆颛浔翡霓衽袂襦衿衮衢夙寰寤寐')
+
+
+def require(condition, why):
+    if not condition:
+        raise ValueError(why)
+
+
+@dataclass(frozen=True)
+class Row:
+    request: str
+    position: int
+    seed: int
+    # A bounded suffix of committed output only.
+    tail: tuple
+
+
+def vocabulary(tokenizer, width, eos=()):
+    vocab = set(tokenizer.get_vocab().values())
+    protected = set(tokenizer.all_special_ids).union(eos)
+    for key in ('eos_token_id','bos_token_id','pad_token_id','unk_token_id'):
+        n = getattr(tokenizer,key,None)
+        if n is not None:
+            protected.add(n)
+    require(type(width) is int and width > 1 and vocab and
+            all(type(i) is int and i >= 0 for i in vocab), 'EFFECT_VOCAB')
+    usable = frozenset(i for i in vocab if i < width and i not in protected)
+    require(len(usable) >= 2, 'EFFECT_NO_CONTENT')
+    rare = {}
+    for ch in dict.fromkeys(RARE):
+        ids = tokenizer.encode(ch,add_special_tokens=False)
+        if len(ids) == 1 and ids[0] in usable and tokenizer.decode(
+                ids,skip_special_tokens=False) == ch:
+            rare[ids[0]] = ch
+    return usable, rare
+
+
+def _repeat(tail):
+    if not tail:
+        return ()
+    # Reinforce only observed continuations. Prefer a recurring phrase to
+    # an isolated occurrence of its last token, without forcing either.
+    for n in range(min(3,len(tail)-1),0,-1):
+        for i in range(len(tail)-n-1,-1,-1):
+            if tail[i:i+n] == tail[-n:]:
+                return (tail[i+n],)
+    return (tail[-1],)
+
+
+def _noise(ids, row):
+    import torch
+    raw = f'{row.request!r}/{row.position}/{row.seed}'.encode()
+    h = int.from_bytes(hashlib.blake2s(raw,digest_size=8).digest(),'big')
+    # Stateless by logical request, step, seed and global token. Include
+    # neither rank nor slot. Stay in exact int64 arithmetic before scaling.
+    n = (ids * (1 + h % 1000002) + (h >> 17) % 1000003) % 1000003
+    n = ((n * n + 31*n + 1) % 1000003).to(torch.float32)
+    return (n / 500001.) - 1.
+
+
+class Distribution:
+    def __init__(self, kind, name, level, tokenizer, width, eos):
+        self.gain,self.cap = LEVELS[kind][level]
+        self.width,self.name = width,name
+        self.usable,self.rare = vocabulary(tokenizer,width,eos)
+        self.tokenizer = tokenizer
+        self.mask = None
+        require(name != NAMES[2] or self.rare, 'EFFECT_NO_RARE_TOKENS')
+
+    def _candidates(self,row):
+        if self.name == NAMES[0]:
+            return [t for t in _repeat(row.tail) if t in self.usable]
+        suffix = list(row.tail[-4:])
+        decode = self.tokenizer.decode
+        text = decode(suffix,skip_special_tokens=False) if suffix else ''
+        return [t for t,ch in self.rare.items() if not suffix or
+                decode(suffix+[t],skip_special_tokens=False)==text+ch]
+
+    def apply(self, logits, rows):
+        """Copy once. Count changes to the actual dtype, before delegation."""
+        import torch
+        require(logits.ndim==2 and logits.shape==(len(rows),self.width)
+                and logits.dtype in (torch.float32,torch.float16,torch.bfloat16), 'EFFECT_FULL_LOGITS')
+        if not any(rows):
+            return logits,0,0
+        if self.mask is None or self.mask.device != logits.device:
+            self.mask = torch.tensor([i in self.usable for i in range(self.width)],
+                                     device=logits.device,dtype=torch.bool)
+        out = logits.clone()
+        deltas=[]
+        for i,row in enumerate(rows):
+            if row is None:
+                continue
+            raw = logits[i].float()
+            live = self.mask & torch.isfinite(raw)
+            top = raw.masked_fill(~live,-torch.inf).topk(min(32,self.width)).values
+            count = torch.isfinite(top).sum()
+            # A degenerate row, NaN or +inf is left untouched. Negative
+            # infinity is a native mask and is never selected for writing.
+            ok = (count>=2) & (~(torch.isnan(raw) | torch.isposinf(raw)).any())
+            last = (count-1).clamp(min=0)
+            def quantile(q):
+                return top.gather(0,(last*q//4).reshape(1)).squeeze(0)
+            scale = (quantile(1)-quantile(3)).clamp(min=0.75)
+            budget = (scale*self.gain).clamp(max=self.cap)
+            if self.name == NAMES[1]:
+                ids = torch.arange(self.width,device=raw.device,dtype=torch.int64)
+                # Flatten the leading content scores and add bounded noise
+                # without consuming the sampler RNG or reordering any masks.
+                strength = (budget/11.).clamp(max=0.9)
+                change = (quantile(3)-raw).clamp(max=0.)*strength + budget*_noise(ids,row)*0.65
+            else:
+                candidates = self._candidates(row)
+                if not candidates:
+                    continue
+                ids = torch.tensor(candidates,dtype=torch.long,device=raw.device)
+                change = budget
+            before = raw[ids]
+            after = (before+change.clamp(-self.cap,self.cap)).to(logits.dtype)
+            # Rounding to a coarser dtype must not defeat the absolute cap.
+            difference = (after.float()-before).abs()
+            write = ok & live[ids] & torch.isfinite(after) & (difference>0) & (difference<=self.cap)
+            out[i,ids] = torch.where(write,after,logits[i,ids])
+            deltas.append(write.sum())
+        if not deltas:
+            return logits,0,0
+        changed = torch.stack(deltas)
+        n,m = torch.stack(((changed>0).sum(),changed.sum())).tolist()
+        return out,int(n),int(m)
