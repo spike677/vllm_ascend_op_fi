@@ -1,5 +1,15 @@
 # 跨会话接续
 
+## 2026-12-22 16:02 +08 · 冷启动边界和复测 qfx219b
+
+首窗 qfx219a 仅有两个同次 idle 查询回执，首批未启用的 HTTP 生成在 150 秒超时。两个 Worker 在第 154 秒才报告进入 GBSA，退窗时编译尚未结束。API 按 40 秒退出预算耗尽后由本实例原生进程管理器结束剩余子进程，主进程返回 0。记录为失败，未启用任何现象，不授予恢复资格。两卡健康、空闲、fuser 空、容器移除，原件 SHA256 `6b2aecc8f059bf4b97dccf617e88aa18e0254054326fe704d6352118553e422d`。新窗使用相同 dev219，输入中仅 `effects_trial.py` 变动，增加无注入双侧预热请求，最长 600 秒，独立于正式对照。单窗寿命、权限与卡位保护不变。
+
+## 2026-12-22 15:53 +08 · 现象独立窗口 qfx219a
+
+已取得独立开发实例授权。124 卡 2、5 早先检查通过，dev219 按输入摘要 `eabe44b770da5cf2b567cef6132d70c403dcbffb283ff3568f0097d8b9ee9200` 启动。工具 `8b8fe2b51`，无设备预检 FINISHED，容器网络 none，回环 19749，原生 `vllm serve`。两侧 Worker 已加载扩展，日志 DP0/EP0、DP1/EP1，各 TP1。监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx219a` 的 `guard.log` 和 `device/`，同名程序不得重复启动。预案为每个入口三轮、每轮两种采样、先核在线撤销回执再用新请求复查。此前待授权记录保留为历史。
+
+**精准线后续第 31 行**　[旁路资料](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31b-review/README.md)（归档 SHA256 `8e6333866ee1f62f184fedf9a36ec8c72f5401836dce44cdf51fb15d28319330`）只作为 CPU 与历史健康对照。沿用三层绑定和同一恢复协议。31-B 先核 Qwen4 单读者 QSA 的正常 DQ，仅在实际 `npu_quant_matmul(pertoken_scale)` 的私有副本使用同请求前一位置原尺度。长预填先于连续解码，按请求生命周期、DP、分片、逻辑专家和代际区分，清理历史。禁止跨请求 roll，编码和权重保持，零点须真实存在且被读。分别记录无供体、同值、改值、实收、读者与输出。后续共享、W13 的 `grouped_matmul_swiglu_quant_v2(x_scale)`、W2 的 `npu_grouped_matmul(per_token_scale)` 和 V4.1 A8_INT_FUSED 的 `npu_dequant_swiglu_quant(activation_scale)` 各追真实读者。msProbe 分核健康、开启、清理及生产和实收 q/s。31-A 提前反量化另验，旧 F36 的 s/256 保留固定倍率原口径。未改现象制品，无新增实机资格或设备窗口。
+
 ## 2026-12-22 15:41 +08 · 通用现象 RC1 当前候选 dev219
 
 [独立本地候选](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/DemonCAT-effects-RC1-dev219-d37a2f7757f2.zip) · [配置与回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/README.md) · [验收边界](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/verification.md) · [索引](effects-rc1.json)

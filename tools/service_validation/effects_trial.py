@@ -41,8 +41,8 @@ def save(path, obj):
         json.dump(obj,file,ensure_ascii=False,sort_keys=True,indent=2)
 
 
-def request(path, payload=None, rank=None):
-    conn=http.client.HTTPConnection('127.0.0.1', PORT, timeout=150 if payload else 6)
+def request(path, payload=None, rank=None, *, timeout=300):
+    conn=http.client.HTTPConnection('127.0.0.1', PORT, timeout=timeout if payload else 6)
     try:
         if payload:
             headers={'Content-Type':'application/json','X-data-parallel-rank':str(rank)}
@@ -55,6 +55,23 @@ def request(path, payload=None, rank=None):
         return json.loads(body) if body else True
     finally:
         conn.close()
+
+
+def warmup():
+    # CANN's first prefill and first decode perform separate cold compilations.
+    # Wait within the original container lifetime. Never count these as baseline samples.
+    def cold(i):
+        payload=dict(model=MODEL,prompt=PROMPTS[i],max_tokens=6,temperature=0,
+                     top_p=1.0,seed=42+i,return_token_ids=True)
+        started=time.time()
+        result=request('/v1/completions',payload,i%2,timeout=600)
+        save('warmup-'+str(i)+'.json',dict(start=started,end=time.time(),requested_dp=i%2,
+                                          payload=payload,response=result))
+        require(result['usage']['completion_tokens']>0, 'COLD_RESPONSE')
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(cold,range(len(PROMPTS))))
+    require(request('/health'),'COLD_HEALTH')
+    print('WARMUP_COMPLETE',flush=True)
 
 
 def wave(folder, label, mode):
@@ -167,11 +184,15 @@ def live():
             idle=control(OUT,'00-idle','query',NAMES[0])
             require(idle['phase']=='idle','NOT_IDLE')
             print('READY',flush=True)
+            warmup()
             for registry in (False,True):
                 for name in NAMES:
                     run_round(name,registry)
                     require(request('/health'),'UNHEALTHY')
             save('completed.json',dict(qualification_granted=False,healthy=True,at=time.time()))
+        except Exception as exc:
+            save('failure.json',dict(at=time.time(),kind=type(exc).__name__,reason=str(exc)[:450]))
+            raise
         finally:
             if proc.poll() is None:
                 proc.terminate()

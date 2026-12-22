@@ -22,7 +22,35 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "qfx219b",
+    "pid": 1957796,
+    "instance": "Qwen4-effects",
+    "model": "q4",
+    "dp": 2,
+    "tp": 1,
+    "ep": 2,
+    "api": 1,
+    "cards": [
+      2,
+      5
+    ],
+    "port": 19749,
+    "server": "127.0.0.1",
+    "network": "none",
+    "max_seconds": 3510,
+    "inputs": "e697d9f6e155af51f91abf3f35ed69881d4bfe478c145c312bf5090cdffa961a",
+    "wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx219b",
+    "at": "2026-12-22T16:02:24+08:00",
+    "cold_precheck_seconds": 600,
+    "preheat_counted": false,
+    "phase": "STARTING",
+    "container_id": "5ead5493027b",
+    "in_container_pid": 16,
+    "model_digest": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "preflight": "FINISHED"
+  },
   "last_window": {
     "name": "qprod215t",
     "manual": true,
@@ -7630,10 +7658,10 @@
     ],
     "stage": "P2_4_4_Q4_BLUE_REVIEWED",
     "scheduled": false,
-    "active": null,
+    "active": "qfx219b",
     "latest": "qprod215t",
-    "next_action": "用户自启且已授权的独占开发实例上核真实文本、TP 采样归属及 DP2 逐组恢复。通过后冻结并合回。 精准线续接项保留。第 12、19、23、39 行的新交付链需要两个 TP2 组。第 38 行还缺双组数据 SUM。第 2、21 行联合只读，未授权写入或重启。现场单 API、四成员、实际分派和 ELF 待验。未改冻结包，未发布。",
-    "updated_at": "2026-12-22T15:41:45+08:00",
+    "next_action": "核双引擎日志、请求与恢复，逐项对照三种现象的贪心与随机响应。完成后退窗归档。",
+    "updated_at": "2026-12-22T16:03:15+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8519,7 +8547,13 @@
       "review": "effects-rc1.json",
       "fresh_inference_required": true,
       "require_all_engines_for_clean": true,
-      "precision_unchanged": true
+      "precision_unchanged": true,
+      "exclusive": true,
+      "loopback": true,
+      "dev_mode": true,
+      "only_worker_extension": true,
+      "release_required": true,
+      "auto_restart": false
     }
   },
   "checks_only": {
@@ -9874,12 +9908,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-22T15:41:45+08:00",
+    "at": "2026-12-22T16:03:15+08:00",
     "head_at_check": "c905a660fec7c290ee87422fa79830a2507c8270",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "用户自启且已授权的独占开发实例上核真实文本、TP 采样归属及 DP2 逐组恢复。通过后冻结并合回。 精准线续接项保留。第 12、19、23、39 行的新交付链需要两个 TP2 组。第 38 行还缺双组数据 SUM。第 2、21 行联合只读，未授权写入或重启。现场单 API、四成员、实际分派和 ELF 待验。未改冻结包，未发布。",
-    "status": "通用现象 RC1 dev219 已通过 44 项、归档与离库回退。首组和逐组证据分列。真实模型新生成与实机恢复待核，未冻结、未合回。原精准实测与退窗状态不变。",
+    "action": "核双引擎日志、请求与恢复，逐项对照三种现象的贪心与随机响应。完成后退窗归档。",
+    "status": "复测 qfx219b 已启动。单 API / DP2 / TP1 / EP2，dev219 不变，独立的无注入冷启动预热，开发接口仅在测试容器内。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10579,7 +10613,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "ca79d9f7dbf1968c79d333eb66d354a1a3c74f558e81c9071c94c1a1e8fb3c28",
+      "docs/PLAN-v1.md": "6babda65ec2602bcf2a60a369533a18fb2984d8f2bba084d9932f6c7af185c8e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -10602,7 +10636,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "df370d9c7e6eadd186bf284910679a080167915b8d0b648316adb342e46751e7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ecf8125c4b3c71c502f34405c117c4bffbcb5b6101c832d881981e3a7600ef0d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12065,7 +12099,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/day-20261222.json": "b05ed7fc29883838e70794390e5185bb81d4bab14ca8c5e54dc2726518aa11c8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-20261222.md": "0bb549ec3302c494ef76b5d443f503045e04e8e126f12436d8f338fdbfecb696",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc1.json": "074212c1ca78ea0a45e740de6364289244c6b22e5db1002bb81e3fdd47a49079",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-preview-dev218.json": "607f8ffd28756348f410d8350fd7b3f2d94823c8ac66568261b1d3f8eec37f71"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-preview-dev218.json": "607f8ffd28756348f410d8350fd7b3f2d94823c8ac66568261b1d3f8eec37f71",
+      "tools/service_validation/effects_window.py": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
+      "tools/service_validation/effects_entry.sh": "ad78276d0cbfbf1a82307a77ca3cf3a00549dac1325c524a685292775f41bb4d",
+      "tools/service_validation/effects_trial.py": "46c663d75b32df33312736bb2f4d5f3a31706b3c1611877ea7c97da1841853c1"
     },
     "preflight_only": [
       "qkl12",
@@ -24573,6 +24610,79 @@
       "live_qualified": false,
       "merged": false,
       "previous": "effects-preview-dev218.json"
+    },
+    "precision31": {
+      "after": "effects-rc1",
+      "order": [
+        "31-B",
+        "31-A"
+      ],
+      "fixed_control": "F36",
+      "device": false,
+      "source": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31b-review/README.md",
+      "state": "CPU_REFERENCE_ONLY"
+    },
+    "qfx219a": {
+      "name": "qfx219a",
+      "pid": 1872110,
+      "instance": "Qwen4-effects",
+      "model": "q4",
+      "dp": 2,
+      "tp": 1,
+      "ep": 2,
+      "api": 1,
+      "cards": [
+        2,
+        5
+      ],
+      "port": 19749,
+      "server": "127.0.0.1",
+      "network": "none",
+      "max_seconds": 3510,
+      "inputs": "eabe44b770da5cf2b567cef6132d70c403dcbffb283ff3568f0097d8b9ee9200",
+      "wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx219a",
+      "at": "2026-12-22T15:49:21+08:00",
+      "phase": "FAILED",
+      "container_id": "567f8ba3a23e",
+      "in_container_pid": 16,
+      "model_digest": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "preflight": "FINISHED",
+      "runner": "MRv2",
+      "worker": "EffectWorker",
+      "tool_commit": "8b8fe2b5141c5f3095cf785de88a661b19017838",
+      "world_dp_ep": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "worker_pids": [
+        169,
+        170
+      ],
+      "idle_receipt": "b302ade602bbe5867c4b21152d79d6ab",
+      "idle_worker_count": 2,
+      "cli": "first_group_only",
+      "kv_tokens": 67945,
+      "failure": "BASELINE_HTTP_TIMEOUT_150",
+      "prior_to_injection": true,
+      "release": {
+        "healthy": true,
+        "idle": true,
+        "removed": true,
+        "fuser_clear": true
+      },
+      "archive": "6b2aecc8f059bf4b97dccf617e88aa18e0254054326fe704d6352118553e422d",
+      "server_exit": 0,
+      "forced_children_by_vllm": true,
+      "terminal": "FAILED_BEFORE_INJECT"
     }
   },
   "device_hold": {
