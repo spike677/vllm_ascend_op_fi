@@ -152,6 +152,7 @@ def verify(folder, name, registry, lines, keys, boots, generations):
                 confirmations=[c['confirmation'] for c in controls],receipts=[c['receipt'] for c in controls],
                 controlled=proof,runner=controls[0]['workers'][0]['runner'],
                 candidates=controls[0]['workers'][0]['rare_candidates'],
+                pool={r['rank']:r['pool'] for r in trace if r['receipt']==controls[0]['receipt'] and r.get('pool')},
                 score_cap=controls[0]['workers'][0]['score_cap'],level=controls[0]['level'],**result)
 
 
@@ -198,9 +199,11 @@ def evaluate(directory):
                 c['end']>=c['start'] for c in cold),'WARMUP')
     forced=any('[shutdown] force killing' in line or 'manager: force killing' in line for line in lines)
     keys,generations=set(),set()
-    require(tuple(meta['scope'])==NAMES,'SCOPE')
+    active=tuple(meta['scope'])
+    require(active in (NAMES,('effect.rare_char',),('effect.nan',))
+            and active==tuple(read(d/'launch.json').get('scope',NAMES)),'SCOPE')
     runs=[verify(d/(('registry-' if reg else 'dcat-')+name),name,reg,lines,keys,boots,generations)
-          for reg in (False,True) for name in NAMES]
+          for reg in (False,True) for name in active]
     return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),
                 inputs=state['inputs'],model=state['model'],image=state['image'],argv=argv,world_dp_ep=sorted(layout),
                 wheel=meta['sha256'],installed=meta['install_content_sha256'],boot=boots,runs=runs,

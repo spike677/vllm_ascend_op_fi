@@ -169,7 +169,9 @@ def precheck():
 
 
 def live():
-    save('launch.json',dict(argv=COMMAND,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
+    active=tuple(meta['scope'])
+    require(active in (NAMES,('effect.rare_char',),('effect.nan',)),'SCOPE')
+    save('launch.json',dict(argv=COMMAND,scope=active,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
     with (OUT/'server.log').open('xb') as log:
         proc=sp.Popen(COMMAND,stdout=log,stderr=sp.STDOUT,start_new_session=True)
         try:
@@ -186,12 +188,12 @@ def live():
             else:
                 raise TimeoutError('STARTUP')
             save('models.json',request('/v1/models'))
-            idle=control(OUT,'00-idle','query',NAMES[0])
+            idle=control(OUT,'00-idle','query',active[0])
             require(idle['phase']=='idle','NOT_IDLE')
             print('READY',flush=True)
             warmup()
             for registry in (False,True):
-                for name in NAMES:
+                for name in active:
                     run_round(name,registry)
                     require(request('/health'),'UNHEALTHY')
             save('completed.json',dict(qualification_granted=False,healthy=True,at=time.time()))

@@ -191,6 +191,33 @@ class TestDistribution(unittest.TestCase):
         out,_,_=d.apply(raw,rows)
         self.assertTrue(raw.argmax(1).equal(out.argmax(1)))
 
+    def test_pool_filters_cache_and_bounded_work(self):
+        from dcatpfi_tools.effect_han_data import THIRD,SECOND
+        tok=Tokenizer()
+        tok.glyphs='0123456789xy國學時魅一'+''.join(sorted(THIRD)[:100])+''.join(sorted(SECOND)[:30])
+        n=len(tok.glyphs)
+        cache={}
+        d=Distribution('MRv2',NAMES[2],'high',tok,n,(),cache)
+        self.assertEqual(len(d.rare),100)
+        self.assertFalse(set(d.rare.values()) & set('國學時魅一'))
+        self.assertEqual(d.pool['excluded_common'],5)
+        self.assertEqual(d.pool['tier2_used'],0)
+        original=tok.decode
+        tok.decode=lambda *a,**kw:self.fail('pool recomputed')
+        other=Distribution('MRv2',NAMES[2],'high',tok,n,(),cache)
+        self.assertTrue(other.pool['cache_hit'])
+        self.assertEqual(other.pool_ids,d.pool_ids)
+        tok.decode=original
+        tok.glyphs=tok.glyphs[:-85]
+        other=Distribution('MRv2',NAMES[2],'high',tok,n,(),cache)
+        self.assertFalse(other.pool['cache_hit'])
+        for size in (33,939,4675):
+            d.pool_ids=tuple(range(size))
+            row=Row('check',7,42,tuple(range(12)))
+            indices=[i for i,_ in d._rare(row)]
+            self.assertEqual(len(set(indices)-set(row.tail)),12)
+            self.assertEqual(indices,[i for i,_ in d._rare(row)])
+
     def test_empty_and_rare(self):
         tok=Tokenizer()
         tok.encode=lambda *a,**k:[1,2]
