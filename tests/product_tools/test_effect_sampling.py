@@ -109,7 +109,8 @@ class TestDistribution(unittest.TestCase):
         for dtype in (torch.float32,torch.bfloat16,torch.float16):
             for kind,levels in LEVELS.items():
                 for name in NAMES:
-                    for level,(_,bound) in levels.items():
+                    for level,(_,normal_budget) in levels.items():
+                        bound = normal_budget * (2 if name==NAMES[2] else 1)
                         d = Distribution(kind,name,level,Tokenizer(),W,(7,))
                         x = scores(6).to(dtype)
                         x[1,4]=torch.nan
@@ -140,6 +141,18 @@ class TestDistribution(unittest.TestCase):
         self.assertTrue(torch.equal(a,b.flip(0)))
         self.assertFalse(torch.equal(a[0],a[1]))
         self.assertTrue(torch.equal(old,torch.random.get_rng_state()))
+
+    def test_rare_bias_never_forces_a_winner(self):
+        for kind in LEVELS:
+            d=Distribution(kind,NAMES[2],'high',Tokenizer(),W,())
+            x=scores()
+            x[0,8:10]=-80.
+            x[1,8:10]=-torch.inf
+            y,count,words=d.apply(x,[Row('a',4,0,(2,)),Row('b',3,0,())])
+            self.assertEqual((count,words),(1,2))
+            self.assertTrue(torch.equal(x.argmax(-1),y.argmax(-1)))
+            self.assertTrue(torch.equal(x[1],y[1]))
+            self.assertTrue(bool((y[0,8:10]>x[0,8:10]).all()))
 
     def test_empty_and_rare(self):
         tok=Tokenizer()
