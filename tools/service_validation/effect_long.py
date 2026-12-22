@@ -57,7 +57,7 @@ def local_plan():
     return plan(tok)
 
 
-def paired(api):
+def paired(api,deadline=None):
     spec=local_plan()
     api.save('matrix.json',spec)
     config=Path.home()/'.config/dcat/accuracy_injection_effects.json'
@@ -92,6 +92,8 @@ def paired(api):
             result=api.control(folder,path,action,NAME,registry)
             api.require(result.get('level')==level and result.get('effect')==NAME,'LEVEL')
             return result
+        # Cover the entire active wave, three control calls and cleanup.
+        api.require(deadline is None or deadline-time.monotonic()>415+3*175,'INSUFFICIENT_WINDOW')
         try:
             on=ctl('01-on','inject')
             wave(folder,'active')

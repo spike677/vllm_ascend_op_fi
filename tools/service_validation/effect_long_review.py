@@ -107,7 +107,8 @@ def review(d,logs,keys,boots,generations,receipts):
         generations.add(generation)
         proof=cycle(sent[:4],logs,((0,),(1,)),'acceptance')
         require(proof==cycle([*sent[:3],sent[-1]],logs,((0,),(1,)),'acceptance')
-                ==read(directory/'cycle.json')==read(directory/'removed.json'),'RECHECK')
+                and json.loads(json.dumps(proof))==read(directory/'cycle.json')==read(directory/'removed.json'),
+                'RECHECK')
         for msg in sent:
             for worker in recs:
                 if worker['receipt']==msg['receipt']:

@@ -178,6 +178,7 @@ def precheck():
 
 
 def live():
+    trial_started=time.monotonic()
     active=tuple(meta['scope'])
     require(active in (NAMES,('effect.rare_char',),('effect.nan',),('effect.output_degrade',)),'SCOPE')
     save('launch.json',dict(argv=COMMAND,scope=active,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
@@ -203,7 +204,7 @@ def live():
             warmup()
             if active==('effect.output_degrade',):
                 from effect_long import paired
-                paired(sys.modules[__name__])
+                paired(sys.modules[__name__],trial_started+3070)
             else:
                 for registry in (False,True):
                     for name in active:

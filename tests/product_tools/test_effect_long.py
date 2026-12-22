@@ -42,3 +42,75 @@ class Boundary(unittest.TestCase):
         for item in ('x**1000000000','f(x)','x.real','x//3','True'):
             self.assertEqual(grade('def triple_plus_one(x): return '+item),'not_checked')
         self.assertEqual(grade('import math\ndef triple_plus_one(x): return 3*x+1'),'not_checked')
+
+    def test_temporary_three_level_receipts(self):
+        import json
+        import logging
+        import os
+        import tempfile
+        import time
+        from pathlib import Path
+        from unittest.mock import patch
+        from dcatpfi_tools import effect_client as client
+        from dcatpfi_tools.effect_distribution import require
+        from tools.service_validation import effect_long as trial
+        from tools.service_validation.effect_live_review import receipts
+        from tools.service_validation.effect_long_review import review
+        from tools.service_validation.effect_receipts import cycle
+        from test_effect_client import Native, scores
+        with tempfile.TemporaryDirectory() as scratch, self.assertLogs(
+            logging.getLogger('vllm.dcat.effects'),level='INFO') as evidence:
+            root=Path(scratch)
+            api=NS(MODEL='acceptance',PORT=19749,OUT=root/'device',GROUPS=((0,),(1,)),
+                   require=require,cycle=cycle,audit_lines=lambda:evidence.output)
+            api.OUT.mkdir()
+            cfg=root/client._CONFIG
+            cfg.parent.mkdir(parents=True)
+            cfg.write_text(json.dumps(dict(default=dict(port=api.PORT,model=api.MODEL))))
+            (root/'check').mkdir()
+            def save(path,x):
+                (api.OUT/path).write_text(json.dumps(x))
+            api.save=save
+            save(root/'check/matrix.json',self.spec)
+            native=Native(api.GROUPS)
+            native.visible='first'
+            for w in native.workers:
+                w.vllm_config.model_config.served_model_name=api.MODEL
+            def service(port,msg=None):
+                self.assertEqual(port,api.PORT)
+                return native(1234,msg) if msg else dict(data=[dict(id=api.MODEL)])
+            def control(folder,step,op,name,registry):
+                target,levels=client._load(cfg)
+                if op=='query' and step=='02-active':
+                    for w in native.workers:
+                        x=scores()
+                        x[:,7]=-5
+                        for i in range(40):
+                            w.model_runner.input_batch.req_output_token_ids=[[2]*i,[2]*i]
+                            w.model_runner._sample(x)
+                obj=client._run(target,op,name,levels[name],root/'key')
+                alias={'inject':'enable','clean':'disable','query':'status'}[op]
+                argv=['dcatpfi-registry',alias,name] if registry else ['dcat',op+' '+name]
+                save(folder/(step+'.json'),dict(out=json.dumps(obj),at=time.time(),argv=argv,exit=3))
+                return obj
+            def request(path,*_,**kwargs):
+                if path=='/health':
+                    return True
+                from uuid import uuid4
+                return dict(id=str(uuid4()),usage=dict(completion_tokens=1),
+                            choices=[dict(text='abc',token_ids=[2],finish_reason='stop')])
+            api.request=request
+            api.control=control
+            with patch.object(Path,'home',return_value=root), patch.object(trial,'local_plan',return_value=self.spec), \
+                    patch.object(client,'_request',service), patch.dict(os.environ,{'VLLM_SERVER_DEV_MODE':'1'}), \
+                    patch.object(time,'sleep',return_value=None):
+                trial.paired(api)
+            boots={r['rank']:r['boot'] for r in receipts(evidence.output)}
+            keys=set()
+            verified=review(api.OUT,evidence.output,keys,boots,set(),receipts)
+            self.assertEqual(len(keys),144)
+            self.assertEqual([v['level'] for v in verified],list(trial.LEVELS))
+            with self.assertRaisesRegex(ValueError,'EFFECT_CHECK_INCOMPLETE'):
+                review(api.OUT,evidence.output[:-1],set(),boots,set(),receipts)
+            with self.assertRaisesRegex(ValueError,'WORKER'):
+                review(api.OUT,evidence.output,set(),{**boots,1:'wrong'},set(),receipts)
