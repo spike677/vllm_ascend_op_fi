@@ -1,0 +1,112 @@
+{
+  "acceptance_scope": "Qwen4 TP2 shared-QSA main scale delivery, observed change and cleanup",
+  "accuracy_regression_demonstrated": false,
+  "archive": "59d3989fe2f51d3c77f86d0d0b0797da4168a0d50bf195b986f34e02b070f4c4",
+  "collector_warnings": {
+    "collector_failures": 96,
+    "log_sha256": "0adfe0c3324f2912a10b3afac3f0c4793d623904f105f9be994cf64bdb89b491",
+    "triton_uint64": 96
+  },
+  "logical_rows": {
+    "active": 43,
+    "baseline": 43,
+    "restored": 43
+  },
+  "paired_request_axis": true,
+  "public": "quant.previous_token_scale",
+  "raw_readers_verified": true,
+  "receipts": {
+    "clean": {
+      "command": {
+        "argv": [
+          "dcat",
+          "clean",
+          "quant.previous_token_scale"
+        ],
+        "exit": 0
+      },
+      "recovery": true
+    },
+    "disabled": {
+      "command": {
+        "argv": [
+          "dcat",
+          "query"
+        ],
+        "exit": 0
+      },
+      "recovery": null
+    },
+    "enable": {
+      "command": {
+        "argv": [
+          "dcat",
+          "inject",
+          "quant.previous_token_scale"
+        ],
+        "exit": 0
+      },
+      "recovery": false
+    },
+    "query": {
+      "command": {
+        "argv": [
+          "dcat",
+          "query",
+          "quant.previous_token_scale"
+        ],
+        "exit": 0
+      },
+      "recovery": null
+    },
+    "ready": {
+      "command": {
+        "argv": [
+          "dcat",
+          "query",
+          "quant.previous_token_scale"
+        ],
+        "exit": 0
+      },
+      "recovery": null
+    },
+    "show": {
+      "command": {
+        "argv": [
+          "dcat",
+          "show",
+          "quant.previous_token_scale"
+        ],
+        "exit": 0
+      },
+      "recovery": null
+    }
+  },
+  "recovery_tokens_equal": true,
+  "release": {
+    "completed": 1,
+    "removed": true
+  },
+  "run": "qprod225a",
+  "scope": "shared QSA main only",
+  "software": [
+    {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    },
+    {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    }
+  ],
+  "topology": {
+    "dp": 1,
+    "tp": 2
+  },
+  "wheel": "demoncatpfi-0.5.0.dev2026122210-py3-none-any.whl",
+  "wheel_sha256": "65abf23f64a54867661c738a7123d9dfa72841f900bbbd038efbe4fc168e9588"
+}

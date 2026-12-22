@@ -1,0 +1,6876 @@
+{
+  "comparison_scope": "two NPU API families only",
+  "comparisons": [
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 4,
+        "first": {
+          "after": -0.00113677978515625,
+          "before": -0.00112152099609375,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 0,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 7,
+        "first": {
+          "after": 0.020177165046334267,
+          "before": 0.020054133608937263,
+          "field": ".input_kwargs.pertoken_scale.Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 0,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 5,
+        "first": {
+          "after": 5.34375,
+          "before": 5.375,
+          "field": ".input_args[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 0,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 6,
+        "first": {
+          "after": 0.04207677021622658,
+          "before": 0.042322833091020584,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 0,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 4,
+        "first": {
+          "after": -2.125,
+          "before": -2.140625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 1,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": -114,
+          "before": -115,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 1,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 4,
+        "first": {
+          "after": -2.125,
+          "before": -2.140625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 1,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 2,
+        "first": {
+          "after": -114,
+          "before": -115,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 1,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": -0.00689697265625,
+          "before": -0.006805419921875,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 2,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 8,
+        "first": {
+          "after": 0.018577756360173225,
+          "before": 0.020915353670716286,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 2,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": -0.00677490234375,
+          "before": -0.006805419921875,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 2,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 2,
+        "first": {
+          "after": 2.703125,
+          "before": 2.71875,
+          "field": ".output[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 2,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 2,
+        "first": {
+          "after": -2.1875,
+          "before": -2.203125,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 3,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": 2.734375,
+          "before": 2.71875,
+          "field": ".output[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 3,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 2,
+        "first": {
+          "after": -2.1875,
+          "before": -2.203125,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 3,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": -0.578125,
+          "before": -0.57421875,
+          "field": ".output[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 3,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 7,
+        "first": {
+          "after": -2.203125,
+          "before": -2.171875,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 4,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": 121,
+          "before": 122,
+          "field": ".input_args[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 4,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 6,
+        "first": {
+          "after": -2.1875,
+          "before": -2.171875,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 4,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 5,
+        "first": {
+          "after": 0.01722440868616104,
+          "before": 0.017101377248764038,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 4,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": 0.0013275146484375,
+          "before": 0.00140380859375,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 5,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 8,
+        "first": {
+          "after": 0.017347440123558044,
+          "before": 0.016240157186985016,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 5,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 3,
+        "first": {
+          "after": -1.9453125,
+          "before": -1.9609375,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 5,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 3,
+        "first": {
+          "after": -120,
+          "before": -121,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 5,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 3,
+        "first": {
+          "after": -2.0,
+          "before": -2.015625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 6,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": -110,
+          "before": -111,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 6,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 3,
+        "first": {
+          "after": -1.9921875,
+          "before": -2.015625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 6,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 3,
+        "first": {
+          "after": -109,
+          "before": -111,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 6,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 7,
+        "first": {
+          "after": -2.390625,
+          "before": -2.40625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 7,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": 113,
+          "before": 112,
+          "field": ".input_args[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 7,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": 0.006011962890625,
+          "before": 0.006072998046875,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 7,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 19,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": -0.02099609375,
+          "before": -0.0216064453125,
+          "field": ".output[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.1.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.indexer.AscendQSAIndexer.forward.0",
+        "unobservable": 6
+      },
+      "generation": 7,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 0
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 4,
+        "first": {
+          "after": -0.00113677978515625,
+          "before": -0.00112152099609375,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 0,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 7,
+        "first": {
+          "after": 0.020177165046334267,
+          "before": 0.020054133608937263,
+          "field": ".input_kwargs.pertoken_scale.Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 0,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 5,
+        "first": {
+          "after": 5.34375,
+          "before": 5.375,
+          "field": ".input_args[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 0,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 5,
+        "first": {
+          "after": 0.04207677021622658,
+          "before": 0.042322833091020584,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 0,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 4,
+        "first": {
+          "after": -2.125,
+          "before": -2.140625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 1,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": -114,
+          "before": -115,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 1,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 4,
+        "first": {
+          "after": -2.125,
+          "before": -2.140625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 1,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 3,
+        "first": {
+          "after": -114,
+          "before": -115,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 1,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": -0.00689697265625,
+          "before": -0.006805419921875,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 2,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 8,
+        "first": {
+          "after": 0.018577756360173225,
+          "before": 0.020915353670716286,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 2,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": -0.00677490234375,
+          "before": -0.006805419921875,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 2,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": -8.6875,
+          "before": -8.625,
+          "field": ".output[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 2,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 2,
+        "first": {
+          "after": -2.1875,
+          "before": -2.203125,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 3,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 19,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 2,
+        "first": {
+          "after": 6.0625,
+          "before": 6.09375,
+          "field": ".output[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.1.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.indexer.AscendQSAIndexer.forward.0",
+        "unobservable": 6
+      },
+      "generation": 3,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 2,
+        "first": {
+          "after": -2.1875,
+          "before": -2.203125,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 3,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": -9.0625,
+          "before": -9.0,
+          "field": ".output[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 3,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 7,
+        "first": {
+          "after": -2.203125,
+          "before": -2.171875,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 4,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": 121,
+          "before": 122,
+          "field": ".input_args[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 4,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 6,
+        "first": {
+          "after": -2.1875,
+          "before": -2.171875,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 4,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 5,
+        "first": {
+          "after": 0.01722440868616104,
+          "before": 0.017101377248764038,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 4,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": 0.0013275146484375,
+          "before": 0.00140380859375,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 5,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 8,
+        "first": {
+          "after": 0.017347440123558044,
+          "before": 0.016240157186985016,
+          "field": ".input_kwargs.pertoken_scale.Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 5,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 3,
+        "first": {
+          "after": -1.9453125,
+          "before": -1.9609375,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 5,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": -120,
+          "before": -121,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 5,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 3,
+        "first": {
+          "after": -2.0,
+          "before": -2.015625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 6,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": -110,
+          "before": -111,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 6,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 3,
+        "first": {
+          "after": -1.9921875,
+          "before": -2.015625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 6,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 3,
+        "first": {
+          "after": -109,
+          "before": -111,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 6,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 7,
+        "first": {
+          "after": -2.390625,
+          "before": -2.40625,
+          "field": ".input_args[0].Min"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 7,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 20,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 9,
+        "first": {
+          "after": 113,
+          "before": 112,
+          "field": ".input_args[0].Max"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 6
+      },
+      "generation": 7,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "active",
+      "rank": 1
+    },
+    {
+      "baseline": 10,
+      "changed_nodes": 10,
+      "first_visible": {
+        "aligned": 10,
+        "changed": 1,
+        "first": {
+          "after": 0.006011962890625,
+          "before": 0.006072998046875,
+          "field": ".input_args[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_dynamic_quant.0.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.AscendQwen4ExpQSAAttention.forward.0",
+        "unobservable": 2
+      },
+      "generation": 7,
+      "kind": "npu_dynamic_quant",
+      "matched": true,
+      "observed": 10,
+      "phase": "restored",
+      "rank": 1
+    },
+    {
+      "baseline": 20,
+      "changed_nodes": 19,
+      "first_visible": {
+        "aligned": 14,
+        "changed": 1,
+        "first": {
+          "after": -0.02099609375,
+          "before": -0.0216064453125,
+          "field": ".output[0].Mean"
+        },
+        "mismatch": 0,
+        "nonfinite": 0,
+        "operator": "NPU.npu_quant_matmul.1.forward",
+        "parent": "Module.language_model.model.layers.3.self_attn.indexer.AscendQSAIndexer.forward.0",
+        "unobservable": 6
+      },
+      "generation": 7,
+      "kind": "npu_quant_matmul",
+      "matched": true,
+      "observed": 20,
+      "phase": "restored",
+      "rank": 1
+    }
+  ],
+  "first_decode_donor": "requires prefill row sidecar",
+  "protocol": "msProbe statistics/mix",
+  "scalar_chain": [
+    {
+      "dq": 0.018577756360173225,
+      "generation": 1,
+      "index": 0.018577756360173225,
+      "layer": 3,
+      "main": 0.018577756360173225,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.012241633608937263,
+      "generation": 1,
+      "index": 0.012241633608937263,
+      "layer": 7,
+      "main": 0.012241633608937263,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.010826772078871727,
+      "generation": 1,
+      "index": 0.010826772078871727,
+      "layer": 11,
+      "main": 0.010826772078871727,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 1,
+      "index": 0.010457676835358143,
+      "layer": 15,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.013594980351626873,
+      "generation": 1,
+      "index": 0.013594980351626873,
+      "layer": 19,
+      "main": 0.013594980351626873,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.019438976421952248,
+      "generation": 1,
+      "index": 0.019438976421952248,
+      "layer": 23,
+      "main": 0.019438976421952248,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.015748031437397003,
+      "generation": 1,
+      "index": 0.015748031437397003,
+      "layer": 27,
+      "main": 0.015748031437397003,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.021653544157743454,
+      "generation": 1,
+      "index": 0.021653544157743454,
+      "layer": 31,
+      "main": 0.021653544157743454,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 1,
+      "index": 0.013656496070325375,
+      "layer": 35,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.025590550154447556,
+      "generation": 1,
+      "index": 0.025590550154447556,
+      "layer": 39,
+      "main": 0.025590550154447556,
+      "phase": "baseline",
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 1,
+      "index": 0.018577756360173225,
+      "layer": 3,
+      "main": 0.02694389782845974,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.012241633608937263,
+      "generation": 1,
+      "index": 0.012241633608937263,
+      "layer": 7,
+      "main": 0.009657972492277622,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 1,
+      "index": 0.01076525542885065,
+      "layer": 11,
+      "main": 0.014886811375617981,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 1,
+      "index": 0.011195866391062737,
+      "layer": 15,
+      "main": 0.015009842813014984,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.013779527507722378,
+      "generation": 1,
+      "index": 0.013779527507722378,
+      "layer": 19,
+      "main": 0.014517716132104397,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.015625,
+      "generation": 1,
+      "index": 0.015625,
+      "layer": 23,
+      "main": 0.0215305108577013,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.015871062874794006,
+      "generation": 1,
+      "index": 0.015871062874794006,
+      "layer": 27,
+      "main": 0.020792322233319283,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.022391732782125473,
+      "generation": 1,
+      "index": 0.022391732782125473,
+      "layer": 31,
+      "main": 0.025713583454489708,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.01384104322642088,
+      "generation": 1,
+      "index": 0.01384104322642088,
+      "layer": 35,
+      "main": 0.015317421406507492,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.028051180765032768,
+      "generation": 1,
+      "index": 0.028051180765032768,
+      "layer": 39,
+      "main": 0.01673228293657303,
+      "phase": "active",
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 1,
+      "index": 0.018577756360173225,
+      "layer": 3,
+      "main": 0.018577756360173225,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.01248769648373127,
+      "generation": 1,
+      "index": 0.01248769648373127,
+      "layer": 7,
+      "main": 0.01248769648373127,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.010888287797570229,
+      "generation": 1,
+      "index": 0.010888287797570229,
+      "layer": 11,
+      "main": 0.010888287797570229,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.01131889782845974,
+      "generation": 1,
+      "index": 0.01131889782845974,
+      "layer": 15,
+      "main": 0.01131889782845974,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.014394684694707394,
+      "generation": 1,
+      "index": 0.014394684694707394,
+      "layer": 19,
+      "main": 0.014394684694707394,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.018946850672364235,
+      "generation": 1,
+      "index": 0.018946850672364235,
+      "layer": 23,
+      "main": 0.018946850672364235,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.0156865157186985,
+      "generation": 1,
+      "index": 0.0156865157186985,
+      "layer": 27,
+      "main": 0.0156865157186985,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.021776575595140457,
+      "generation": 1,
+      "index": 0.021776575595140457,
+      "layer": 31,
+      "main": 0.021776575595140457,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 1,
+      "index": 0.013287401758134365,
+      "layer": 35,
+      "main": 0.013287401758134365,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.027559055015444756,
+      "generation": 1,
+      "index": 0.027559055015444756,
+      "layer": 39,
+      "main": 0.027559055015444756,
+      "phase": "restored",
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 2,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "baseline",
+      "previous": 0.018577756360173225,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.012057086452841759,
+      "generation": 2,
+      "index": 0.012057086452841759,
+      "layer": 7,
+      "main": 0.012057086452841759,
+      "phase": "baseline",
+      "previous": 0.012241633608937263,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 2,
+      "index": 0.011195866391062737,
+      "layer": 11,
+      "main": 0.011195866391062737,
+      "phase": "baseline",
+      "previous": 0.010826772078871727,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 2,
+      "index": 0.013287401758134365,
+      "layer": 15,
+      "main": 0.013287401758134365,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 2,
+      "index": 0.01636318862438202,
+      "layer": 19,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.013594980351626873,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 2,
+      "index": 0.01636318862438202,
+      "layer": 23,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.019438976421952248,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.015317421406507492,
+      "generation": 2,
+      "index": 0.015317421406507492,
+      "layer": 27,
+      "main": 0.015317421406507492,
+      "phase": "baseline",
+      "previous": 0.015748031437397003,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.015625,
+      "generation": 2,
+      "index": 0.015625,
+      "layer": 31,
+      "main": 0.015625,
+      "phase": "baseline",
+      "previous": 0.021653544157743454,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.025221455842256546,
+      "generation": 2,
+      "index": 0.025221455842256546,
+      "layer": 35,
+      "main": 0.025221455842256546,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 2,
+      "index": 0.01919291354715824,
+      "layer": 39,
+      "main": 0.01919291354715824,
+      "phase": "baseline",
+      "previous": 0.025590550154447556,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 2,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.018577756360173225,
+      "phase": "active",
+      "previous": 0.018577756360173225,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.012057086452841759,
+      "generation": 2,
+      "index": 0.012057086452841759,
+      "layer": 7,
+      "main": 0.012241633608937263,
+      "phase": "active",
+      "previous": 0.012241633608937263,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.010888287797570229,
+      "generation": 2,
+      "index": 0.010888287797570229,
+      "layer": 11,
+      "main": 0.01076525542885065,
+      "phase": "active",
+      "previous": 0.01076525542885065,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.011441929265856743,
+      "generation": 2,
+      "index": 0.011441929265856743,
+      "layer": 15,
+      "main": 0.011195866391062737,
+      "phase": "active",
+      "previous": 0.011195866391062737,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 2,
+      "index": 0.017101377248764038,
+      "layer": 19,
+      "main": 0.013779527507722378,
+      "phase": "active",
+      "previous": 0.013779527507722378,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.01833169348537922,
+      "generation": 2,
+      "index": 0.01833169348537922,
+      "layer": 23,
+      "main": 0.015625,
+      "phase": "active",
+      "previous": 0.015625,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.014148621819913387,
+      "generation": 2,
+      "index": 0.014148621819913387,
+      "layer": 27,
+      "main": 0.015871062874794006,
+      "phase": "active",
+      "previous": 0.015871062874794006,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.017839567735791206,
+      "generation": 2,
+      "index": 0.017839567735791206,
+      "layer": 31,
+      "main": 0.022391732782125473,
+      "phase": "active",
+      "previous": 0.022391732782125473,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.02854330651462078,
+      "generation": 2,
+      "index": 0.02854330651462078,
+      "layer": 35,
+      "main": 0.01384104322642088,
+      "phase": "active",
+      "previous": 0.01384104322642088,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.016117125749588013,
+      "generation": 2,
+      "index": 0.016117125749588013,
+      "layer": 39,
+      "main": 0.028051180765032768,
+      "phase": "active",
+      "previous": 0.028051180765032768,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 2,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "restored",
+      "previous": 0.018577756360173225,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.01174950785934925,
+      "generation": 2,
+      "index": 0.01174950785934925,
+      "layer": 7,
+      "main": 0.01174950785934925,
+      "phase": "restored",
+      "previous": 0.01248769648373127,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 2,
+      "index": 0.011072834953665733,
+      "layer": 11,
+      "main": 0.011072834953665733,
+      "phase": "restored",
+      "previous": 0.010888287797570229,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.013533464632928371,
+      "generation": 2,
+      "index": 0.013533464632928371,
+      "layer": 15,
+      "main": 0.013533464632928371,
+      "phase": "restored",
+      "previous": 0.01131889782845974,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.01759350299835205,
+      "generation": 2,
+      "index": 0.01759350299835205,
+      "layer": 19,
+      "main": 0.01759350299835205,
+      "phase": "restored",
+      "previous": 0.014394684694707394,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.016855314373970032,
+      "generation": 2,
+      "index": 0.016855314373970032,
+      "layer": 23,
+      "main": 0.016855314373970032,
+      "phase": "restored",
+      "previous": 0.018946850672364235,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.014702263288199902,
+      "generation": 2,
+      "index": 0.014702263288199902,
+      "layer": 27,
+      "main": 0.014702263288199902,
+      "phase": "restored",
+      "previous": 0.0156865157186985,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.015563484281301498,
+      "generation": 2,
+      "index": 0.015563484281301498,
+      "layer": 31,
+      "main": 0.015563484281301498,
+      "phase": "restored",
+      "previous": 0.021776575595140457,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.024483267217874527,
+      "generation": 2,
+      "index": 0.024483267217874527,
+      "layer": 35,
+      "main": 0.024483267217874527,
+      "phase": "restored",
+      "previous": 0.013287401758134365,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 2,
+      "index": 0.01919291354715824,
+      "layer": 39,
+      "main": 0.01919291354715824,
+      "phase": "restored",
+      "previous": 0.027559055015444756,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 3,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "baseline",
+      "previous": 0.020915353670716286,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 3,
+      "index": 0.010457676835358143,
+      "layer": 7,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "previous": 0.012057086452841759,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.011134350672364235,
+      "generation": 3,
+      "index": 0.011134350672364235,
+      "layer": 11,
+      "main": 0.011134350672364235,
+      "phase": "baseline",
+      "previous": 0.011195866391062737,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 3,
+      "index": 0.013656496070325375,
+      "layer": 15,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "previous": 0.013287401758134365,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.016117125749588013,
+      "generation": 3,
+      "index": 0.016117125749588013,
+      "layer": 19,
+      "main": 0.016117125749588013,
+      "phase": "baseline",
+      "previous": 0.01636318862438202,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.015748031437397003,
+      "generation": 3,
+      "index": 0.015748031437397003,
+      "layer": 23,
+      "main": 0.015748031437397003,
+      "phase": "baseline",
+      "previous": 0.01636318862438202,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 3,
+      "index": 0.01076525542885065,
+      "layer": 27,
+      "main": 0.01076525542885065,
+      "phase": "baseline",
+      "previous": 0.015317421406507492,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.016486220061779022,
+      "generation": 3,
+      "index": 0.016486220061779022,
+      "layer": 31,
+      "main": 0.016486220061779022,
+      "phase": "baseline",
+      "previous": 0.015625,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.010273129679262638,
+      "generation": 3,
+      "index": 0.010273129679262638,
+      "layer": 35,
+      "main": 0.010273129679262638,
+      "phase": "baseline",
+      "previous": 0.025221455842256546,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.02300688996911049,
+      "generation": 3,
+      "index": 0.02300688996911049,
+      "layer": 39,
+      "main": 0.02300688996911049,
+      "phase": "baseline",
+      "previous": 0.01919291354715824,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 3,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "active",
+      "previous": 0.020915353670716286,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 3,
+      "index": 0.011072834953665733,
+      "layer": 7,
+      "main": 0.012057086452841759,
+      "phase": "active",
+      "previous": 0.012057086452841759,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.010888287797570229,
+      "generation": 3,
+      "index": 0.010888287797570229,
+      "layer": 11,
+      "main": 0.010888287797570229,
+      "phase": "active",
+      "previous": 0.010888287797570229,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.012672243639826775,
+      "generation": 3,
+      "index": 0.012672243639826775,
+      "layer": 15,
+      "main": 0.011441929265856743,
+      "phase": "active",
+      "previous": 0.011441929265856743,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.013779527507722378,
+      "generation": 3,
+      "index": 0.013779527507722378,
+      "layer": 19,
+      "main": 0.017101377248764038,
+      "phase": "active",
+      "previous": 0.017101377248764038,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 3,
+      "index": 0.017101377248764038,
+      "layer": 23,
+      "main": 0.01833169348537922,
+      "phase": "active",
+      "previous": 0.01833169348537922,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 3,
+      "index": 0.010457676835358143,
+      "layer": 27,
+      "main": 0.014148621819913387,
+      "phase": "active",
+      "previous": 0.014148621819913387,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 3,
+      "index": 0.01636318862438202,
+      "layer": 31,
+      "main": 0.017839567735791206,
+      "phase": "active",
+      "previous": 0.017839567735791206,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.01070373971015215,
+      "generation": 3,
+      "index": 0.01070373971015215,
+      "layer": 35,
+      "main": 0.02854330651462078,
+      "phase": "active",
+      "previous": 0.02854330651462078,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 3,
+      "index": 0.018208662047982216,
+      "layer": 39,
+      "main": 0.016117125749588013,
+      "phase": "active",
+      "previous": 0.016117125749588013,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 3,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "restored",
+      "previous": 0.020915353670716286,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 3,
+      "index": 0.010580708272755146,
+      "layer": 7,
+      "main": 0.010580708272755146,
+      "phase": "restored",
+      "previous": 0.01174950785934925,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 3,
+      "index": 0.011072834953665733,
+      "layer": 11,
+      "main": 0.011072834953665733,
+      "phase": "restored",
+      "previous": 0.011072834953665733,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 3,
+      "index": 0.013287401758134365,
+      "layer": 15,
+      "main": 0.013287401758134365,
+      "phase": "restored",
+      "previous": 0.013533464632928371,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.015194389969110489,
+      "generation": 3,
+      "index": 0.015194389969110489,
+      "layer": 19,
+      "main": 0.015194389969110489,
+      "phase": "restored",
+      "previous": 0.01759350299835205,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 3,
+      "index": 0.01636318862438202,
+      "layer": 23,
+      "main": 0.01636318862438202,
+      "phase": "restored",
+      "previous": 0.016855314373970032,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.011811023578047752,
+      "generation": 3,
+      "index": 0.011811023578047752,
+      "layer": 27,
+      "main": 0.011811023578047752,
+      "phase": "restored",
+      "previous": 0.014702263288199902,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.017470471560955048,
+      "generation": 3,
+      "index": 0.017470471560955048,
+      "layer": 31,
+      "main": 0.017470471560955048,
+      "phase": "restored",
+      "previous": 0.015563484281301498,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.010826772078871727,
+      "generation": 3,
+      "index": 0.010826772078871727,
+      "layer": 35,
+      "main": 0.010826772078871727,
+      "phase": "restored",
+      "previous": 0.024483267217874527,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.019685039296746254,
+      "generation": 3,
+      "index": 0.019685039296746254,
+      "layer": 39,
+      "main": 0.019685039296746254,
+      "phase": "restored",
+      "previous": 0.01919291354715824,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 4,
+      "index": 0.017101377248764038,
+      "layer": 3,
+      "main": 0.017101377248764038,
+      "phase": "baseline",
+      "previous": 0.020915353670716286,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.012979823164641857,
+      "generation": 4,
+      "index": 0.012979823164641857,
+      "layer": 7,
+      "main": 0.012979823164641857,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.010273129679262638,
+      "generation": 4,
+      "index": 0.010273129679262638,
+      "layer": 11,
+      "main": 0.010273129679262638,
+      "phase": "baseline",
+      "previous": 0.011134350672364235,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.01482529565691948,
+      "generation": 4,
+      "index": 0.01482529565691948,
+      "layer": 15,
+      "main": 0.01482529565691948,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.0146407475695014,
+      "generation": 4,
+      "index": 0.0146407475695014,
+      "layer": 19,
+      "main": 0.0146407475695014,
+      "phase": "baseline",
+      "previous": 0.016117125749588013,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.020054133608937263,
+      "generation": 4,
+      "index": 0.020054133608937263,
+      "layer": 23,
+      "main": 0.020054133608937263,
+      "phase": "baseline",
+      "previous": 0.015748031437397003,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 4,
+      "index": 0.013656496070325375,
+      "layer": 27,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "previous": 0.01076525542885065,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.018454724922776222,
+      "generation": 4,
+      "index": 0.018454724922776222,
+      "layer": 31,
+      "main": 0.018454724922776222,
+      "phase": "baseline",
+      "previous": 0.016486220061779022,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.014456200413405895,
+      "generation": 4,
+      "index": 0.014456200413405895,
+      "layer": 35,
+      "main": 0.014456200413405895,
+      "phase": "baseline",
+      "previous": 0.010273129679262638,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.019315944984555244,
+      "generation": 4,
+      "index": 0.019315944984555244,
+      "layer": 39,
+      "main": 0.019315944984555244,
+      "phase": "baseline",
+      "previous": 0.02300688996911049,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "dq": 0.017347440123558044,
+      "generation": 4,
+      "index": 0.017347440123558044,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "active",
+      "previous": 0.020915353670716286,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.013594980351626873,
+      "generation": 4,
+      "index": 0.013594980351626873,
+      "layer": 7,
+      "main": 0.011072834953665733,
+      "phase": "active",
+      "previous": 0.011072834953665733,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.00996555108577013,
+      "generation": 4,
+      "index": 0.00996555108577013,
+      "layer": 11,
+      "main": 0.010888287797570229,
+      "phase": "active",
+      "previous": 0.010888287797570229,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.01347194891422987,
+      "generation": 4,
+      "index": 0.01347194891422987,
+      "layer": 15,
+      "main": 0.012672243639826775,
+      "phase": "active",
+      "previous": 0.012672243639826775,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.014517716132104397,
+      "generation": 4,
+      "index": 0.014517716132104397,
+      "layer": 19,
+      "main": 0.013779527507722378,
+      "phase": "active",
+      "previous": 0.013779527507722378,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.020423227921128273,
+      "generation": 4,
+      "index": 0.020423227921128273,
+      "layer": 23,
+      "main": 0.017101377248764038,
+      "phase": "active",
+      "previous": 0.017101377248764038,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.015132874250411987,
+      "generation": 4,
+      "index": 0.015132874250411987,
+      "layer": 27,
+      "main": 0.010457676835358143,
+      "phase": "active",
+      "previous": 0.010457676835358143,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.020423227921128273,
+      "generation": 4,
+      "index": 0.020423227921128273,
+      "layer": 31,
+      "main": 0.01636318862438202,
+      "phase": "active",
+      "previous": 0.01636318862438202,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.015009842813014984,
+      "generation": 4,
+      "index": 0.015009842813014984,
+      "layer": 35,
+      "main": 0.01070373971015215,
+      "phase": "active",
+      "previous": 0.01070373971015215,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.01870078779757023,
+      "generation": 4,
+      "index": 0.01870078779757023,
+      "layer": 39,
+      "main": 0.018208662047982216,
+      "phase": "active",
+      "previous": 0.018208662047982216,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "dq": 0.01722440868616104,
+      "generation": 4,
+      "index": 0.01722440868616104,
+      "layer": 3,
+      "main": 0.01722440868616104,
+      "phase": "restored",
+      "previous": 0.020915353670716286,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.013164370320737362,
+      "generation": 4,
+      "index": 0.013164370320737362,
+      "layer": 7,
+      "main": 0.013164370320737362,
+      "phase": "restored",
+      "previous": 0.010580708272755146,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.01033464539796114,
+      "generation": 4,
+      "index": 0.01033464539796114,
+      "layer": 11,
+      "main": 0.01033464539796114,
+      "phase": "restored",
+      "previous": 0.011072834953665733,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.014579231850802898,
+      "generation": 4,
+      "index": 0.014579231850802898,
+      "layer": 15,
+      "main": 0.014579231850802898,
+      "phase": "restored",
+      "previous": 0.013287401758134365,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.013902558945119381,
+      "generation": 4,
+      "index": 0.013902558945119381,
+      "layer": 19,
+      "main": 0.013902558945119381,
+      "phase": "restored",
+      "previous": 0.015194389969110489,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.019808070734143257,
+      "generation": 4,
+      "index": 0.019808070734143257,
+      "layer": 23,
+      "main": 0.019808070734143257,
+      "phase": "restored",
+      "previous": 0.01636318862438202,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 4,
+      "index": 0.013287401758134365,
+      "layer": 27,
+      "main": 0.013287401758134365,
+      "phase": "restored",
+      "previous": 0.011811023578047752,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.017347440123558044,
+      "generation": 4,
+      "index": 0.017347440123558044,
+      "layer": 31,
+      "main": 0.017347440123558044,
+      "phase": "restored",
+      "previous": 0.017470471560955048,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.0146407475695014,
+      "generation": 4,
+      "index": 0.0146407475695014,
+      "layer": 35,
+      "main": 0.0146407475695014,
+      "phase": "restored",
+      "previous": 0.010826772078871727,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 4,
+      "index": 0.018577756360173225,
+      "layer": 39,
+      "main": 0.018577756360173225,
+      "phase": "restored",
+      "previous": 0.019685039296746254,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 5,
+      "index": 0.016240157186985016,
+      "layer": 3,
+      "main": 0.016240157186985016,
+      "phase": "baseline",
+      "previous": 0.017101377248764038,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.010027066804468632,
+      "generation": 5,
+      "index": 0.010027066804468632,
+      "layer": 7,
+      "main": 0.010027066804468632,
+      "phase": "baseline",
+      "previous": 0.012979823164641857,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 5,
+      "index": 0.011072834953665733,
+      "layer": 11,
+      "main": 0.011072834953665733,
+      "phase": "baseline",
+      "previous": 0.010273129679262638,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 5,
+      "index": 0.013656496070325375,
+      "layer": 15,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "previous": 0.01482529565691948,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.014333168976008892,
+      "generation": 5,
+      "index": 0.014333168976008892,
+      "layer": 19,
+      "main": 0.014333168976008892,
+      "phase": "baseline",
+      "previous": 0.0146407475695014,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.022022638469934464,
+      "generation": 5,
+      "index": 0.022022638469934464,
+      "layer": 23,
+      "main": 0.022022638469934464,
+      "phase": "baseline",
+      "previous": 0.020054133608937263,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.012241633608937263,
+      "generation": 5,
+      "index": 0.012241633608937263,
+      "layer": 27,
+      "main": 0.012241633608937263,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.0234990157186985,
+      "generation": 5,
+      "index": 0.0234990157186985,
+      "layer": 31,
+      "main": 0.0234990157186985,
+      "phase": "baseline",
+      "previous": 0.018454724922776222,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 5,
+      "index": 0.010457676835358143,
+      "layer": 35,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "previous": 0.014456200413405895,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.01796259917318821,
+      "generation": 5,
+      "index": 0.01796259917318821,
+      "layer": 39,
+      "main": 0.01796259917318821,
+      "phase": "baseline",
+      "previous": 0.019315944984555244,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 5,
+      "index": 0.016240157186985016,
+      "layer": 3,
+      "main": 0.017347440123558044,
+      "phase": "active",
+      "previous": 0.017347440123558044,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.009657972492277622,
+      "generation": 5,
+      "index": 0.009657972492277622,
+      "layer": 7,
+      "main": 0.013594980351626873,
+      "phase": "active",
+      "previous": 0.013594980351626873,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.011011319234967232,
+      "generation": 5,
+      "index": 0.011011319234967232,
+      "layer": 11,
+      "main": 0.00996555108577013,
+      "phase": "active",
+      "previous": 0.00996555108577013,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.012795275077223778,
+      "generation": 5,
+      "index": 0.012795275077223778,
+      "layer": 15,
+      "main": 0.01347194891422987,
+      "phase": "active",
+      "previous": 0.01347194891422987,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.013410433195531368,
+      "generation": 5,
+      "index": 0.013410433195531368,
+      "layer": 19,
+      "main": 0.014517716132104397,
+      "phase": "active",
+      "previous": 0.014517716132104397,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.0214074794203043,
+      "generation": 5,
+      "index": 0.0214074794203043,
+      "layer": 23,
+      "main": 0.020423227921128273,
+      "phase": "active",
+      "previous": 0.020423227921128273,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 5,
+      "index": 0.010580708272755146,
+      "layer": 27,
+      "main": 0.015132874250411987,
+      "phase": "active",
+      "previous": 0.015132874250411987,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.018454724922776222,
+      "generation": 5,
+      "index": 0.018454724922776222,
+      "layer": 31,
+      "main": 0.020423227921128273,
+      "phase": "active",
+      "previous": 0.020423227921128273,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.009350393898785114,
+      "generation": 5,
+      "index": 0.009350393898785114,
+      "layer": 35,
+      "main": 0.015009842813014984,
+      "phase": "active",
+      "previous": 0.015009842813014984,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 5,
+      "index": 0.017101377248764038,
+      "layer": 39,
+      "main": 0.01870078779757023,
+      "phase": "active",
+      "previous": 0.01870078779757023,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 5,
+      "index": 0.016240157186985016,
+      "layer": 3,
+      "main": 0.016240157186985016,
+      "phase": "restored",
+      "previous": 0.01722440868616104,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.010150098241865635,
+      "generation": 5,
+      "index": 0.010150098241865635,
+      "layer": 7,
+      "main": 0.010150098241865635,
+      "phase": "restored",
+      "previous": 0.013164370320737362,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 5,
+      "index": 0.01076525542885065,
+      "layer": 11,
+      "main": 0.01076525542885065,
+      "phase": "restored",
+      "previous": 0.01033464539796114,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.014025590382516384,
+      "generation": 5,
+      "index": 0.014025590382516384,
+      "layer": 15,
+      "main": 0.014025590382516384,
+      "phase": "restored",
+      "previous": 0.014579231850802898,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.01427165325731039,
+      "generation": 5,
+      "index": 0.01427165325731039,
+      "layer": 19,
+      "main": 0.01427165325731039,
+      "phase": "restored",
+      "previous": 0.013902558945119381,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.017839567735791206,
+      "generation": 5,
+      "index": 0.017839567735791206,
+      "layer": 23,
+      "main": 0.017839567735791206,
+      "phase": "restored",
+      "previous": 0.019808070734143257,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 5,
+      "index": 0.011195866391062737,
+      "layer": 27,
+      "main": 0.011195866391062737,
+      "phase": "restored",
+      "previous": 0.013287401758134365,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.019808070734143257,
+      "generation": 5,
+      "index": 0.019808070734143257,
+      "layer": 31,
+      "main": 0.019808070734143257,
+      "phase": "restored",
+      "previous": 0.017347440123558044,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.011380413547158241,
+      "generation": 5,
+      "index": 0.011380413547158241,
+      "layer": 35,
+      "main": 0.011380413547158241,
+      "phase": "restored",
+      "previous": 0.0146407475695014,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.016117125749588013,
+      "generation": 5,
+      "index": 0.016117125749588013,
+      "layer": 39,
+      "main": 0.016117125749588013,
+      "phase": "restored",
+      "previous": 0.018577756360173225,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 6,
+      "index": 0.018208662047982216,
+      "layer": 3,
+      "main": 0.018208662047982216,
+      "phase": "baseline",
+      "previous": 0.016240157186985016,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.010396161116659641,
+      "generation": 6,
+      "index": 0.010396161116659641,
+      "layer": 7,
+      "main": 0.010396161116659641,
+      "phase": "baseline",
+      "previous": 0.010027066804468632,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 6,
+      "index": 0.011195866391062737,
+      "layer": 11,
+      "main": 0.011195866391062737,
+      "phase": "baseline",
+      "previous": 0.011072834953665733,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.014087106101214886,
+      "generation": 6,
+      "index": 0.014087106101214886,
+      "layer": 15,
+      "main": 0.014087106101214886,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 6,
+      "index": 0.01636318862438202,
+      "layer": 19,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.014333168976008892,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.021653544157743454,
+      "generation": 6,
+      "index": 0.021653544157743454,
+      "layer": 23,
+      "main": 0.021653544157743454,
+      "phase": "baseline",
+      "previous": 0.022022638469934464,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.012672243639826775,
+      "generation": 6,
+      "index": 0.012672243639826775,
+      "layer": 27,
+      "main": 0.012672243639826775,
+      "phase": "baseline",
+      "previous": 0.012241633608937263,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.0214074794203043,
+      "generation": 6,
+      "index": 0.0214074794203043,
+      "layer": 31,
+      "main": 0.0214074794203043,
+      "phase": "baseline",
+      "previous": 0.0234990157186985,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 6,
+      "index": 0.010457676835358143,
+      "layer": 35,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.016855314373970032,
+      "generation": 6,
+      "index": 0.016855314373970032,
+      "layer": 39,
+      "main": 0.016855314373970032,
+      "phase": "baseline",
+      "previous": 0.01796259917318821,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 6,
+      "index": 0.018208662047982216,
+      "layer": 3,
+      "main": 0.016240157186985016,
+      "phase": "active",
+      "previous": 0.016240157186985016,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 6,
+      "index": 0.010457676835358143,
+      "layer": 7,
+      "main": 0.009657972492277622,
+      "phase": "active",
+      "previous": 0.009657972492277622,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.011011319234967232,
+      "generation": 6,
+      "index": 0.011011319234967232,
+      "layer": 11,
+      "main": 0.011011319234967232,
+      "phase": "active",
+      "previous": 0.011011319234967232,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.013225886039435863,
+      "generation": 6,
+      "index": 0.013225886039435863,
+      "layer": 15,
+      "main": 0.012795275077223778,
+      "phase": "active",
+      "previous": 0.012795275077223778,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 6,
+      "index": 0.016240157186985016,
+      "layer": 19,
+      "main": 0.013410433195531368,
+      "phase": "active",
+      "previous": 0.013410433195531368,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 6,
+      "index": 0.01919291354715824,
+      "layer": 23,
+      "main": 0.0214074794203043,
+      "phase": "active",
+      "previous": 0.0214074794203043,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.013348917476832867,
+      "generation": 6,
+      "index": 0.013348917476832867,
+      "layer": 27,
+      "main": 0.010580708272755146,
+      "phase": "active",
+      "previous": 0.010580708272755146,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.022883858531713486,
+      "generation": 6,
+      "index": 0.022883858531713486,
+      "layer": 31,
+      "main": 0.018454724922776222,
+      "phase": "active",
+      "previous": 0.018454724922776222,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 6,
+      "index": 0.010580708272755146,
+      "layer": 35,
+      "main": 0.009350393898785114,
+      "phase": "active",
+      "previous": 0.009350393898785114,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.013348917476832867,
+      "generation": 6,
+      "index": 0.013348917476832867,
+      "layer": 39,
+      "main": 0.017101377248764038,
+      "phase": "active",
+      "previous": 0.017101377248764038,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 6,
+      "index": 0.018208662047982216,
+      "layer": 3,
+      "main": 0.018208662047982216,
+      "phase": "restored",
+      "previous": 0.016240157186985016,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 6,
+      "index": 0.010580708272755146,
+      "layer": 7,
+      "main": 0.010580708272755146,
+      "phase": "restored",
+      "previous": 0.010150098241865635,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.01094980351626873,
+      "generation": 6,
+      "index": 0.01094980351626873,
+      "layer": 11,
+      "main": 0.01094980351626873,
+      "phase": "restored",
+      "previous": 0.01076525542885065,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 6,
+      "index": 0.013656496070325375,
+      "layer": 15,
+      "main": 0.013656496070325375,
+      "phase": "restored",
+      "previous": 0.014025590382516384,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.016855314373970032,
+      "generation": 6,
+      "index": 0.016855314373970032,
+      "layer": 19,
+      "main": 0.016855314373970032,
+      "phase": "restored",
+      "previous": 0.01427165325731039,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.0214074794203043,
+      "generation": 6,
+      "index": 0.0214074794203043,
+      "layer": 23,
+      "main": 0.0214074794203043,
+      "phase": "restored",
+      "previous": 0.017839567735791206,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.012856791727244854,
+      "generation": 6,
+      "index": 0.012856791727244854,
+      "layer": 27,
+      "main": 0.012856791727244854,
+      "phase": "restored",
+      "previous": 0.011195866391062737,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.023129921406507492,
+      "generation": 6,
+      "index": 0.023129921406507492,
+      "layer": 31,
+      "main": 0.023129921406507492,
+      "phase": "restored",
+      "previous": 0.019808070734143257,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.009719488210976124,
+      "generation": 6,
+      "index": 0.009719488210976124,
+      "layer": 35,
+      "main": 0.009719488210976124,
+      "phase": "restored",
+      "previous": 0.011380413547158241,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 6,
+      "index": 0.016240157186985016,
+      "layer": 39,
+      "main": 0.016240157186985016,
+      "phase": "restored",
+      "previous": 0.016117125749588013,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "dq": 0.018946850672364235,
+      "generation": 7,
+      "index": 0.018946850672364235,
+      "layer": 3,
+      "main": 0.018946850672364235,
+      "phase": "baseline",
+      "previous": 0.018208662047982216,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.014087106101214886,
+      "generation": 7,
+      "index": 0.014087106101214886,
+      "layer": 7,
+      "main": 0.014087106101214886,
+      "phase": "baseline",
+      "previous": 0.010396161116659641,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.012549212202429771,
+      "generation": 7,
+      "index": 0.012549212202429771,
+      "layer": 11,
+      "main": 0.012549212202429771,
+      "phase": "baseline",
+      "previous": 0.011195866391062737,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.012364665046334267,
+      "generation": 7,
+      "index": 0.012364665046334267,
+      "layer": 15,
+      "main": 0.012364665046334267,
+      "phase": "baseline",
+      "previous": 0.014087106101214886,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.011011319234967232,
+      "generation": 7,
+      "index": 0.011011319234967232,
+      "layer": 19,
+      "main": 0.011011319234967232,
+      "phase": "baseline",
+      "previous": 0.01636318862438202,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.016609251499176025,
+      "generation": 7,
+      "index": 0.016609251499176025,
+      "layer": 23,
+      "main": 0.016609251499176025,
+      "phase": "baseline",
+      "previous": 0.021653544157743454,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.01131889782845974,
+      "generation": 7,
+      "index": 0.01131889782845974,
+      "layer": 27,
+      "main": 0.01131889782845974,
+      "phase": "baseline",
+      "previous": 0.012672243639826775,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 7,
+      "index": 0.01636318862438202,
+      "layer": 31,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.0214074794203043,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.015563484281301498,
+      "generation": 7,
+      "index": 0.015563484281301498,
+      "layer": 35,
+      "main": 0.015563484281301498,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.01759350299835205,
+      "generation": 7,
+      "index": 0.01759350299835205,
+      "layer": 39,
+      "main": 0.01759350299835205,
+      "phase": "baseline",
+      "previous": 0.016855314373970032,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "dq": 0.018823819234967232,
+      "generation": 7,
+      "index": 0.018823819234967232,
+      "layer": 3,
+      "main": 0.018208662047982216,
+      "phase": "active",
+      "previous": 0.018208662047982216,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.014517716132104397,
+      "generation": 7,
+      "index": 0.014517716132104397,
+      "layer": 7,
+      "main": 0.010457676835358143,
+      "phase": "active",
+      "previous": 0.010457676835358143,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.013164370320737362,
+      "generation": 7,
+      "index": 0.013164370320737362,
+      "layer": 11,
+      "main": 0.011011319234967232,
+      "phase": "active",
+      "previous": 0.011011319234967232,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.01131889782845974,
+      "generation": 7,
+      "index": 0.01131889782845974,
+      "layer": 15,
+      "main": 0.013225886039435863,
+      "phase": "active",
+      "previous": 0.013225886039435863,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.011626476421952248,
+      "generation": 7,
+      "index": 0.011626476421952248,
+      "layer": 19,
+      "main": 0.016240157186985016,
+      "phase": "active",
+      "previous": 0.016240157186985016,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 7,
+      "index": 0.017101377248764038,
+      "layer": 23,
+      "main": 0.01919291354715824,
+      "phase": "active",
+      "previous": 0.01919291354715824,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.012733759358525276,
+      "generation": 7,
+      "index": 0.012733759358525276,
+      "layer": 27,
+      "main": 0.013348917476832867,
+      "phase": "active",
+      "previous": 0.013348917476832867,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 7,
+      "index": 0.018577756360173225,
+      "layer": 31,
+      "main": 0.022883858531713486,
+      "phase": "active",
+      "previous": 0.022883858531713486,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.015563484281301498,
+      "generation": 7,
+      "index": 0.015563484281301498,
+      "layer": 35,
+      "main": 0.010580708272755146,
+      "phase": "active",
+      "previous": 0.010580708272755146,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 7,
+      "index": 0.01919291354715824,
+      "layer": 39,
+      "main": 0.013348917476832867,
+      "phase": "active",
+      "previous": 0.013348917476832867,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "dq": 0.018946850672364235,
+      "generation": 7,
+      "index": 0.018946850672364235,
+      "layer": 3,
+      "main": 0.018946850672364235,
+      "phase": "restored",
+      "previous": 0.018208662047982216,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.01427165325731039,
+      "generation": 7,
+      "index": 0.01427165325731039,
+      "layer": 7,
+      "main": 0.01427165325731039,
+      "phase": "restored",
+      "previous": 0.010580708272755146,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.012672243639826775,
+      "generation": 7,
+      "index": 0.012672243639826775,
+      "layer": 11,
+      "main": 0.012672243639826775,
+      "phase": "restored",
+      "previous": 0.01094980351626873,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.01248769648373127,
+      "generation": 7,
+      "index": 0.01248769648373127,
+      "layer": 15,
+      "main": 0.01248769648373127,
+      "phase": "restored",
+      "previous": 0.013656496070325375,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.011257382109761238,
+      "generation": 7,
+      "index": 0.011257382109761238,
+      "layer": 19,
+      "main": 0.011257382109761238,
+      "phase": "restored",
+      "previous": 0.016855314373970032,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.016609251499176025,
+      "generation": 7,
+      "index": 0.016609251499176025,
+      "layer": 23,
+      "main": 0.016609251499176025,
+      "phase": "restored",
+      "previous": 0.0214074794203043,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 7,
+      "index": 0.01076525542885065,
+      "layer": 27,
+      "main": 0.01076525542885065,
+      "phase": "restored",
+      "previous": 0.012856791727244854,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.01673228293657303,
+      "generation": 7,
+      "index": 0.01673228293657303,
+      "layer": 31,
+      "main": 0.01673228293657303,
+      "phase": "restored",
+      "previous": 0.023129921406507492,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.015501968562602997,
+      "generation": 7,
+      "index": 0.015501968562602997,
+      "layer": 35,
+      "main": 0.015501968562602997,
+      "phase": "restored",
+      "previous": 0.009719488210976124,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.016978345811367035,
+      "generation": 7,
+      "index": 0.016978345811367035,
+      "layer": 39,
+      "main": 0.016978345811367035,
+      "phase": "restored",
+      "previous": 0.016240157186985016,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 1,
+      "index": 0.018577756360173225,
+      "layer": 3,
+      "main": 0.018577756360173225,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.012241633608937263,
+      "generation": 1,
+      "index": 0.012241633608937263,
+      "layer": 7,
+      "main": 0.012241633608937263,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.010826772078871727,
+      "generation": 1,
+      "index": 0.010826772078871727,
+      "layer": 11,
+      "main": 0.010826772078871727,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 1,
+      "index": 0.010457676835358143,
+      "layer": 15,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.013594980351626873,
+      "generation": 1,
+      "index": 0.013594980351626873,
+      "layer": 19,
+      "main": 0.013594980351626873,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.019438976421952248,
+      "generation": 1,
+      "index": 0.019438976421952248,
+      "layer": 23,
+      "main": 0.019438976421952248,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.015748031437397003,
+      "generation": 1,
+      "index": 0.015748031437397003,
+      "layer": 27,
+      "main": 0.015748031437397003,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.021653544157743454,
+      "generation": 1,
+      "index": 0.021653544157743454,
+      "layer": 31,
+      "main": 0.021653544157743454,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 1,
+      "index": 0.013656496070325375,
+      "layer": 35,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.025590550154447556,
+      "generation": 1,
+      "index": 0.025590550154447556,
+      "layer": 39,
+      "main": 0.025590550154447556,
+      "phase": "baseline",
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 1,
+      "index": 0.018577756360173225,
+      "layer": 3,
+      "main": 0.02694389782845974,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.012241633608937263,
+      "generation": 1,
+      "index": 0.012241633608937263,
+      "layer": 7,
+      "main": 0.009657972492277622,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 1,
+      "index": 0.01076525542885065,
+      "layer": 11,
+      "main": 0.014886811375617981,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 1,
+      "index": 0.011195866391062737,
+      "layer": 15,
+      "main": 0.015009842813014984,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.013779527507722378,
+      "generation": 1,
+      "index": 0.013779527507722378,
+      "layer": 19,
+      "main": 0.014517716132104397,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.015625,
+      "generation": 1,
+      "index": 0.015625,
+      "layer": 23,
+      "main": 0.0215305108577013,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.015871062874794006,
+      "generation": 1,
+      "index": 0.015871062874794006,
+      "layer": 27,
+      "main": 0.020792322233319283,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.022391732782125473,
+      "generation": 1,
+      "index": 0.022391732782125473,
+      "layer": 31,
+      "main": 0.025713583454489708,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.01384104322642088,
+      "generation": 1,
+      "index": 0.01384104322642088,
+      "layer": 35,
+      "main": 0.015317421406507492,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.028051180765032768,
+      "generation": 1,
+      "index": 0.028051180765032768,
+      "layer": 39,
+      "main": 0.01673228293657303,
+      "phase": "active",
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 1,
+      "index": 0.018577756360173225,
+      "layer": 3,
+      "main": 0.018577756360173225,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.01248769648373127,
+      "generation": 1,
+      "index": 0.01248769648373127,
+      "layer": 7,
+      "main": 0.01248769648373127,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.010888287797570229,
+      "generation": 1,
+      "index": 0.010888287797570229,
+      "layer": 11,
+      "main": 0.010888287797570229,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.01131889782845974,
+      "generation": 1,
+      "index": 0.01131889782845974,
+      "layer": 15,
+      "main": 0.01131889782845974,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.014394684694707394,
+      "generation": 1,
+      "index": 0.014394684694707394,
+      "layer": 19,
+      "main": 0.014394684694707394,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.018946850672364235,
+      "generation": 1,
+      "index": 0.018946850672364235,
+      "layer": 23,
+      "main": 0.018946850672364235,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.0156865157186985,
+      "generation": 1,
+      "index": 0.0156865157186985,
+      "layer": 27,
+      "main": 0.0156865157186985,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.021776575595140457,
+      "generation": 1,
+      "index": 0.021776575595140457,
+      "layer": 31,
+      "main": 0.021776575595140457,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 1,
+      "index": 0.013287401758134365,
+      "layer": 35,
+      "main": 0.013287401758134365,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.027559055015444756,
+      "generation": 1,
+      "index": 0.027559055015444756,
+      "layer": 39,
+      "main": 0.027559055015444756,
+      "phase": "restored",
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 2,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "baseline",
+      "previous": 0.018577756360173225,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.012057086452841759,
+      "generation": 2,
+      "index": 0.012057086452841759,
+      "layer": 7,
+      "main": 0.012057086452841759,
+      "phase": "baseline",
+      "previous": 0.012241633608937263,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 2,
+      "index": 0.011195866391062737,
+      "layer": 11,
+      "main": 0.011195866391062737,
+      "phase": "baseline",
+      "previous": 0.010826772078871727,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 2,
+      "index": 0.013287401758134365,
+      "layer": 15,
+      "main": 0.013287401758134365,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 2,
+      "index": 0.01636318862438202,
+      "layer": 19,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.013594980351626873,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 2,
+      "index": 0.01636318862438202,
+      "layer": 23,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.019438976421952248,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.015317421406507492,
+      "generation": 2,
+      "index": 0.015317421406507492,
+      "layer": 27,
+      "main": 0.015317421406507492,
+      "phase": "baseline",
+      "previous": 0.015748031437397003,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.015625,
+      "generation": 2,
+      "index": 0.015625,
+      "layer": 31,
+      "main": 0.015625,
+      "phase": "baseline",
+      "previous": 0.021653544157743454,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.025221455842256546,
+      "generation": 2,
+      "index": 0.025221455842256546,
+      "layer": 35,
+      "main": 0.025221455842256546,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 2,
+      "index": 0.01919291354715824,
+      "layer": 39,
+      "main": 0.01919291354715824,
+      "phase": "baseline",
+      "previous": 0.025590550154447556,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 2,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.018577756360173225,
+      "phase": "active",
+      "previous": 0.018577756360173225,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.012057086452841759,
+      "generation": 2,
+      "index": 0.012057086452841759,
+      "layer": 7,
+      "main": 0.012241633608937263,
+      "phase": "active",
+      "previous": 0.012241633608937263,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.010888287797570229,
+      "generation": 2,
+      "index": 0.010888287797570229,
+      "layer": 11,
+      "main": 0.01076525542885065,
+      "phase": "active",
+      "previous": 0.01076525542885065,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.011441929265856743,
+      "generation": 2,
+      "index": 0.011441929265856743,
+      "layer": 15,
+      "main": 0.011195866391062737,
+      "phase": "active",
+      "previous": 0.011195866391062737,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 2,
+      "index": 0.017101377248764038,
+      "layer": 19,
+      "main": 0.013779527507722378,
+      "phase": "active",
+      "previous": 0.013779527507722378,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.01833169348537922,
+      "generation": 2,
+      "index": 0.01833169348537922,
+      "layer": 23,
+      "main": 0.015625,
+      "phase": "active",
+      "previous": 0.015625,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.014148621819913387,
+      "generation": 2,
+      "index": 0.014148621819913387,
+      "layer": 27,
+      "main": 0.015871062874794006,
+      "phase": "active",
+      "previous": 0.015871062874794006,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.017839567735791206,
+      "generation": 2,
+      "index": 0.017839567735791206,
+      "layer": 31,
+      "main": 0.022391732782125473,
+      "phase": "active",
+      "previous": 0.022391732782125473,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.02854330651462078,
+      "generation": 2,
+      "index": 0.02854330651462078,
+      "layer": 35,
+      "main": 0.01384104322642088,
+      "phase": "active",
+      "previous": 0.01384104322642088,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.016117125749588013,
+      "generation": 2,
+      "index": 0.016117125749588013,
+      "layer": 39,
+      "main": 0.028051180765032768,
+      "phase": "active",
+      "previous": 0.028051180765032768,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 2,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "restored",
+      "previous": 0.018577756360173225,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.01174950785934925,
+      "generation": 2,
+      "index": 0.01174950785934925,
+      "layer": 7,
+      "main": 0.01174950785934925,
+      "phase": "restored",
+      "previous": 0.01248769648373127,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 2,
+      "index": 0.011072834953665733,
+      "layer": 11,
+      "main": 0.011072834953665733,
+      "phase": "restored",
+      "previous": 0.010888287797570229,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.013533464632928371,
+      "generation": 2,
+      "index": 0.013533464632928371,
+      "layer": 15,
+      "main": 0.013533464632928371,
+      "phase": "restored",
+      "previous": 0.01131889782845974,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.01759350299835205,
+      "generation": 2,
+      "index": 0.01759350299835205,
+      "layer": 19,
+      "main": 0.01759350299835205,
+      "phase": "restored",
+      "previous": 0.014394684694707394,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.016855314373970032,
+      "generation": 2,
+      "index": 0.016855314373970032,
+      "layer": 23,
+      "main": 0.016855314373970032,
+      "phase": "restored",
+      "previous": 0.018946850672364235,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.014702263288199902,
+      "generation": 2,
+      "index": 0.014702263288199902,
+      "layer": 27,
+      "main": 0.014702263288199902,
+      "phase": "restored",
+      "previous": 0.0156865157186985,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.015563484281301498,
+      "generation": 2,
+      "index": 0.015563484281301498,
+      "layer": 31,
+      "main": 0.015563484281301498,
+      "phase": "restored",
+      "previous": 0.021776575595140457,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.024483267217874527,
+      "generation": 2,
+      "index": 0.024483267217874527,
+      "layer": 35,
+      "main": 0.024483267217874527,
+      "phase": "restored",
+      "previous": 0.013287401758134365,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 2,
+      "index": 0.01919291354715824,
+      "layer": 39,
+      "main": 0.01919291354715824,
+      "phase": "restored",
+      "previous": 0.027559055015444756,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 3,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "baseline",
+      "previous": 0.020915353670716286,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 3,
+      "index": 0.010457676835358143,
+      "layer": 7,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "previous": 0.012057086452841759,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.011134350672364235,
+      "generation": 3,
+      "index": 0.011134350672364235,
+      "layer": 11,
+      "main": 0.011134350672364235,
+      "phase": "baseline",
+      "previous": 0.011195866391062737,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 3,
+      "index": 0.013656496070325375,
+      "layer": 15,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "previous": 0.013287401758134365,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.016117125749588013,
+      "generation": 3,
+      "index": 0.016117125749588013,
+      "layer": 19,
+      "main": 0.016117125749588013,
+      "phase": "baseline",
+      "previous": 0.01636318862438202,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.015748031437397003,
+      "generation": 3,
+      "index": 0.015748031437397003,
+      "layer": 23,
+      "main": 0.015748031437397003,
+      "phase": "baseline",
+      "previous": 0.01636318862438202,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 3,
+      "index": 0.01076525542885065,
+      "layer": 27,
+      "main": 0.01076525542885065,
+      "phase": "baseline",
+      "previous": 0.015317421406507492,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.016486220061779022,
+      "generation": 3,
+      "index": 0.016486220061779022,
+      "layer": 31,
+      "main": 0.016486220061779022,
+      "phase": "baseline",
+      "previous": 0.015625,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.010273129679262638,
+      "generation": 3,
+      "index": 0.010273129679262638,
+      "layer": 35,
+      "main": 0.010273129679262638,
+      "phase": "baseline",
+      "previous": 0.025221455842256546,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.02300688996911049,
+      "generation": 3,
+      "index": 0.02300688996911049,
+      "layer": 39,
+      "main": 0.02300688996911049,
+      "phase": "baseline",
+      "previous": 0.01919291354715824,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 3,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "active",
+      "previous": 0.020915353670716286,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 3,
+      "index": 0.011072834953665733,
+      "layer": 7,
+      "main": 0.012057086452841759,
+      "phase": "active",
+      "previous": 0.012057086452841759,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.010888287797570229,
+      "generation": 3,
+      "index": 0.010888287797570229,
+      "layer": 11,
+      "main": 0.010888287797570229,
+      "phase": "active",
+      "previous": 0.010888287797570229,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.012672243639826775,
+      "generation": 3,
+      "index": 0.012672243639826775,
+      "layer": 15,
+      "main": 0.011441929265856743,
+      "phase": "active",
+      "previous": 0.011441929265856743,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.013779527507722378,
+      "generation": 3,
+      "index": 0.013779527507722378,
+      "layer": 19,
+      "main": 0.017101377248764038,
+      "phase": "active",
+      "previous": 0.017101377248764038,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 3,
+      "index": 0.017101377248764038,
+      "layer": 23,
+      "main": 0.01833169348537922,
+      "phase": "active",
+      "previous": 0.01833169348537922,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 3,
+      "index": 0.010457676835358143,
+      "layer": 27,
+      "main": 0.014148621819913387,
+      "phase": "active",
+      "previous": 0.014148621819913387,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 3,
+      "index": 0.01636318862438202,
+      "layer": 31,
+      "main": 0.017839567735791206,
+      "phase": "active",
+      "previous": 0.017839567735791206,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.01070373971015215,
+      "generation": 3,
+      "index": 0.01070373971015215,
+      "layer": 35,
+      "main": 0.02854330651462078,
+      "phase": "active",
+      "previous": 0.02854330651462078,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 3,
+      "index": 0.018208662047982216,
+      "layer": 39,
+      "main": 0.016117125749588013,
+      "phase": "active",
+      "previous": 0.016117125749588013,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "dq": 0.020915353670716286,
+      "generation": 3,
+      "index": 0.020915353670716286,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "restored",
+      "previous": 0.020915353670716286,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 3,
+      "index": 0.010580708272755146,
+      "layer": 7,
+      "main": 0.010580708272755146,
+      "phase": "restored",
+      "previous": 0.01174950785934925,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 3,
+      "index": 0.011072834953665733,
+      "layer": 11,
+      "main": 0.011072834953665733,
+      "phase": "restored",
+      "previous": 0.011072834953665733,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 3,
+      "index": 0.013287401758134365,
+      "layer": 15,
+      "main": 0.013287401758134365,
+      "phase": "restored",
+      "previous": 0.013533464632928371,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.015194389969110489,
+      "generation": 3,
+      "index": 0.015194389969110489,
+      "layer": 19,
+      "main": 0.015194389969110489,
+      "phase": "restored",
+      "previous": 0.01759350299835205,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 3,
+      "index": 0.01636318862438202,
+      "layer": 23,
+      "main": 0.01636318862438202,
+      "phase": "restored",
+      "previous": 0.016855314373970032,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.011811023578047752,
+      "generation": 3,
+      "index": 0.011811023578047752,
+      "layer": 27,
+      "main": 0.011811023578047752,
+      "phase": "restored",
+      "previous": 0.014702263288199902,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.017470471560955048,
+      "generation": 3,
+      "index": 0.017470471560955048,
+      "layer": 31,
+      "main": 0.017470471560955048,
+      "phase": "restored",
+      "previous": 0.015563484281301498,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.010826772078871727,
+      "generation": 3,
+      "index": 0.010826772078871727,
+      "layer": 35,
+      "main": 0.010826772078871727,
+      "phase": "restored",
+      "previous": 0.024483267217874527,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.019685039296746254,
+      "generation": 3,
+      "index": 0.019685039296746254,
+      "layer": 39,
+      "main": 0.019685039296746254,
+      "phase": "restored",
+      "previous": 0.01919291354715824,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 4,
+      "index": 0.017101377248764038,
+      "layer": 3,
+      "main": 0.017101377248764038,
+      "phase": "baseline",
+      "previous": 0.020915353670716286,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.012979823164641857,
+      "generation": 4,
+      "index": 0.012979823164641857,
+      "layer": 7,
+      "main": 0.012979823164641857,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.010273129679262638,
+      "generation": 4,
+      "index": 0.010273129679262638,
+      "layer": 11,
+      "main": 0.010273129679262638,
+      "phase": "baseline",
+      "previous": 0.011134350672364235,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.01482529565691948,
+      "generation": 4,
+      "index": 0.01482529565691948,
+      "layer": 15,
+      "main": 0.01482529565691948,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.0146407475695014,
+      "generation": 4,
+      "index": 0.0146407475695014,
+      "layer": 19,
+      "main": 0.0146407475695014,
+      "phase": "baseline",
+      "previous": 0.016117125749588013,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.020054133608937263,
+      "generation": 4,
+      "index": 0.020054133608937263,
+      "layer": 23,
+      "main": 0.020054133608937263,
+      "phase": "baseline",
+      "previous": 0.015748031437397003,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 4,
+      "index": 0.013656496070325375,
+      "layer": 27,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "previous": 0.01076525542885065,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.018454724922776222,
+      "generation": 4,
+      "index": 0.018454724922776222,
+      "layer": 31,
+      "main": 0.018454724922776222,
+      "phase": "baseline",
+      "previous": 0.016486220061779022,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.014456200413405895,
+      "generation": 4,
+      "index": 0.014456200413405895,
+      "layer": 35,
+      "main": 0.014456200413405895,
+      "phase": "baseline",
+      "previous": 0.010273129679262638,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.019315944984555244,
+      "generation": 4,
+      "index": 0.019315944984555244,
+      "layer": 39,
+      "main": 0.019315944984555244,
+      "phase": "baseline",
+      "previous": 0.02300688996911049,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "dq": 0.017347440123558044,
+      "generation": 4,
+      "index": 0.017347440123558044,
+      "layer": 3,
+      "main": 0.020915353670716286,
+      "phase": "active",
+      "previous": 0.020915353670716286,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.013594980351626873,
+      "generation": 4,
+      "index": 0.013594980351626873,
+      "layer": 7,
+      "main": 0.011072834953665733,
+      "phase": "active",
+      "previous": 0.011072834953665733,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.00996555108577013,
+      "generation": 4,
+      "index": 0.00996555108577013,
+      "layer": 11,
+      "main": 0.010888287797570229,
+      "phase": "active",
+      "previous": 0.010888287797570229,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.01347194891422987,
+      "generation": 4,
+      "index": 0.01347194891422987,
+      "layer": 15,
+      "main": 0.012672243639826775,
+      "phase": "active",
+      "previous": 0.012672243639826775,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.014517716132104397,
+      "generation": 4,
+      "index": 0.014517716132104397,
+      "layer": 19,
+      "main": 0.013779527507722378,
+      "phase": "active",
+      "previous": 0.013779527507722378,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.020423227921128273,
+      "generation": 4,
+      "index": 0.020423227921128273,
+      "layer": 23,
+      "main": 0.017101377248764038,
+      "phase": "active",
+      "previous": 0.017101377248764038,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.015132874250411987,
+      "generation": 4,
+      "index": 0.015132874250411987,
+      "layer": 27,
+      "main": 0.010457676835358143,
+      "phase": "active",
+      "previous": 0.010457676835358143,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.020423227921128273,
+      "generation": 4,
+      "index": 0.020423227921128273,
+      "layer": 31,
+      "main": 0.01636318862438202,
+      "phase": "active",
+      "previous": 0.01636318862438202,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.015009842813014984,
+      "generation": 4,
+      "index": 0.015009842813014984,
+      "layer": 35,
+      "main": 0.01070373971015215,
+      "phase": "active",
+      "previous": 0.01070373971015215,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.01870078779757023,
+      "generation": 4,
+      "index": 0.01870078779757023,
+      "layer": 39,
+      "main": 0.018208662047982216,
+      "phase": "active",
+      "previous": 0.018208662047982216,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "dq": 0.01722440868616104,
+      "generation": 4,
+      "index": 0.01722440868616104,
+      "layer": 3,
+      "main": 0.01722440868616104,
+      "phase": "restored",
+      "previous": 0.020915353670716286,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.013164370320737362,
+      "generation": 4,
+      "index": 0.013164370320737362,
+      "layer": 7,
+      "main": 0.013164370320737362,
+      "phase": "restored",
+      "previous": 0.010580708272755146,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.01033464539796114,
+      "generation": 4,
+      "index": 0.01033464539796114,
+      "layer": 11,
+      "main": 0.01033464539796114,
+      "phase": "restored",
+      "previous": 0.011072834953665733,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.014579231850802898,
+      "generation": 4,
+      "index": 0.014579231850802898,
+      "layer": 15,
+      "main": 0.014579231850802898,
+      "phase": "restored",
+      "previous": 0.013287401758134365,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.013902558945119381,
+      "generation": 4,
+      "index": 0.013902558945119381,
+      "layer": 19,
+      "main": 0.013902558945119381,
+      "phase": "restored",
+      "previous": 0.015194389969110489,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.019808070734143257,
+      "generation": 4,
+      "index": 0.019808070734143257,
+      "layer": 23,
+      "main": 0.019808070734143257,
+      "phase": "restored",
+      "previous": 0.01636318862438202,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.013287401758134365,
+      "generation": 4,
+      "index": 0.013287401758134365,
+      "layer": 27,
+      "main": 0.013287401758134365,
+      "phase": "restored",
+      "previous": 0.011811023578047752,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.017347440123558044,
+      "generation": 4,
+      "index": 0.017347440123558044,
+      "layer": 31,
+      "main": 0.017347440123558044,
+      "phase": "restored",
+      "previous": 0.017470471560955048,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.0146407475695014,
+      "generation": 4,
+      "index": 0.0146407475695014,
+      "layer": 35,
+      "main": 0.0146407475695014,
+      "phase": "restored",
+      "previous": 0.010826772078871727,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 4,
+      "index": 0.018577756360173225,
+      "layer": 39,
+      "main": 0.018577756360173225,
+      "phase": "restored",
+      "previous": 0.019685039296746254,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 5,
+      "index": 0.016240157186985016,
+      "layer": 3,
+      "main": 0.016240157186985016,
+      "phase": "baseline",
+      "previous": 0.017101377248764038,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.010027066804468632,
+      "generation": 5,
+      "index": 0.010027066804468632,
+      "layer": 7,
+      "main": 0.010027066804468632,
+      "phase": "baseline",
+      "previous": 0.012979823164641857,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.011072834953665733,
+      "generation": 5,
+      "index": 0.011072834953665733,
+      "layer": 11,
+      "main": 0.011072834953665733,
+      "phase": "baseline",
+      "previous": 0.010273129679262638,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 5,
+      "index": 0.013656496070325375,
+      "layer": 15,
+      "main": 0.013656496070325375,
+      "phase": "baseline",
+      "previous": 0.01482529565691948,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.014333168976008892,
+      "generation": 5,
+      "index": 0.014333168976008892,
+      "layer": 19,
+      "main": 0.014333168976008892,
+      "phase": "baseline",
+      "previous": 0.0146407475695014,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.022022638469934464,
+      "generation": 5,
+      "index": 0.022022638469934464,
+      "layer": 23,
+      "main": 0.022022638469934464,
+      "phase": "baseline",
+      "previous": 0.020054133608937263,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.012241633608937263,
+      "generation": 5,
+      "index": 0.012241633608937263,
+      "layer": 27,
+      "main": 0.012241633608937263,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.0234990157186985,
+      "generation": 5,
+      "index": 0.0234990157186985,
+      "layer": 31,
+      "main": 0.0234990157186985,
+      "phase": "baseline",
+      "previous": 0.018454724922776222,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 5,
+      "index": 0.010457676835358143,
+      "layer": 35,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "previous": 0.014456200413405895,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.01796259917318821,
+      "generation": 5,
+      "index": 0.01796259917318821,
+      "layer": 39,
+      "main": 0.01796259917318821,
+      "phase": "baseline",
+      "previous": 0.019315944984555244,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 5,
+      "index": 0.016240157186985016,
+      "layer": 3,
+      "main": 0.017347440123558044,
+      "phase": "active",
+      "previous": 0.017347440123558044,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.009657972492277622,
+      "generation": 5,
+      "index": 0.009657972492277622,
+      "layer": 7,
+      "main": 0.013594980351626873,
+      "phase": "active",
+      "previous": 0.013594980351626873,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.011011319234967232,
+      "generation": 5,
+      "index": 0.011011319234967232,
+      "layer": 11,
+      "main": 0.00996555108577013,
+      "phase": "active",
+      "previous": 0.00996555108577013,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.012795275077223778,
+      "generation": 5,
+      "index": 0.012795275077223778,
+      "layer": 15,
+      "main": 0.01347194891422987,
+      "phase": "active",
+      "previous": 0.01347194891422987,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.013410433195531368,
+      "generation": 5,
+      "index": 0.013410433195531368,
+      "layer": 19,
+      "main": 0.014517716132104397,
+      "phase": "active",
+      "previous": 0.014517716132104397,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.0214074794203043,
+      "generation": 5,
+      "index": 0.0214074794203043,
+      "layer": 23,
+      "main": 0.020423227921128273,
+      "phase": "active",
+      "previous": 0.020423227921128273,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 5,
+      "index": 0.010580708272755146,
+      "layer": 27,
+      "main": 0.015132874250411987,
+      "phase": "active",
+      "previous": 0.015132874250411987,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.018454724922776222,
+      "generation": 5,
+      "index": 0.018454724922776222,
+      "layer": 31,
+      "main": 0.020423227921128273,
+      "phase": "active",
+      "previous": 0.020423227921128273,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.009350393898785114,
+      "generation": 5,
+      "index": 0.009350393898785114,
+      "layer": 35,
+      "main": 0.015009842813014984,
+      "phase": "active",
+      "previous": 0.015009842813014984,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 5,
+      "index": 0.017101377248764038,
+      "layer": 39,
+      "main": 0.01870078779757023,
+      "phase": "active",
+      "previous": 0.01870078779757023,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 5,
+      "index": 0.016240157186985016,
+      "layer": 3,
+      "main": 0.016240157186985016,
+      "phase": "restored",
+      "previous": 0.01722440868616104,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.010150098241865635,
+      "generation": 5,
+      "index": 0.010150098241865635,
+      "layer": 7,
+      "main": 0.010150098241865635,
+      "phase": "restored",
+      "previous": 0.013164370320737362,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 5,
+      "index": 0.01076525542885065,
+      "layer": 11,
+      "main": 0.01076525542885065,
+      "phase": "restored",
+      "previous": 0.01033464539796114,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.014025590382516384,
+      "generation": 5,
+      "index": 0.014025590382516384,
+      "layer": 15,
+      "main": 0.014025590382516384,
+      "phase": "restored",
+      "previous": 0.014579231850802898,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.01427165325731039,
+      "generation": 5,
+      "index": 0.01427165325731039,
+      "layer": 19,
+      "main": 0.01427165325731039,
+      "phase": "restored",
+      "previous": 0.013902558945119381,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.017839567735791206,
+      "generation": 5,
+      "index": 0.017839567735791206,
+      "layer": 23,
+      "main": 0.017839567735791206,
+      "phase": "restored",
+      "previous": 0.019808070734143257,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 5,
+      "index": 0.011195866391062737,
+      "layer": 27,
+      "main": 0.011195866391062737,
+      "phase": "restored",
+      "previous": 0.013287401758134365,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.019808070734143257,
+      "generation": 5,
+      "index": 0.019808070734143257,
+      "layer": 31,
+      "main": 0.019808070734143257,
+      "phase": "restored",
+      "previous": 0.017347440123558044,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.011380413547158241,
+      "generation": 5,
+      "index": 0.011380413547158241,
+      "layer": 35,
+      "main": 0.011380413547158241,
+      "phase": "restored",
+      "previous": 0.0146407475695014,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.016117125749588013,
+      "generation": 5,
+      "index": 0.016117125749588013,
+      "layer": 39,
+      "main": 0.016117125749588013,
+      "phase": "restored",
+      "previous": 0.018577756360173225,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 6,
+      "index": 0.018208662047982216,
+      "layer": 3,
+      "main": 0.018208662047982216,
+      "phase": "baseline",
+      "previous": 0.016240157186985016,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.010396161116659641,
+      "generation": 6,
+      "index": 0.010396161116659641,
+      "layer": 7,
+      "main": 0.010396161116659641,
+      "phase": "baseline",
+      "previous": 0.010027066804468632,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.011195866391062737,
+      "generation": 6,
+      "index": 0.011195866391062737,
+      "layer": 11,
+      "main": 0.011195866391062737,
+      "phase": "baseline",
+      "previous": 0.011072834953665733,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.014087106101214886,
+      "generation": 6,
+      "index": 0.014087106101214886,
+      "layer": 15,
+      "main": 0.014087106101214886,
+      "phase": "baseline",
+      "previous": 0.013656496070325375,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 6,
+      "index": 0.01636318862438202,
+      "layer": 19,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.014333168976008892,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.021653544157743454,
+      "generation": 6,
+      "index": 0.021653544157743454,
+      "layer": 23,
+      "main": 0.021653544157743454,
+      "phase": "baseline",
+      "previous": 0.022022638469934464,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.012672243639826775,
+      "generation": 6,
+      "index": 0.012672243639826775,
+      "layer": 27,
+      "main": 0.012672243639826775,
+      "phase": "baseline",
+      "previous": 0.012241633608937263,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.0214074794203043,
+      "generation": 6,
+      "index": 0.0214074794203043,
+      "layer": 31,
+      "main": 0.0214074794203043,
+      "phase": "baseline",
+      "previous": 0.0234990157186985,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 6,
+      "index": 0.010457676835358143,
+      "layer": 35,
+      "main": 0.010457676835358143,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.016855314373970032,
+      "generation": 6,
+      "index": 0.016855314373970032,
+      "layer": 39,
+      "main": 0.016855314373970032,
+      "phase": "baseline",
+      "previous": 0.01796259917318821,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 6,
+      "index": 0.018208662047982216,
+      "layer": 3,
+      "main": 0.016240157186985016,
+      "phase": "active",
+      "previous": 0.016240157186985016,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.010457676835358143,
+      "generation": 6,
+      "index": 0.010457676835358143,
+      "layer": 7,
+      "main": 0.009657972492277622,
+      "phase": "active",
+      "previous": 0.009657972492277622,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.011011319234967232,
+      "generation": 6,
+      "index": 0.011011319234967232,
+      "layer": 11,
+      "main": 0.011011319234967232,
+      "phase": "active",
+      "previous": 0.011011319234967232,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.013225886039435863,
+      "generation": 6,
+      "index": 0.013225886039435863,
+      "layer": 15,
+      "main": 0.012795275077223778,
+      "phase": "active",
+      "previous": 0.012795275077223778,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 6,
+      "index": 0.016240157186985016,
+      "layer": 19,
+      "main": 0.013410433195531368,
+      "phase": "active",
+      "previous": 0.013410433195531368,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 6,
+      "index": 0.01919291354715824,
+      "layer": 23,
+      "main": 0.0214074794203043,
+      "phase": "active",
+      "previous": 0.0214074794203043,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.013348917476832867,
+      "generation": 6,
+      "index": 0.013348917476832867,
+      "layer": 27,
+      "main": 0.010580708272755146,
+      "phase": "active",
+      "previous": 0.010580708272755146,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.022883858531713486,
+      "generation": 6,
+      "index": 0.022883858531713486,
+      "layer": 31,
+      "main": 0.018454724922776222,
+      "phase": "active",
+      "previous": 0.018454724922776222,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 6,
+      "index": 0.010580708272755146,
+      "layer": 35,
+      "main": 0.009350393898785114,
+      "phase": "active",
+      "previous": 0.009350393898785114,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.013348917476832867,
+      "generation": 6,
+      "index": 0.013348917476832867,
+      "layer": 39,
+      "main": 0.017101377248764038,
+      "phase": "active",
+      "previous": 0.017101377248764038,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "dq": 0.018208662047982216,
+      "generation": 6,
+      "index": 0.018208662047982216,
+      "layer": 3,
+      "main": 0.018208662047982216,
+      "phase": "restored",
+      "previous": 0.016240157186985016,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.010580708272755146,
+      "generation": 6,
+      "index": 0.010580708272755146,
+      "layer": 7,
+      "main": 0.010580708272755146,
+      "phase": "restored",
+      "previous": 0.010150098241865635,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.01094980351626873,
+      "generation": 6,
+      "index": 0.01094980351626873,
+      "layer": 11,
+      "main": 0.01094980351626873,
+      "phase": "restored",
+      "previous": 0.01076525542885065,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.013656496070325375,
+      "generation": 6,
+      "index": 0.013656496070325375,
+      "layer": 15,
+      "main": 0.013656496070325375,
+      "phase": "restored",
+      "previous": 0.014025590382516384,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.016855314373970032,
+      "generation": 6,
+      "index": 0.016855314373970032,
+      "layer": 19,
+      "main": 0.016855314373970032,
+      "phase": "restored",
+      "previous": 0.01427165325731039,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.0214074794203043,
+      "generation": 6,
+      "index": 0.0214074794203043,
+      "layer": 23,
+      "main": 0.0214074794203043,
+      "phase": "restored",
+      "previous": 0.017839567735791206,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.012856791727244854,
+      "generation": 6,
+      "index": 0.012856791727244854,
+      "layer": 27,
+      "main": 0.012856791727244854,
+      "phase": "restored",
+      "previous": 0.011195866391062737,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.023129921406507492,
+      "generation": 6,
+      "index": 0.023129921406507492,
+      "layer": 31,
+      "main": 0.023129921406507492,
+      "phase": "restored",
+      "previous": 0.019808070734143257,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.009719488210976124,
+      "generation": 6,
+      "index": 0.009719488210976124,
+      "layer": 35,
+      "main": 0.009719488210976124,
+      "phase": "restored",
+      "previous": 0.011380413547158241,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.016240157186985016,
+      "generation": 6,
+      "index": 0.016240157186985016,
+      "layer": 39,
+      "main": 0.016240157186985016,
+      "phase": "restored",
+      "previous": 0.016117125749588013,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "dq": 0.018946850672364235,
+      "generation": 7,
+      "index": 0.018946850672364235,
+      "layer": 3,
+      "main": 0.018946850672364235,
+      "phase": "baseline",
+      "previous": 0.018208662047982216,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.014087106101214886,
+      "generation": 7,
+      "index": 0.014087106101214886,
+      "layer": 7,
+      "main": 0.014087106101214886,
+      "phase": "baseline",
+      "previous": 0.010396161116659641,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.012549212202429771,
+      "generation": 7,
+      "index": 0.012549212202429771,
+      "layer": 11,
+      "main": 0.012549212202429771,
+      "phase": "baseline",
+      "previous": 0.011195866391062737,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.012364665046334267,
+      "generation": 7,
+      "index": 0.012364665046334267,
+      "layer": 15,
+      "main": 0.012364665046334267,
+      "phase": "baseline",
+      "previous": 0.014087106101214886,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.011011319234967232,
+      "generation": 7,
+      "index": 0.011011319234967232,
+      "layer": 19,
+      "main": 0.011011319234967232,
+      "phase": "baseline",
+      "previous": 0.01636318862438202,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.016609251499176025,
+      "generation": 7,
+      "index": 0.016609251499176025,
+      "layer": 23,
+      "main": 0.016609251499176025,
+      "phase": "baseline",
+      "previous": 0.021653544157743454,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.01131889782845974,
+      "generation": 7,
+      "index": 0.01131889782845974,
+      "layer": 27,
+      "main": 0.01131889782845974,
+      "phase": "baseline",
+      "previous": 0.012672243639826775,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.01636318862438202,
+      "generation": 7,
+      "index": 0.01636318862438202,
+      "layer": 31,
+      "main": 0.01636318862438202,
+      "phase": "baseline",
+      "previous": 0.0214074794203043,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.015563484281301498,
+      "generation": 7,
+      "index": 0.015563484281301498,
+      "layer": 35,
+      "main": 0.015563484281301498,
+      "phase": "baseline",
+      "previous": 0.010457676835358143,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.01759350299835205,
+      "generation": 7,
+      "index": 0.01759350299835205,
+      "layer": 39,
+      "main": 0.01759350299835205,
+      "phase": "baseline",
+      "previous": 0.016855314373970032,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "dq": 0.018823819234967232,
+      "generation": 7,
+      "index": 0.018823819234967232,
+      "layer": 3,
+      "main": 0.018208662047982216,
+      "phase": "active",
+      "previous": 0.018208662047982216,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.014517716132104397,
+      "generation": 7,
+      "index": 0.014517716132104397,
+      "layer": 7,
+      "main": 0.010457676835358143,
+      "phase": "active",
+      "previous": 0.010457676835358143,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.013164370320737362,
+      "generation": 7,
+      "index": 0.013164370320737362,
+      "layer": 11,
+      "main": 0.011011319234967232,
+      "phase": "active",
+      "previous": 0.011011319234967232,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.01131889782845974,
+      "generation": 7,
+      "index": 0.01131889782845974,
+      "layer": 15,
+      "main": 0.013225886039435863,
+      "phase": "active",
+      "previous": 0.013225886039435863,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.011626476421952248,
+      "generation": 7,
+      "index": 0.011626476421952248,
+      "layer": 19,
+      "main": 0.016240157186985016,
+      "phase": "active",
+      "previous": 0.016240157186985016,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.017101377248764038,
+      "generation": 7,
+      "index": 0.017101377248764038,
+      "layer": 23,
+      "main": 0.01919291354715824,
+      "phase": "active",
+      "previous": 0.01919291354715824,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.012733759358525276,
+      "generation": 7,
+      "index": 0.012733759358525276,
+      "layer": 27,
+      "main": 0.013348917476832867,
+      "phase": "active",
+      "previous": 0.013348917476832867,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.018577756360173225,
+      "generation": 7,
+      "index": 0.018577756360173225,
+      "layer": 31,
+      "main": 0.022883858531713486,
+      "phase": "active",
+      "previous": 0.022883858531713486,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.015563484281301498,
+      "generation": 7,
+      "index": 0.015563484281301498,
+      "layer": 35,
+      "main": 0.010580708272755146,
+      "phase": "active",
+      "previous": 0.010580708272755146,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.01919291354715824,
+      "generation": 7,
+      "index": 0.01919291354715824,
+      "layer": 39,
+      "main": 0.013348917476832867,
+      "phase": "active",
+      "previous": 0.013348917476832867,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "dq": 0.018946850672364235,
+      "generation": 7,
+      "index": 0.018946850672364235,
+      "layer": 3,
+      "main": 0.018946850672364235,
+      "phase": "restored",
+      "previous": 0.018208662047982216,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.01427165325731039,
+      "generation": 7,
+      "index": 0.01427165325731039,
+      "layer": 7,
+      "main": 0.01427165325731039,
+      "phase": "restored",
+      "previous": 0.010580708272755146,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.012672243639826775,
+      "generation": 7,
+      "index": 0.012672243639826775,
+      "layer": 11,
+      "main": 0.012672243639826775,
+      "phase": "restored",
+      "previous": 0.01094980351626873,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.01248769648373127,
+      "generation": 7,
+      "index": 0.01248769648373127,
+      "layer": 15,
+      "main": 0.01248769648373127,
+      "phase": "restored",
+      "previous": 0.013656496070325375,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.011257382109761238,
+      "generation": 7,
+      "index": 0.011257382109761238,
+      "layer": 19,
+      "main": 0.011257382109761238,
+      "phase": "restored",
+      "previous": 0.016855314373970032,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.016609251499176025,
+      "generation": 7,
+      "index": 0.016609251499176025,
+      "layer": 23,
+      "main": 0.016609251499176025,
+      "phase": "restored",
+      "previous": 0.0214074794203043,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.01076525542885065,
+      "generation": 7,
+      "index": 0.01076525542885065,
+      "layer": 27,
+      "main": 0.01076525542885065,
+      "phase": "restored",
+      "previous": 0.012856791727244854,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.01673228293657303,
+      "generation": 7,
+      "index": 0.01673228293657303,
+      "layer": 31,
+      "main": 0.01673228293657303,
+      "phase": "restored",
+      "previous": 0.023129921406507492,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.015501968562602997,
+      "generation": 7,
+      "index": 0.015501968562602997,
+      "layer": 35,
+      "main": 0.015501968562602997,
+      "phase": "restored",
+      "previous": 0.009719488210976124,
+      "rank": 1,
+      "step": 23
+    },
+    {
+      "dq": 0.016978345811367035,
+      "generation": 7,
+      "index": 0.016978345811367035,
+      "layer": 39,
+      "main": 0.016978345811367035,
+      "phase": "restored",
+      "previous": 0.016240157186985016,
+      "rank": 1,
+      "step": 23
+    }
+  ],
+  "steps": [
+    {
+      "files": {
+        "construct.json": "575ecb249a2183f761e6352600624562f4d1d013750ac80d75e1faf99e3b09da",
+        "dump.json": "e9c6c21851b6d6d1da12e923fd419279c3e0d0d00c99bc715cce98c7a3be71b9",
+        "stack.json": "ebaac783de548c653beca0cb37c8280c9147e42a98071c8a7f901e5ff057bed7"
+      },
+      "generation": 0,
+      "modules": 505,
+      "nodes": 1906,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": true,
+      "rank": 0,
+      "step": 0
+    },
+    {
+      "files": {
+        "construct.json": "3af1bbc0ba0edf75efaa804b1105c5d32a69dcfa89ca526f3c2690c2a7edb7c0",
+        "dump.json": "37dafa2ec0ae3a5092d409bbb2f18496f600ce2a64a6adb4999d16291a1fe2bf",
+        "stack.json": "223a54618f49685ae8bbccf6d834b3dae78ee29028193c60ca4829f9b99d1f0c"
+      },
+      "generation": 0,
+      "modules": 505,
+      "nodes": 2336,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": true,
+      "rank": 0,
+      "step": 8
+    },
+    {
+      "files": {
+        "construct.json": "575ecb249a2183f761e6352600624562f4d1d013750ac80d75e1faf99e3b09da",
+        "dump.json": "edaf51f34f63910fcb666a82803a8d762c5af50ea33852aeae373ad0742cd766",
+        "stack.json": "ebaac783de548c653beca0cb37c8280c9147e42a98071c8a7f901e5ff057bed7"
+      },
+      "generation": 0,
+      "modules": 505,
+      "nodes": 1906,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": true,
+      "rank": 0,
+      "step": 16
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "2b58c03ef3695bd698125066d4db5baea0d1392154e5784d01f475a9393a88f9",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 1,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 1
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "446d53dee301afe5d191f279d6d3e92bf6b2b4c364389669031d5f5e2ffff078",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 1,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 9
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "03c6d30b933e225f8e04e1ba908d5e757fced9e3a071c4819d22621de6c0350c",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 1,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 17
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "843bf8950402c7fbda1531cc15252c4c5a9ff659a3c98f48ba00c3bee65be215",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 2,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 2
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "60115f03e4448f7e54fe46b9d463f8748e611c9e3b236cfc2a5f9a3f3194612e",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 2,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 10
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "b271c4e5cc86802c46b92abb9c4501412167376da5f957c61ead4cd7b9d058c9",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 2,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 18
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "34e6186e2a7fda48f0b7ffd6151c4f5e219c41edea9a2d305894b9b662670c13",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 3,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 3
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "948543dadba9bdb836123827b5958639fc460fb6b3ef97f83001c3221202b782",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 3,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 11
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "7575aa97ccb5316b7f6dff058965e0d020718dfe42f4902958a0a75adc5c9b88",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 3,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 19
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "5f94efbbe9ff15b3d1ef226b67f76658f96591678b9269ed9171f9fd899bdcb0",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 4,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 4
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "9aaddd7a0dee2206b648f098a1327c17acfb47b8d579b254b88e57a6b8f92624",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 4,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 12
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "73afa9d31374f80355daba956d62d668e423ad1c419b67c0979b95a6f0a0edb2",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 4,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 20
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "e9fdd6d0714d446f117be51317232f08e174e495f0d2b75876c0e8a3e5413b59",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 5,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 5
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "58c7d2b2aa015552900d84ede97a0fd38a08caf7beabcc947e5d490bb9d9b1ac",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 5,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 13
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "80187bd5a389fb82e9b8b803cc21f836016f9d964ab74f46d8730355ffea288d",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 5,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 21
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "91a5985b3cff3ebc0a3e1faa7bcfc7d04a640cb93dd1c1416cf9c08b4851dba3",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 6,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 6
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "a177b7316de50d1302b84d3450813886228308bf2a0d912d51f57ae21e70bdb8",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 6,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 14
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "bd73ceab048d4c53e495ba3fa461463a08e80afb96cb91d521bc3a8148edba39",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 6,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 22
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "784fb4d1b394baa5aba55db7b8dc55e0c320e461351502c5c4d6ccb607188024",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 7,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 0,
+      "step": 7
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "4004eef00a56624c149d3d892972a573a8f84b03a2a6315fb33211ac9bf09fcc",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 7,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 0,
+      "step": 15
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "10f8b87fda068195b55b350de0491ea4f4a066b83a9ddf4fc82ba20680a97185",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 7,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 0,
+      "step": 23
+    },
+    {
+      "files": {
+        "construct.json": "575ecb249a2183f761e6352600624562f4d1d013750ac80d75e1faf99e3b09da",
+        "dump.json": "9e418b29e977418864acf4e7b7047faaf854653fec66555f09d3a76a892d9051",
+        "stack.json": "ebaac783de548c653beca0cb37c8280c9147e42a98071c8a7f901e5ff057bed7"
+      },
+      "generation": 0,
+      "modules": 505,
+      "nodes": 1906,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": true,
+      "rank": 1,
+      "step": 0
+    },
+    {
+      "files": {
+        "construct.json": "3af1bbc0ba0edf75efaa804b1105c5d32a69dcfa89ca526f3c2690c2a7edb7c0",
+        "dump.json": "97ce36bfc82e3af45e536b0b7f78a1687d658884d9f39a133ef870c3a40289d3",
+        "stack.json": "223a54618f49685ae8bbccf6d834b3dae78ee29028193c60ca4829f9b99d1f0c"
+      },
+      "generation": 0,
+      "modules": 505,
+      "nodes": 2336,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": true,
+      "rank": 1,
+      "step": 8
+    },
+    {
+      "files": {
+        "construct.json": "575ecb249a2183f761e6352600624562f4d1d013750ac80d75e1faf99e3b09da",
+        "dump.json": "b0809dc4c94efaae018b3e8e66a6d117c722780f162724591c4f123d1db1a725",
+        "stack.json": "ebaac783de548c653beca0cb37c8280c9147e42a98071c8a7f901e5ff057bed7"
+      },
+      "generation": 0,
+      "modules": 505,
+      "nodes": 1906,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": true,
+      "rank": 1,
+      "step": 16
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "e7d031eb84c88b18609171a6b60bd273bd766f82897f79f0d9eb2e579a7a61ec",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 1,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 1
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "a31633007439a2b94d8d721736ad71fb351e43ff743dbff9c6d95b9a8dfda8e1",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 1,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 9
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "5c7e93ea7f1c5c706372abf5f6a2a680264df3f4080a5102f55c780f2c9e8539",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 1,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 17
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "da084defab17653411990fabf69e2d5edb8316e3cf7ac0fe4b5e0b959223e9f5",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 2,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 2
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "c9ad55ccc6a8c4c065899b94a36c126bc9547cff4d909af69da7f15c9cbdbac2",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 2,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 10
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "74020e283dd01b64bd7e4477cbf2ae426b8d4287d7675274d310d3fc00a99660",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 2,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 18
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "d4259a0e36d8a12a794b8faed6951af75642eee4f0de23fe1723648c6340c586",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 3,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 3
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "4fea0fd5a14a8898b6d5ffbd4ea7297ec8812820002b3bfe02768d190ae13fce",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 3,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 11
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "229113f535034f064f9e9acedd2e7983f409ba193d6c92890acd03e4b2536797",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 3,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 19
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "084a27fd909842e68a2661ada0fb0bd5d59155cf11b870f75b1904c8efada3f0",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 4,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 4
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "80be10c217f6d6dff1a3f538a5501c487e5718eaadf2dbfc97a5607665b1779e",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 4,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 12
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "b5651a98907976490591d9d207867ef3f92f9d24659961d1f2c95d6786b32e40",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 4,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 20
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "01b2ca4dd421e4f8dec9e97dba68eb49aacc660b5c3eb5ad2f670529bbab74be",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 5,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 5
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "0e9838e81609403442d4a6752f79cc050d682dca6d4c43e6e7e76cfbbba1772a",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 5,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 13
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "281f26185221da404fc76409b1eda7841fc605281a0e5d2f8f0d97aad246c79a",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 5,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 21
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "7aeb57746487ef62d776cc970cfedea788b5b676fda3420edbd5ed0282bf885d",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 6,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 6
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "ac9d21a811e894d8a5b18a96d06db81a1a65387c9d2e1ddb3e849024639eeff5",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 6,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 14
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "0a71c8ef8f60b7a9d3fae178c758050cbc77a674c63ccd07627cd8b28814abd2",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 6,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 22
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "36501a6da3dda32fbb719bc33a6d23fa89fd45cd935d262f36cb1852376b4eeb",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 7,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "baseline",
+      "prefill": false,
+      "rank": 1,
+      "step": 7
+    },
+    {
+      "files": {
+        "construct.json": "7c7853a5da070c3924344f5306326a783749bde65ec653e0152e8f5807e21fd6",
+        "dump.json": "3a131c35584a0a3546c7bbdae6112e31fc7408d4de2cd53c2b098439c28c747f",
+        "stack.json": "607498ff41c6ac3e1f44ef3541b397fe75471d3d9ab5fcfce36d5eac428e010e"
+      },
+      "generation": 7,
+      "modules": 505,
+      "nodes": 2222,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "active",
+      "prefill": false,
+      "rank": 1,
+      "step": 15
+    },
+    {
+      "files": {
+        "construct.json": "49f480d79d053c3ff051a09510b671d45278669fc574542001fd1cb319864834",
+        "dump.json": "ef01f43fb79f145231444c3c1d0436ce615e06152b58c99a712268cea41d06ef",
+        "stack.json": "44b66995f64de0f6ee588900e4f1afa2f0307670c658e3557d8c65fb03f0deed"
+      },
+      "generation": 7,
+      "modules": 505,
+      "nodes": 1792,
+      "npu_dynamic_quant": 10,
+      "npu_quant_matmul": 20,
+      "phase": "restored",
+      "prefill": false,
+      "rank": 1,
+      "step": 23
+    }
+  ],
+  "tolerance": "abs(obs-ref)>1e-8+1e-5*abs(ref)"
+}
