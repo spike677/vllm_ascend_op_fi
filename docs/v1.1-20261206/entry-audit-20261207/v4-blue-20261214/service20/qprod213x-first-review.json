@@ -1,0 +1,36 @@
+{
+  "archive": "b8586581ab33e99dca1c575b356a87b6fa5568e8e67be64a1acacec1bee66e36",
+  "authorized_new_run": false,
+  "boundary": "需同服务逐成员身份、请求增量、无新增读写、准备后空步不变、完整清理与审计，原错误不计入成功。",
+  "cause": "原验收器只给部分解码器检查零调度收尾。两个注意力适配器也沿 _DecoderSession → _Scheduled.execute 计数。仅在调度 token 为零且请求表为空的非 dummy 调用计入 no_forward，非空请求表被 LOCAL_EMPTY 守卫拒绝。",
+  "dummy": [
+    11,
+    24,
+    25
+  ],
+  "entry": "dcatpfi-registry",
+  "error": "TEXT_RESTORE",
+  "no_forward": [
+    3,
+    4,
+    4
+  ],
+  "other_fields_identical": true,
+  "phase": "offline_replay",
+  "rank": 0,
+  "release": {
+    "completed": 4,
+    "elapsed": 691.4647395459469,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": "d842cbfeaacd16f2f3ed75fbf1ef00cc15fcf522",
+  "states": [
+    "query-2",
+    "prepared",
+    "applied"
+  ],
+  "tool": "tools/service_validation/paired_text.py:394",
+  "variant": "b3.row28.attention_denominator_proxy",
+  "window": "qprod213x"
+}
