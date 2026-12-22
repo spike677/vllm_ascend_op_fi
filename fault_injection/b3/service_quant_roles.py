@@ -45,6 +45,10 @@ EDGES = MappingProxyType({
     'previous': Edge('adjacent_row_overwrite', 'borrowed_input',
         '本次输入缓冲', '末个有效行借用本序列前一有效行的码', '在原址归还前实际读入的投影',
         '本步存在同序列相邻位置及完整映射', '不得跨请求或覆盖旁读者，私有替换不证明原址覆盖'),
+    'previous_scale': Edge('activation_scale_predecessor', 'adjacent_scale',
+        '逐位置动态量化包', '仅在目标读边错配同序列前一位置的原尺度', '主投影的逐行尺度参数',
+        '同一生产者与生命周期，绝对位置连续，目标与旁读者已区分',
+        '服务变体只对已核的分离共享读边生效。等值不算数值命中，不推断编译原因或零点错误'),
     'transfer': Edge('activation_multiplier', 'consumer_scale',
         '激活尺度传递', '仅改变矩阵乘实收乘数', '读取该乘数的乘法',
         '原码、原尺度和消费端参数均可见', '生产侧尺度及整数不变，不得重编码'),
@@ -84,3 +88,67 @@ def semantics(name):
                 computation=spec.relation, invariant=spec.invariant, metric=spec.metric,
                 producer=edge.producer, trigger=edge.trigger, first_error=edge.first_error,
                 reader=edge.reader, limit=edge.limit)
+
+
+def verify_scale_edge(report, readers):
+    """Reconcile the entire independently bound reader set with all delivered operands."""
+    def check(condition, reason):
+        if not condition:
+            raise ValueError('SCALE_PREDECESSOR_' + reason)
+
+    def natural(value):
+        return type(value) is int and value>=0
+
+    pairs={r['qkv']:r['index'] for r in readers}
+    paths=set(pairs).union(pairs.values())
+    check(pairs and len(pairs)==len(readers) and len(paths)==2*len(readers)
+          and all(r['share_eligible'] is True for r in readers), 'SHARED')
+    h, ev = report['scale_history'], report['events']
+    check(h['producers'].keys()==pairs.keys(), 'READER_ID')
+    check(h['prepared'] is False and h['pending'] is False and
+          report['recovery_required'] is False and report['first_failure'] is None and
+          report['open_step'] is False, 'UNCOMMITTED')
+    steps = report['steps']
+    check(all(natural(n) for n in (*ev.values(),steps,report['readers'],*report['routes'].values(),
+              *report['valid_rows'].values(),*report['physical_reads'].values(),*report['changed_rows'].values(),
+              h['retained'],h['live_requests'],h['registrations'])), 'COUNTERS')
+    check(h['retained'] <= len(pairs)*h['live_requests'] and h['live_requests']<=h['registrations']
+          and (not report['idle'] or not h['live_requests']), 'HISTORY')
+    counts={key:0 for key in ('target_rows','no_donor','invalid_scale','same_scale',
+            'changed_scale','cross_step','cross_changed','changed_requests')}
+    shared = local = hits = other = 0
+    expected={}
+    valid = None
+    for main,index in pairs.items():
+        p=h['producers'][main]
+        check(p['index']==index and all(natural(n) for k,n in p.items() if k!='index'),
+              'READER_ID')
+        t, c, same, n, l, k, extra, across, delta, requests = (
+            p.get(key,0) for key in ('target_rows','changed_scale','same_scale','shared_steps',
+            'local_steps','changed_steps','local_rows','cross_step','cross_changed','changed_requests'))
+        check(n+l==steps and t>=n>=k and extra>=l and bool(t)==bool(n) and bool(extra)==bool(l)
+              and t==p.get('no_donor',0)+p.get('invalid_scale',0)+same+c
+              and delta<=min(c,across,requests) and across-delta<=same
+              and k<=requests<=c and bool(k)==bool(c), 'OUTCOMES')
+        if valid is None:
+            valid=t+extra
+        check(valid==t+extra,'ROW_DOMAIN')
+        for key in counts:
+            counts[key]+=p.get(key,0)
+        shared+=n
+        local+=l
+        hits+=k
+        other+=extra
+        if steps:
+            expected.update({main:c,index:0})
+    check(all(ev.get(k,0)==v for k,v in counts.items()) and
+          ev.get('scaled_rows',0)==counts['changed_scale'] and
+          ev.get('control_rows',0)==counts['target_rows'] and
+          ev.get('changed_reads',0)==hits and ev.get('unshared_rows',0)==2*other and
+          report['routes'].get('shared',0)==shared and report['routes'].get('local',0)==2*local and
+          ev.get('intact_pairs',0)==report['readers']==len(paths)*steps and
+          ev.get('valid_rows_read',0)==len(paths)*valid and
+          report['valid_rows']=={p:valid for p in paths if steps} and
+          report['physical_reads']=={p:steps for p in paths if steps} and
+          report['changed_rows']==expected, 'COVERAGE')
+    return dict(counts, unshared_rows=2*other, control_rows=counts['target_rows'])

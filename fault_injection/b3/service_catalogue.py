@@ -340,7 +340,10 @@ CONTRACTS[PATCH_CAST] = Contract('patch_input_e4m3fn',3,'3.0.0',
 # These names exist only for the installed service. Keep the historical library intact.
 ROUTING_NAME = 'b3.row13.router_round'
 OVERFLOW_NAME = 'b3.row7.expert_overflow'
+SCALE_PREDECESSOR = 'b3.row31.previous_token_scale'
 SERVICE_ONLY = {
+    SCALE_PREDECESSOR: dict(public='quant.previous_token_scale', row=31, handler='previous_scale',
+                            scope='linear.shared.main', kind='transient', group='量化'),
     PREVIOUS_SEED: dict(public='kv.misdirect.previous_seed', row=40, handler='misdirect',
                         scope='attention.decode.previous_seed', kind='transient', group='KV'),
     PATCH_PREVIOUS: dict(public='vision.image_previous', row=20, handler='image_previous',
@@ -352,6 +355,10 @@ SERVICE_ONLY = {
 }
 if SERVICE_ONLY.keys() & (LIBRARY.keys() | CONTRACTS.keys()):
     raise ValueError('SERVICE_SHADOWED_NAME')
+CONTRACTS[SCALE_PREDECESSOR] = Contract('previous_scale',1,'1.0.0',
+    '仅目标乘法借用同一请求前 {gain} 个有效位置的原始激活尺度',
+    '保留当前码、生产尺度、权重及其尺度，旁读者和填充不变，不跨代或跳位',
+    '按目标行分开核无供体、无效尺度、等值和实改，逐步核旁读与历史释放')
 CONTRACTS[PREVIOUS_SEED] = CACHE_CONTRACTS[PREVIOUS_SEED]
 CONTRACTS[PATCH_PREVIOUS] = Contract('image_previous',1,'1.0.0',
     '每幅完整图或独立图块的末个补丁使用本组前 {gain} 行的输入',
@@ -471,4 +478,5 @@ def description(name, c, model, *, unresolved=False):
                          '按部署与实际作用范围核对恢复方案，未绑定时不能认定可在线恢复' if c.persistent else
                          '等待读者完成后逐位恢复本次槽值，撤销绑定并失效派生缓存' if c.mode=='tail_column' else
                          '矩阵乘后原址恢复相邻编码并核实读者，撤销包装' if c.mode=='previous' else
+                         '排空读者，撤销包装，清空前驱尺度和派生缓存' if c.mode=='previous_scale' else
                          c.role.restore))

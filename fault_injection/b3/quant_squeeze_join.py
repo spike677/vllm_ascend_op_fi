@@ -57,7 +57,7 @@ class SqueezeCounters:
         self.history.append(dict(code=code, **facts))
 
 
-def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None):
+def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None, scale_read=None):
     """Use on the selected projection only, after binding and schedule verification.
 
     Match both DQ operands and layer parameters at the consumer, then call it
@@ -78,7 +78,22 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
                 or any(values.get(k) is not None for k in ('offset','group_sizes','y_scale'))):
             raise ValueError('D032_PAIR')
         spans = tuple(spans)
-        if type(spec) is Projection:
+        if scale_read is not None and spec.mode != 'previous_scale':
+            raise ValueError('D032_FOREIGN_SCALE')
+        if spec.mode == 'previous_scale':
+            from .service_scale_history import Read
+            if sample or persistent is not None or type(spec) is not Projection:
+                raise ValueError('D032_PREDECESSOR_CONTEXT')
+            nq,ns,reason = q,scale,'UNMODIFIED_READER'
+            if scale_read is not None:
+                if type(scale_read) is not Read or scale_read.original is not scale:
+                    raise ValueError('D032_PREDECESSOR_SOURCE')
+                ns=scale_read.operand
+                if (ns.shape!=scale.shape or ns.dtype!=scale.dtype or ns.device!=scale.device or
+                        not ns.is_contiguous() or same(ns,scale)):
+                    raise ValueError('D032_PREDECESSOR_LAYOUT')
+                reason=None
+        elif type(spec) is Projection:
             nq,ns,reason = transform_projection(source,q,scale,spans,spec)
         else:
             nq,ns,reason = transform(source,q,scale,spans,spec)
@@ -89,7 +104,7 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
             if sample or not stats.counts['attempts']:
                 persistent.verify()
             changed = [True for _ in spans]
-        elif reason is None:
+        elif scale_read is None and reason is None:
             changed = [bool(((q[r.start:r.stop]!=nq[r.start:r.stop]).any() |
                            (scale[r.start:r.stop]!=ns[r.start:r.stop]).any()).item()) for r in spans]
             if not any(changed):
@@ -129,7 +144,10 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
         if (not isinstance(result,torch.Tensor) or result.ndim!=2 or result.device!=source.device
                 or result.shape!=(source.shape[0],module.weight.shape[1])):
             raise ValueError('D032_CONSUMER_RESULT')
-        stats.record(reason or 'CHANGED',requests=len(spans),changed_requests=sum(changed or ()),
+        if scale_read is not None and not scale_read.counts['changed_scale']:
+            reason='NO_NUMERICAL_CHANGE'
+        stats.record(reason or 'CHANGED',requests=len(spans),changed_requests=(
+                     scale_read.counts['changed_requests'] if scale_read is not None else sum(changed or ())),
                      tokens=sum(r.stop-r.start for r in spans),mode=spec.mode,metrics=metrics)
         return result
     except Exception as exc:

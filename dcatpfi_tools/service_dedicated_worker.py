@@ -352,7 +352,10 @@ def scope():
         from fault_injection.b3.service_qsa_prebound import NAMES, READERS
         if task=='qsa-boundary':
             return NAMES+READERS
-        return READERS if task=='qsa-readers' else NAMES
+        if task=='qsa-readers':
+            from fault_injection.b3.service_catalogue import SCALE_PREDECESSOR
+            return READERS+(SCALE_PREDECESSOR,)
+        return NAMES
     if rehearsal():
         from fault_injection.b3.service_catalogue import PROJECTION
         require(single_engine() and not v41(), 'RELOAD_TP2_Q4_ONLY')
@@ -554,6 +557,13 @@ class DedicatedWorker:
                                 links,reason=self._dcat_projection_attention
                                 require(links is not None and not reason,'V41_LINKS '+str(reason)[:120])
                                 extra['links']=links
+                            if os.environ.get('DCAT_QSA_OBSERVER')=='scale-edge-msprobe.1':
+                                require(os.environ.get('DCAT_DEDICATED_TASK')=='qsa-readers'
+                                        and single_engine() and not v41(),'OBSERVER_SCOPE')
+                                # The optional acceptance observer must be the underlying
+                                # callable before any writer binds. No observers by default.
+                                from dcat_qsa_observer import install
+                                self._dcat_qsa_observer=install(self.model_runner,row['identity'],cache,torch_npu)
                             self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu,
                                                           names=scope(),**extra)
                             if os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-reference':
