@@ -166,12 +166,20 @@ def precheck():
     probe=CompletionRequest(model=MODEL,prompt=PROMPTS[0],max_tokens=48,seed=42,temperature=0,
                             top_p=1.0,return_token_ids=True)
     require(probe.return_token_ids, 'TOKEN_IDS')
+    if meta['scope']==['effect.output_degrade']:
+        from effect_long import local_plan,payload,MODES
+        spec=local_plan()
+        for mode in MODES:
+            for i in range(len(spec['prompts'])):
+                p=CompletionRequest(**payload(spec,MODEL,mode,i))
+                require(p.return_token_ids and p.max_tokens in (64,512),'LONG_PAYLOAD')
+        save('matrix.json',spec)
     save('precheck.json',dict(qualification_granted=False,argv=COMMAND,devices=False))
 
 
 def live():
     active=tuple(meta['scope'])
-    require(active in (NAMES,('effect.rare_char',),('effect.nan',)),'SCOPE')
+    require(active in (NAMES,('effect.rare_char',),('effect.nan',),('effect.output_degrade',)),'SCOPE')
     save('launch.json',dict(argv=COMMAND,scope=active,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
     with (OUT/'server.log').open('xb') as log:
         proc=sp.Popen(COMMAND,stdout=log,stderr=sp.STDOUT,start_new_session=True)
@@ -193,10 +201,14 @@ def live():
             require(idle['phase']=='idle','NOT_IDLE')
             print('READY',flush=True)
             warmup()
-            for registry in (False,True):
-                for name in active:
-                    run_round(name,registry)
-                    require(request('/health'),'UNHEALTHY')
+            if active==('effect.output_degrade',):
+                from effect_long import paired
+                paired(sys.modules[__name__])
+            else:
+                for registry in (False,True):
+                    for name in active:
+                        run_round(name,registry)
+                        require(request('/health'),'UNHEALTHY')
             save('completed.json',dict(qualification_granted=False,healthy=True,at=time.time()))
         except Exception as exc:
             save('failure.json',dict(at=time.time(),kind=type(exc).__name__,reason=str(exc)[:450]))

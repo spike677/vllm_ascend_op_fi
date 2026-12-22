@@ -200,12 +200,16 @@ def evaluate(directory):
     forced=any('[shutdown] force killing' in line or 'manager: force killing' in line for line in lines)
     keys,generations=set(),set()
     active=tuple(meta['scope'])
-    require(active in (NAMES,('effect.rare_char',),('effect.nan',))
+    require(active in (NAMES,('effect.rare_char',),('effect.nan',),('effect.output_degrade',))
             and active==tuple(read(d/'launch.json').get('scope',NAMES)),'SCOPE')
     if active==('effect.nan',):
         require(identity.get('native_nan')=='1','NATIVE_NAN_FLAG')
-    runs=[verify(d/(('registry-' if reg else 'dcat-')+name),name,reg,lines,keys,boots,generations)
-          for reg in (False,True) for name in active]
+    if active==('effect.output_degrade',):
+        from tools.service_validation.effect_long_review import review
+        runs=review(d,lines,keys,boots,generations,receipts)
+    else:
+        runs=[verify(d/(('registry-' if reg else 'dcat-')+name),name,reg,lines,keys,boots,generations)
+              for reg in (False,True) for name in active]
     return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),
                 inputs=state['inputs'],model=state['model'],image=state['image'],argv=argv,world_dp_ep=sorted(layout),
                 wheel=meta['sha256'],installed=meta['install_content_sha256'],boot=boots,runs=runs,
