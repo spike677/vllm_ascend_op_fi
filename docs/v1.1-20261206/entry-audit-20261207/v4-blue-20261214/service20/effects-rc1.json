@@ -1,20 +1,29 @@
 {
-  "archive": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219/DemonCAT-effects-RC1-dev219-d37a2f7757f2.zip",
+  "archive": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/DemonCAT-effects-RC1-dev219-blue-71b1b6ebc02c.zip",
   "artifacts": {
-    "README.md": "dec9048e38226b64a03a1b9aaf3c469ae30af447f4f14674a2911718bcdc234c",
-    "SHA256SUMS": "1c5d5ad8b669419f21a0518d37feca9c442e67ca5af8b87c6d8da6a5de11124b",
+    "README.md": "3b09b440d53122df489bbe4f75619f6bf891868432e8419a449a7949d6713399",
+    "SHA256SUMS": "c195a5d4cc4719b507b3d36b2431edfa9894e74b82b30aa2c0bc729f7c6e7018",
     "accuracy_injection_effects.json": "3ca71c0798f18f12de38138ef5cd2ab0d8bb220c8363c6bb0101242d2d9349d9",
     "demoncatpfi-0.5.0.dev2026122204-py3-none-any.whl": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
+    "effect_receipts.py": "ae69c0c072ef04d6fb2dde5902aac97e0f6da561a10a399d3dbdc0984fc92042",
     "effects.cfe": "01fdb5f60c49104827790bd4b80198bc5b521575b3f39fb328ac8650fad48b73",
     "evidence/cli-regression.json": "77c929989b2e8cf28386352981d5c5a43f16a223b4167f346029c0e3adfc866d",
     "evidence/effects-archive.json": "150cd88d19924b26e908d5ce463c73c42f1c2164aa4a1d34b5306d5e4463d6f3",
     "evidence/effects-continuity.json": "d19fab79dc375a7425e8b6785ddb379ed852542d304d9c1d48a0f729a47c93d7",
+    "evidence/example/active.json": "aea0c88cb6b5950375047385ac3323101b7c2836ca44c9b7479fb66ae3168593",
+    "evidence/example/check.json": "4b1ba778e311d21cc38853a0723a36df3209c011b322b4eb3b3e037b088db1a1",
+    "evidence/example/off.json": "9bc0eafb00b3b879cd37ed03d6c9bebc90a266ad080afe6d9ecaec492af59bf5",
+    "evidence/example/on.json": "35ef01a94253c05b394415e6880787042670429b532a5e107daf901b1d34cd14",
+    "evidence/example/workers.log": "d8153f5b4ab1c57f0039e11da8bf129ba2e41b1c2b8b8d80ce119e6f5470edb3",
     "evidence/installation.json": "e2433c5cd845d71ed967aee77dc8aeb8eedcbf7833b43a817a5e03666cdfdf8c",
+    "evidence/live.json": "6183810fcddc93fc396a29719f795969ee4732f95878f51d5a9f84e671358f7d",
     "evidence/q4-conditional.json": "8d00d0e5fec312cc1e554b5b4fe73dd65898e8be74518fe281e2160eaf2a6203",
-    "manifest.json": "55be9b913ea1004184c6c278e34c6e7dbc8d2d4fd14a180589c09e36f0c01fed",
-    "verification.md": "2293440dfed94ba36c2aa28bc57160c58e9bf5f68599043c1e3ada70f8b65b70"
+    "evidence/receipt-check.json": "92a5b10c04a1f56c90cbb19b50b8397b1a0ae3cd7c6c775b06059bf928751688",
+    "live.md": "217c8d56e13759a869b464c878ffce81aadeb7e069e5edcdc019fb2d30d67bfb",
+    "manifest.json": "4de923262f9e0d9756ee7808354a59d2894720457dd35d925d1bebce92df3d19",
+    "verification.md": "c6dbe095b0a98253af7b5d5a742cc6daec770ea771b7276e5a7b1550f6614b63"
   },
-  "candidate_frozen": false,
+  "candidate_frozen": true,
   "historical": {
     "calibration": "qse32",
     "check": "qte41",
@@ -27,8 +36,36 @@
     "checked": 2,
     "isolated_state_dir": true
   },
-  "live_qualified": false,
+  "live": {
+    "all_engines_checked": true,
+    "claims": "Wrapper removal, both workers per phase, post-clean counts unchanged and fresh requests successful",
+    "cold_extra": 4,
+    "controls": 6,
+    "distinct_completions": 144,
+    "exact_output_restored": false,
+    "hidden_cli": true,
+    "original": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/dcat-blue-1215-service-qfx219b/evidence.tar.gz",
+    "original_sha256": "6bc11880b6b113ddc5880251fdaf8e0660288bab80eba8711ba4340f2855f61b",
+    "paired_sequence_matches": {
+      "greedy": [
+        0,
+        24
+      ],
+      "random": [
+        22,
+        24
+      ]
+    },
+    "registry": "native dcatpfi-registry commands from effects.cfe, no ELF",
+    "review_commit": "3ef88d0c57f788c3b594a02dc9ef5cf4c3f6e2cb",
+    "verification": "6183810fcddc93fc396a29719f795969ee4732f95878f51d5a9f84e671358f7d",
+    "window": "qfx219b",
+    "yellow": false
+  },
+  "live_qualified": true,
+  "live_scope": "Blue Qwen4 W4A8 MRv2 A2 DP2 TP1 EP2, high only",
   "manifest": {
+    "acceptance_commit": "72855029185ca35fe6ff31cb9a3b3b38105404da",
     "activation": "user-managed isolated instance only",
     "branch": "codex/blue-effects-rc1-20261222",
     "build_environment": {
@@ -40,31 +77,62 @@
     "build_record": "7db6cbfd24e05a91363a105bf462eef11ebf0cdc050e3de6c239d2c01dea3d63",
     "clean_builds": 2,
     "commit": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f",
-    "devices_verified": false,
+    "device_evidence": "evidence/live.json",
+    "devices_verified": true,
     "extension": "dcatpfi_tools.effect_worker.EffectWorker",
     "external_release": false,
     "field_elf_verified": false,
+    "first_error": {
+      "archive_sha256": "6b2aecc8f059bf4b97dccf617e88aa18e0254054326fe704d6352118553e422d",
+      "client": "TimeoutError",
+      "engine_manager_forced_children": "within trial only, after 40s",
+      "http_server_exit": 0,
+      "next_change": "600s dedicated no-effect cold warmup within the same total time limit, wheel unchanged",
+      "phase": "before injection",
+      "release": "container removed and devices clear",
+      "request_timeout_sec": 150,
+      "service": "qfx219a"
+    },
+    "independent_worker_receipts": true,
     "install_content_sha256": "9f0d7ad4e66c9ea3b960d2f7a90c9f4130764ad2020b0300c023cc753ded5eea",
     "kind": "effects-only",
-    "native_model_run": false,
+    "level_exercised": "high",
+    "live_stack": "Qwen4 W4A8 A2 MRv2",
+    "live_topology": {
+      "api": 1,
+      "dp": 2,
+      "ep": 2,
+      "tp": 1
+    },
+    "local_frozen": true,
+    "native_model_run": true,
+    "not_claimed": [
+      "yellow",
+      "precision",
+      "multi-member TP",
+      "production traffic"
+    ],
     "precision_included_in_acceptance": false,
     "protocol": "dcat.effect.1",
     "qualification_granted": false,
+    "raw_rpc_confirmation": "first_group_only",
+    "receipt_check_commit": "641d232b6dd5c8baedd1c2d285521162837b35a3",
     "scope": [
       "effect.repeat",
       "effect.garbled",
       "effect.rare_char"
     ],
     "sha256": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
-    "state": "OFFLINE_CANDIDATE",
+    "state": "LOCAL_BLUE_VALIDATED",
     "tools_commit": "d5598da383c9a12ee20cc5d9a800194b20f77330",
     "verified_sources": 560,
     "wheel": "demoncatpfi-0.5.0.dev2026122204-py3-none-any.whl"
   },
-  "next": "用户自启且已授权的独占开发实例上核真实文本、TP 采样归属及 DP2 逐组恢复。通过后冻结并合回。",
+  "next": "短期分支合回产品和验收源，复验精准路由与安装边界。",
   "package_verified": {
     "archive": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
     "environment": "disposable venv offline Windows",
+    "hidden_without_log": "unconfirmed",
     "installed": "9f0d7ad4e66c9ea3b960d2f7a90c9f4130764ad2020b0300c023cc753ded5eea",
     "loaded": {
       "command": "list",
@@ -84,6 +152,38 @@
         "port": 18081
       }
     },
+    "members": 20,
+    "offline_proof": {
+      "all_hooks_removed": true,
+      "counters_per_worker": {
+        "0": {
+          "calls": 96,
+          "changed": 181,
+          "changed_scores": 181,
+          "eligible": 192,
+          "skipped": 0,
+          "unchanged": 11
+        },
+        "1": {
+          "calls": 96,
+          "changed": 179,
+          "changed_scores": 179,
+          "eligible": 192,
+          "skipped": 0,
+          "unchanged": 13
+        }
+      },
+      "effect": "effect.repeat",
+      "generation": "18f385556c48ba7a7306a4b736cb1612",
+      "level": "high",
+      "qualification_granted": false,
+      "text_verified": false,
+      "verification": "all_groups",
+      "workers": [
+        0,
+        1
+      ]
+    },
     "python": "3.12.14",
     "request_sent": false,
     "rolled_back": true,
@@ -96,19 +196,23 @@
       "uninstall",
       "absence"
     ],
-    "unpacked_zip": "d37a2f7757f27d430bf7655c92df6cf12d47d55a4d309aa2295ae3c36e7dbba4"
+    "zip": "71b1b6ebc02ce9d2d9545e60ab486c620ec20f8c09282bfa5bde8f8ec278ddad"
   },
   "precision_rows_added": 0,
-  "previous": "effects-preview-dev218.json",
+  "previous": "effects-offline-dev219.json",
   "product_base": "15b68f25d9488f5bf2cd480b5fadb4e960993198",
   "receipt_check": {
+    "command_checked": true,
     "file": "tools/service_validation/effect_receipts.py",
-    "live": false,
-    "sha256": "c60f79eb8f8df4d1e19f132a876e2ee351e72e73efa9b3dd36cf1ed4501e4fe4",
+    "lab_import": "c60f79eb8f8df4d1e19f132a876e2ee351e72e73efa9b3dd36cf1ed4501e4fe4",
+    "live": true,
+    "sha256": "ae69c0c072ef04d6fb2dde5902aac97e0f6da561a10a399d3dbdc0984fc92042",
     "source": "worker_info_log",
     "statuses": [
       "active",
       "active",
+      "active",
+      "clean",
       "clean",
       "clean"
     ]
@@ -129,21 +233,29 @@
     ],
     "home_gib": 66,
     "host": "124",
-    "observed": "2026-12-22T15:28:02+08:00",
+    "observed": "2026-12-22T16:24:28+08:00",
+    "port_clear": true,
     "prior_guard": false,
+    "release": {
+      "fuser_clear": true,
+      "healthy": true,
+      "idle": true,
+      "removed": true
+    },
     "running_compute": false,
-    "window_opened": false
+    "window_ended": true,
+    "window_opened": true
   },
   "reviewed_rpc": {
     "batches_per_runner": 1200,
     "cycles_per_runner": 6,
     "first_group_only": true,
-    "full_dp_receipts_live": false,
+    "full_dp_receipts_live": true,
     "padded_and_ordinary": 12,
     "runner_paths": 6,
     "stacks": 4
   },
-  "sha256": "d37a2f7757f27d430bf7655c92df6cf12d47d55a4d309aa2295ae3c36e7dbba4",
+  "sha256": "71b1b6ebc02ce9d2d9545e60ab486c620ec20f8c09282bfa5bde8f8ec278ddad",
   "tests": {
     "legacy_test_only": false,
     "modules": [
@@ -165,5 +277,5 @@
     "tests": 44,
     "wheel": "9f0d7ad4e66c9ea3b960d2f7a90c9f4130764ad2020b0300c023cc753ded5eea"
   },
-  "verified_at": "2026-12-22T15:41:45+08:00"
+  "verified_at": "2026-12-22T16:26:19+08:00"
 }

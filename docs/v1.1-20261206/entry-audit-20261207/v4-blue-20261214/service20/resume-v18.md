@@ -1,5 +1,14 @@
 # 跨会话接续
 
+## 2026-12-22 16:26 +08 · 通用现象 dev219 蓝区签收
+
+[本地冻结包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/DemonCAT-effects-RC1-dev219-blue-71b1b6ebc02c.zip) · [安装、命令和回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/README.md) · [双组实测](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-rc1-20261222/dev219-tested/live.md) · [验收索引](effects-rc1.json) · [此前离线包记录](effects-offline-dev219.json)
+
+- ZIP SHA256 `71b1b6ebc02ce9d2d9545e60ab486c620ec20f8c09282bfa5bde8f8ec278ddad`。产品 `e3e81adc6`，同一个 dev219 wheel `68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf`。蓝区 A2 卡 2/5，Qwen4 W4A8 真实权重，DP2 × TP1、EP2、单 API，MRv2、eager，原生 Worker 扩展和本机原生 RPC。现场多成员 TP、ELF、其他模型、低中档实机单列待验。未动精准制品，未操作黄区或发布。
+- `qfx219b` 复用同一健康实例。4 条独立预热最长 198.65 秒。正式 144 个响应，6 轮，dcat 和注册表各按复读、乱码、生僻字顺序实测。每轮同四题分别贪心、随机，开启前、开启中、清理后分列。双组实际复读 720/768 行、乱码与生僻字各 768/768 行改分。连续同词元最长 48，乱码有空格、混杂标点和语义偏移，单词元候选 33 个，生僻字开启的 16 份回复都出现候选字，同时有重复。
+- 所有客户端控制成功回执仅首组可见，退出 3。独立按两组启动成员、boot、generation、receipt 核对每轮启用、两次活动查询、清理及两次后查。计数停止、pending 为 0、包装撤销，48 份新请求成功。与本轮基线逐词元一致的贪心 0/24、随机 22/24。贪心按题首差位置 0、9、1、12，清理后六轮同题相同，短预热仅能核首 6 个词元，不据此认定完整恢复或定因。
+- 复测正常退出 0，未发现强退子进程，16:24:28 卡 2、5 OK 且无计算进程，fuser 空、容器移除、端口释放。原件 SHA256 `6bc11880b6b113ddc5880251fdaf8e0660288bab80eba8711ba4340f2855f61b`。ZIP 离库安装、两个名称入口、内附日志命令、缺员反例及卸载通过。
+
 ## 2026-12-22 16:02 +08 · 冷启动边界和复测 qfx219b
 
 首窗 qfx219a 仅有两个同次 idle 查询回执，首批未启用的 HTTP 生成在 150 秒超时。两个 Worker 在第 154 秒才报告进入 GBSA，退窗时编译尚未结束。API 按 40 秒退出预算耗尽后由本实例原生进程管理器结束剩余子进程，主进程返回 0。记录为失败，未启用任何现象，不授予恢复资格。两卡健康、空闲、fuser 空、容器移除，原件 SHA256 `6b2aecc8f059bf4b97dccf617e88aa18e0254054326fe704d6352118553e422d`。新窗使用相同 dev219，输入中仅 `effects_trial.py` 变动，增加无注入双侧预热请求，最长 600 秒，独立于正式对照。单窗寿命、权限与卡位保护不变。
