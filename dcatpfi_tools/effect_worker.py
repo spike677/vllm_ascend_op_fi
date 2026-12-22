@@ -35,7 +35,7 @@ def _topology(config):
                 world=list(world.ranks))
 
 
-def _create(worker, name, level):
+def _create(worker, name, level, cache):
     cfg, runner = worker.vllm_config, worker.model_runner
     model = cfg.model_config
     require(callable(getattr(getattr(runner,'sampler',None),'sample',None)),
@@ -53,13 +53,14 @@ def _create(worker, name, level):
     eos = getattr(model.hf_text_config, 'eos_token_id', None)
     if type(eos) is int:
         eos = [eos]
-    return Sampling(runner, tok, model.get_vocab_size(), eos or (), model.seed or 0, name, level)
+    return Sampling(runner, tok, model.get_vocab_size(), eos or (), model.seed or 0, name, level, cache)
 
 
 class _State:
     def __init__(self, groups):
         self.boot = secrets.token_hex(16)
         self.groups = groups
+        self.pool_cache = {}
         self.key = None
         self.phase = 'idle'
         self.hook = None
@@ -74,7 +75,7 @@ class _State:
                           'no_sample_call' if h.counts['no_sample_call'] else 'unverified')
             return dict(runner=h.kind, vocab=h.algorithm.width, pending=h.pending,
                         sample_boundary=visibility,
-                        rare_candidates=len(h.algorithm.rare), lexicon=LEXICON,
+                        rare_candidates=len(h.algorithm.rare), lexicon=LEXICON, pool=h.algorithm.pool,
                         score_cap=h.algorithm.cap, spread_gain=h.algorithm.gain,
                         counters=dict(h.counts), sampling_error=h.reason,
                         attached=h.bound())
@@ -93,7 +94,7 @@ class _State:
             require(not self.key or self.key[0] < nonce, 'EFFECT_STALE')
             # Record the attempt even on refusal so a matching clean is safe.
             self.key, self.phase, self.last = key, 'refused', {}
-            self.hook = _create(worker, name, level)
+            self.hook = _create(worker, name, level, self.pool_cache)
             self.phase = 'ready'
             return
         require(self.key == key, 'EFFECT_GENERATION')
