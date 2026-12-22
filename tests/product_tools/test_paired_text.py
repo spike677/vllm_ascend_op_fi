@@ -206,6 +206,63 @@ class Drain(unittest.TestCase):
             with patch.dict(ev['applied'][0]['final'],readers=61),self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
                 check()
 
+    def test_attention_runtime_rejects_a_request_in_an_empty_step(self):
+        from inspect import signature
+        from types import SimpleNamespace
+        from fault_injection.b3 import service_attention_replica as m
+        def original(output,dummy_run=False,is_profile=False):
+            return output
+        for adapter in (m.DestinationLayers,m.ReplayLayers):
+            session=adapter.__new__(adapter)
+            session.inventory=SimpleNamespace(signature=signature(original))
+            session.frame=session.pending=session.thread=None
+            session.points=[]
+            session.empty=session.dummy=0
+            output=SimpleNamespace(total_num_scheduled_tokens=0,num_scheduled_tokens={})
+            self.assertIs(session.execute(original,output),output)
+            self.assertIs(session.execute(original,output,dummy_run=True),output)
+            output.num_scheduled_tokens={'late':1}
+            with self.assertRaisesRegex(ValueError,'LOCAL_EMPTY'):
+                session.execute(original,output)
+            self.assertEqual((session.empty,session.dummy),(1,1))
+
+    def test_attention_drain_requires_zero_business_delta_and_exact_scope(self):
+        from fault_injection.b3 import service_attention_replica as m
+        for name,adapter,point in [(m.DESTINATION_NAME,m.DestinationLayers,m.Q4Destination),
+                                   (m.MASS_NAME,m.ReplayLayers,m.Q4Replay)]:
+            spec=m.CONTRACTS[name]
+            key=['run','owner',4,name]
+            site=dict(role=spec.role.key,binding_method=adapter.__name__,method=point.__name__,
+                      replica={'layout':[3]},dispatch=dict(model='q4',paths=['x'],consumer=spec.role.reader('q4')),
+                      semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode))
+            def report(dummy,empty):
+                return dict(readers=15,persistent_writes=0,points=[{'reads':15}],first_failure=None,
+                            replica_axis=dict(dummy=dummy,no_forward=empty,steps=[{'rows':1}]))
+            last={3:report(11,3),5:report(8,6)}
+            ev=dict(prepared_workers=[],applied=[])
+            sites={'3':site,'5':deepcopy(site)}
+            for rank,empty in ((3,4),(5,6)):
+                ev['prepared_workers'].append(dict(rank=rank,binding=key,report=report(24,empty)))
+                ev['applied'].append(dict(rank=rank,operands=site['replica'],final=report(25,empty)))
+            def check(traffic=(17,23,6)):
+                return review.shutdown_reports(last,ev,sites,key,traffic=traffic)
+            self.assertEqual(check()[1],{'3':[3,4,4],'5':[6,6,6]})
+            with self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+                check(None)
+            with self.assertRaisesRegex(ValueError,'TEXT_EMPTY_INGRESS'):
+                check((17,24,6))
+            for where,field in [(site,'method'),(site,'binding_method'),(site,'role'),(site['dispatch'],'model'),
+                                (site['dispatch'],'consumer'),(site['semantic'],'version'),(site['semantic'],'mode')]:
+                with patch.dict(where,{field:'other'}),self.assertRaisesRegex(ValueError,'TEXT_EMPTY_ADAPTER'):
+                    check()
+            end=ev['applied'][0]['final']
+            for field,bad in [('readers',16),('points',[]),('persistent_writes',1),('first_failure','late')]:
+                with patch.dict(end,{field:bad}),self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+                    check()
+            for value in (5,True,2):
+                with patch.dict(end['replica_axis'],no_forward=value),self.assertRaisesRegex(ValueError,'TEXT_EMPTY_COUNTER'):
+                    check()
+
     def test_layered_cache_zero_work_requires_same_reader_generation_and_traffic(self):
         from fault_injection.b3 import service_cache_replica as cache
         for name in cache.NAMES:

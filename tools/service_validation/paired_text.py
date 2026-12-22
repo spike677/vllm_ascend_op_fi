@@ -349,12 +349,21 @@ def _layered_cache(name,sites):
 def _scheduled_layers(name,sites):
     # Only these decoder adapters run _Scheduled.execute. The sampler never
     # invokes its zero-token and empty-map guards.
-    from fault_injection.b3.service_catalogue import GATE_NAME,MLP_NAME
-    if name not in (GATE_NAME,MLP_NAME) or not sites:
+    from fault_injection.b3.service_catalogue import GATE_NAME,MLP_NAME,DESTINATION_NAME,MASS_NAME
+    if not sites or name not in (GATE_NAME,MLP_NAME,DESTINATION_NAME,MASS_NAME):
         return False
     from fault_injection.b3 import service_local_roles as local
     spec=local.CONTRACTS[name]
-    adapter=local.ReplicaGate if name==GATE_NAME else local.ReplicaMLP
+    if name in (DESTINATION_NAME,MASS_NAME):
+        from fault_injection.b3 import service_attention_replica as attention
+        adapter,point=((attention.DestinationLayers,attention.Q4Destination) if name==DESTINATION_NAME
+                       else (attention.ReplayLayers,attention.Q4Replay))
+        if not (issubclass(adapter,local._DecoderSession) and all(
+                s.get('method')==point.__name__ and s['dispatch'].get('model')=='q4'
+                for s in sites.values())):
+            return False
+    else:
+        adapter=local.ReplicaGate if name==GATE_NAME else local.ReplicaMLP
     semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode)
     return all(s.get('binding_method')==adapter.__name__ and s.get('role')==spec.role.key
                and s.get('semantic')==semantic and s['dispatch'].get('paths')
@@ -397,7 +406,7 @@ def shutdown_reports(previous,evidence,sites,key,*,traffic=None):
     require(set(result)==set(map(str,previous)),'TEXT_RESTORE_MEMBERS')
     if traffic is None:
         return result
-    # ReplicaText, cache _Frame and local _Scheduled check zero tokens and an empty
+    # ReplicaText, cache _Frame and _Scheduled (including attention) check zero tokens and an empty
     # scheduling map before counting a non-dummy idle call. switch() checks
     # all API barriers, boots, caches, bytes and hooks. Require the exact
     # request delta, and allow no additional empty call after preparation.
