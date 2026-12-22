@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from .effect_distribution import NAMES, require
+from .effect_distribution import NAMES, NAN, require
 from .effect_worker import PROTOCOL
 
 LEVELS = ('low', 'medium', 'high')
@@ -105,7 +105,7 @@ def review(msg, reply, expected=None):
             and r['phase']==phase and all(r[k]==v for k,v in key.items()) for r in rows),
             'EFFECT_REPLY_MISMATCH')
     if phase!='idle':
-        require(key['effect'] in NAMES and key['level'] in LEVELS
+        require(key['effect'] in (*NAMES,NAN) and key['level'] in LEVELS
                 and re.fullmatch('[0-9a-f]{32}',key['generation']), 'EFFECT_KEY')
     if expected is not None:
         require(key==expected['key'] and all(expected['members'].get(str(r['rank']))==_identity(r)
@@ -235,13 +235,16 @@ def route(argv, registry=False):
     try:
         require(isolated, 'EFFECT_SEPARATE_CLIENT')
         target, levels = _load(path)
-        if listing or action=='show' and len(args)==2 and name in NAMES:
-            result = dict(protocol=PROTOCOL,target=target,levels=LEVELS,
+        if name==NAN:
+            # Only by explicit name. Never part of an ordinary effects sweep.
+            levels[NAN]='high'
+        if listing or action=='show' and len(args)==2 and name in levels:
+            result = dict(protocol=PROTOCOL,target=target,levels=('high',) if name==NAN else LEVELS,
                           configured={n:l for n,l in levels.items() if not name or n==name})
         else:
             verbs = ({'enable':'inject','status':'query','disable':'clean'} if registry else
                      {'inject':'inject','query':'query','clean':'clean'})
-            require(action in verbs and name in NAMES and len(args)==2, 'EFFECT_COMMAND')
+            require(action in verbs and name in levels and len(args)==2, 'EFFECT_COMMAND')
             with _receipt(target) as path:
                 result = _run(target,verbs[action],name,levels[name],path)
         result.update(command=action)

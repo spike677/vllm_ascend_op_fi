@@ -4,6 +4,7 @@ from time import perf_counter
 from dataclasses import dataclass
 
 NAMES = ('effect.repeat', 'effect.garbled', 'effect.rare_char', 'effect.output_degrade')
+NAN = 'effect.nan'
 HISTORY = 12
 _RATES = {'low':(12,22),'medium':(24,43),'high':(36,64)}
 # (local spread multiplier, absolute cap in logit units). Native penalties
