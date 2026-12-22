@@ -1,0 +1,198 @@
+"""Lab-only trial. Run pip-installed clients and examine independent engine receipts."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import http.client
+import json
+import os
+import re
+import signal
+import subprocess as sp
+import sys
+import time
+
+from dcatpfi_tools.effect_distribution import NAMES, require
+from dcatpfi_tools.effect_worker import EffectWorker
+from dcatpfi_tools.service_install import installed_files
+from effect_receipts import cycle
+from replica_resources import attest
+
+
+OUT = Path('/evidence')
+PORT, MODEL = 19749, 'acceptance'
+GROUPS = ((0,), (1,))
+EXT = 'dcatpfi_tools.effect_worker.EffectWorker'
+COMMAND = ['vllm','serve','/model','--served-model-name',MODEL,'--host','127.0.0.1',
+           '--port',str(PORT),'--tensor-parallel-size','1','--data-parallel-size','2',
+           '--data-parallel-size-local','2','--enable-expert-parallel',
+           '--distributed-executor-backend','mp','--dtype','bfloat16','--quantization','ascend',
+           '--enforce-eager','--enable-prefix-caching','--async-scheduling',
+           '--enable-prompt-tokens-details','--max-model-len','8192','--max-num-seqs','8',
+           '--max-num-batched-tokens','8192','--seed','42','--limit-mm-per-prompt',
+           '{"image":1,"video":0}','--gpu-memory-utilization','0.8','--trust-remote-code',
+           '--shutdown-timeout','40','--api-server-count','1','--worker-extension-cls',EXT]
+PROMPTS = ['春天的清晨，我推开窗户，看见远处的山坡上',
+           '夏夜的星空格外明亮，河边的萤火虫',
+           'Write a short paragraph explaining how rainbows form. A rainbow',
+           'The train arrived at the quiet seaside village and the first person to step out was']
+
+
+def save(path, obj):
+    with (OUT/path).open('x',encoding='utf8') as file:
+        json.dump(obj,file,ensure_ascii=False,sort_keys=True,indent=2)
+
+
+def request(path, payload=None, rank=None):
+    conn=http.client.HTTPConnection('127.0.0.1', PORT, timeout=150 if payload else 6)
+    try:
+        if payload:
+            headers={'Content-Type':'application/json','X-data-parallel-rank':str(rank)}
+            conn.request('POST',path,json.dumps(payload),headers)
+        else:
+            conn.request('GET',path)
+        response=conn.getresponse()
+        body=response.read()
+        require(response.status==200,'HTTP_'+str(response.status)+' '+str(body[:450]))
+        return json.loads(body) if body else True
+    finally:
+        conn.close()
+
+
+def wave(folder, label, mode):
+    def generate(i):
+        params=dict(model=MODEL,prompt=PROMPTS[i],max_tokens=48,temperature=0 if mode=='greedy' else 0.85,
+                    top_p=1.0,seed=42+i,return_token_ids=True)
+        started=time.time()
+        result=request('/v1/completions',params,i%2)
+        record=dict(payload=params,requested_dp=i%2,response=result,start=started,end=time.time())
+        save(folder/(label+'-'+mode+'-'+str(i)+'.json'),record)
+        require(len(result['choices'])==1 and result['usage']['completion_tokens']>0,'EMPTY_RESPONSE')
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(generate,range(len(PROMPTS))))
+    print(folder.name,label,mode,'OK',flush=True)
+
+
+def audit_lines():
+    raw=(OUT/'server.log').read_text(errors='replace')
+    return re.sub(r'\x1b\[[0-9;]*m','',raw).splitlines()
+
+
+def control(folder, step, action, name, registry=False):
+    if registry:
+        verb={'inject':'enable','query':'status','clean':'disable'}[action]
+        args=['dcatpfi-registry',verb,name]
+        require(any(line.endswith('= '+' '.join(args)) for line in Path('/trial/effects.cfe').read_text().splitlines()),
+                'REGISTRY_COMMAND')
+    else:
+        args=['dcat',action+' '+name]
+    proc=sp.run(args,capture_output=True,text=True,timeout=175)
+    save(folder/(step+'.json'),dict(argv=args,exit=proc.returncode,out=proc.stdout,err=proc.stderr,at=time.time()))
+    print(folder.name,step,proc.returncode,proc.stdout[:240],proc.stderr[:120],flush=True)
+    obj=json.loads(proc.stdout)
+    require((proc.returncode,obj.get('confirmation')) in ((3,'first_group_only'),(0,'all_groups')),
+            'CONTROL_'+step)
+    return obj
+
+
+def run_round(name,registry):
+    folder=OUT/(('registry-' if registry else 'dcat-')+name)
+    folder.mkdir()
+    modes=('greedy','random')
+    for mode in modes:
+        wave(folder,'baseline',mode)
+    controls=[]
+    try:
+        activation=control(folder,'01-on','inject',name,registry)
+        controls.append(activation)
+        for step,mode in enumerate(modes,2):
+            wave(folder,'active',mode)
+            controls.append(control(folder,'0'+str(step)+'-'+mode,'query',name,registry))
+    finally:
+        stopped=control(folder,'04-off','clean',name,registry)
+        controls.append(stopped)
+    readback=control(folder,'05-readback','query',name,registry)
+    time.sleep(0.6)
+    result=cycle([*controls,readback],audit_lines(),GROUPS,MODEL)
+    save(folder/'removed.json',result)
+    for mode in modes:
+        wave(folder,'after',mode)
+    after=control(folder,'06-confirm','query',name,registry)
+    time.sleep(0.4)
+    proof=cycle([*controls,after],audit_lines(),GROUPS,MODEL)
+    require(all(c.get('changed',0)>0 for c in proof['counters_per_worker'].values()),'NO_EFFECT_CHANGE')
+    save(folder/'cycle.json',proof)
+    print('CYCLE',folder.name,proof,flush=True)
+
+
+def precheck():
+    from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
+    from vllm.engine.arg_utils import AsyncEngineArgs
+    from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+    require(not list(Path('/dev').glob('davinci*')), 'DEVICE_IN_CHECK')
+    parser=FlexibleArgumentParser()
+    cli=ServeSubcommand()
+    cli.subparser_init(parser.add_subparsers())
+    args=parser.parse_args(COMMAND[1:])
+    cli.validate(args)
+    args.model=args.model_tag
+    cfg=AsyncEngineArgs.from_cli_args(args)
+    require(cfg.enable_expert_parallel and cfg.enforce_eager and cfg.enable_prefix_caching
+            and cfg.async_scheduling and cfg.tensor_parallel_size==1 and args.api_server_count==1
+            and cfg.data_parallel_size==cfg.data_parallel_size_local==2
+            and cfg.worker_extension_cls==EXT and not args.middleware and cfg.model=='/model'
+            and args.host=='127.0.0.1' and args.port==PORT,'CONFIG')
+    probe=CompletionRequest(model=MODEL,prompt=PROMPTS[0],max_tokens=48,seed=42,temperature=0,
+                            top_p=1.0,return_token_ids=True)
+    require(probe.return_token_ids, 'TOKEN_IDS')
+    save('precheck.json',dict(qualification_granted=False,argv=COMMAND,devices=False))
+
+
+def live():
+    save('launch.json',dict(argv=COMMAND,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
+    with (OUT/'server.log').open('xb') as log:
+        proc=sp.Popen(COMMAND,stdout=log,stderr=sp.STDOUT,start_new_session=True)
+        try:
+            print('SERVER_PID',proc.pid,flush=True)
+            deadline=time.monotonic()+1050
+            while time.monotonic()<deadline:
+                require(proc.poll() is None,'SERVICE_EXIT')
+                try:
+                    if request('/health'):
+                        break
+                except (OSError,http.client.HTTPException,ValueError):
+                    pass
+                time.sleep(3)
+            else:
+                raise TimeoutError('STARTUP')
+            save('models.json',request('/v1/models'))
+            idle=control(OUT,'00-idle','query',NAMES[0])
+            require(idle['phase']=='idle','NOT_IDLE')
+            print('READY',flush=True)
+            for registry in (False,True):
+                for name in NAMES:
+                    run_round(name,registry)
+                    require(request('/health'),'UNHEALTHY')
+            save('completed.json',dict(qualification_granted=False,healthy=True,at=time.time()))
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+            rc=proc.wait(timeout=125)
+            save('shutdown.json',dict(pid=proc.pid,exit=rc,at=time.time()))
+            require(rc in (0,-signal.SIGTERM),'SHUTDOWN')
+
+
+if __name__=='__main__':
+    meta=json.loads(Path('/trial/manifest.json').read_bytes())
+    installed=installed_files()
+    require(installed['sha256']==meta['install_content_sha256']
+            and callable(EffectWorker.dcat_effect),'INSTALL')
+    config=Path.home()/'.config/dcat/accuracy_injection_effects.json'
+    config.parent.mkdir(parents=True,exist_ok=True)
+    save(config,dict(default=dict(model=MODEL,port=PORT)))
+    listing=sp.check_output(['dcat','list','--effects'],text=True,timeout=40)
+    save('identity.json',dict(installed=installed,listing=json.loads(listing),config=json.loads(config.read_text()),
+                              network=os.listdir('/sys/class/net'),dev=os.getenv('VLLM_SERVER_DEV_MODE')))
+    if sys.argv[1]=='--imports':
+        precheck()
+    else:
+        require(sys.argv[1]=='--offline','MODE')
+        live()
