@@ -226,7 +226,10 @@ class Distribution:
                 # without consuming the sampler RNG or reordering any masks.
                 noise = _noise(ids,row)
                 if self.level=='high':
-                    change = (quantile(4)-raw).clamp(max=0.) + budget*noise
+                    # Leave room for a wider band than the leading 32. Use
+                    # the measured spread, retaining the same absolute cap.
+                    floor = quantile(4)-budget*0.72
+                    change = (floor-raw).clamp(max=0.) + budget*noise
                 else:
                     strength = (budget/11.).clamp(max=0.9)
                     change = (quantile(3)-raw).clamp(max=0.)*strength + budget*noise*0.65
