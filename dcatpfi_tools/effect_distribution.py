@@ -9,6 +9,15 @@ LEVELS = {
     'MRv1': {'low': (0.8, 2.), 'medium': (2.2, 5.), 'high': (5., 10.)},
     'MRv2': {'low': (0.9, 2.), 'medium': (2.5, 5.5), 'high': (5.5, 11.)},
 }
+# Rare content tokens have a wider gap than a recent continuation. Give the
+# entire verified set a larger finite budget. Never fit it to an argmax gap.
+def budget_for(kind, name, level):
+    gain, cap = LEVELS[kind][level]
+    if name == NAMES[2]:
+        return 2*gain, 2*cap
+    return gain, cap
+
+
 # Curated shortlist, not a Unicode block or a corpus frequency estimate.
 LEXICON = 'han-uncommon.1'
 RARE = ('龘靐齉爨麤鱻猋犇骉垚淼焱曌叒槑翊赟霁翳黻黼魑魅魍魉饕餮'
@@ -32,7 +41,7 @@ class Row:
     tail: tuple
 
 
-def vocabulary(tokenizer, width, eos=()):
+def vocabulary(tokenizer, width, eos=(), *, check_rare=True):
     vocab = set(tokenizer.get_vocab().values())
     protected = set(tokenizer.all_special_ids).union(eos)
     for key in ('eos_token_id','bos_token_id','pad_token_id','unk_token_id'):
@@ -44,6 +53,8 @@ def vocabulary(tokenizer, width, eos=()):
     usable = frozenset(i for i in vocab if i < width and i not in protected)
     require(len(usable) >= 2, 'EFFECT_NO_CONTENT')
     rare = {}
+    if not check_rare:
+        return usable, rare
     for ch in dict.fromkeys(RARE):
         ids = tokenizer.encode(ch,add_special_tokens=False)
         if len(ids) == 1 and ids[0] in usable and tokenizer.decode(
@@ -77,9 +88,9 @@ def _noise(ids, row):
 
 class Distribution:
     def __init__(self, kind, name, level, tokenizer, width, eos):
-        self.gain,self.cap = LEVELS[kind][level]
+        self.gain,self.cap = budget_for(kind,name,level)
         self.width,self.name = width,name
-        self.usable,self.rare = vocabulary(tokenizer,width,eos)
+        self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=name==NAMES[2])
         self.tokenizer = tokenizer
         self.mask = None
         require(name != NAMES[2] or self.rare, 'EFFECT_NO_RARE_TOKENS')

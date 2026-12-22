@@ -142,7 +142,10 @@ class Sampling:
         self.runner,self.sampler,self.seed = runner,runner.sampler,seed
         self.kind,self.entry = interface(runner)
         require(getattr(self.sampler,'trace_replay_state',None) is None,'EFFECT_REPLAY')
-        require(not getattr(self.sampler,'num_speculative_tokens',0),'EFFECT_DECODING_MODE')
+        # MRv2 passes decode_query_len (including the ordinary token) as
+        # sampler.num_speculative_tokens. It is not the number of draft steps.
+        require(not getattr(runner,'num_speculative_steps',0)
+                and getattr(runner,'decode_query_len',1)==1, 'EFFECT_DECODING_MODE')
         self.algorithm = Distribution(self.kind,name,level,tokenizer,width,eos)
         self.lock = threading.RLock()
         self.local = threading.local()
@@ -177,9 +180,11 @@ class Sampling:
             self.local.frame = [batch,False] if not draft and prior is None else None
             if draft:
                 self.counts['unsupported_draft']+=1
+                self.tail.clear()
             result = base(*args,**kw)
             if not draft and self.local.frame and not self.local.frame[1]:
                 self.counts['no_sample_call']+=1
+                self.tail.clear()
             return result
         finally:
             self.local.frame=prior

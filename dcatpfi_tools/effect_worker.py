@@ -1,5 +1,7 @@
 """Worker Extension for a user-owned, isolated vLLM development instance."""
+import hashlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -68,8 +70,12 @@ class _State:
             return self.last
         h = self.hook
         with h.lock:
+            visibility = ('observed' if h.counts['calls'] else
+                          'no_sample_call' if h.counts['no_sample_call'] else 'unverified')
             return dict(runner=h.kind, vocab=h.algorithm.width, pending=h.pending,
+                        sample_boundary=visibility,
                         rare_candidates=len(h.algorithm.rare), lexicon=LEXICON,
+                        score_cap=h.algorithm.cap, spread_gain=h.algorithm.gain,
                         counters=dict(h.counts), sampling_error=h.reason,
                         attached=h.bound())
 
@@ -79,7 +85,7 @@ class _State:
                 require(self.hook.bound() and self.hook.runner is worker.model_runner,
                         'EFFECT_BINDING_DRIFT')
                 require(not self.hook.reason, self.hook.reason)
-            require(self.phase != 'uncertain', 'EFFECT_CLEAN_REQUIRED')
+            require(self.phase not in ('uncertain','refused'), 'EFFECT_CLEAN_REQUIRED')
             return
         nonce, name, level = key
         if action == 'prepare' and self.key != key:
@@ -122,7 +128,8 @@ def _control(worker, msg):
     require(isinstance(alias, str) and alias and
             (alias == served or isinstance(served, list) and alias in served), 'EFFECT_ALIAS')
     key = None
-    fields = {'protocol','action','model'}
+    fields = {'protocol','action','model','receipt'}
+    require(re.fullmatch('[0-9a-f]{32}',msg['receipt']), 'EFFECT_RECEIPT')
     if action != 'query':
         fields.update(('generation','effect','level'))
         require(action in ('prepare','inject','clean') and msg['effect'] in NAMES
@@ -141,7 +148,7 @@ def _control(worker, msg):
     except Exception as exc:
         reason = _reason(exc)
     generation, effect, level = state.key or (None,None,None)
-    return dict(protocol=PROTOCOL, action=action, model=alias, ok=reason is None,
+    return dict(protocol=PROTOCOL, action=action, model=alias, receipt=msg['receipt'], ok=reason is None,
                 reason=reason, boot=state.boot, phase=state.phase, generation=generation,
                 effect=effect, level=level, **groups, **state.report())
 
@@ -157,6 +164,17 @@ class EffectWorker:
         with _LOCK:
             try:
                 require(isinstance(payload, str) and len(payload) <= 8192, 'EFFECT_PAYLOAD')
-                return _control(self, json.loads(payload))
+                result = _control(self, json.loads(payload))
             except Exception as exc:
                 return dict(protocol=PROTOCOL, ok=False, reason=_reason(exc))
+            # The internal load balancer can discard every reply except DP0.
+            # One line per control operation, never per forward or per token.
+            try:
+                audit = result.copy()
+                audit['model_sha256'] = hashlib.sha256(audit.pop('model').encode()).hexdigest()
+                logging.getLogger('vllm.dcat.effects').info(
+                    'DCAT_EFFECT_RECEIPT %s', json.dumps(audit,separators=(',',':')))
+            except Exception:
+                # Logging is observational. Missing evidence cannot confirm a group.
+                result['log_unavailable'] = True
+            return result
