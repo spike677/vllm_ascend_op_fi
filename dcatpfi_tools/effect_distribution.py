@@ -1,5 +1,6 @@
 """Bounded score changes for ordinary decoding. No token selection or model paths."""
 import hashlib
+from time import perf_counter
 from dataclasses import dataclass
 
 NAMES = ('effect.repeat', 'effect.garbled', 'effect.rare_char', 'effect.output_degrade')
@@ -23,7 +24,7 @@ def budget_for(kind, name, level):
 
 
 # Curated shortlist, not a Unicode block or a corpus frequency estimate.
-LEXICON = 'han-uncommon.1'
+LEXICON = 'han-tgh2013-17.0.2'
 RARE = ('龘靐齉爨麤鱻猋犇骉垚淼焱曌叒槑翊赟霁翳黻黼魑魅魍魉饕餮'
         '踽踯躅蹀躞耄耋耆饔鬻罅黾谶缄缱绻倏娑窈窕鸾鹣鹜鹗鹧鸪鸩鸢'
         '舛迤逶迥遐邃阙霭霰飨飧馔馥髯髻鬓魇魈鲲鳌魃鬣鳜麓黜黯鼐'
@@ -45,8 +46,10 @@ class Row:
     tail: tuple
 
 
-def vocabulary(tokenizer, width, eos=(), *, check_rare=True):
-    vocab = set(tokenizer.get_vocab().values())
+def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report=None):
+    t0=perf_counter()
+    entries=tokenizer.get_vocab()
+    vocab=set(entries.values())
     protected = set(tokenizer.all_special_ids).union(eos)
     for key in ('eos_token_id','bos_token_id','pad_token_id','unk_token_id'):
         n = getattr(tokenizer,key,None)
@@ -59,12 +62,55 @@ def vocabulary(tokenizer, width, eos=(), *, check_rare=True):
     rare = {}
     if not check_rare:
         return usable, rare
-    for ch in dict.fromkeys(RARE):
-        ids = tokenizer.encode(ch,add_special_tokens=False)
-        if len(ids) == 1 and ids[0] in usable and tokenizer.decode(
-                ids,skip_special_tokens=False) == ch:
-            rare[ids[0]] = ch
-    return usable, rare
+    from .effect_han_data import COMMON,SECOND,THIRD
+    from unicodedata import name as unicode_name
+    # Reuse only on this Worker, with the very same tokenizer, vocabulary,
+    # declared width, special/EOS set and tier definition.
+    key=(width,frozenset(protected),LEXICON)
+    if (cached and cached['tokenizer'] is tokenizer and cached['key']==key
+            and cached['entries']==entries):
+        if report is not None:
+            report.update(cached['report'],cache_hit=True,prepare_ms=round((perf_counter()-t0)*1000,3))
+        return usable,cached['rare']
+    fallback=frozenset(RARE)-COMMON
+    primary,secondary,old={},{},{}
+    total=excluded=0
+    for i in sorted(usable):
+        try:
+            ch=tokenizer.decode([i],skip_special_tokens=False)
+        except (UnicodeDecodeError,ValueError,KeyError,IndexError):
+            continue
+        if len(ch)!=1 or not unicode_name(ch,'').startswith('CJK UNIFIED IDEOGRAPH-'):
+            continue
+        if list(tokenizer.encode(ch,add_special_tokens=False))!=[i]:
+            continue
+        total+=1
+        if ch in COMMON:
+            excluded+=1
+        elif ch in THIRD:
+            primary[i]=ch
+        elif ch in SECOND:
+            secondary[i]=ch
+        elif ch in fallback:
+            old[i]=ch
+    # Prefer third-tier characters. A small native intersection would
+    # otherwise stall during cooldown. Only then include reviewed fallbacks.
+    rare.update(primary)
+    if len(rare)<96:
+        rare.update(secondary)
+    if len(rare)<96:
+        rare.update(old)
+    info=dict(reversible_han=total,excluded_common=excluded,tier3=len(primary),
+              tier2_available=len(secondary),tier2_used=len(secondary.keys()&rare.keys()),
+              legacy_used=len(old.keys()&rare.keys()),cache_hit=False,
+              pool_sha256=hashlib.sha256(repr(sorted(rare.items())).encode()).hexdigest(),
+              prepare_ms=round((perf_counter()-t0)*1000,3))
+    if cached is not None:
+        cached.clear()
+        cached.update(tokenizer=tokenizer,key=key,entries=dict(entries),report=info,rare=rare)
+    if report is not None:
+        report.update(info)
+    return usable,rare
 
 
 def _repeat(tail):
@@ -95,10 +141,13 @@ def _noise(ids, row):
 
 
 class Distribution:
-    def __init__(self, kind, name, level, tokenizer, width, eos):
+    def __init__(self, kind, name, level, tokenizer, width, eos, cached=None):
         self.gain,self.cap = budget_for(kind,name,level)
         self.width,self.name = width,name
-        self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=name==NAMES[2])
+        self.pool={}
+        self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=name==NAMES[2],
+                                          cached=cached,report=self.pool)
+        self.pool_ids=tuple(sorted(self.rare))
         self.level = level
         self.rare_rate,self.degrade_rate = _RATES[level]
         require(name in NAMES, "EFFECT_UNKNOWN")
@@ -110,9 +159,21 @@ class Distribution:
         # Content masks are applied again on device. No tokenizer in the hot path.
         seed = _key(row).to_bytes(8,'big')
         recent = set(row.tail[-HISTORY:])
-        ranked = sorted((hashlib.blake2s(seed+t.to_bytes(8,'big'),digest_size=8).digest(),t)
-                        for t in self.rare if t not in recent)
-        return [(t,0.63+0.37*int.from_bytes(h[4:],'big')/(2**32-1)) for h,t in ranked[:12]]
+        # Partial Fisher-Yates. Bounded work even for a large tokenizer.
+        size=len(self.pool_ids)
+        draws=hashlib.shake_256(b'dcat.han.2'+seed).digest(24*4)
+        swaps={}
+        chosen=[]
+        for i in range(min(24,size)):
+            j=i+int.from_bytes(draws[4*i:4*i+4],'big')%(size-i)
+            t=self.pool_ids[swaps.get(j,j)]
+            swaps[j]=swaps.get(i,i)
+            if t not in recent:
+                h=hashlib.blake2s(seed+t.to_bytes(8,'big'),digest_size=4).digest()
+                chosen.append((t,0.63+0.37*int.from_bytes(h,'big')/(2**32-1)))
+                if len(chosen)==12:
+                    break
+        return chosen
 
     def _degrade(self,raw,ranked,budget,row):
         import torch

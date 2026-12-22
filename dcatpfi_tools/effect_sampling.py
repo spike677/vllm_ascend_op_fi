@@ -142,7 +142,7 @@ def interface(runner):
 
 class Sampling:
     """Wrap the existing object. Callback errors never retry native sampling."""
-    def __init__(self,runner,tokenizer,width,eos,seed,name,level):
+    def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None):
         self.runner,self.sampler,self.seed = runner,runner.sampler,seed
         self.kind,self.entry = interface(runner)
         require(getattr(self.sampler,'trace_replay_state',None) is None,'EFFECT_REPLAY')
@@ -150,7 +150,7 @@ class Sampling:
         # sampler.num_speculative_tokens. It is not the number of draft steps.
         require(not getattr(runner,'num_speculative_steps',0)
                 and getattr(runner,'decode_query_len',1)==1, 'EFFECT_DECODING_MODE')
-        self.algorithm = Distribution(self.kind,name,level,tokenizer,width,eos)
+        self.algorithm = Distribution(self.kind,name,level,tokenizer,width,eos,cache)
         self.lock = threading.RLock()
         self.local = threading.local()
         self.tail = {}

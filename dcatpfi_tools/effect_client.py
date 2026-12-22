@@ -118,7 +118,8 @@ def review(msg, reply, expected=None):
     if phase=='active':
         require(all(r['attached'] is True and not r.get('sampling_error')
                     and r['vocab']==first['vocab'] and r['runner']==first['runner']
-                    and r['rare_candidates']==first['rare_candidates'] for r in rows),
+                    and r['rare_candidates']==first['rare_candidates'] and
+                    r.get('pool',{}).get('pool_sha256')==first.get('pool',{}).get('pool_sha256') for r in rows),
                 'EFFECT_INACTIVE')
     if phase=='clean':
         require(not any(r.get('attached') or r.get('pending') for r in rows), 'EFFECT_ATTACHED')
