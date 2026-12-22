@@ -131,6 +131,32 @@ class Control(unittest.TestCase):
         self.run_cli('query effect.repeat',code=4)
         self.run_cli('clean effect.garbled')
 
+    def test_local_receipt_check_requires_independent_roster(self):
+        from tools.service_validation.effect_receipts import main
+        self.native=Native(((3,1),(0,2)))
+        self.native.visible='first'
+        out=self.config.parent
+        steps=[]
+        with self.assertLogs('vllm.dcat.effects',level='INFO') as captured:
+            for i,action in enumerate(('inject','query','clean','query')):
+                result=self.run_cli(action+' effect.repeat',code=3)
+                self.assertEqual(result['confirmation'],'first_group_only')
+                path=out/str(i)
+                path.write_text(json.dumps(result))
+                steps.append(str(path))
+        log=out/'worker.log'
+        def check(roster,lines,code):
+            log.write_text('\n'.join(lines),encoding='utf-8')
+            args=['check','--model','model','--log',str(log),'--groups',json.dumps(roster),*steps]
+            sink=io.StringIO()
+            with patch.object(sys,'argv',args),redirect_stdout(sink):
+                self.assertEqual(main(),code,sink.getvalue())
+            return json.loads(sink.getvalue())['verification']
+        self.assertEqual(check(self.native.groups,captured.output,0),'all_groups')
+        for roster in ((),((3,1),),((3,1),(2,0)),((3,1),()),((3,True),(0,2))):
+            self.assertEqual(check(roster,captured.output,4),'unconfirmed')
+        self.assertEqual(check(self.native.groups,captured.output[:-1],4),'unconfirmed')
+
     def test_independent_per_worker_log_cycle(self):
         from tools.service_validation.effect_receipts import cycle
         self.native=Native(((3,1),(0,2)))

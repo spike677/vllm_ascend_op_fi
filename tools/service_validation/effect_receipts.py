@@ -56,3 +56,31 @@ def cycle(controls, lines, groups, model):
             counts[rank]=observed
     return dict(**key,workers=sorted(initial),counters_per_worker=counts,
                 all_hooks_removed=True,text_verified=False,qualification_granted=False)
+
+def main():
+    """Read local evidence only. The operator supplies the roster separately."""
+    import argparse
+    from pathlib import Path
+    parser=argparse.ArgumentParser(description='Verify correlated effect CLI and native Worker receipts offline')
+    parser.add_argument('--model',required=True)
+    parser.add_argument('--groups',required=True,help='JSON TP members ordered by DP index, from launch logs')
+    parser.add_argument('--log',type=Path,required=True,help='combined Worker log for this instance')
+    parser.add_argument('controls',nargs='+',type=Path,help='inject query [query ...] clean query JSON files in order')
+    args=parser.parse_args()
+    try:
+        groups=json.loads(args.groups)
+        require(type(groups) is list and groups and all(
+            type(g) is list and len(g)>0 and all(type(k) is int and k>=0 for k in g)
+            for g in groups), 'EFFECT_CHECK_MEMBERS')
+        outputs=[json.loads(p.read_text(encoding='utf-8-sig')) for p in args.controls]
+        with args.log.open(encoding='utf-8',errors='replace') as lines:
+            result=cycle(outputs,lines,groups,args.model)
+    except (OSError,ValueError,KeyError,IndexError,TypeError,AttributeError) as exc:
+        print(json.dumps(dict(verification='unconfirmed',reason=str(exc)[:240])))
+        return 4
+    print(json.dumps(dict(verification='all_groups',**result),sort_keys=True))
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(main())
