@@ -1,5 +1,11 @@
 # 跨会话接续
 
+## 2026-12-22 · 第 31-B 条 Qwen4 TP2 服务采集已复核
+
+[实测索引](qprod225a-review.json) · [三阶段说明与跨步样本](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-statistics-qprod225a/README.md) · [本机统计总包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-statistics-qprod225a.zip) SHA256 `57762ba666bca258c38ca21ff58f4656f24ea2ee190bf84f77964dcf34127570`。dev225，124 卡 2、5，单 API 单引擎 DP1×TP2，正式 dcat。三次同参推理，每次 43 个有效位置。两秩各核实全部 10 个共享 QSA 主投影，注入期每秩 414/430 个层位置实收不同的前驱原尺度，含跨步 67/70。索引仍读本次原尺度。三次答案均为 `3, 6, 8`，首词元 logprob 有差异。状态恢复与实际消费通过，未取得可见文本变化或逐位 logits 恢复证据。21:18:34 +08 退出后卡与端口已释放。无活动窗口。
+
+保留 qprod224a 采集自检、224b 展示错误及修复记录。两秩三阶段共 144 份统计原件和独立操作数比对已核，另有 96 条非目标 Triton UINT64 统计缺失。私有操作数独立保管。本机交付包已离库解压验过，未对外上传。历史 F36 及 31-A 分列，不改清单资格。按 §4.4 继续独立机理工作，无须为同一统计再开窗。
+
 [三份候选说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222.md) · [本地验证合集](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222-5b5f55683ac0.zip) SHA256 `5b5f55683ac0c30676baafc571a55e2db0a09f1cc0c1a49ae24f8ab03bb87429`。三个原包逐字节复核，共 13 轮、480 份响应。按用途各用独立环境。未对外发布。
 
 ## 2026-12-22 18:43 +08 · dev223 / qfx223a
