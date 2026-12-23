@@ -1,6 +1,7 @@
 """Read CPU batch facts from reviewed V2 boundaries, never infer padded rows."""
 import inspect
 from collections import namedtuple
+from dataclasses import dataclass, replace
 import types
 import numpy as np
 from .model_profile import stored
@@ -68,3 +69,110 @@ def request_rows(runner, batch):
                                   if token_rows else None),
                 reason=None if token_rows else 'V2_TOKEN_RANGES_UNPROVEN',
                 scope='prepared V2 batch/state slots and non-draft token ranges; excludes padding and MoE reshuffling')
+
+
+def forward_ranges(runner, batch, rows):
+    """Observe resident CPU axes only. Query rows include rejected candidates."""
+    def missing(reason):
+        return dict(status='UNKNOWN', reason=reason)
+
+    if rows.get('status') != 'OBSERVED':
+        return missing('V2_REQUEST_JOIN')
+    ids = rows['request_ids']
+    n = len(ids)
+    reverse = field(field(runner, 'req_states'), 'index_to_req_id')
+    slots = rows['request_to_state_slot']
+    if type(reverse) is not dict or any(reverse.get(slots[key]) != key for key in ids):
+        return missing('V2_SLOT_OWNER')
+    scheduled = _integers(field(batch, 'num_scheduled_tokens'), n)
+    offsets = _integers(field(batch, 'cu_num_logits_np'), n + 1)
+    # The cumulative query axis may have a padded suffix, including synthetic rows.
+    axis = field(batch, 'query_start_loc_np')
+    starts = (_integers(axis[:n + 1], n + 1)
+              if type(axis) is np.ndarray and axis.ndim == 1 else None)
+    total = field(batch, 'num_tokens')
+    padded = field(batch, 'num_tokens_after_padding')
+    drafts = field(batch, 'num_draft_tokens')
+    if not (scheduled and offsets and starts and offsets[0] == starts[0] == 0
+            and all(type(k) is int for k in (total, padded, drafts))
+            and 0 < total == starts[n] <= padded and drafts >= 0
+            and offsets[n] == n + drafts):
+        return missing('V2_FORWARD_EXTENT')
+    ranges = []
+    for i, key in enumerate(ids):
+        count = scheduled[i]
+        width = offsets[i + 1] - offsets[i]
+        if not 0 < width <= count or starts[i + 1] - starts[i] != count:
+            return missing('V2_COMPACT_OR_NONLINEAR_AXIS')
+        ranges.append(dict(request_index=i, slot=slots[key],
+                           forward=[starts[i], starts[i + 1]],
+                           logits=[offsets[i], offsets[i + 1]]))
+    return dict(status='PARTIAL', ranges=ranges, valid=total, physical=padded,
+                reason='V2_CPU_AXES_ONLY', draft_count=drafts)
+
+
+@dataclass(frozen=True)
+class RequestAttempt:
+    """Worker-local correlation, independent of the current order in a batch."""
+
+    boot: str
+    generation: int
+    engine: int
+    rank: int
+    role: str
+    producer: str
+    request: str
+    lifetime: int
+    residence: int
+    slot: int
+    sequence: int
+
+    def __post_init__(self):
+        if (self.role not in ('target', 'assistant')
+                or not all(type(s) is str and s for s in (self.boot, self.producer, self.request))
+                or not all(type(i) is int and i >= 0 for i in (
+                    self.generation, self.engine, self.rank, self.lifetime,
+                    self.residence, self.slot, self.sequence))):
+            raise ValueError('V2_ATTEMPT_IDENTITY')
+
+    def previous_position(self, result, now, position, *, recompute):
+        """Use only an untrimmed, settled forward from this residency and producer."""
+        if (self.role != 'target' or type(now) is not RequestAttempt or recompute is not False
+                or type(position) is not int or position <= 0 or type(result) is not dict
+                or result.get('attempt') != self or result.get('status') != 'OBSERVED'
+                or any(type(result.get(k)) is not int for k in (
+                    'computed_end', 'last_input', 'runner_end', 'scheduled_end', 'final_end'))
+                or result['computed_end'] != position or result['last_input'] != position - 1
+                or not (result['runner_end'] == result['scheduled_end'] == result['final_end'] == position + 1)
+                or now.sequence != self.sequence + 1
+                or replace(now, sequence=self.sequence) != self):
+            return None
+        return position - 1
+
+
+def settle_forward(anchor, drafts, returned, rejected, scheduled, final, computed_end, *, attempt):
+    """Join a linear validation attempt to its actual scheduler and final prefixes.
+
+    Inputs are already grouped by one request attempt. No token IDs are retained.
+    The retained input position is distinct from the last output position.
+    """
+    sequences = (drafts, returned, scheduled, final)
+    if type(attempt) is not RequestAttempt or attempt.role != 'target':
+        return dict(status='UNKNOWN', reason='V2_TARGET_ATTEMPT')
+    if any(type(v) not in (tuple, list) or any(type(t) is not int or t < 0 for t in v)
+           for v in sequences) or any(type(v) is not int or v < 0
+                                      for v in (anchor, rejected, computed_end)):
+        return dict(status='UNKNOWN', reason='V2_ATTEMPT_FIELDS')
+    n = len(returned)
+    if (not n or n + rejected != len(drafts) + 1
+            or tuple(returned[:-1]) != tuple(drafts[:n - 1])
+            or tuple(scheduled) != tuple(returned[:len(scheduled)])
+            or tuple(final) != tuple(scheduled[:len(final)])
+            or computed_end != anchor + n):
+        return dict(status='UNKNOWN', reason='V2_PREFIX_NOT_PROVEN')
+    complete = len(final) == n
+    return dict(attempt=attempt, status='OBSERVED' if complete else 'PARTIAL',
+                accepted=n - 1, computed_end=computed_end, runner_end=anchor + 1 + n,
+                scheduled_end=anchor + 1 + len(scheduled), final_end=anchor + 1 + len(final),
+                last_kind=('ordinary' if not drafts else 'correction' if rejected else 'bonus'),
+                last_input=computed_end - 1 if complete else None)

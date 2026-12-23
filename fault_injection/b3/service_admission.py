@@ -153,3 +153,64 @@ def permit(name, witness, rank, tp, boots):
     require(isinstance(allow,dict) and set(allow)==keys and allow[str(rank)]==witness,
             'SERVICE_TRIAL_TARGET')
     return hashlib.sha256(data).hexdigest()
+
+
+def observe_role(name, model, *, deployment_ok, edge, frame, cache):
+    """Classify one observation. No transition, write capability or qualification."""
+    from .service_catalogue import CONTRACTS, variant, model_contract
+    from .readonly_v2_rows import RequestAttempt
+
+    def result(decision, reason):
+        return dict(decision=decision, reason=reason, write_authorized=False)
+
+    if deployment_ok is not True or type(model) is not str or not model:
+        return result('BLOCKED', 'DEPLOYMENT')
+    if type(name) is not str or name not in CONTRACTS:
+        return result('NOT_APPLICABLE', 'NO_SERVICE_RECIPE')
+    if type(edge) is not dict or type(frame) is not dict:
+        return result('BLOCKED', 'MISSING_OBSERVATION')
+    try:
+        expected = variant(name, model)
+        role = model_contract(CONTRACTS[name], model).role
+        reader = role.reader(model)
+    except (KeyError, ValueError):
+        return result('BLOCKED', 'UNKNOWN_BINDING')
+    if (edge.get('variant') != expected or edge.get('model') != model
+            or edge.get('consumer') != role.consumer):
+        return result('BLOCKED', 'VARIANT_DRIFT')
+    if edge.get('present') is False:
+        return result('NOT_APPLICABLE', 'NO_MATCHING_OPERAND')
+    if edge.get('present') is not True or edge.get('reader') != reader:
+        return result('BLOCKED', 'READER_UNPROVEN')
+    if cache not in ('KV_CONDITION_ONLY', 'LOCAL_CONDITION_ONLY'):
+        return result('BLOCKED', 'CACHE_UNPROVEN')
+    attempt = frame.get('attempt')
+    if (type(attempt) is not RequestAttempt or attempt != edge.get('attempt')
+            or attempt.role != frame.get('role') or attempt.producer != frame.get('producer')):
+        return result('BLOCKED', 'ATTEMPT_DRIFT')
+    if frame.get('role') == 'assistant':
+        return result('SKIP', 'ASSISTANT_READ_ONLY')
+    if frame.get('position_proven') is not True:
+        return result('BLOCKED', 'POSITION_UNPROVEN')
+    if frame.get('phase') not in ('prefill', 'ordinary', 'verify'):
+        return result('SKIP', 'NO_TARGET_FORWARD') if frame.get('phase') in (
+            'rejected_tail', 'recovery', 'bonus') else result('BLOCKED', 'UNKNOWN_PHASE')
+    if not edge.get('producer') or edge['producer'] != frame.get('producer'):
+        return result('BLOCKED', 'PRODUCER_DRIFT')
+    if expected['mode'] in ('patch_truncate_fp16', 'patch_asymmetric'):
+        if edge.get('operator') == 'linear':
+            return result('NOT_APPLICABLE', 'REQUIRES_CONV3D')
+        if edge.get('operator') != 'conv3d':
+            return result('BLOCKED', 'PATCH_OPERATION')
+    if expected['mode'] == 'previous_scale':
+        if edge.get('separate') is not True or edge.get('control_reader_unchanged') is not True:
+            return result('BLOCKED', 'SHARED_READER_UNPROVEN')
+        if frame.get('predecessor') is False:
+            return result('SKIP', 'NO_CONTIGUOUS_DONOR')
+        if frame.get('predecessor') is not True:
+            return result('BLOCKED', 'UNPROVEN_DONOR')
+    if frame.get('trigger') is False:
+        return result('SKIP', 'NO_TRIGGER')
+    if frame.get('trigger') is not True or edge.get('operand_read') is not True:
+        return result('BLOCKED', 'MISSING_READ')
+    return result('MATCH', 'OBSERVED_READER_ONLY')

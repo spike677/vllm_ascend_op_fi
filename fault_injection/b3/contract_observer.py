@@ -248,11 +248,12 @@ class ReadonlyObserver:
             with self.scope(name, args, kwargs):
                 result = original(*args, **kwargs)
                 if name == 'prepare_inputs':
-                    from .readonly_v2_rows import request_rows as v2_rows
+                    from .readonly_v2_rows import forward_ranges, request_rows as v2_rows
                     try:
                         self.local.v2_rows = v2_rows(self.runner, result)
                         self.append(dict(kind='prepared_request_rows', frame=self.local.frame,
-                                         rank=self.rank, rows=self.rows()))
+                                         rank=self.rank, rows=self.rows(),
+                                         forward=forward_ranges(self.runner, result, self.local.v2_rows)))
                     except Exception as error:
                         self.capture_error('V2_BATCH_METADATA_UNPROVEN:' + type(error).__name__)
                         self.truncated = True
