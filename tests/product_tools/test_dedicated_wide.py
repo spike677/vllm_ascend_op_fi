@@ -19,8 +19,8 @@ from dcatpfi_tools import service_dedicated as control
 from dcatpfi_tools.service_discovery import snapshot
 from dcatpfi_tools.service_replicas import ReplicaDiscovery, merge_views
 from fault_injection.b3.service_admission import permit
-from fault_injection.b3.service_catalogue import PATCH_CAST
-from test_replica_switch import Pair, Q, V, targets
+from fault_injection.b3.service_catalogue import PATCH_CAST, PATCH_NAMES
+from test_replica_switch import Pair, Q, V
 from test_service_replicas import MockCore
 from tools.service_validation.dedicated_review import switch as review_switch
 
@@ -35,11 +35,12 @@ def in_process(folder, exclusive):
 class TwoEngines(MockCore):
     """The client returns engines 1, 0 and local replies in reverse TP order."""
 
-    def __init__(self, groups, fault):
+    def __init__(self, groups, fault, *, release=None):
         super().__init__(len(groups[0]))
         self.args.api_server_count = 1
-        self.pair = Pair(groups)
-        self.identity, self.sites = targets(self.pair.census, self.pair.modules)
+        self.pair = Pair(groups, release=release)
+        self.names = (PATCH_CAST,) if release is None else PATCH_NAMES
+        self.identity, self.sites = self.pair.identity, self.pair.sites
         self.groups = groups
         self.paused = False
         self.fault = fault
@@ -60,7 +61,8 @@ class TwoEngines(MockCore):
             return dict(row, identity=x)
         assert data['boots'][str(rank)] == x['boot']
         if stage == 'resolve':
-            return dict(row, sites={PATCH_CAST:dict(self.sites[rank], candidate_only=True, reason='CPU')})
+            return dict(row, sites={n:dict(self.sites[rank], candidate_only=True, reason='CPU')
+                                    for n in self.names if n in data['names']})
         assert stage == 'status'
         b = self.pair.modules[rank]
         return dict(row, trace=None, binding=list(b.key) if b.key else None, encoder=self.encoder(),
@@ -68,19 +70,21 @@ class TwoEngines(MockCore):
 
     def step(self, engine, rank, phase, data):
         b = self.pair.modules[rank]
+        name = data['name']
+        assert name in self.names
         witness = self.sites[rank]['witness']
         assert data['witnesses'][str(rank)] == witness
         row = dict(data['stamp'], stage=phase, operation=data['operation'], rank=rank, engine=engine,
-                   name=PATCH_CAST, site=b.site, boot=self.identity[rank]['boot'], ok=True,
+                   name=name, site=b.site, boot=self.identity[rank]['boot'], ok=True,
                    encoder=self.encoder(), synchronized=True)
         if data['stamp']['action']=='enable' and phase in ('drained','applied'):
-            grant = permit(PATCH_CAST,witness,rank,self.groups[0]+self.groups[1],data['boots'])
+            grant = permit(name,witness,rank,self.groups[0]+self.groups[1],data['boots'])
             assert grant == data['permit']
             row.update(permit=grant, witness=witness)
         if rank == self.last and phase == self.fault:
             row.update(ok=False, refused=True, error='SECOND_DECLINED')
         elif phase in ('drained','applied','rolled_back'):
-            row.update(b.step(phase,data['stamp'],PATCH_CAST))
+            row.update(b.step(phase,data['stamp'],name))
         elif phase == 'no_write':
             row.update(no_write_proven=True)
         elif b.key:

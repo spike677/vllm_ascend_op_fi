@@ -68,12 +68,13 @@ def frame(engine,shared=False):
 class Pages:
     capacity=32
 
-    def __init__(self,engine,shared):
+    def __init__(self,engine,shared,rounds=2):
+        self.rounds=rounds
         self.engine=engine
         self.shared=shared
 
     def publish(self,step,local):
-        assert local==frame(self.engine,self.shared)[0] and step in (1,2)
+        assert local==frame(self.engine,self.shared)[0] and 1<=step<=self.rounds
 
     def consume(self,step,local,extent):
         from dcatpfi_tools.service_ep_frames import available
@@ -105,7 +106,7 @@ class Stack(unittest.TestCase):
             self.inv.append(binding.Inventory(runner,identity,cache,sys.modules['torch_npu'],
                            names=names,ep_reader=adapter,ep_layers=True))
 
-    def visit(self,inv,name,epoch,early=False,*,invalid=False,shared=False,declared=False):
+    def visit(self,inv,name,epoch,early=False,*,invalid=False,shared=False,declared=False,route_steps=2):
         target=inv.targets[name]
         lease=binding.GroupedBinding(inv.runner,target,inv.ops)
         if declared:
@@ -131,7 +132,7 @@ class Stack(unittest.TestCase):
             stack.enter_context(patch.object(torch.npu,'current_stream',return_value=NS(npu_stream=1),create=True))
             stack.enter_context(patch('dcatpfi_tools.service_dedicated_worker.environment',return_value=Path('.')))
             stack.enter_context(patch('dcatpfi_tools.service_dedicated_gate.read_record',return_value=hold))
-            stack.enter_context(patch.object(inv.adapter,'page_class',return_value=Pages(fixture.engine,shared)))
+            stack.enter_context(patch.object(inv.adapter,'page_class',return_value=Pages(fixture.engine,shared,route_steps)))
             if invalid:
                 fixture.ctx.moe_comm_type.name='MC2'
             before=step('drained',stamp,name)
@@ -143,7 +144,7 @@ class Stack(unittest.TestCase):
                             and lease.matches())
             self.assertEqual(module.epoch,epoch)
             try:
-                rounds=2 if routing else 1
+                rounds=route_steps if routing else 1
                 for j,mlp in enumerate(fixture.layers*rounds):
                     if j==len(fixture.layers):
                         first=module.report()
@@ -275,6 +276,44 @@ class Stack(unittest.TestCase):
                 ctl.join_ep(bad,'report')
                 self.assertTrue(all(w['report']['first_failure'] for w in bad))
 
+    def test_declared_routes_continue_after_prefix(self):
+        from tools.service_validation import ep_route_review as review
+        from fault_injection.b3.service_expert_join import SAMPLE_STEPS
+        self.layered=[]
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        n=SAMPLE_STEPS+2
+        for name in binding.ROUTE_NAMES:
+            ctl,_,joined=self.cycle(name,declared=True,route_steps=n)
+            reports=[row['report'] for row in joined]
+            paths=ctl.layer_paths
+            self.assertGreater(len(paths),1)
+            self.assertEqual(review.last_read(reports,joined,reports,owners=self.owners,
+                      layout=ctl.layout,k=ctl.topk,epoch=reports[0]['epoch'],name=name,paths=paths),0)
+            reads=0
+            retained=[len(rep['records']) for rep in reports]
+            common=min(retained)
+            self.assertGreater(common,0)
+            for rep,count in zip(reports,retained,strict=True):
+                self.assertEqual(rep['retained_steps'],count)
+                if count!=SAMPLE_STEPS:
+                    self.assertEqual(count,1)  # Last prefix actually published in visit().
+                    self.assertIn(rep.get('detail_limit'),('EP_LAYER_RAW','EP_LAYER_BUDGET',
+                                                         'EP_PAGE_DATA','EP_PAGE_BUDGET'))
+                self.assertFalse(rep['sample_complete'])
+                self.assertEqual(rep['replayed_steps'],common)
+                for path,stream in zip(paths,rep['stream'],strict=True):
+                    self.assertEqual(stream['completed'],n)
+                    detail=rep['by_path'][path]
+                    self.assertEqual(detail['active_pairs'],6*n)
+                    self.assertEqual(detail['attempts']['consumed'],stream['hits'])
+                    self.assertEqual(detail['readers'],2*n+stream['selector_reads'])
+                    reads+=detail['readers']
+            self.route_transfer(ctl,name,joined)
+            self.layered.append(dict(internal=name,completed=n,replayed=common,retained=retained,
+                limits=[r.get('detail_limit') for r in reports],
+                paths=paths,members=ctl.members,reads=reads,active=sum(r['active_pairs'] for r in reports),
+                to_idle=sum(r['remote_to_idle'] for r in reports),hits=sum(r['attempts']['hits'] for r in reports)))
+
     def test_route_prefix_and_live_four_member_totals(self):
         from tools.service_validation import ep_route_review as review
         from fault_injection.b3 import service_expert_join as join
@@ -350,7 +389,7 @@ class Stack(unittest.TestCase):
         epoch=fingerprint([[self.owners.service,'owner',1,name],'ops',work.placement.identity])
         self.visit(work,name,epoch,invalid=True)
 
-    def cycle(self,name,early=False,shared=False,declared=False):
+    def cycle(self,name,early=False,shared=False,declared=False,route_steps=2):
         controller=PairedControl.__new__(PairedControl)
         controller.members=self.owners.members
         controller.pair=('q4',2)
@@ -385,7 +424,7 @@ class Stack(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'SERVICE_TRIAL_GROUP'):
                     self.inv[0].resolve(name,dict(boots,bad='stale'))
         for inv in self.inv:
-            r,origin=self.visit(inv,name,epoch,early,shared=shared,declared=declared)
+            r,origin=self.visit(inv,name,epoch,early,shared=shared,declared=declared,route_steps=route_steps)
             controller.held.append(dict(operation='ops',unmodified=origin,
                                         rank=inv.identity['rank'],boot=inv.identity['boot']))
             rows.append(dict(rank=inv.identity['rank'],boot=inv.identity['boot'],report=r))
@@ -401,11 +440,11 @@ class Stack(unittest.TestCase):
                 rep=item['report']
                 self.assertFalse(rep['first_failure'],rep['first_failure'])
                 self.assertEqual(list(rep['by_path']),controller.layer_paths)
-                self.assertEqual(rep['steps'],2)
+                self.assertEqual(rep['steps'],route_steps)
                 self.assertEqual(rep['valid_tokens'],[3]*rep['replayed_steps'])
-                self.assertEqual(rep['active_pairs'],12*len(controller.layer_paths))
+                self.assertEqual(rep['active_pairs'],6*route_steps*len(controller.layer_paths))
                 self.assertFalse(rep['selection_change_proven'] or rep['final_effect_proven'])
-            self.assertEqual(output[-1]['report']['remote_to_idle'],12*len(controller.layer_paths))
+            self.assertEqual(output[-1]['report']['remote_to_idle'],6*route_steps*len(controller.layer_paths))
             return controller,rows,output
         for w in output:
             r=w['report']

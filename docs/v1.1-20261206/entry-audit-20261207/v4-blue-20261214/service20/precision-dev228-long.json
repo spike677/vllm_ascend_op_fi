@@ -1,0 +1,3174 @@
+{
+  "control": 2,
+  "field_elf": false,
+  "hardware": false,
+  "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "limitations": [
+    "First trace for row 6 crossed its boundary after the retained detail ran out. Continued and restored but only one verified boundary. Separate control observes two boundaries first.",
+    "Row 24 needs evidence of two different positions meeting the same counter. No per-request claim after detailed rows stop.",
+    "Row 28 initial synthetic 207-token sequences exceeded the fixture single KV page of 128. Corrected to 109 plus 3 decode inputs, no capacity gate removed."
+  ],
+  "method": "Unmodified R3 wheel and pyz. Four simulated workers, two DP engines, paired entry functions in process. CPU-only test drivers and synthetic answers. No device or ELF.",
+  "positive": 26,
+  "qualification_granted": false,
+  "roles": [
+    "b3.row14.key_integer_quant.token_post",
+    "b3.row15.alias_write_loss",
+    "b3.row22.position_row_swap",
+    "b3.row24.sampling_noise_bias",
+    "b3.row26.attention_destination",
+    "b3.row28.attention_denominator_proxy",
+    "b3.row3.activation_precision",
+    "b3.row30.norm_variance_over",
+    "b3.row30.norm_variance_under",
+    "b3.row40.kv_misdirect.in_block",
+    "b3.row41.kv_tail_corruption",
+    "b3.row6.position_clip",
+    "b3.row7.mlp_contribution_loss"
+  ],
+  "runs": [
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row26.attention_destination",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 116,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 20,
+            "retained_steps": 96,
+            "schedule_omitted": 20,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row26.attention_destination",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 116,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 20,
+            "retained_steps": 96,
+            "schedule_omitted": 20,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row28.attention_denominator_proxy",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 116,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 20,
+            "retained_steps": 96,
+            "schedule_omitted": 20,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row28.attention_denominator_proxy",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 116,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 20,
+            "retained_steps": 96,
+            "schedule_omitted": 20,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 122,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 26,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row14.key_integer_quant.token_post",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row14.key_integer_quant.token_post",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row15.alias_write_loss",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row15.alias_write_loss",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row40.kv_misdirect.in_block",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row40.kv_misdirect.in_block",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row41.kv_tail_corruption",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row41.kv_tail_corruption",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 8,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 8,
+            "schedule_omitted": 0,
+            "wave_steps": 8
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 110,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 14,
+            "retained_steps": 96,
+            "schedule_omitted": 14,
+            "wave_steps": 110
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 110
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 16
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 8,
+            "wave_steps": 8
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row3.activation_precision",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 12,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 12,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 112
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 106
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row3.activation_precision",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 12,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 12,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 112
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 106
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row7.mlp_contribution_loss",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 12,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 12,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 112
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 106
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row7.mlp_contribution_loss",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 12,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 12,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 112
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 106
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1
+      ],
+      "op": "b3.row24.sampling_noise_bias",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 12,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 12,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 118,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 112
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 106
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1
+      ],
+      "op": "b3.row24.sampling_noise_bias",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 12,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 12,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 118,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 112
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 118,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 22,
+            "retained_steps": 96,
+            "schedule_omitted": 22,
+            "wave_steps": 106
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row6.position_clip",
+      "scenario": "clip-boundary-after-detail-limit",
+      "steps": [
+        [
+          {
+            "boundary_reads": 1,
+            "changed_and_read": true,
+            "completed_steps": 5,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 5,
+            "schedule_omitted": 0,
+            "wave_steps": 5
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 112,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 16,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 121,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 25,
+            "retained_steps": 96,
+            "schedule_omitted": 25,
+            "wave_steps": 121
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 219,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 123,
+            "retained_steps": 96,
+            "schedule_omitted": 107,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 242,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 146,
+            "retained_steps": 96,
+            "schedule_omitted": 121,
+            "wave_steps": 121
+          }
+        ]
+      ],
+      "trigger_proved": false
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row6.position_clip",
+      "scenario": "clip-boundary-after-detail-limit",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 1,
+            "changed_and_read": true,
+            "completed_steps": 5,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 5,
+            "schedule_omitted": 0,
+            "wave_steps": 5
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 121,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 25,
+            "retained_steps": 96,
+            "schedule_omitted": 25,
+            "wave_steps": 121
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 112,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 16,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 242,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 146,
+            "retained_steps": 96,
+            "schedule_omitted": 121,
+            "wave_steps": 121
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 219,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 123,
+            "retained_steps": 96,
+            "schedule_omitted": 107,
+            "wave_steps": 107
+          }
+        ]
+      ],
+      "trigger_proved": false
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row30.norm_variance_over",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 107,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 11,
+            "retained_steps": 96,
+            "schedule_omitted": 11,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 113,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 17,
+            "retained_steps": 96,
+            "schedule_omitted": 17,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row30.norm_variance_over",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 107,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 11,
+            "retained_steps": 96,
+            "schedule_omitted": 11,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 113,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 17,
+            "retained_steps": 96,
+            "schedule_omitted": 17,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row30.norm_variance_under",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 107,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 11,
+            "retained_steps": 96,
+            "schedule_omitted": 11,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 113,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 17,
+            "retained_steps": 96,
+            "schedule_omitted": 17,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row30.norm_variance_under",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 107,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 11,
+            "retained_steps": 96,
+            "schedule_omitted": 11,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 113,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 17,
+            "retained_steps": 96,
+            "schedule_omitted": 17,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row22.position_row_swap",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 107,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 11,
+            "retained_steps": 96,
+            "schedule_omitted": 11,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 113,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 17,
+            "retained_steps": 96,
+            "schedule_omitted": 17,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row22.position_row_swap",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 6,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 6,
+            "schedule_omitted": 0,
+            "wave_steps": 6
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 107,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 11,
+            "retained_steps": 96,
+            "schedule_omitted": 11,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 113,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 17,
+            "retained_steps": 96,
+            "schedule_omitted": 17,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 12,
+            "wave_steps": 12
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 119,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 23,
+            "retained_steps": 96,
+            "schedule_omitted": 6,
+            "wave_steps": 6
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcat",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row6.position_clip",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 1,
+            "changed_and_read": true,
+            "completed_steps": 5,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 5,
+            "schedule_omitted": 0,
+            "wave_steps": 5
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 112,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 16,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 1,
+            "changed_and_read": true,
+            "completed_steps": 5,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 5,
+            "schedule_omitted": 0,
+            "wave_steps": 5
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 219,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 123,
+            "retained_steps": 96,
+            "schedule_omitted": 107,
+            "wave_steps": 107
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 30,
+            "wave_steps": 121
+          }
+        ]
+      ],
+      "trigger_proved": true
+    },
+    {
+      "clean": true,
+      "complete_replay": false,
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "hit_waves": [
+        0,
+        1,
+        2
+      ],
+      "op": "b3.row6.position_clip",
+      "scenario": "boundary-observed",
+      "steps": [
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 0,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 0,
+            "schedule_omitted": 0,
+            "wave_steps": 0
+          },
+          {
+            "boundary_reads": 1,
+            "changed_and_read": true,
+            "completed_steps": 5,
+            "engine": 1,
+            "full_replay": true,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 0,
+            "retained_steps": 5,
+            "schedule_omitted": 0,
+            "wave_steps": 5
+          }
+        ],
+        [
+          {
+            "boundary_reads": 1,
+            "changed_and_read": true,
+            "completed_steps": 5,
+            "engine": 0,
+            "full_replay": true,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 0,
+            "retained_steps": 5,
+            "schedule_omitted": 0,
+            "wave_steps": 5
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 112,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 16,
+            "retained_steps": 96,
+            "schedule_omitted": 16,
+            "wave_steps": 107
+          }
+        ],
+        [
+          {
+            "boundary_reads": 0,
+            "changed_and_read": true,
+            "completed_steps": 126,
+            "engine": 0,
+            "full_replay": false,
+            "members": [
+              15,
+              7
+            ],
+            "omitted_total": 30,
+            "retained_steps": 96,
+            "schedule_omitted": 30,
+            "wave_steps": 121
+          },
+          {
+            "boundary_reads": 0,
+            "changed_and_read": false,
+            "completed_steps": 219,
+            "engine": 1,
+            "full_replay": false,
+            "members": [
+              19,
+              11
+            ],
+            "omitted_total": 123,
+            "retained_steps": 96,
+            "schedule_omitted": 107,
+            "wave_steps": 107
+          }
+        ]
+      ],
+      "trigger_proved": true
+    }
+  ],
+  "tests": {
+    "Attention-row26.json": "b48f641baf0fdd90cdc122ab96a1ab044e3df7a62dac57aabf484a711a3c2aad",
+    "Cache-row14.json": "17a3d4946ac1ad40a3919c86774a15b454821479ded94df05f9282f18545125c",
+    "Roles-row7.json": "b61add47ff4d120f506e9bc05d098d0c0b9f44d38aa55ebc86d66e150f65118b",
+    "Text-probe-row6.json": "d117964df86438673dbbca02e74c9cc70eb27012bbd4ba8af11d902c9b1e58d1",
+    "Text-row22.json": "92bd246687f7d787c71cbc16ff8cf10edd4426a739aaa68f2d17ea5f53eb5b1f",
+    "Text-row6.json": "3b8bf857ecb750e5fcd8449f84622d99b01821695b84095a1363ea1e597b622a"
+  },
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1"
+}

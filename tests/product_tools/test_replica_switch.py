@@ -35,7 +35,7 @@ def bindings(groups):
     return modules
 
 
-def targets(census, modules):
+def targets(census, modules, *, release=None):
     profile = census['profile']
     q4 = profile == 'q4'
     tp = census['tp']
@@ -57,9 +57,16 @@ def targets(census, modules):
                     tp=group, ep=ep, software=dict(sha256='b'*64), plugin=False, measure=False,
                     profile=profile, eager=True, capacity=8, async_scheduling=True,
                     prefix=True, versions={}, runtime=cfg, hardware='cpu')
+            if release is not None:
+                x['model_release'] = release
+                x['capacity'] = cfg['capacity'] = 32
+                cfg.update(max_model_len=1048576, max_batched_tokens=4096)
             route = dict(group=group, model=profile, sources=SOURCES[profile], images=1,
                          operation='conv3d' if q4 else 'linear', reader=PATCH.reader(profile),
                          reset='local_encoder_cache')
+            if release is not None:
+                route.pop('sources')
+                route['interface'] = INTERFACE[profile]
             owner = dict(layout='replicated_patch', rank=rank, ordinal=ordinal)
             operand = obj.before
             method = obj.adapter.__name__
@@ -72,14 +79,15 @@ def targets(census, modules):
 
 class Pair:
     """Only the engines, transport and API gates are simulated."""
-    def __init__(self, groups=BLUE, *, action='enable', refusal=None, modules=None):
+    def __init__(self, groups=BLUE, *, action='enable', refusal=None, modules=None, release=None):
         outcome = {'prepare':'no_write', 'apply':'rolled_back'}.get(refusal, 'applied')
         (self.ctx, self.census, self.boots, self.trace), options = evidence(
             groups, action, 'applied' if outcome == 'no_write' else outcome, visual=True)
         self.client = options['client']
         self.modules = bindings(groups) if modules is None else modules
         self.site = next(iter(self.modules.values())).site
-        identities, sites = targets(self.census, self.modules)
+        identities, sites = targets(self.census, self.modules, release=release)
+        self.identity, self.sites = identities, sites
         self.target = visual_target(self.census, identities, sites, PATCH_CAST, software='b'*64)
         self.permit = 'c'*64 if action == 'enable' else None
         self.trace['reopen'].update(target=self.target.digest, outcome=outcome)

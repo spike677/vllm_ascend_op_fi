@@ -1,0 +1,346 @@
+{
+  "build": {
+    "demoncatpfi-0.5.0.dev2026122302-py3-none-any.whl": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+    "paired-accept.pyz": "297eeeb92f6c35573ab1e34b96196ec55b43c6a33b82e3badcb4be345a5a8337"
+  },
+  "device": false,
+  "entry_calls": 49,
+  "evidence": {
+    ".codex-tmp\\head-dev228-current\\cpu_head.py": "6f0b2f08efd540f018f5806320d761ae0cc964b95838aa43652643d51caa6d3d",
+    ".codex-tmp\\head-dev228-current\\entries.py": "be12319d61b3247fe838a302c51ed27df1d0e7123ed31f5901829599be93e151",
+    ".codex-tmp\\head-dev228-current\\head-cpu.json": "6c673b7b0ff2dba4c567b9295f57141aecabac23565e8dbab6ad1e5d88cac779",
+    ".codex-tmp\\head-dev228-current\\head-entries.json": "68a9fae2470931b6115a5cb75ac1c39e3ed0ef5e7c040c9f2a81456587621aa7",
+    ".codex-tmp\\head-dev228-current\\roles.json": "ec27d3dc564a6b8d189a3408520edfddd5da4affc32ad462b56a84661b1c3efd"
+  },
+  "field_ELF": false,
+  "method": "Installed files extracted from original R3 wheel and pyz, simulated workers, CPU and mock gather only. This does not establish NPU overflow or distributed correctness.",
+  "note": "head-entries.json retains an R2 label from its test harness only. The input archive digest and executed bytes identify R3.",
+  "provenance": {
+    "fixtures": {
+      "test_head_execution.py": "bdb46827db3dfd58b7bceeed546f629fe9d7da84a5d067b66a4c2c4b5163d317",
+      "test_head_replica.py": "7d654237e992d0fd6e621593d8ccc0542bd220d552d07deb0d99a38cf2bb9ccc"
+    },
+    "review": {
+      "cpu_head.py": "6f0b2f08efd540f018f5806320d761ae0cc964b95838aa43652643d51caa6d3d",
+      "entries.py": "be12319d61b3247fe838a302c51ed27df1d0e7123ed31f5901829599be93e151"
+    },
+    "source": {
+      "cpu_head.py": "8db1efd627fbca23a27d2170898a8e2d78d3139b054fb0ad19a1c238b2a55fe8",
+      "entries.py": "ebac57628f7e76fd3479d3031fbf60f07294fe12aa634436dbf8a680526cf087"
+    },
+    "zip": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826"
+  },
+  "qualification_granted": false,
+  "r3": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "results": {
+    "b3.row12.vocabulary_collapse": {
+      "clean": true,
+      "consumption": {
+        "both_groups_consumed": true,
+        "kernel_overflow_proven": false,
+        "order_demonstrated": null,
+        "vocabulary_groups": {
+          "0": {
+            "delivered": 4,
+            "members": [
+              15,
+              7
+            ],
+            "order_and_output": 0,
+            "order_sensitive": 0,
+            "valid_rows": 531
+          },
+          "1": {
+            "delivered": 4,
+            "members": [
+              19,
+              11
+            ],
+            "order_and_output": 0,
+            "order_sensitive": 0,
+            "valid_rows": 109
+          }
+        }
+      },
+      "last": [
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 1
+        },
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 1
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        }
+      ],
+      "reject": {
+        "count": "HEAD_VOCAB",
+        "member": "HEAD_ALL_WORKERS",
+        "unexpected_write": "HEAD_COLUMN"
+      }
+    },
+    "b3.row19.accumulation_precision": {
+      "clean": true,
+      "consumption": {
+        "both_groups_consumed": true,
+        "kernel_overflow_proven": false,
+        "order_demonstrated": true,
+        "vocabulary_groups": {
+          "0": {
+            "delivered": 4,
+            "members": [
+              15,
+              7
+            ],
+            "order_and_output": 2,
+            "order_sensitive": 4,
+            "valid_rows": 531
+          },
+          "1": {
+            "delivered": 4,
+            "members": [
+              19,
+              11
+            ],
+            "order_and_output": 1,
+            "order_sensitive": 4,
+            "valid_rows": 109
+          }
+        }
+      },
+      "last": [
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        }
+      ],
+      "reject": {
+        "count": "HEAD_REVERSE_READ",
+        "member": "HEAD_ALL_WORKERS",
+        "unexpected_write": "HEAD_COLUMN"
+      }
+    },
+    "b3.row23.nonfinite_projection": {
+      "clean": true,
+      "consumption": {
+        "both_groups_consumed": true,
+        "kernel_overflow_proven": false,
+        "order_demonstrated": null,
+        "vocabulary_groups": {
+          "0": {
+            "delivered": 4,
+            "members": [
+              15,
+              7
+            ],
+            "order_and_output": 0,
+            "order_sensitive": 0,
+            "valid_rows": 531
+          },
+          "1": {
+            "delivered": 4,
+            "members": [
+              19,
+              11
+            ],
+            "order_and_output": 0,
+            "order_sensitive": 0,
+            "valid_rows": 109
+          }
+        }
+      },
+      "last": [
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        }
+      ],
+      "reject": {
+        "count": "HEAD_SENTINEL_COLUMN",
+        "member": "HEAD_ALL_WORKERS",
+        "unexpected_write": "HEAD_COLUMN"
+      }
+    },
+    "b3.row39.accumulation_range": {
+      "clean": true,
+      "consumption": {
+        "both_groups_consumed": true,
+        "kernel_overflow_proven": false,
+        "order_demonstrated": null,
+        "vocabulary_groups": {
+          "0": {
+            "delivered": 4,
+            "members": [
+              15,
+              7
+            ],
+            "order_and_output": 0,
+            "order_sensitive": 0,
+            "valid_rows": 531
+          },
+          "1": {
+            "delivered": 4,
+            "members": [
+              19,
+              11
+            ],
+            "order_and_output": 0,
+            "order_sensitive": 0,
+            "valid_rows": 109
+          }
+        }
+      },
+      "last": [
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 4,
+          "readers": 531,
+          "shown": 65,
+          "total": 69,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        },
+        {
+          "omitted": 6,
+          "readers": 109,
+          "shown": 96,
+          "total": 102,
+          "writes": 0
+        }
+      ],
+      "reject": {
+        "count": "HEAD_PARTIAL",
+        "member": "HEAD_ALL_WORKERS",
+        "unexpected_write": "HEAD_COLUMN"
+      }
+    }
+  },
+  "scope_checks": [
+    {
+      "manifest": null,
+      "profile": "q4-tp2",
+      "refused": "DP2_HEAD_GATHER_TOPOLOGY",
+      "task": "q4-dp-head",
+      "topology": "isolated-q4-1x2"
+    },
+    {
+      "manifest": null,
+      "multi": [
+        "b3.row38.communication_quant.entry"
+      ],
+      "profile": "q4-tp2",
+      "task": "tp-sum",
+      "topology": "isolated-q4-1x2",
+      "total": 1
+    },
+    {
+      "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+      "profile": "q4-tp2",
+      "refused": "MODEL_MANIFEST_DEPLOYMENT",
+      "task": null,
+      "topology": "isolated-q4-1x2"
+    },
+    {
+      "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+      "multi": [],
+      "profile": "q4",
+      "task": null,
+      "topology": "isolated-q4-2x1",
+      "total": 28
+    },
+    {
+      "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+      "multi": [
+        "b3.row12.vocabulary_collapse",
+        "b3.row19.accumulation_precision",
+        "b3.row23.nonfinite_projection",
+        "b3.row38.communication_quant.entry",
+        "b3.row39.accumulation_range"
+      ],
+      "profile": "q4",
+      "task": null,
+      "topology": "isolated-q4-2x2",
+      "total": 33
+    }
+  ],
+  "two_entry_cycles": 8
+}

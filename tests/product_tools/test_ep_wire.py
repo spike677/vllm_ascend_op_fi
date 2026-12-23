@@ -151,7 +151,7 @@ class Transfer(unittest.TestCase):
             self.assertEqual(normal,full)
 
 
-def route_receipts(name,steps):
+def route_receipts(name,steps,*,counts=((22,),(22,)),checkpoints=None):
     """Real selector, dispatch, return and cross-column join on CPU. No device claim."""
     import threading
     from types import SimpleNamespace as NS
@@ -199,7 +199,7 @@ def route_receipts(name,steps):
             s.call=s.thread=None
             return s.report()
 
-    owners,_,rows=sources(((22,),(22,)))
+    owners,_,rows=sources(counts)
     placement=Placement.contiguous(epoch=OP,members=owners.ep,experts=256)
     owner='dcat-'+'b'*32
     key=[owners.service,owner,7,name]
@@ -217,8 +217,14 @@ def route_receipts(name,steps):
                 w.s.steps=step
                 w.s.thread=threading.get_ident()
                 w.s.local_tokens=w.frame
+                if checkpoints is not None:
+                    lengths=dict(zip(w.frames[w.group['engine']]['requests'],counts[w.group['engine']]))
+                    w.s.local_tokens=tuple(None if t is None else
+                        (*t[:2], t[2]+(step-1)*lengths[t[0]]) for t in w.frame)
                 w.s.call=dict(frame=w.frames[w.group['engine']])
             session.forward(owners,workers)
+            if checkpoints is not None and step in checkpoints:
+                checkpoints[step]=[dict(w.s.report()['stream']) for w in workers]
         prepared=join()
     finally:
         for w in workers:
@@ -284,6 +290,46 @@ class RouteTransfer(unittest.TestCase):
                     self.assertEqual(json.loads(msgs[0])['code'],wire.ROUTE_CODE)
                     self.assertTrue(all(0<len(page)<=wire.PAGE_BYTES for page in msgs[1:]))
                     self.assertEqual(wire._json(self.receive(action,msgs,limit)),wire._json(value))
+
+    def test_long_idle_side_is_still_a_remote_consumer(self):
+        from fault_injection.b3.service_catalogue import OVERFLOW_NAME, ROUTING_NAME
+        from tools.service_validation import ep_route_review as review
+        from test_ep_route_session import sources, Placement, OP
+        self.transfers=[]
+        busy=(4,4,3,3,2,2,2,2)
+        for name,counts in ((OVERFLOW_NAME,(busy,())),(ROUTING_NAME,((),busy))):
+            owners,_,_=sources(counts)
+            layout=Placement.contiguous(epoch=OP,members=owners.ep,experts=256)
+            checks=dict.fromkeys((93,94,96,97,98))
+            status,clean=route_receipts(name,98,counts=counts,checkpoints=checks)
+            for n,streams in checks.items():
+                # 22 real rows x 2 physical engine slots, only one slot busy.
+                self.assertEqual({s['completed'] for s in streams},{n})
+                self.assertEqual({s['retained'] for s in streams},{93})
+                self.assertEqual({s['physical_rows'] for s in streams},{44*n})
+                self.assertEqual(sum(s['active_pairs'] for s in streams),22*n*8)
+                self.assertEqual(sum(s['remote_to_idle'] for s in streams),22*n*4)
+                self.assertEqual(sum(s['selector_reads'] for s in streams),4*n if name==ROUTING_NAME else 0)
+                self.assertEqual(sum(s['hits'] for s in streams),4*n if name==ROUTING_NAME else n)
+            reports=[r['value']['report'] for r in status['ranks']]
+            after=[r['final'] for r in clean['evidence']['applied']]
+            self.assertTrue(all(not r['sample_complete'] and not r['pending_join'] for r in reports))
+            self.assertTrue(all(r['pins'] and not off['pins'] and off['idle']
+                                and r['stream']==off['stream'] and off['attempts']==r['attempts']
+                                for r,off in zip(reports,after,strict=True)))
+            counts_by_rank=review._traffic(reports,owners,layout,8,prefix=True)
+            self.assertEqual(sum(row[0] for row in counts_by_rank.values()),22*93*8)
+            with self.assertRaisesRegex(ValueError,'EP_ROUTE_DESTINATION'):
+                review._traffic(reports,owners,layout,8)
+            pages=[]
+            for action,value in (('status',status),('clean',clean)):
+                msgs=self.send(action,value,server.MAX_RESPONSE)
+                self.assertEqual(wire._json(self.receive(action,msgs,server.MAX_RESPONSE)),wire._json(value))
+                pages.append(len(msgs))
+            self.transfers.append(dict(internal=name,counts=counts,part_counts=pages,
+                members=owners.members,ep=owners.ep,checkpoints=[dict(step=n,records=s[0]['retained'],
+                actual=sum(x['active_pairs'] for x in s),remote=sum(x['remote_to_idle'] for x in s),
+                hits=sum(x['hits'] for x in s)) for n,s in checks.items()]))
 
     def test_route_evidence_integrity_and_scope(self):
         from fault_injection.b3.service_catalogue import ROUTING_NAME
