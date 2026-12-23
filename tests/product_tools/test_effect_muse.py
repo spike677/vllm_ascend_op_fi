@@ -418,7 +418,10 @@ class Muse(unittest.TestCase):
                    alias='model',connector='MooncakeConnector',role='kv_both',
                    attempts=[req('a',5,2),req('b',3,1)])
         case=merge(cycle,facts)
-        self.assertEqual(case['joint_requests'],1)
+        # Legacy receipts prove returned positions and cleanup, but raw I/O,
+        # attempt identity and the winning per-position trace are absent.
+        self.assertEqual(case['joint_requests'],0)
+        self.assertIn('ATTEMPT_UNCONFIRMED',case['trials'][0]['unconfirmed'])
         self.assertEqual(case['trials'][0]['committed'],2)
         self.assertEqual(case['trials'][0]['returned'],3)
         self.assertEqual(case['trials'][0]['corrected'],0)
