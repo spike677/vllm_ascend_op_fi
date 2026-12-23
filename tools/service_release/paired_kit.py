@@ -551,9 +551,9 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
         if n==31:
             item=item.copy()
             item[30]=' / '.join(names)
-            item[31]+='。31-B 同请求、同代、同生产者取前一连续位置的原尺度，仅主 QMM 使用'
-            item[32]+='。另有 dev225 单引擎 TP2 dcat 专项 qprod225a 与修复算子复采 qprod225bfix31，不作本版双入口证据'
-            item[33]+='。31-B 两个 TP 组分别验证跨步实收、索引不变及历史释放'
+            item[31]='F36 在消费端将尺度乘 1/256。31-B 仅主 QMM 取同请求、同代、同生产者前一连续位置的原尺度'
+            item[32]='F36 有历史双入口证据。31-B 的 dev225 单引擎 TP2 dcat 专项 qprod225a 与修复算子复采 qprod225bfix31 不作本版双入口证据'
+            item[33]='F36 单验倍率关系。31-B 在两个 TP 组分别验证跨步实收、索引不变及历史释放。31-A 图退化未开放'
         blue=sorted(entries[k]['public'] for k in tp1 if entries[k]['primary']==n)
         related=sorted(e['public'] for e in entries.values() if n in e['sources'][1:])
         for case in cases.get(('q4',n),()):

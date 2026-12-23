@@ -84,6 +84,8 @@ class ModelKit(unittest.TestCase):
         self.assertEqual([r['全部来源行'] for r in operations if r['公开名']=='vision.compute_precision'],['16/20/32'])
         self.assertEqual([r[0] for r in table[1:] if r[-2]=='vision.compute_precision'],['20','32'])
         self.assertIn('31-B',table[31][-1])
+        self.assertNotIn('只核固定倍率',table[31][7])
+        self.assertTrue(all(t in table[31][7] for t in ('F36','31-B','跨步','历史释放')))
         self.assertEqual(table[34][2:4],['未开放','未导出'])
         self.assertIn('加数仅按实图核对',table[34][4])
         self.assertIn('11008',table[34][4])
