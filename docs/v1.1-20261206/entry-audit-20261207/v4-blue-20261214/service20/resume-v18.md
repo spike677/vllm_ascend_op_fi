@@ -1,5 +1,10 @@
 # 跨会话接续
 
+## 2026-12-23 · Muse 复验候选交接，R3 回到原队列
+
+- [Muse 独立候选](muse-dev229-index.json)及[本机 ZIP](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-effects-dev229-20261223.zip)。0.5.0.dev2026122304，保留 dev226、R3，未操作 87。蓝区离库逐字节核 585 文件、81 项 CPU、四镜像 32 组方法对照。TP4 偏载、停写、在途和同代重试为模拟。联合配置仍需现场按同请求核远端交付、DFlash 验证、引擎提交、正文与冷热恢复。
+- R3 qprod228c 在北京时间 16:51:26 专用窗开始，按第 10 行两种语义、第 31 行倍率、第 37 行顺序。卡 2、5 均健康无计算进程，锁和端口可用，归属与磁盘已复核。以 [当前状态](queue-state.json) 的 active、release 和各窗索引为准，勿重复启动。
+
 ## 2026-12-23 · R3 qprod228b 已释放，先交 Muse 复验包
 
 - [同版增量与剩余 27 项](qprod228b-index.json)及[原件复核](qprod228b-review.json)。124 卡 2、5 的 DP2×TP1/EP2 专用窗已退出，两入口 9→18→20→11 共 8 轮状态恢复通过。第 18 行 dcat 清理后 5/6 与原输出一致，按既定口径保留差异。第 9、11 行融合 W2 浮点源未暴露。累计 R3 同版 6/33，不外推四卡或现场 ELF。

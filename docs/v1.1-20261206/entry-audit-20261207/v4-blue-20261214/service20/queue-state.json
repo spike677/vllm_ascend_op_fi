@@ -22,7 +22,49 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "qprod228c",
+    "instance": "Qwen4-dedicated",
+    "model": "Qwen4 W4A8",
+    "dp": 2,
+    "tp": 1,
+    "ep": 2,
+    "api": 1,
+    "cards": [
+      2,
+      5
+    ],
+    "port": 19729,
+    "network": "127.0.0.1",
+    "server": "124",
+    "max_seconds": 3600,
+    "inputs": "f423d1557c1fa844cb1741082d900383bfbf78e22ec9a734a73efc4501c67330",
+    "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228c",
+    "at": "2026-12-23T16:51:26+08:00",
+    "manual": true,
+    "scope": [
+      "b3.row10.batch_scale_crowding",
+      "b3.row10.scale_overestimate",
+      "b3.row31.scale_transfer_corruption",
+      "b3.row37.rounding_bias"
+    ],
+    "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+    "bounded_guard": "257eb71520a5d787998bba68e095e6a50c8eb557506c4667c7cc93346b9c225d",
+    "qualification_granted": false,
+    "phase": "RUNNING",
+    "protocol": "q4-combined",
+    "probe": "q4-bound-quant-v2",
+    "pid": 157842,
+    "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+    "preflight": "ee60a49a2016c41f62d41f3b0aae0ace64fdf697ed3f1dfe085d12a9a4f3761c",
+    "entry": [
+      "dcat",
+      "dcatpfi-registry"
+    ],
+    "released": false,
+    "armed": true
+  },
   "last_window": {
     "name": "qprod228b",
     "instance": "Qwen4-dedicated",
@@ -7657,12 +7699,12 @@
       40,
       41
     ],
-    "stage": "P2_4_4_Q4_BLUE_DEV228_RELEASED",
+    "stage": "P2_4_4_Q4_BLUE_DEV228_RUNNING",
     "scheduled": false,
-    "active": null,
+    "active": "qprod228c",
     "latest": "qprod228b",
-    "next_action": "先交 Muse 独立现象候选，DFlash 与 Mooncake 现场实收待证。随后复查 124 卡 2、5，再续 R3 q4-bound-quant-v2 与其余 27 项。",
-    "updated_at": "2026-12-23T16:26:31+08:00",
+    "next_action": "qprod228c 已开启单窗。观察、核完整双入口、退窗后按 R3 缺项串行推进。禁止重复启动或自动续窗。",
+    "updated_at": "2026-12-23T16:51:32+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -10688,12 +10730,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-23T16:26:31+08:00",
-    "head_at_check": "b500043d48528263c5ba082241c14849aca25383",
+    "at": "2026-12-23T16:51:32+08:00",
+    "head_at_check": "8d394464772e48fb661da98c175f0317476b59db",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "先交 Muse 独立现象候选，DFlash 与 Mooncake 现场实收待证。随后复查 124 卡 2、5，再续 R3 q4-bound-quant-v2 与其余 27 项。",
-    "status": "qprod228b 双入口 8/8 通过状态与消费，已释放。第 18 行 dcat 恢复输出 5/6 一致。R3 同版 6/33。",
+    "action": "qprod228c 已开启单窗。观察、核完整双入口、退窗后按 R3 缺项串行推进。禁止重复启动或自动续窗。",
+    "status": "R3 原 wheel，124 卡 2、5。首检、映射、锁、空间及许可已核。当前范围 b3.row10.batch_scale_crowding, b3.row10.scale_overestimate, b3.row31.scale_transfer_corruption, b3.row37.rounding_bias",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -12928,7 +12970,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-model-check-dev228.json": "430ea35f89224bdbc4518765e331c11636ad5fd894a9993d77131624b208b4ec",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-compat-dev226.json": "965ad25084b129e31ddd775fda4a3c4b768a6de31a6c3961a60803315fb074a3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228b-index.json": "4e80cadbc8af6c4be8efc7579219a071b8083b15279874bf273c69b21b3cff04",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228b-review.json": "ed0ec6f02cb4304c47985fda3742f49897ed76e3e9dab3f0e06a3137f580669d"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228b-review.json": "ed0ec6f02cb4304c47985fda3742f49897ed76e3e9dab3f0e06a3137f580669d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/muse-dev229-index.json": "e3dfb8a7809472fc1a5f528f711e4f3d80cff2b4916ec760a87413985589e39e"
     },
     "preflight_only": [
       "qkl12",
@@ -22707,8 +22750,8 @@
         "device_window": false
       }
     },
-    "guard_start": 1798011369.2999022,
-    "guard_deadline": 1798014969.2999022,
+    "guard_start": 1798015886.0622778,
+    "guard_deadline": 1798019486.0622778,
     "dev182": {
       "stage": "RELEASED",
       "job": "qprod182e",
@@ -25680,6 +25723,17 @@
           "index": "qprod228b-index.json",
           "sha256": "4e80cadbc8af6c4be8efc7579219a071b8083b15279874bf273c69b21b3cff04",
           "archive": "d14fe108aa83213df350e8bb49268c5e505123fa1201e8cb54a6d481b23fb3f1"
+        },
+        "qprod228c": {
+          "preflight": "ee60a49a2016c41f62d41f3b0aae0ace64fdf697ed3f1dfe085d12a9a4f3761c",
+          "scope": [
+            "b3.row10.batch_scale_crowding",
+            "b3.row10.scale_overestimate",
+            "b3.row31.scale_transfer_corruption",
+            "b3.row37.rounding_bias"
+          ],
+          "stage": "RUNNING",
+          "device_result": null
         }
       },
       "remaining": [
@@ -25711,6 +25765,14 @@
         "vision.input_quant",
         "vision.image_previous"
       ]
+    },
+    "muse_dev229": {
+      "index": "muse-dev229-index.json",
+      "digest": "e3dfb8a7809472fc1a5f528f711e4f3d80cff2b4916ec760a87413985589e39e",
+      "zip": "outputs/Muse-effects-dev229-20261223.zip",
+      "sha256": "50161bf0a5a197fc57bdd3dd7722fa1d5971d5d34e3b6bc1ac7c7c4c3f8503ec",
+      "wheel": "fd019699f0ef2fb4c181efd3c2420fe9dfb8541dbd84fbb1ecda9d01e3c8eb10",
+      "published": false
     }
   },
   "device_hold": {
