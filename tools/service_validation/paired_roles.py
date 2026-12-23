@@ -267,6 +267,8 @@ def _one(owners,identities,name,reports,previous,sites):
         repeated=collision.intersection(counts)
         changed=sum(changes)+sum(unseen_hits)>0
         if name==SAMPLING_NAME:
+            counter=dict(observed_change=changed,request_detail_complete=not samples.hidden,
+                         repeat_observed=bool(repeated))
             changed=changed and bool(repeated)
         groups.append(dict(engine=engine,members=list(team),unique=len(counts),scheduled=sorted(counts.values()),
             **samples.evidence(),omitted_hit_calls=unseen_hits,
@@ -275,6 +277,8 @@ def _one(owners,identities,name,reports,previous,sites):
             changed_and_read=changed,boundary_reads=0,repeated_sequences=len(repeated),
             sampled=[(counts[k],states[k]['first'],states[k]['tokens'],states[k]['seed'] is not None)
                      for k in counts if k in states],dummy=axis['dummy'],empty=axis['no_forward']))
+        if name==SAMPLING_NAME:
+            groups[-1]['counter_evidence']=counter
     return groups
 
 def compare_deliveries(groups,rows):

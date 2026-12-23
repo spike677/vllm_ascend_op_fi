@@ -39,6 +39,38 @@ def _mapping(spec,step):
     return found
 
 
+def _clip_witnesses(spec,r,old,capacity,limit):
+    """A first boundary read can survive prefix exhaustion, never a whole wave."""
+    points=r.get('points',[])
+    prior=old.get('points',[]) if old else []
+    steps=r['replica_axis']['steps']
+    found=[]
+    for i,point in enumerate(points):
+        w=point.get('first_clip')
+        before=prior[i].get('first_clip') if prior else None
+        require(not before or w==before,'TEXT_CLIP_DRIFT')
+        if w is None:
+            found.append(None)
+            continue
+        k,n,key,slot=w['step'],w['count'],w['request'],w['slot']
+        pairs=w['pairs']
+        require(spec.mode=='position_clip' and natural(k) and 0<k<=point['reads']<=r['steps']
+                and (not old or before or k>old['steps']) and digest(key)
+                and natural(n) and 0<n<=limit and natural(slot) and slot<capacity,
+                'TEXT_CLIP_WITNESS')
+        _mapping(spec,dict(requests=[key],counts=[n],mapped=[pairs]))
+        require([spec.gain,spec.gain-1] in pairs,'TEXT_CLIP_BOUNDARY')
+        require(not any(p==spec.gain for t in steps[:k-1] for row in t['mapped'] for p,_ in row),
+                'TEXT_CLIP_PREFIX')
+        if k<=len(steps):
+            s=steps[k-1]
+            require((key,slot,n,pairs) in zip(s['requests'],s['slots'],s['counts'],s['mapped']),
+                    'TEXT_CLIP_PREFIX')
+        found.append(w)
+    require(not any(found) or all(w==found[0] for w in found),'TEXT_CLIP_SITE')
+    return found
+
+
 def _joint(plan,paths,spec,indices):
     require(paths and spec.role.key=='norm','TEXT_JOINT_SCOPE')
     points=[plan,*plan.get('additional',[])]
@@ -187,7 +219,9 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 require(r['attempts']==dict(attempts=calls,consumed=calls,hits=hits,
                         skips=calls-hits,failed=0) and r['readers']==readers and r['padding']==padding,
                         'TEXT_COUNTERS')
-            logical=(axis,start,r['membership_sha256'],samples.signature,tail)
+            clips=_clip_witnesses(spec,r,samples.prior,capacity,
+                                  identities[0]['runtime'].get('max_batched_tokens',8192))
+            logical=(axis,start,r['membership_sha256'],samples.signature,tail,clips)
             if layout is not None:
                 require(layout==logical,'TEXT_TP_REPLICA')
             else:
@@ -224,6 +258,9 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                            dummy=a['dummy'],empty=a['no_forward'],**samples.evidence()))
         if spec.mode=='position_clip':
             groups[-1]['clip_eligible']=eligible
+            if any(clips):
+                groups[-1]['first_clip_by_site']=[
+                    dict(site=p['site'],**w) for p,w in zip(r['points'],clips,strict=True)]
         if changed_sites:
             groups[-1].update(sites=paths,reads_by_shard_and_site=changed_sites)
             if any(any(row) for row in excluded_sites):

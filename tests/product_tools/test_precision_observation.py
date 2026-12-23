@@ -40,6 +40,17 @@ class ForwardRanges(unittest.TestCase):
         self.runner.req_states.index_to_req_id[8] = 'reused'
         self.assertEqual('UNKNOWN', self.observed()['status'])
 
+    def test_same_resident_slots_do_not_validate_a_previous_batch(self):
+        original=observe.request_rows(self.runner,self.batch)
+        self.batch.req_ids.reverse()
+        self.batch.idx_mapping_np=self.batch.idx_mapping_np[::-1]
+        self.assertEqual(observe.forward_ranges(self.runner,self.batch,original)['reason'],
+                         'V2_PREPARED_AXIS_CHANGED')
+        self.assertEqual(self.observed()['ranges'][0]['slot'],0)
+        current=observe.request_rows(self.runner,self.batch)
+        self.runner.req_states.req_id_to_index['b']=4
+        self.assertEqual(observe.forward_ranges(self.runner,self.batch,current)['status'],'UNKNOWN')
+
     def test_return_prefix(self):
         drafts = [61, 62, 63, 64, 65]
         for n in range(6):

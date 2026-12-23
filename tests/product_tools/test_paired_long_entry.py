@@ -118,7 +118,71 @@ class LongEntry(unittest.TestCase):
                         self.assertGreater(chain[-1]['completed_steps'], 96)
                         self.assertFalse(chain[-1]['full_replay'])
                     if op == 'b3.row24.sampling_noise_bias':
-                        self.assertFalse(event['waves'][-1]['hit'])
+                        last=event['waves'][-1]
+                        self.assertFalse(last['hit'])
+                        self.assertTrue(any(g['counter_evidence']['observed_change'] and
+                                            not g['counter_evidence']['request_detail_complete'] and
+                                            not g['counter_evidence']['repeat_observed']
+                                            for g in last['groups']))
+
+    def test_late_per_site_witness(self):
+        import test_text_replica as ft
+        from copy import deepcopy
+        name='b3.row6.position_clip'
+        spec=ft.adapter.TEXT_CONTRACTS[name]
+        for trigger in (0,96,97,101,102):
+            with self.subTest(trigger=trigger):
+                c=ft.Replica()
+                self.addCleanup(c.doCleanups)
+                c.setUp()
+                if trigger==101:
+                    for r in c.runners:
+                        table=r.owner.rotary_emb.cos_sin_cache
+                        table[4096:4098].copy_(table[4095:4096].expand(2,-1))
+                ft.bind_many(c)
+                c.grant(name)
+                b,stop=c.bind(name,0)
+                for k in range(1,103):
+                    pos=[4095,4096,4097] if k==trigger else [1,2,3]
+                    b.runner.execute_model(ft.batch(key=f'id-{k}',positions=pos))
+                snap=b.snapshot()
+                axis=snap['replica_axis']
+                self.assertEqual((len(axis['steps']),axis['omitted']),(96,6))
+                reads=paired_text._clip_witnesses(spec,snap,None,32,8192)
+                self.assertEqual(len(reads),3)
+                self.assertEqual(snap['attempts']['hits'],0 if trigger in (0,101) else 3)
+                for w in reads:
+                    if trigger:
+                        self.assertEqual(w['step'],trigger)
+                        self.assertEqual(w['pairs'],[[4095,4095],[4096,4095],[4097,4095]])
+                    else:
+                        self.assertIsNone(w)
+                if trigger:
+                    wrong=deepcopy(snap)
+                    wrong['points'][0]['first_clip']['pairs'][1][1]=4096
+                    with self.assertRaisesRegex(ValueError,'TEXT_DONOR'):
+                        paired_text._clip_witnesses(spec,wrong,None,32,8192)
+                    wrong=deepcopy(snap)
+                    del wrong['points'][1]['first_clip']
+                    with self.assertRaisesRegex(ValueError,'TEXT_CLIP_DRIFT'):
+                        paired_text._clip_witnesses(spec,wrong,snap,32,8192)
+                self.assertTrue(b.step('drained',stop,name)['ready'])
+                self.assertTrue(b.step('applied',stop,name)['bytes_verified'] and b.audit()['idle_audit'])
+                self.assertTrue(c.doCleanups())
+
+    def test_clip_failed_reader(self):
+        import test_text_replica as ft
+        c=ft.Replica()
+        self.addCleanup(c.doCleanups)
+        c.setUp()
+        name='b3.row6.position_clip'
+        c.grant(name)
+        b,stop=c.bind(name,0)
+        b.runner.owner.rotary_emb.fail=True
+        with self.assertRaisesRegex(RuntimeError,'ROTARY_BACKEND'):
+            b.runner.execute_model(ft.batch(positions=[4095,4096,4097]))
+        self.assertNotIn('first_clip',b.snapshot()['points'][0])
+        self.assertTrue(b.step('applied',stop,name)['restored'])
 
     def test_text(self):
         self.run_group(LongRequests, text.Entry)

@@ -1,5 +1,8 @@
 """Validate ordered vocabulary shards per engine. No TP1 extrapolation."""
 from collections import Counter
+import hashlib
+
+from fault_injection.b3.environment import fingerprint
 
 from fault_injection.b3.service_catalogue import CONTRACTS,VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,RANGE_NAME
 from .dedicated_review import require
@@ -107,11 +110,53 @@ def _reconcile(samples,name,site,index,rank,selected,n,pad,hits,totals,owner):
     return rows,extra,changes
 
 
+def _delivery(team,name,reports,previous,sites):
+    """Compare one opt-in, post-variant send to each real sampler column."""
+    packets=[]
+    for rank in team:
+        axis=reports[rank]['replica_axis']
+        sample=axis.get('delivery_sample')
+        if previous:
+            old=previous[rank]['replica_axis'].get('delivery_sample')
+            require(old is None or old==sample,'HEAD_PEER_DRIFT')
+        packets.append(sample)
+    if not any(s is not None for s in packets):
+        require(not any(axis.get('delivery_requested') and any(t['selected'] for t in axis['steps'])
+                        for axis in (reports[r]['replica_axis'] for r in team)),'HEAD_PEER_MISSING')
+        return None
+    require(all(type(s) is dict for s in packets),'HEAD_PEER_MISSING')
+    for i,(rank,s) in enumerate(zip(team,packets,strict=True)):
+        site=sites[str(rank)]
+        part=site['ownership']['partition']
+        shard=part['shard']
+        cols=[shard['org_vocab_start_index'],shard['org_vocab_end_index']]
+        steps=reports[rank]['replica_axis']['steps']
+        first=next((k for k,t in enumerate(steps,1) if t['selected']),None)
+        require(natural(s['step']) and first and s['step']==first==packets[0]['step']
+                and s['rank']==rank and s['boot']==site['boot'] and s['op']==name
+                and s['members']==list(team) and s['columns']==cols and cols[0]<cols[1]
+                and s['rows']==steps[first-1]['selected'][:2] and digest(s['sent'])
+                and s['axis']==fingerprint({k:steps[first-1][k] for k in
+                                            ('requests','positions','slots','selected')})
+                and digest(s['operation']) and s['operation']==packets[0]['operation']
+                and len(s['received'])==len(team) and all(map(digest,s['received'])),
+                'HEAD_PEER_AXIS')
+        for j,source in enumerate(packets):
+            require(s['received'][j]==source['sent'],f'HEAD_PEER_DELIVERY:{team[j]}->{rank}')
+    return dict(step=packets[0]['step'],rows=packets[0]['rows'],
+                columns=[s['columns'] for s in packets],members=list(team))
+
+
 def summarize(owners,ids,name,reports,previous,sites):
     owners.verify_identities(ids)
     require(name in FIELDS and set(reports)==set(owners.members) and
             (previous is None or set(previous)==set(reports)) and
             len(owners.tp)==2 and all(len(t)==2 for t in owners.tp),'HEAD_ALL_WORKERS')
+    flags=[reports[r]['replica_axis'].get('delivery_requested',False) for r in owners.members]
+    require(all(type(x) is bool and x==flags[0] for x in flags) and all(
+            (flags[0] or 'delivery_sample' not in reports[r]['replica_axis']) and
+            (not previous or previous[r]['replica_axis'].get('delivery_requested',False)==flags[0])
+            for r in owners.members),'HEAD_PEER_MODE')
     spec=CONTRACTS[name]
     groups=[]
     claimed=set()
@@ -168,11 +213,14 @@ def summarize(owners,ids,name,reports,previous,sites):
             details.append(dict(delta))
         require(claimed.isdisjoint(past|set(counts)),'HEAD_DP_REQUEST')
         claimed.update(past|set(counts))
+        delivery=_delivery(team,name,reports,previous,sites)
         groups.append(dict(engine=engine,members=list(team),unique=len(counts),scheduled=sorted(counts.values()),
             batches=[len(s['requests']) for s in steps[start:]],changed_by_shard=changes,
             reads_by_shard=readers,changed_and_read=any(changes) and all(readers),boundary_reads=0,
             **samples.evidence(),deltas=details,order_and_output_same_call=same_call,order_sensitive=(any(d.get('order_deltas',0)>0 for d in details)
                                            if name==ORDER_NAME else None)))
+        if delivery is not None:
+            groups[-1]['first_delivery_sample']=delivery
     return groups
 
 def check_recovery(previous,evidence,sites,key):
@@ -187,6 +235,10 @@ def check_recovery(previous,evidence,sites,key):
                 and all(applied[k]==0 for k in ('leases','owners','bindings','hooks')),'HEAD_RESTORE_OWNER')
         report=previous[rank]
         require(report==prepared['report'],'HEAD_LAST_QUERY')
+        packet=report['replica_axis'].get('delivery_sample')
+        if packet:
+            wanted=hashlib.sha256(repr((tuple(key),site['site'])).encode()).hexdigest()
+            require(packet['operation']==wanted,'HEAD_PEER_GENERATION')
         final=dict(applied['final'])
         proof=[]
         if key[3]==VOCAB_NAME:
@@ -216,7 +268,10 @@ def verdict(name,waves,sites):
                 e['order_and_output']+=int(g['order_and_output_same_call'])
     require(len(engines)==2 and {r for e in engines.values() for r in e['members']}==
             {int(r) for r in sites},'HEAD_ENGINE_SET')
+    sampled={g['engine'] for wave in waves for g in wave['groups'] if g.get('first_delivery_sample')}
     return dict(vocabulary_groups=engines,
+                sampled_peer_delivery=('matched' if sampled==set(engines) else
+                                       'partial' if sampled else 'unobserved'),
                 both_groups_consumed=all(e['valid_rows'] and e['delivered'] for e in engines.values()),
                 order_demonstrated=(all(e['order_and_output'] for e in engines.values())
                                     if name==ORDER_NAME else None),
