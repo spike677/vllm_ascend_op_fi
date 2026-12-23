@@ -31,6 +31,11 @@ class Tokenizer:
         return ''.join(self.glyphs[i] for i in ids)
 
 
+def register(r):
+    for slot in r.batch.idx_mapping_np:
+        r.sampler.add_request(slot,NS(stop_token_ids=[]))
+
+
 def scores(n=2):
     v = torch.zeros(n,W)
     v[:,0] = 1.
@@ -116,8 +121,7 @@ class TestDistribution(unittest.TestCase):
                         bound = normal_budget * (2 if name==NAMES[2] else 1)
                         d = Distribution(kind,name,level,Tokenizer(),W,(7,))
                         x = scores(6).to(dtype)
-                        if name==NAMES[3]:
-                            x[:,7]=-3.
+                        x[:,7]=-30.
                         x[1,4]=torch.nan
                         x[2,5]=torch.inf
                         x[3,:]=-torch.inf
@@ -281,7 +285,7 @@ class TestSamplers(unittest.TestCase):
         self.assertEqual(h.tail['a'][2],(3,2,3))
         self.assertTrue(torch.equal(s.raw,scores().log_softmax(-1)))
         self.assertTrue(s.seen[:,6].isneginf().all())
-        r.requests['a']=NS()
+        r.requests['a']=NS(sampling_params=NS())
         b.req_output_token_ids=[[-1]*4,[-1]]
         b.prev_sampled_token_ids=torch.tensor([[4],[2]])
         r.num_discarded_requests=1
@@ -300,6 +304,7 @@ class TestSamplers(unittest.TestCase):
         r=V2()
         h=hook(r)
         h.attach()
+        register(r)
         self.assertEqual(r.sample(scores(),r.batch).tolist(),[2,4])
         self.assertTrue(torch.equal(r.after,r.raw))
         r.batch.local,r.batch.p=[0],[2]
@@ -372,6 +377,7 @@ class TestSamplers(unittest.TestCase):
         r.decode_query_len=r.sampler.num_speculative_tokens=1
         h=hook(r)
         h.attach()
+        register(r)
         self.assertEqual(r.sample(scores(),r.batch).tolist(),[2,4])
         h.detach()
         r.num_speculative_steps=1
@@ -407,6 +413,69 @@ class TestSamplers(unittest.TestCase):
         h.detach()
 
 class TestEnds(unittest.TestCase):
+    def test_budget_zero_reorder_reuse(self):
+        r=V1()
+        h=hook(r)
+        h.attach()
+        b=r.input_batch
+        b.sampling_metadata.thinking_budget_state_holder=NS(has_tracked_requests=lambda:True)
+        r.requests['a'].sampling_params.thinking_token_budget=0
+        r.requests['b'].sampling_params.thinking_token_budget=None
+        self.assertEqual(r._sample(scores()).tolist(),[0,2])
+        self.assertEqual(set(h.tail),{'b'})
+        b.req_ids=['b','a']
+        b.prev_req_id_to_index={'a':0,'b':1}
+        b.req_output_token_ids=[[-1,-1],[-1,-1]]
+        b.prev_sampled_token_ids=torch.tensor([[3],[4]])
+        r.requests['a'].sampling_params.thinking_token_budget=1
+        self.assertEqual(r._sample(scores()).tolist(),[4,0])
+        self.assertEqual(h.tail['b'][2],(2,4))
+        r.requests['b']=NS(sampling_params=NS(thinking_token_budget=None))
+        b.req_output_token_ids=[[-1,-1,-1],[-1]]
+        self.assertEqual(r._sample(scores()).tolist(),[4,0])
+        self.assertEqual(h.tail['b'][2],(4,))
+        del r.requests['b'].sampling_params.thinking_token_budget
+        self.assertEqual(r._sample(scores()).tolist(),[0,0])
+        self.assertEqual(h.counts['eligible'],3)
+        self.assertFalse(h.tail)
+        h.detach()
+        self.assertNotIn('_sample',vars(r))
+
+    def test_stop_columns_all_effects(self):
+        from dcatpfi_tools.effect_sampling import _with_stops
+        for name in NAMES:
+            for kind in LEVELS:
+                p=NS(stop_token_ids=[8,4],ignore_eos=True,min_tokens=4)
+                rows=[_with_stops(Row('case',i,42,(4,)),p,(7,),W,i) for i in range(64)]
+                d=Distribution(kind,name,'high',Tokenizer(),W,(7,))
+                x=scores(len(rows))
+                x[:,[4,7,8]]=-9.
+                y,n,_=d.apply(x,rows)
+                self.assertEqual(n>0,name!=NAMES[0])
+                self.assertTrue(x[:,[4,5,7,8,10,11]].equal(y[:,[4,5,7,8,10,11]]))
+                if name==NAMES[2]:
+                    self.assertTrue((y[:,9]>x[:,9]).any())
+                    self.assertFalse(any(k==8 for r in rows for k,_ in d._rare(r)))
+                x[:,8]=2.
+                self.assertTrue(x[4:].equal(d.apply(x,rows)[0][4:]))
+
+    def test_all_effects_unknown_or_reused_slot(self):
+        for name in NAMES:
+            r=V2()
+            h=hook(r,name)
+            h.attach()
+            r.sample(scores(),r.batch)
+            self.assertEqual(h.counts['unknown_stop_policy'],2)
+            self.assertEqual(h.counts['eligible'],0)
+            register(r)
+            r.sampler.add_request(2,NS(stop_token_ids=[2]))
+            r.sample(scores(),r.batch)
+            self.assertEqual(h.counts['eligible'],2)
+            self.assertEqual(float(r.sampler.seen[0,2]),0.)
+            h.detach()
+            self.assertFalse(h.stop_slots)
+            self.assertNotIn('add_request',vars(r.sampler))
+
     def test_promotion_and_near_stop_owned_by_runner(self):
         d=Distribution('MRv2',NAMES[3],'high',Tokenizer(),W,(7,))
         rows=[Row('a',i,42,()) for i in range(36)]

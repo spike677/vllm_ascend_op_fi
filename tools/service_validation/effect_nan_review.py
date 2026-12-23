@@ -30,10 +30,12 @@ def assess(raw):
                 c=Counter(events[i]['counters'])
                 c.subtract(events[i-1]['counters'])
                 assert min(c.values())>=0 and c['changed']==run[mode]['changed_by_engine'][str(rank)]>0
-                expected=c['original_nan']+c['changed']
+                expected=c['original_nan']+c['changed_scores']
                 def stage(name):
                     if c[name+'_mismatch']:
                         return 'mismatch'
+                    if name=='native' and c['statistics_disabled']:
+                        return 'disabled' if c['statistics_disabled']==c['calls'] else 'mixed'
                     if c[name+'_absent'] or c[name+'_unavailable']:
                         return 'not_observed'
                     return ('observed' if c['calls']==c[name+'_verified']>0 and c[name+'_nans']==expected

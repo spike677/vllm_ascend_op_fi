@@ -93,13 +93,12 @@ def exercise(factory, stack, api, padded):
         for pair in ((0.,0.),(1.,1.),(0.,1.)):
             t=torch.tensor(pair)
             x=scores()
-            if name==NAMES[3]:
-                x[:,7]=-4.
+            x[:,7]=-30.
             raw=x.clone()
             start=len(observed)
             base=take(x,t)
             h.attach()
-            if api=='MRv2' and name==NAMES[3]:
+            if api=='MRv2':
                 for k in b.local:
                     s.add_request(k,NS(stop_token_ids=[]))
             changed=take(x,t)

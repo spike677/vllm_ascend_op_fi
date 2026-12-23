@@ -41,6 +41,7 @@ def test_runner(f,stack,api,padded):
         runner.num_speculative_steps=0
         runner.decode_query_len=s.num_speculative_tokens=1
         s.req_states=fixture.sampler.req_states
+        s.add_request=fixture.sampler.add_request
         b=fixture.batch
         idx=torch.tensor(b.local)
         b.idx_mapping_np=np.array(b.local)
@@ -87,6 +88,9 @@ def test_runner(f,stack,api,padded):
     h=diagnostic(runner)
     h.attach()
     try:
+        if api=='MRv2':
+            for slot in b.local:
+                s.add_request(slot,NS(stop_token_ids=[]))
         metric=take(x)
         assert metric.tolist()==[1,1],(metric,h.reason)
         assert seen[-1].isnan().sum().item()==2
@@ -94,7 +98,7 @@ def test_runner(f,stack,api,padded):
             assert runner.observed.shape==x.shape
         s.compute_nans=False
         assert take(x) is None
-        assert not h.reason and h.counts['native_absent']==1
+        assert not h.reason and h.counts['statistics_disabled']==1
         assert h.counts['decision_nans']==4 and h.counts['native_nans']==2
     finally:
         h.detach()

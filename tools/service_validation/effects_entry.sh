@@ -23,8 +23,8 @@ for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 4
 done
 if python -I -B -c 'import json;raise SystemExit(json.load(open("/trial/manifest.json"))["scope"]!=["effect.nan"])'; then
-  # Explicit isolated diagnostics only. Preserve any native raise policy.
-  export VLLM_COMPUTE_NANS_IN_LOGITS=1
+  # The optional diagnostic and the native statistics trial run separately.
+  export VLLM_COMPUTE_NANS_IN_LOGITS="$(python -I -B -c 'import json; print(int(json.load(open("/trial/manifest.json")).get("native_nan",True)))')"
 fi
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl

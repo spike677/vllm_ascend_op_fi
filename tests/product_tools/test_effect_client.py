@@ -145,6 +145,8 @@ class Control(unittest.TestCase):
             self.run_cli('inject effect.nan')
             for w in self.native.workers:
                 r=w.model_runner
+                from test_effect_sampling import register
+                register(r)
                 r.sample(scores(),r.batch)
             result=self.run_cli('status','effect.nan',registry=True)
             for row in result['workers']:
@@ -152,9 +154,25 @@ class Control(unittest.TestCase):
             self.run_cli('disable','effect.nan',registry=True)
             self.run_cli('inject effect.repeat',code=4)
 
-    def test_nan_disabled_by_default_at_prepare(self):
-        self.run_cli('inject effect.nan',code=4)
-        self.assertTrue(all(not getattr(w,'_dcat_effect_state').hook for w in self.native.workers))
+    def test_nan_optional_statistics(self):
+        from test_effect_nan import DiagnosticRunner
+        from test_effect_sampling import register
+        with patch.dict(os.environ,{'VLLM_COMPUTE_NANS_IN_LOGITS':'0'}):
+            for w in self.native.workers:
+                w.model_runner=DiagnosticRunner()
+                w.model_runner.sampler.compute_nans=False
+                w.model_runner.tokenizer=Tokenizer()
+            a=self.run_cli('inject effect.nan')
+            self.assertTrue(all(w['nan_observation']['decision']=='unobserved' for w in a['workers']))
+            for w in self.native.workers:
+                r=w.model_runner
+                register(r)
+                r.sample(scores(),r.batch)
+            for row in self.run_cli('query effect.nan')['workers']:
+                self.assertEqual(row['nan_observation']['native'],'disabled')
+                self.assertEqual(row['nan_observation']['decision'],'verified')
+                self.assertEqual(row['counters']['decision_nans'],2)
+            self.assertEqual(self.run_cli('clean effect.nan')['phase'],'clean')
 
     def test_late_cleanup_and_old_generation(self):
         self.declare(effects={'effect.repeat':{'level':'medium'}})

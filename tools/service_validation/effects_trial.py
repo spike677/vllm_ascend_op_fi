@@ -46,7 +46,9 @@ def request(path, payload=None, rank=None, *, timeout=300):
     conn=http.client.HTTPConnection('127.0.0.1', PORT, timeout=timeout if payload else 6)
     try:
         if payload:
-            headers={'Content-Type':'application/json','X-data-parallel-rank':str(rank)}
+            headers={'Content-Type':'application/json'}
+            if len(GROUPS)>1:
+                headers['X-data-parallel-rank']=str(rank)
             conn.request('POST',path,json.dumps(payload),headers)
         else:
             conn.request('GET',path)
@@ -65,8 +67,8 @@ def warmup():
         payload=dict(model=MODEL,prompt=PROMPTS[i],max_tokens=6,temperature=0,
                      top_p=1.0,seed=42+i,return_token_ids=True)
         started=time.time()
-        result=request('/v1/completions',payload,i%2,timeout=600)
-        save('warmup-'+str(i)+'.json',dict(start=started,end=time.time(),requested_dp=i%2,
+        result=request('/v1/completions',payload,i%len(GROUPS),timeout=600)
+        save('warmup-'+str(i)+'.json',dict(start=started,end=time.time(),requested_dp=i%len(GROUPS),
                                           payload=payload,response=result))
         require(result['usage']['completion_tokens']>0, 'COLD_RESPONSE')
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -91,6 +93,28 @@ def wave(folder, label, mode):
     with ThreadPoolExecutor(max_workers=4) as pool:
         for start in range(0,len(prompts),4):
             list(pool.map(generate,range(start,min(start+4,len(prompts)))))
+    print(folder.name,label,mode,'OK',flush=True)
+
+
+def tp_wave(folder,label,mode):
+    # A client wave does not imply an actual mixed sampler call.
+    count={'one':1,'pair':2,'mixed':8}[mode]
+    nan=folder.name.endswith('effect.nan')
+    def send(i):
+        text=QUESTIONS[i][1] if folder.name.endswith('output_degrade') else PROMPTS[i%4]
+        temperature=0 if mode=='one' or mode=='mixed' and i%2==0 else 0.85
+        params=dict(model=MODEL,prompt=text,max_tokens=6 if nan else 24,
+                    temperature=temperature,seed=42+i,top_p=1.,return_token_ids=True)
+        if mode=='mixed':
+            # The stop column was a normal Qwen4 content token in qfx221a.
+            params.update(stop_token_ids=[103637],min_tokens=3,ignore_eos=i%4==1)
+        start=time.time()
+        answer=request('/v1/completions',params)
+        save(folder/f'{label}-{mode}-{i}.json',dict(payload=params,response=answer,
+                                                  start=start,end=time.time()))
+        require(len(answer['choices'])==1 and answer['usage']['completion_tokens']>0,'TP_RESPONSE')
+    with ThreadPoolExecutor(max_workers=count) as pool:
+        list(pool.map(send,range(count)))
     print(folder.name,label,mode,'OK',flush=True)
 
 
@@ -119,15 +143,16 @@ def control(folder, step, action, name, registry=False):
 def run_round(name,registry):
     folder=OUT/(('registry-' if registry else 'dcat-')+name)
     folder.mkdir()
-    modes=('greedy','random')
+    modes=('one','pair','mixed') if len(GROUPS)==1 else ('greedy','random')
+    generate=tp_wave if len(GROUPS)==1 else wave
     for mode in modes:
-        wave(folder,'baseline',mode)
+        generate(folder,'baseline',mode)
     controls=[]
     try:
         activation=control(folder,'01-on','inject',name,registry)
         controls.append(activation)
         for step,mode in enumerate(modes,2):
-            wave(folder,'active',mode)
+            generate(folder,'active',mode)
             controls.append(control(folder,'0'+str(step)+'-'+mode,'query',name,registry))
     finally:
         stopped=control(folder,'04-off','clean',name,registry)
@@ -137,11 +162,12 @@ def run_round(name,registry):
     result=cycle([*controls,readback],audit_lines(),GROUPS,MODEL)
     save(folder/'removed.json',result)
     for mode in modes:
-        wave(folder,'after',mode)
+        generate(folder,'after',mode)
     after=control(folder,'06-confirm','query',name,registry)
     time.sleep(0.4)
     proof=cycle([*controls,after],audit_lines(),GROUPS,MODEL)
-    require(all(c.get('changed',0)>0 for c in proof['counters_per_worker'].values()),'NO_EFFECT_CHANGE')
+    changes=[c.get('changed',0) for c in proof['counters_per_worker'].values()]
+    require(any(changes) if len(GROUPS)==1 else all(changes),'NO_EFFECT_CHANGE')
     save(folder/'cycle.json',proof)
     print('CYCLE',folder.name,proof,flush=True)
 
@@ -158,9 +184,11 @@ def precheck():
     cli.validate(args)
     args.model=args.model_tag
     cfg=AsyncEngineArgs.from_cli_args(args)
-    require(cfg.enable_expert_parallel and cfg.enforce_eager and cfg.enable_prefix_caching
-            and cfg.async_scheduling and cfg.tensor_parallel_size==1 and args.api_server_count==1
-            and cfg.data_parallel_size==cfg.data_parallel_size_local==2
+    require(cfg.enable_expert_parallel==(len(GROUPS)>1) and cfg.enforce_eager and cfg.enable_prefix_caching
+            and cfg.async_scheduling and cfg.tensor_parallel_size==len(GROUPS[0]) and args.api_server_count==1
+            and cfg.data_parallel_size==len(GROUPS)
+            and (cfg.data_parallel_size_local==len(GROUPS) or
+                 (len(GROUPS)==1 and cfg.data_parallel_size_local is None))
             and cfg.worker_extension_cls==EXT and not args.middleware and cfg.model=='/model'
             and args.host=='127.0.0.1' and args.port==PORT,'CONFIG')
     probe=CompletionRequest(model=MODEL,prompt=PROMPTS[0],max_tokens=48,seed=42,temperature=0,
@@ -224,6 +252,11 @@ def live():
 
 if __name__=='__main__':
     meta=json.loads(Path('/trial/manifest.json').read_bytes())
+    if meta.get('lab_layout')=='tp2':
+        require(meta['scope'] in (list(NAMES),['effect.nan']),'TP_SCOPE')
+        GROUPS=((0,1),)
+        start=COMMAND.index('--tensor-parallel-size')
+        COMMAND[start:COMMAND.index('--distributed-executor-backend')]=['--tensor-parallel-size','2']
     installed=installed_files()
     require(installed['sha256']==meta['install_content_sha256']
             and callable(EffectWorker.dcat_effect),'INSTALL')

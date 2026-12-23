@@ -89,11 +89,54 @@ class NaNTests(unittest.TestCase):
         self.assertTrue(r.book.equal(raw))
         h.detach()
 
+    def test_mixed_budget_and_disabled_bookkeeping(self):
+        r=CountV1()
+        s=r.sampler
+        s.compute_nans=False
+        r.requests['a'].sampling_params.thinking_token_budget=0
+        r.requests['b'].sampling_params.thinking_token_budget=None
+        r.input_batch.sampling_metadata.thinking_budget_state_holder=NS(has_tracked_requests=lambda:True)
+        r._bookkeeping_sync=lambda sampler_output,logits,spec_decode_metadata:({},None)
+        h=diagnostic(r)
+        h.attach()
+        x=scores()
+        out=r._sample(x)
+        self.assertEqual(h.pending,1)
+        self.assertEqual(s.seen.isnan().sum(1).tolist(),[0,1])
+        r._bookkeeping_sync(out,x,None)
+        self.assertFalse(h.pending)
+        self.assertIsNone(h.handoff)
+        self.assertEqual(h.observation()['native'],'disabled')
+        self.assertEqual(h.observation()['decision'],'verified')
+        h.detach()
+
+    def test_missing_mismatch_and_protected_token(self):
+        for bad,expected in ((None,'absent'),(torch.zeros(2),'mismatch')):
+            r=DiagnosticRunner()
+            class Incomplete(Probe):
+                def __call__(self,logits,batch):
+                    super().__call__(logits,batch)
+                    return NS(num_nans=bad)
+            r.sampler=Incomplete()
+            h=diagnostic(r)
+            h.attach()
+            for slot in r.batch.local:
+                r.sampler.add_request(slot,NS(stop_token_ids=[0],min_tokens=20))
+            x=scores()
+            r.sample(x,r.batch)
+            self.assertEqual(h.observation()['native'],expected)
+            self.assertEqual(h.observation()['decision'],'verified')
+            self.assertTrue(r.sampler.outer[:,0].equal(x[:,0]))
+            self.assertTrue(x.equal(scores()))
+            h.detach()
+
     def test_enabled_disabled_and_existing_inf(self):
         r=DiagnosticRunner()
         s=r.sampler
         h=diagnostic(r)
         h.attach()
+        from test_effect_sampling import register
+        register(r)
         raw=scores()
         raw[1,2]=torch.inf
         answer=r.sample(raw,r.batch)
@@ -103,7 +146,8 @@ class NaNTests(unittest.TestCase):
         self.assertEqual((h.counts['original_posinf'],h.counts['original_neginf']),(1,2))
         s.compute_nans=False
         self.assertIsNone(r.sample(raw,r.batch).num_nans)
-        self.assertEqual(h.counts['native_absent'],1)
+        self.assertEqual(h.counts['statistics_disabled'],1)
+        self.assertEqual(h.observation()['native'],'mixed')
         self.assertEqual(h.counts['decision_nans'],2)
         self.assertEqual(h.counts['native_nans'],1)
         h.detach()
@@ -132,6 +176,8 @@ class NaNTests(unittest.TestCase):
         s=r.sampler
         h=diagnostic(r)
         h.attach()
+        from test_effect_sampling import register
+        register(r)
         s.stop=True
         with self.assertRaisesRegex(RuntimeError,'native abort'):
             r.sample(scores(),r.batch)
@@ -160,6 +206,8 @@ class NaNTests(unittest.TestCase):
         s=r.sampler
         h=diagnostic(r)
         h.attach()
+        from test_effect_sampling import register
+        register(r)
         raw=scores()
         raw[1,:]=-torch.inf
         r.batch.positions[0]=1
