@@ -1,5 +1,15 @@
 # 跨会话接续
 
+## 2026-12-23 · §4.4 R3 四成员补证与三组适配对照
+
+[同版补充索引](precision-model-check-dev228.json) · [完整报告](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-model-check-dev228/README.md) · [前次交接](precision-handoff-dev228-r3.json)
+
+- R3 原 ZIP 和 22 份校验项均未变。原四成员模拟 19 个操作，本轮仅补其余 14 个。8 个投影操作用外置清单完成四成员 CPU 启停与验收回放，另 2 个专家操作验证 AllGather 及回传，4 个视觉操作核单成员图像读者、原址恢复和输出。三种模拟各自保留边界。33 名中同版双入口实机仍为 31-B、38，其他 31 名尚无同版设备结论。2/21 联合只读，11 行未开放。
+- 夹具将内置投影摘要用于外置会话，触发 PROJECTION_EVENT_COMBINED_SELECTION。已让模拟 Worker 和验收使用实际声明的摘要。未改产品、许可、真实消费者或恢复检查。工具 7c67553ac 和夹具 15f5722cc 合计针对性测试去重 129 项。独立补证 ZIP 摘要 1d191e892bfa230d792338208083abd51dd626b8443ed593fa228c8d297b1dca。
+- 新 Qwen4 回执对应主干新增 W8 共 190 项，草稿 776 项。6 个共享分片须只读，交接所报共盘约余 6.14 GiB，任何后续窗口均重核预算。未读取远端新分片。Muse 52 层 RTN 描述、分片键和读者次序完成静态与 CPU 核对。公开 V4.1 1214 完成五类投影十六成员模拟。三组均未获新的设备许可。
+- 下一步保持原 41 条验收顺序，优先 Qwen4 原版的真实四成员、双 TP 组及 ELF 差异。新镜像待独立窗口条件满足，先核目标元数据、启动分派和无投机基线。保留 31-B 与 W13 回移对照。未启新窗、未占 124、未切换旧镜像、未发布。最近服务窗仍为 qprod228t，已退窗。
+
+
 ## 2026-12-23 · §4.4 Qwen4 R3 实机差异与退窗
 
 [七项交接与反例](precision-handoff-dev228-r3.json) · [同版核验索引](precision-blue-dev228-r3.json) · [离库与回退](precision-offline-dev228-r3.json) · [31-B 外置双引擎](qprod228a-index.json) · [第 38 行单组 TP2](qprod228t-index.json) · [首错原件索引](qprod227a-review.json)

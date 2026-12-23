@@ -1,0 +1,275 @@
+{
+  "additional_devices": 0,
+  "archive": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-model-check-dev228.zip",
+  "automatic_continuation": false,
+  "checks": {
+    "groups": [
+      {
+        "count": 60,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suites": [
+          "test_artifact_comparison",
+          "test_projection_manifest_cli",
+          "test_service_composite",
+          "test_v41_replica_inventory",
+          "test_model_manifest",
+          "test_scale_reader",
+          "test_scale_predecessor"
+        ],
+        "timing": "Before the four new DenseReference tests. The final projection and metadata group includes them."
+      },
+      {
+        "count": 49,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suites": [
+          "test_declared_service",
+          "test_combined_modes",
+          "test_combined_session",
+          "test_paired_combined",
+          "test_paired_route_receipts",
+          "test_visual_admission.VisualInterface",
+          "test_ep_route_session.Session.test_return_join_and_skew"
+        ]
+      },
+      {
+        "count": 37,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suites": [
+          "test_artifact_comparison",
+          "test_projection_manifest_cli",
+          "test_projection_manifest"
+        ]
+      }
+    ],
+    "scope": "local CPU fixtures on dev228, changed tools, no service or device",
+    "tests_per_suite": {
+      "test_artifact_comparison": 10,
+      "test_combined_modes": 5,
+      "test_combined_session": 16,
+      "test_declared_service": 9,
+      "test_ep_route_session.Session.test_return_join_and_skew": 1,
+      "test_model_manifest": 5,
+      "test_paired_combined": 12,
+      "test_paired_route_receipts": 3,
+      "test_projection_manifest": 16,
+      "test_projection_manifest_cli": 11,
+      "test_scale_predecessor": 7,
+      "test_scale_reader": 11,
+      "test_service_composite": 5,
+      "test_v41_replica_inventory": 15,
+      "test_visual_admission.VisualInterface": 3
+    },
+    "unique_tests": 129
+  },
+  "date": "2026-12-23",
+  "device_authorization_changed": false,
+  "directory": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-model-check-dev228",
+  "field_tested": false,
+  "files": {
+    "README.md": "89c49223c5e801c03b814bb0d236a2bec09941fc7257de405ec6db3b53f89344",
+    "cpu-suites.json": "76d7851d41156a0d2510c06498001a06041c9fdfdbd7dbb1d42a16fcd4f0aa25",
+    "muse-inventory.json": "a514205a34842d0bb542783eb324d60c9d3948d1b8b0b305729354ca9b167e56",
+    "qwen4-changes.json": "612d8c44404366c9d761701275fc10c3b5e25f1336424e1bdc333ccb7151837a",
+    "r3-four-member.json": "1796c258fefe5d35300a1e2be034a3621e3544f29a5e7adce8fab0ca05d61267",
+    "r3_cpu.py": "b745d8f3b64515c4c09712e3c65d4f58281687a8913f3ea8a13b1ae347963b52",
+    "reader-results.json": "e37ef0d7369d25f38d1321d3e7a576194a9e7759209082b61301bf63f2cd564c",
+    "reference-owners.json": "c60ad7fc96f4d70b692bee6a11eb6be91904539a3abc6ae24b62dcdc9fb06a70",
+    "review_references.py": "af0d94c3fdf5770106e24979475970a289eec417c10bb491c74e56c4a85ee430",
+    "verify_readers.py": "f676515af51acde835dc273a81eecbc71189e0ecc561ea0d0b5e0b8b2cacd157"
+  },
+  "muse": {
+    "actual_quantized_sites": null,
+    "ep": false,
+    "layers": 52,
+    "logical": 416,
+    "metadata": {
+      "config.json": "0646ebc3319be17573a886e341a5e59a454fb919ea4288f3d091d7c4750b5a25",
+      "model.safetensors.index.json": "5185b4c8df17e8296b4636378db85817f52b4c6711a90c4b10499d6fef2206c1",
+      "quant_model_description.json": "1b4de1d20b225bfd79596e0162ee175fccd29ec4641c2f170c050d0c5b4d34e9"
+    },
+    "modules": 260,
+    "observed_cpu": {
+      "activation": 104,
+      "attention": 104,
+      "down": 104,
+      "gate_up": 104,
+      "input": 104,
+      "k_norm": 104,
+      "o_proj": 104,
+      "output_gate": 104,
+      "post_attn": 104,
+      "post_ffn": 104,
+      "pre_ffn": 104,
+      "q_norm": 104,
+      "qkv": 104,
+      "rotate": 78
+    },
+    "operator_evidence": "CPU substitutes only",
+    "runtime": false
+  },
+  "plan": "v1.8 §4.4",
+  "product": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "published": false,
+  "q4_035": {
+    "a2_image_prefix": "fe8a930ba58a",
+    "a3": "v0.35.0rc1-a3 W4A8C8 pending",
+    "arm64_manifest_prefix": "b020ec73718b",
+    "changes": {
+      "attention_output": {
+        "W8A8_DYNAMIC": 10
+      },
+      "gdn_input": {
+        "W8A8_DYNAMIC": 60
+      },
+      "mtp": {
+        "W4A8_DYNAMIC": 768,
+        "W8A8_DYNAMIC": 8
+      },
+      "shared_down": {
+        "W8A8_DYNAMIC": 40
+      },
+      "shared_gate_up": {
+        "W8A8_DYNAMIC": 80
+      }
+    },
+    "comparison": "receipt_vs_reference_keys",
+    "disk_recheck_required": true,
+    "mtp_enabled": null,
+    "readonly_mount_required": true,
+    "replaces_r3": false,
+    "reported_free_gib": 6.14,
+    "reported_shared_shards": 6,
+    "repository": "Eco-Tech/Qwen4-35B-A3B-w4a8-mtp",
+    "revision": "a1ab4337ec2ea6d13acbb0c3d154610a2dbe59b4",
+    "runtime": false
+  },
+  "r3": {
+    "error_retained": "PROJECTION_EVENT_COMBINED_SELECTION",
+    "fused_w2": {
+      "quant.activation_requant": 40,
+      "quant.batch_scale_crowding": 40,
+      "quant.rounding_bias": 40,
+      "quant.saturation": 40,
+      "quant.scale_overestimate": 40
+    },
+    "handoff": "precision-handoff-dev228-r3.json",
+    "historical_condition": "CPU fixture selected bundled projection digest for an external release",
+    "incremental_cpu": {
+      "allgather_and_return": [
+        "moe.expert_overflow",
+        "moe.router_round"
+      ],
+      "combined": [
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.previous_token_scale",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption"
+      ],
+      "cpu_patch_embedding": [
+        "vision.compute_precision",
+        "vision.image_previous",
+        "vision.input_quant",
+        "vision.spatial_padding"
+      ]
+    },
+    "prior_four_member_cpu": 19,
+    "public": 33,
+    "qualification_granted": false,
+    "same_device": [
+      "quant.previous_token_scale",
+      "comm.allreduce_quant.entry"
+    ],
+    "stages": {
+      "combined": "external q4.model.json, stubbed operators and schedules, worker lifecycle",
+      "routes": "separate synthetic AllGather, dispatch, DP return columns and TP sums only",
+      "visual": "separate CPU Conv3d patch readers, per-worker disable, no engine cache claim"
+    },
+    "static_rows": 28,
+    "unmodified_checks": 22,
+    "unscheduled_same_build": [
+      "quant.saturation",
+      "norm.output_gain",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "norm.variance_over",
+      "norm.variance_under",
+      "kv.key_quant.int4.token_post",
+      "attention.alias_write_loss",
+      "kv.misdirect.in_block",
+      "mlp.contribution_loss",
+      "moe.expert_overflow",
+      "moe.router_round",
+      "kv.tail_corruption",
+      "activation.swiglu_precision",
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "sampling.repeat_counter",
+      "matmul.accumulation_range",
+      "attention.destination_misdirect",
+      "attention.denominator_proxy",
+      "vision.compute_precision",
+      "vision.spatial_padding",
+      "vision.input_quant",
+      "vision.image_previous"
+    ],
+    "zip_sha256": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826"
+  },
+  "reference_only": {
+    "q4": {
+      "families": {
+        "experts": 40,
+        "qkv": 10,
+        "qsa_index": 10
+      },
+      "logical_per_member": 60,
+      "members": 4,
+      "negative": {
+        "boot": "MODEL_MANIFEST_MEMBER",
+        "duplicate": "MODEL_MANIFEST_MEMBER",
+        "missing": "MODEL_MANIFEST_ROSTER"
+      },
+      "runtime": false
+    },
+    "v41": {
+      "families": {
+        "experts": 40,
+        "index_query": 8,
+        "query": 40,
+        "shared_down": 40,
+        "shared_gate_up": 40
+      },
+      "logical_per_member": 168,
+      "members": 16,
+      "negative": {
+        "boot": "MODEL_MANIFEST_MEMBER",
+        "duplicate": "MODEL_MANIFEST_MEMBER",
+        "missing": "MODEL_MANIFEST_ROSTER"
+      },
+      "runtime": false
+    }
+  },
+  "schema": "precision.adaptation.1",
+  "sha256": "1d191e892bfa230d792338208083abd51dd626b8443ed593fa228c8d297b1dca",
+  "tools": [
+    "7c67553acc1619e5ad336b4728cd8635271bd53b",
+    "15f5722ccc0a74bd3d66566880262bff4542d442"
+  ],
+  "v41_035": "0.34 field implementation, public 1214 reference and 0.35 runtime remain separate"
+}
