@@ -92,9 +92,20 @@ class V2Sampler:
                pos, input_ids, expanded_local_pos, seq_lens_upper_bound_np,
                return_logprobs=False):
         self.calls += 1
-        self.seen = logits.clone()
-        logits[:,6] = -torch.inf
-        return logits.argmax(-1)
+        processed=self.apply_sampling_params(logits,expanded_idx_mapping,idx_mapping,idx_mapping_np,
+                                              pos,input_ids,expanded_local_pos,seq_lens_upper_bound_np)
+        return processed.argmax(-1)
+
+    def apply_sampling_params(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                              pos, input_ids, expanded_local_pos, seq_lens_upper_bound_np):
+        self.seen=logits.clone()
+        logits[:,6]=-torch.inf
+        return logits
+
+
+class Returned(tuple):
+    def tolist(self):
+        return self[0].sampled_token_ids[:,0].tolist()
 
 
 class V2:
@@ -107,9 +118,11 @@ class V2:
         slots = torch.tensor(input_batch.local)
         self.raw = hidden_states.clone()
         result = self.sampler.sample(hidden_states,slots,slots,input_batch.local,
-            torch.tensor(input_batch.p),None,slots*0,None)
+            torch.tensor(input_batch.p),slots*0,slots*0,None)
         self.after = hidden_states
-        return result
+        input_batch.cu_num_logits_np=list(range(len(slots)+1))
+        counts=torch.tensor(input_batch.p)+1>=self.sampler.req_states.prefill_len.gpu[slots]
+        return Returned((NS(sampled_token_ids=result[:,None]),counts.long(),torch.zeros_like(slots)))
 
 
 class TestDistribution(unittest.TestCase):
@@ -308,6 +321,7 @@ class TestSamplers(unittest.TestCase):
         self.assertEqual(r.sample(scores(),r.batch).tolist(),[2,4])
         self.assertTrue(torch.equal(r.after,r.raw))
         r.batch.local,r.batch.p=[0],[2]
+        r.batch.req_ids,r.batch.idx_mapping_np=['b'],[0]
         self.assertEqual(r.sample(scores(1),r.batch).tolist(),[4])
         state=r.sampler.req_states
         state.prompt_len.gpu[0]=3
