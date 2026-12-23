@@ -1,5 +1,13 @@
 # 跨会话接续
 
+## 2026-12-23 · 124 用户暂停，R3 第 10、31、37 行本窗结束
+
+- **124 禁查、禁预检、禁上卡、禁续窗。** 不自动恢复。qprod228c 在北京时间 17:19:12 守卫结束，卡 2、5、测试容器、端口及锁已核释放。qprod228d 先前仅有无设备预检，未启动模型，不沿用该预检。下次需用户明确恢复，再确认资源、时限、许可与身份。
+- [蓝区 R3 增量](precision-dev228-progress.json) · [41 行设备进度](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/scope-41.csv) · [33 个操作及每轮输出](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/operations-33.csv) · [四成员词表模拟](head-dev228-cpu.json)。同版已测 10/33 个操作，尚余 23 个。19 个仍需 DP2×TP1 实机，12、19、23、39 四项须两组真实 TP2。无新增黄区、ELF、重启或联合持久写入资格。
+- [窗口索引](qprod228c-index.json) · [双入口实际读者和恢复](qprod228c-review.json)。8/8 通过。第 10 行共享尺度首个共同改码和改尺度命中为第 2 波，B1 仅作对照。三波 B8 按输入摘要复核，dcat 开启不同 7/24、清理相同 16/24，注册表 14/24、18/24。末波专家逐槽明细受限，读者仍有增量。第 31 行本窗为旧倍率。没有把输出差异归为残留或准确率。
+- [离线复核与进度包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-R3-blue-progress-377284f26fe5.zip) · SHA256 `377284f26fe597b5c3e3a80d4b71d46418f922dcc274ef76b473d73e56a6616f`。验收工具 `fca64aa25` 核对 R3 余下 23 个操作、两入口共 46 个 CPU 周期。13 个长序列、4 个视觉、2 个路由、4 个词表操作分别走对应协议。实际模型同版仍为 10 个操作、20 个周期。角色模拟不能抵扣真机。第 7、13 行另有[多层计数](precision-dev228-route-layer.json)及[同服务切换](precision-dev228-route-entries.json)。[第 6 行晚触发对照](precision-dev228-long.json)缺明细，不计正例。
+- 精准线的[三项只读工作](precision-observation-cpu.json)在产品 `dc7c34361`、验收 `9845d26b2`，与原有 R3 `80633f0a7` 分开。保留 R3、dev226、dev229。等用户明确恢复 124 后重新核资源，按原顺序先第 6、22、30 行正负方向，再缓存、路由、第 41 行和 5a–5c。没有排定窗口或自动恢复。
+
 ## 2026-12-23 · Muse 复验候选交接，R3 回到原队列
 
 - [Muse 独立候选](muse-dev229-index.json)及[本机 ZIP](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-effects-dev229-20261223.zip)。0.5.0.dev2026122304，保留 dev226、R3，未操作 87。蓝区离库逐字节核 585 文件、81 项 CPU、四镜像 32 组方法对照。TP4 偏载、停写、在途和同代重试为模拟。联合配置仍需现场按同请求核远端交付、DFlash 验证、引擎提交、正文与冷热恢复。

@@ -1973,3 +1973,25 @@ qprod224a 无卡检查误查 debug 模式文件名，原始 debug.json 与 scale
 首构建缺两项运行依赖，补选文件后保留 2303 对照。TP4 异步收尾存在单秩忙时其余先卸载的风险，最终 2304 先用同代 quiesce 停写，再读排空并复核、卸载。保留忙态或缺失成员的原因，不清共享缓存。异步延迟、单秩忙、停止期间新请求、旧代及重试已核。原包和历史证据不变。
 
 qprod228c 沿 R3 原 wheel 和外置清单。前检 100599618e42…，仅限四种临时操作。四卡 LM Head 另核，当前双卡不能替代带两个 TP 组的部署。
+
+### 2026-12-23 · R3 同版复核与 Muse 现场补充
+
+R3 操作表从原 ZIP 的同版公开名、内部名及语义版本核对。设备结论由独立的双入口窗口原件与逐步审查支持，已结束、已清理、已释放才汇总。历史标签只在历史栏沿用。蓝区双卡的 q4-tp2 专项仅第 38 行，常规 DP2×TP1 没有跨秩 LM Head 汇聚。第 12、19、23、39 行保留产品的实际准入限制，见 [R3 同版四成员模拟](head-dev228-cpu.json)。49 次进程内调用与 12 个篡改拒绝均为 CPU 观察。第 19 行单判同次顺序改变与输出改变。第 39 行对照不证明 NPU 内核首错。
+
+[Muse dev229 现场核对补充](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/muse-p0-followup/README.md)及[旁路归档](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-P0-joint-review.zip)已核对归档 SHA256 8e663ef5f21ff95e9edb03f5e941ef319c8e9dd0b9f7e5a953260c905267ff44。候选 dev229 原包摘要未变。TP4 状态机模拟中，四个成员均收到停写后同代重试 40/40 清理。任一成员未收到时记录 unconfirmed，不换代。远端回执须在同代、同一请求、同一次尝试上扣除短读、失效和重算，仅记实际沿用的 KV。DFlash 验证和改分须命中已提交位置。按真实提交前缀去重，区分返回、提交、思考、工具及正文。明细有漏或冲突不能出完整性结论。以上仅作现场核对依据，未操作 87 或上传制品。
+
+### 2026-12-23 · 用户暂停 124，分波复核与后续精准接口
+
+暂停 124 的卡位查询、预检、开窗、续窗与自动恢复。当前无本任务实例。qprod228c 归档 `e8af607c62d20cdf994252c071ca0207a25ed2b7c18595005a936ddb71317dac` 已取回并复核。沿用 combined_review 的 first_wave_control、first_joint 和 shared_effect，增量汇总按实际输入 SHA、基线和同波开启/恢复原件逐条重算。统计口径见[分波复核](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/README.md)。不因同题差异重开设备窗。
+
+[三个只读接口依据](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/muse-precision-interfaces/README.md)归档 SHA256 已核为 a3e482a65130b1a0904e6a1037f4dfa20704bc0cc46ea3acec6e3055f9991e15。部署准入、语义位置与实际消费者、服务和成员归属及恢复各自核对。拒绝后缀不能用作下步供体。外部 KV 前后按同一域、操作及成员审查，不能清共享池或用本地失效代替外部证据。只读匹配不发许可，静态目录 30 行 37 个显式名称不增加 R3 声明的 28 行 33 个操作。
+
+### 2026-12-23 · R3 余项的离线对照
+
+[增量包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-R3-blue-progress-377284f26fe5.zip)（SHA256 `377284f26fe597b5c3e3a80d4b71d46418f922dcc274ef76b473d73e56a6616f`）核对四个已退出的窗口原件及 41 行与 33 项。冻结 ZIP、wheel 和外置清单均未更换。第 10 行保留单请求首波 0/1 改变、清理后 1/1 相同。第 2 波起按实际入口、输入和波次对齐。开启不同为 dcat 7/24、注册表 14/24，清理后相同分别为 16/24、18/24。8 个不同输入在基线中分别有 5 个、2 个出现波动。末波专家逐槽证据为缺失，另有每秩 200 次真实改值读取的增量。未用同题变化率作准确率或状态恢复判定。
+
+- 验收工具 `fca64aa25`。R3 [外置清单与采集协议](precision-dev228-remaining-scopes.json)核 19 项和 22 个拒绝样例。[长序列](precision-dev228-long.json)13 项 26 周期，每侧 118–219 步，采样耗尽后仍然核累计、读取与恢复。第 6 行两次晚触发对照只证明一次边界，不加正例。第 24 行末波缺逐请求证据。第 28 行初始测试输入 207 越过模拟单页 128，改用 109 后加 3 个解码输入，不动产品边界。[词表](head-dev228-cpu.json)四名八周期，四成员两组非对称 CPU 汇聚。第 19 行独立核顺序。第 39 行无硬件内部溢出结论。
+- [视觉](precision-dev228-visual-observed.json)四项八周期，原生模型和设备由 CPU 模拟，另有错授权、末成员拒绝和清理审计失败。[路由](precision-dev228-route-entries.json)第 7、13 行按同一个外置清单执行四个周期，旧代清理均拒绝。最初模拟成员身份缺本代外置声明触发 MODEL_MANIFEST_WORKER_RELEASE。继而模拟器还原整个模块表造成 TextSession 类型变化，先报 target 缺失，回滚报 DP2_TEXT_PLAN_MISSING。改为仅恢复框架替身，再核身份缺失拒绝，R3 未改。
+- [单层路由](precision-dev228-route-stress.json)每步 44 行汇聚，93 步封顶仍累计到 98 步。两项各 17,248 个有效贡献，其中 8,624 个在本地空载侧。另测[多层](precision-dev228-route-layer.json)40 层、四模拟成员，各累计 98 步，逐项可回放 96 步。初次本机 230 秒超时在编码回执，保留原产品限额，延长本机用例时限，5 项用例 313 秒完成。缺页、错序、身份和分派漂移保留保护。单层与多层口径不同，不能相加。
+- [通用精准观察接口](precision-observation-cpu.json)产品 `dc7c34361`、验收 `9845d26b2`。CPU 57 项，69 组角色与版本绑定各 8 个负例，四镜像共 28 次前缀重放。请求、驻留和提交位置分开，外部 KV 按实际缓存域核对。未授写入、现场或跨模型实机资格，未将新代码回填到冻结包。
+- 暂停状态沿用。无额外预检、占卡、实例、重启、共享缓存清理或发布。下次须用户明确恢复。
