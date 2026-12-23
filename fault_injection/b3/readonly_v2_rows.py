@@ -76,8 +76,14 @@ def forward_ranges(runner, batch, rows):
     def missing(reason):
         return dict(status='UNKNOWN', reason=reason)
 
-    if rows.get('status') != 'OBSERVED':
+    if type(rows) is not dict or rows.get('status') != 'OBSERVED':
         return missing('V2_REQUEST_JOIN')
+    # A reverse slot map can remain self-consistent after batch reordering.
+    # Join the supplied observation to the actual prepared axes, including
+    # the runner's current forward map, before computing any ranges.
+    current = request_rows(runner, batch)
+    if current != rows:
+        return missing('V2_PREPARED_AXIS_CHANGED')
     ids = rows['request_ids']
     n = len(ids)
     reverse = field(field(runner, 'req_states'), 'index_to_req_id')

@@ -249,8 +249,20 @@ class _Operand(PreparedText):
     def record_mapping(self,positions,donors,spans):
         # Keep actual table read coordinates at the boundary and both span
         # ends, even when the original request crosses scheduler chunks.
-        if len(self.live.sources)>=MAX_STEPS:
-            return
+        self.pending_clip=None
+        retained=len(self.live.sources)<MAX_STEPS
+        watch=(self.mode=='position_clip' and
+               'first_clip' not in self.live.totals[self.live.active_index])
+        if not retained:
+            if not watch:
+                return
+            # Even identical table values can have distinct source rows.
+            # Check the common valid position axis once per step, never padding.
+            axis=self.live.axis
+            if '_clip' not in axis:
+                axis['_clip']=bool((positions[..., :spans[-1].stop]==self.live.spec.gain).any())
+            if not axis['_clip']:
+                return
         rows=[]
         for s in spans:
             sl=slice(s.start,s.stop)
@@ -262,8 +274,19 @@ class _Operand(PreparedText):
                 edge=self.live.spec.gain
                 selected.update(k for k in (edge-1,edge,edge+1) if first<=k<=last)
             rows.append([[k,int(d[k-first])] for k in sorted(selected)])
-        require(self.live.axis.get('mapped',rows)==rows,'TEXT_POSITION_DISAGREEMENT')
-        self.live.axis['mapped']=rows
+        axis=self.live.axis
+        if retained:
+            require(axis.get('mapped',rows)==rows,'TEXT_POSITION_DISAGREEMENT')
+            axis['mapped']=rows
+        if watch:
+            for j,pairs in enumerate(rows):
+                if any(p==edge for p,_ in pairs):
+                    # Independent of prefix sampling. Commit only after the real
+                    # reader returns successfully and its borrowed view is restored.
+                    self.pending_clip=dict(step=len(self.live.sources)+self.live.omitted+1,
+                                           request=axis['requests'][j],slot=axis['slots'][j],
+                                           count=axis['counts'][j],pairs=pairs)
+                    break
 
     def record_read(self,info,n,output,metrics,source):
         require(not self.live.closed and self.live.axis is not None,'TEXT_DUPLICATE_READER')
@@ -272,6 +295,9 @@ class _Operand(PreparedText):
         require(axis.get('physical',n)==n,'TEXT_AXIS_DRIFT')
         i=self.live.active_index
         point=self.live.totals[i]
+        if self.mode=='position_clip' and self.pending_clip is not None:
+            point['first_clip']=self.pending_clip
+            self.pending_clip=None
         point['reads']+=1
         point['changed_rows']+=metrics['changed_rows']
         if len(self.live.paths)>1:
