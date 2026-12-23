@@ -55,6 +55,10 @@ class TemporaryProjection:
         return nullcontext()
 
     def installed(self, session, key, operation):
+        if 'expert' not in self.roles:
+            reader=session.branches['qsa']
+            require(reader.key==key and reader.live.dispatch.history is not None,'COMBINED_INSTALL')
+            return
         expert = session.branches['expert']
         epoch = fingerprint([list(key), operation, expert.target.inventory.placement.identity])
         require(expert.live.epoch == epoch, 'COMBINED_INSTALL')
@@ -102,35 +106,40 @@ def temporary_plan(sources, inventory):
     from dcatpfi_tools.service_ep_stack_call import ColumnLayerSession
     from dcatpfi_tools.service_ep_temporary import LayerSession
 
-    from .service_combined_scope import physical_branches, temporary_contract
+    from .service_combined_scope import physical_branches, temporary_contract, pinned_axis
     from .service_qsa_replicas import Inventory
-    require(type(expert) is GroupedBinding and expert.adapter in (LayerSession,ColumnLayerSession)
+    require((expert is not None or qsa is not None)
+            and (expert is None or type(expert) is GroupedBinding and expert.adapter in (LayerSession,ColumnLayerSession))
             and (qsa is None or type(qsa) is ProducerBinding and qsa.adapter is Session),
             'COMBINED_ADAPTER')
     q=qsa.target.inventory if qsa is not None else inventory
     require(type(q) is Inventory,'COMBINED_LINEAR_INVENTORY')
-    e=expert.target.inventory
-    runner=expert.runner
-    name=expert.target.scope.name
-    candidates = physical_branches(q.cache, sources, excluded=q.omitted_pairs(name),
-                                   fused=q.visible_pairs(name))
+    runner=q.runner
+    name=(expert if expert is not None else qsa).target.scope.name
+    candidates = physical_branches(q.cache, sources, **pinned_axis(q,name))
     roles = tuple(item.label for item in candidates)
     branches = {item.label: item.binding for item in candidates}
     spec=CONTRACTS[name]
-    dispatch=expert.target.facts['dispatch']
     operation=temporary_contract(name)
-    require(not spec.persistent and dispatch['unit']==operation['unit']
-            and dispatch['variant']==spec.version and dispatch['mode']==spec.mode
-            and dispatch['layer_axis']=='ep_stack.1' and dispatch['recovery']=='temporary_packet'
-            and e.placement is not None
-            and len({b.target.scope.ticket for b in branches.values()})==len(branches),
+    require(not spec.persistent and len({b.target.scope.ticket for b in branches.values()})==len(branches),
             'COMBINED_SCOPE')
-    require(q.cache is e.cache and q.identity==e.identity and q.epoch==e.epoch==q.identity['boot']
-            and all(b.target.scope.name==name and b.owns_target(runner)
-                    and b.ops is q.ops is e.ops and b.live is b.key is None
-                    and b.target.scope.ticket==b.target.facts['ticket'] for b in branches.values()),
+    paths={}
+    if expert is not None:
+        dispatch=expert.target.facts['dispatch']
+        require(dispatch['unit']==operation['unit'] and dispatch['variant']==spec.version
+                and dispatch['mode']==spec.mode and dispatch['layer_axis']=='ep_stack.1'
+                and dispatch['recovery']=='temporary_packet' and expert.target.inventory.placement is not None,
+                'COMBINED_SCOPE')
+        paths['expert']=tuple(dispatch['paths'])
+    else:
+        require(operation['unit']=='adjacent_scale','COMBINED_SCOPE')
+        q.check_entry(qsa.target.scope,install=True)
+    require(all(q.cache is b.target.inventory.cache and q.identity==b.target.inventory.identity
+                and q.epoch==b.target.inventory.epoch==q.identity['boot']
+                and b.target.scope.name==name and b.owns_target(runner)
+                and b.ops is q.ops and b.live is b.key is None
+                and b.target.scope.ticket==b.target.facts['ticket'] for b in branches.values()),
             'COMBINED_IDENTITY')
-    paths={'expert':tuple(dispatch['paths'])}
     if qsa is not None:
         paths['qsa']=tuple(dict.fromkeys(path for entry in qsa.target.facts['dispatch']['readers']
                                          for path in (entry['qkv'],entry['index'])))

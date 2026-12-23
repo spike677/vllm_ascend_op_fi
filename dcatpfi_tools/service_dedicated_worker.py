@@ -694,7 +694,13 @@ class DedicatedWorker:
                         if name in row['sites']:
                             continue
                         try:
-                            facts = _combined_site(self, name, data['boots'])
+                            if (CONTRACTS[name].mode=='previous_scale'
+                                    and getattr(self,'_dcat_combined',None)
+                                    and self._dcat_combined[1].get(name,{}).get('reason')==
+                                        'PREDECESSOR_NO_SEPARATE_SHARED_READER'):
+                                facts=dict(candidate_only=False,reason='PREDECESSOR_NO_SEPARATE_SHARED_READER')
+                            else:
+                                facts = _combined_site(self, name, data['boots'])
                         except (ValueError, RuntimeError, TypeError, AttributeError, KeyError, IndexError) as exc:
                             facts = dict(reason=type(exc).__name__ + ' ' + str(exc)[:150])
                         row['sites'][name] = facts

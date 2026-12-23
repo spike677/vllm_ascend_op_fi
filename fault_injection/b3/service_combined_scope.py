@@ -18,15 +18,31 @@ from .service_qsa_replicas import Inventory as QsaInventory, verify_sites
 
 # Retain the original role set for previously shipped selection protocols.
 BASE_MODES = ('saturation', 'previous', 'requant')
-TEMPORARY_MODES = BASE_MODES + ('shared_int8', 'requant_scale', 'transfer', 'floor_fixed')
+TEMPORARY_MODES = BASE_MODES + ('shared_int8', 'requant_scale', 'transfer', 'floor_fixed', 'previous_scale')
 
 
 
-def projected_axes(plan, prefix, excluded, fused=()):
+def _edge_axis(axes, unit, unshared):
+    """The previous-scale donor is defined only on a shared QKV/index pair."""
+    if unit != 'adjacent_scale':
+        require(not unshared, 'COMBINED_UNSHARED')
+        return axes
+    pairs = axes.get('qsa', ())
+    layers = {i for _, i in pairs}
+    require(all(type(i) is int and i in layers for i in unshared)
+            and list(unshared)==sorted(set(unshared))
+            and set(pairs)=={(k,i) for i in layers for k in ('qkv','qsa_index')},
+            'COMBINED_UNSHARED')
+    visible=tuple(k for k in pairs if k[1] not in unshared)
+    require(visible,'PREDECESSOR_NO_SEPARATE_SHARED_READER')
+    return {'qsa':visible}
+
+
+def projected_axes(plan, prefix, excluded, fused=(), *, unit=None, unshared=()):
     """Independent logical expectation. A missing Worker report never reduces the scope."""
     axes=branch_axes(plan)
     if not excluded and not fused:
-        return axes
+        return _edge_axis(axes,unit,unshared)
     group,=[g for g in plan['binding_groups'] if g.get('exclude')]
     keys=axes[group['adapter']]
     omitted=set()
@@ -44,10 +60,19 @@ def projected_axes(plan, prefix, excluded, fused=()):
     axes[group['adapter']]=tuple(k for k in keys if k[1] not in omitted)
     remaining={k:v for k,v in axes.items() if v}
     require(remaining,'COMBINED_NO_TARGET')
-    return remaining
+    return _edge_axis(remaining,unit,unshared)
 
 
-def physical_branches(cache, bindings, *, excluded=(), fused=()):
+def pinned_axis(inventory,name):
+    """Derive exclusions from startup reader eligibility, never from observed hits."""
+    spec=temporary_contract(name)
+    options=dict(excluded=inventory.omitted_pairs(name),fused=inventory.visible_pairs(name),unit=spec['unit'])
+    if spec['unit']=='adjacent_scale':
+        options['unshared']=sorted(row['layer'] for _,_,row in inventory.layers if not row['share_eligible'])
+    return options
+
+
+def physical_branches(cache, bindings, *, excluded=(), fused=(), unit=None, unshared=()):
     """Resolve already pinned writers. Sharing a slot retains every logical dependency.
 
     This is structural only. Each adapter still proves the actual call and
@@ -57,7 +82,7 @@ def physical_branches(cache, bindings, *, excluded=(), fused=()):
     model = cache.declaration
     require(not cache.revoked and cache.profile == model['model']
             and cache.binding_groups == model['binding_groups'], 'COMBINED_GENERATION')
-    axes = projected_axes(model, cache.prefix, excluded, fused)
+    axes = projected_axes(model, cache.prefix, excluded, fused, unit=unit, unshared=unshared)
     require(set(bindings) == set(axes) and all(b is not None for b in bindings.values())
             and len({id(b) for b in bindings.values()}) == len(bindings), 'COMBINED_ADAPTERS')
     readers = {f['role']: f['readers'] for f in model['families']}
@@ -99,10 +124,11 @@ def service_plan(name, owners, sites, *, profile=None):
     declared=set(branch_axes(plan))
     fused=first.get('fused_pairs',[])
     require(not fused or joint_mode(plan, spec['mode']), 'COMBINED_FUSED_MODE')
-    roles=tuple(projected_axes(plan,first['prefix'],excluded,fused))
+    unshared=first.get('unshared',[])
+    roles=tuple(projected_axes(plan,first['prefix'],excluded,fused,unit=spec['unit'],unshared=unshared))
     require(len(sites)==len(owners.members) and all(
             s['rank']==rank and s['boot']==boot and s['name']==name and s['prefix']==first['prefix']
-            and s.get('excluded_pairs',[])==excluded and s.get('fused_pairs',[])==fused
+            and s.get('unshared',[])==unshared and s.get('excluded_pairs',[])==excluded and s.get('fused_pairs',[])==fused
             and all(s[role]['ticket'] for role in roles) and (set(s)&declared)==set(roles)
             for s,rank,boot in zip(sites, owners.members, owners.boots, strict=True)),
             'COMBINED_PLAN_MEMBERS')
@@ -146,12 +172,13 @@ def _sites(plan, prefix, excluded=()):
 
 def _proof(row, identity, roles=None):
     if roles is None:
-        _,plan,_=_declaration(row['name'],identity['profile'])
-        roles=projected_axes(plan,row['prefix'],row.get('excluded_pairs',()),row.get('fused_pairs',()))
+        _,plan,spec=_declaration(row['name'],identity['profile'])
+        roles=projected_axes(plan,row['prefix'],row.get('excluded_pairs',()),row.get('fused_pairs',()),
+                             unit=spec['unit'],unshared=row.get('unshared',()))
     content=dict(identity=stamp(identity),name=row['name'],prefix=row['prefix'])
     for role in roles:
         content[role]=row[role]['witness']
-    for key in ('excluded_pairs','fused_pairs'):
+    for key in ('excluded_pairs','fused_pairs','unshared'):
         if key in row:
             content[key]=row[key]
     return fingerprint(content)
@@ -205,7 +232,10 @@ def capture(qsa, expert, name):
     if fused:
         row['fused_pairs']=deepcopy(fused)
     sources=dict(qsa=qsa,expert=expert)
-    roles=projected_axes(plan,row['prefix'],excluded,fused)
+    options=pinned_axis(qsa,name)
+    if options.get('unshared'):
+        row['unshared']=options['unshared']
+    roles=projected_axes(plan,row['prefix'],**options)
     for kind in roles:
         row[kind]=_site(sources[kind],name)
     row['binding'] = _proof(row, identity, roles)
@@ -241,12 +271,19 @@ def _linear(plan, digest, paths, qsa, fused=()):
                     'COMBINED_QSA_READER')
 
 
-def _closure(plan, digest, prefix, qsa, expert, spec, excluded=(),fused=()):
+def _closure(plan, digest, prefix, qsa, expert, spec, excluded=(),fused=(),unshared=()):
     paths = _sites(plan, prefix, excluded)
+    if spec['unit']=='adjacent_scale':
+        require(qsa and expert is None and not fused and 'adapter' not in qsa
+                and qsa['scale_edge']['unshared']==list(unshared),'PREDECESSOR_SITE')
+        paths={k:v for k,v in paths.items() if k[0]!='experts' and k[1] not in unshared}
     if qsa is not None:
         require(qsa.get('excluded_pairs',[])==list(excluded),'COMBINED_EXCLUSION_DRIFT')
         require(qsa.get('fused_pairs',[])==list(fused),'COMBINED_FUSED_DRIFT')
         _linear(plan, digest, paths, qsa, fused)
+        if spec['unit']=='adjacent_scale':
+            require(sorted(r['layer'] for r in qsa['readers'])==qsa['geometry']['layers'],'PREDECESSOR_SITE')
+            return dict(qsa=qsa['readers'],w13=[],opaque_w2=[],scale_edge=qsa['scale_edge'])
     require(expert['mode'] == spec['mode'] and expert['unit'] == spec['unit']
             and expert['variant'] == spec['version'], 'COMBINED_VARIANT')
     if qsa is None:
@@ -278,7 +315,8 @@ def preflight(rows, owners, identities, name):
     excluded=rows[0].get('excluded_pairs',[])
     fused=rows[0].get('fused_pairs',[])
     require(not fused or joint_mode(plan, spec['mode']), 'COMBINED_FUSED_MODE')
-    axes=projected_axes(plan,prefix,excluded,fused)
+    unshared=rows[0].get('unshared',[])
+    axes=projected_axes(plan,prefix,excluded,fused,unit=spec['unit'],unshared=unshared)
     declared=set(branch_axes(plan))
     qsa, expert = [], []
     if excluded or fused:
@@ -293,18 +331,20 @@ def preflight(rows, owners, identities, name):
             main=2*d*(q//n+max(1,kv//n))
             require(all(r['widths']==[main,index] for r in (*excluded,*fused)),'COMBINED_EXCLUSION_WIDTHS')
     for row, identity in zip(rows, identities, strict=True):
-        require(row.get('excluded_pairs',[])==excluded and row.get('fused_pairs',[])==fused and
+        require(row.get('unshared',[])==unshared and row.get('excluded_pairs',[])==excluded and row.get('fused_pairs',[])==fused and
                 (set(row)&declared)==set(axes) and 'binding' in row and
                 row['rank'] == identity['rank'] and row['boot'] == identity['boot']
                 and row['name'] == name and row['prefix'] == prefix
                 and row['binding'] == _proof(row, identity, axes), 'COMBINED_BINDING')
-        b=row['expert']
         if 'qsa' in axes:
             a=row['qsa']
-            require(a['role']==b['role'] and
+            require(a['role']==plan['producer_binding']['role'] and
                     a['site']==prefix+'.'+plan['producer_binding']['model']['module_glob'],
                     'COMBINED_LINEAR_WITNESS')
             qsa.append(a)
+        if 'expert' not in axes:
+            continue
+        b=row['expert']
         require(b['role']==plan['producer_binding']['role']
                 and b['dispatch'].get('column_return') == ('dp_tp.1' if len(identity['tp']) > 1 else None)
                 and b['witness'] == location_identity(identity, b['site'], b['method'], b['ownership'],
@@ -312,9 +352,12 @@ def preflight(rows, owners, identities, name):
         expert.append(b)
     if qsa:
         verify_sites(qsa,owners,identities,name)
-    placement = verify_inputs(expert, owners, name, layered=True)
-    scope=_closure(plan,digest,prefix,qsa[0]['dispatch'] if qsa else None,expert[0]['dispatch'],spec,excluded,fused)
+    placement = verify_inputs(expert, owners, name, layered=True) if expert else None
+    scope=_closure(plan,digest,prefix,qsa[0]['dispatch'] if qsa else None,
+                   expert[0]['dispatch'] if expert else None,spec,excluded,fused,unshared)
     missing=[]
+    if unshared:
+        missing.append(dict(role='qsa',reason='SHARED_SCALE_EDGE_ABSENT',layers=unshared))
     if excluded:
         group,=[g for g in plan['binding_groups'] if g.get('exclude')]
         missing.append(dict(role=group['adapter'],reason=group['exclude'],
@@ -322,6 +365,6 @@ def preflight(rows, owners, identities, name):
     if scope['opaque_w2']:
         missing.append(dict(role='w2', reason='FUSED_SOURCE_UNEXPOSED', paths=scope['opaque_w2']))
     return dict(name=name, version=spec['version'], recovery=spec['recovery'], manifest=digest,
-                service=owners.service, members=list(owners.members), placement=placement.identity,
+                service=owners.service, members=list(owners.members), placement=placement.identity if placement else None,
                 binding=fingerprint([r['binding'] for r in rows]), scope=scope, missing=missing,
                 calls_observed=False, executable=False, qualification_granted=False)
