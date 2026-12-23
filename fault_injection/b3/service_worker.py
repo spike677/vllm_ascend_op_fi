@@ -176,7 +176,7 @@ class Binding:
             if factory is SqueezeV2 and RECIPES[name].mode == 'previous':
                 factory = service_qsa_input.QsaInputSwap
             self.live = factory(self.runner, self.target, self.ops, RECIPES[name], measure=self.measure)
-            if self.role == TP_SUM:
+            if self.role == TP_SUM or getattr(self.live,'check_peer',False) is True:
                 self.live.operation = hashlib.sha256(repr((key,self.site)).encode()).hexdigest()
             if self.live.spec.mode in ('weight','weight_scale'):
                 # Register undo before the first write. Rollback uses this same path.

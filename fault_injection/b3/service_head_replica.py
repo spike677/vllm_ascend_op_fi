@@ -3,6 +3,7 @@
 The service permit covers the world. Neither that roster nor the expert group
 defines the physical gather. Local columns are ordered by the actual TP group.
 """
+import os
 import sys
 
 import torch
@@ -10,7 +11,7 @@ import torch
 from . import service_reduction_site as reduction
 from . import service_vocabulary_site as vocabulary
 from .environment import fingerprint
-from .quant_squeeze_v2 import require
+from .quant_squeeze_v2 import _hash, require
 from .service_admission import deployment, identify, runner_api
 from .service_catalogue import CONTRACTS, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, RANGE_NAME
 from .service_local_roles import Inventory as LocalInventory, _key, _layout, _proof, MAX_STEPS, MAX_EDGES
@@ -152,6 +153,9 @@ class _Delivery:
         super().__init__(runner,module,ops,spec,measure=False)
         self.entries=[]
         self.used=self.omitted=self.outside=self.deliveries=0
+        self.delivery_requested=os.environ.get('DCAT_HEAD_DELIVERY_SAMPLE')=='1'
+        self.check_peer=self.delivery_requested
+        self.peer=self._packet=None
         self._logits=self._receipt=self._facts=None
 
     def collect(self,facts):
@@ -196,6 +200,31 @@ class _Delivery:
         self._logits=logits
         return logits
 
+    def gather(self,base,logits):
+        # Acceptance only. Capture after each variant has selected its actual
+        # operand. Observation failure must never skip or repeat a collective.
+        if not self.check_peer or self.peer is not None or self.frame is None:
+            return super().gather(base,logits)
+
+        def observe(local):
+            try:
+                ids,valid=sample_rows(self.frame)
+                if valid and (self.key_name!=RANGE_NAME or len(ids)==len(valid)):
+                    p=self.partition
+                    first=self.member*p['weight_rows']
+                    n=min(p['weight_rows'],p['org_vocab_size']-first)
+                    require(n>0 and local.dtype==torch.bfloat16 and
+                            local.shape==(len(ids),p['weight_rows']),'HEAD_SAMPLE_SOURCE')
+                    self._packet=dict(rank=self.ops.identity['rank'],boot=self.ops.identity['boot'],
+                        members=list(self.members),op=self.key_name,step=self.deliveries+1,
+                        operation=self.operation,
+                        rows=list(valid[:2]),columns=[first,first+n],
+                        sent=_hash(local[list(valid[:2]),:n]))
+            except Exception:
+                self._packet=None
+            return base(local)
+        return super().gather(observe,logits)
+
     def receive(self,base,logits,expanded,mapping,indices,positions,*args,**kwargs):
         from .quant import same
         batch=self.frame
@@ -216,6 +245,19 @@ class _Delivery:
         if selected and self.key_name==NONFINITE_NAME:
             cols=[i*self.partition['weight_rows'] for i in range(len(self.members))]
             require(bool(torch.isposinf(logits[:,cols][list(selected)]).all()),'HEAD_SAMPLE_SENTINEL')
+        if self._packet is not None:
+            p=self.partition
+            size=p['weight_rows']
+            rows=list(selected[:2])
+            try:
+                require(rows==self._packet['rows'] and logits.dtype==torch.bfloat16 and
+                        logits.shape[1]==p['org_vocab_size'],'HEAD_SAMPLE_PEER_AXIS')
+                self._packet['received']=[_hash(logits[rows,i*size:(i+1)*size])
+                                          for i in range(len(self.members))]
+            except Exception:
+                # Keep native sampling intact. The offline verifier will report
+                # the missing first delivery instead of using another invocation.
+                self._packet=None
         result=base(logits,expanded,mapping,indices,positions,*args,**kwargs)
         self._receipt=dict(requests=[_key(s) for s in ids],slots=slots,positions=positions.tolist(),
                            scheduled=[int(v) for v in batch.num_scheduled_tokens],facts=self._facts,
@@ -234,6 +276,12 @@ class _Delivery:
             if len(self.entries)<MAX_STEPS and self.used+n<=MAX_EDGES:
                 self.entries.append(self._receipt)
                 self.used+=n
+                if self._packet is not None and 'received' in self._packet:
+                    self._packet['axis']=fingerprint({k:self._receipt[k] for k in
+                                                      ('requests','positions','slots','selected')})
+                    self.peer=self._packet
+                if self._receipt['selected']:
+                    self.check_peer=False
             else:
                 self.omitted+=1
             return out
@@ -241,12 +289,18 @@ class _Delivery:
             self.first_failure=self.first_failure or str(exc)[:140]
             raise
         finally:
-            self._logits=self._receipt=self._facts=None
+            self._logits=self._receipt=self._facts=self._packet=None
+            if len(self.entries)>=MAX_STEPS or self.used>=MAX_EDGES or self.omitted:
+                self.check_peer=False
 
     def report(self):
-        return dict(super().report(),replica_axis=dict(engine=self.ops.identity['replica']['engine'],
-                    outside=self.outside,sampled=self.deliveries,omitted=self.omitted,
-                    steps=list(self.entries)))
+        axis=dict(engine=self.ops.identity['replica']['engine'],outside=self.outside,
+                  sampled=self.deliveries,omitted=self.omitted,steps=list(self.entries))
+        if self.delivery_requested:
+            axis['delivery_requested']=True
+        if self.peer is not None:
+            axis['delivery_sample']=self.peer
+        return dict(super().report(),replica_axis=axis)
 
 
 class _Lease:

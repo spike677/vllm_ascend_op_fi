@@ -373,3 +373,71 @@ class ReplicaReceipts:
                and type(final.get('sequence')) is int and final['sequence']>self.previous
                and type(final.get('api')) is int and final['api']==0
                and final.get('verified_both') is True, 'EARLY_REOPEN')
+
+
+@dataclass(frozen=True)
+class ExternalCacheScope:
+    """Read-only observation of one bound cache domain. Never a transition permit."""
+
+    service: str
+    generation: int
+    owner: str
+    action: str
+    domain: str
+    # Each ordered entry identifies engine, global worker rank, boot and connector.
+    members: tuple
+    impact: str
+
+    def __post_init__(self):
+        if (type(self.generation) is not int or self.generation <= 0
+                or not all(type(v) is str and v for v in (self.service, self.owner, self.domain))
+                or self.action not in ('enable', 'disable', 'rollback')
+                or self.impact not in ('kv_invariant', 'may_change_kv')
+                or type(self.members) is not tuple or not self.members):
+            raise ValueError('KV_SCOPE')
+        seen = set()
+        for m in self.members:
+            if (type(m) is not tuple or len(m) != 4
+                    or not all(type(v) is int and v >= 0 for v in m[:2])
+                    or not all(type(v) is str and v for v in m[2:])
+                    or m[1] in seen):
+                raise ValueError('KV_MEMBERS')
+            seen.add(m[1])
+
+    def review(self, phase, receipts):
+        """Validate the same observed operation before writing and on close.
+
+        A count of completed transfers is insufficient. Partial publication
+        and pending invalidations still block affected scopes.
+        """
+        if phase not in ('prepare', 'close'):
+            return 'UNKNOWN_PHASE'
+        if type(receipts) not in (tuple, list) or len(receipts) != len(self.members):
+            return 'MEMBER_MISMATCH'
+        for expected, r in zip(self.members, receipts):
+            if type(r) is not dict or type(r.get('member')) not in (tuple, list):
+                return 'MISSING_RECEIPT'
+            member = tuple(r['member'])
+            if member != expected or any(type(x) is not type(y) for x, y in zip(member, expected)):
+                return 'MEMBER_MISMATCH'
+            if (r.get('phase') != phase or r.get('service') != self.service
+                    or r.get('owner') != self.owner or r.get('action') != self.action
+                    or type(r.get('generation')) is not int or r['generation'] != self.generation):
+                return 'STALE_RECEIPT'
+            if r.get('domain') != self.domain:
+                return 'DOMAIN_MISMATCH'
+            counters = [r.get(key) for key in ('pending', 'invalid', 'writes_attempted')]
+            if any(type(v) is not int or v < 0 for v in counters):
+                return 'UNKNOWN_COUNTERS'
+            if r['pending'] or r['invalid']:
+                return 'INCOMPLETE_IO'
+            if r.get('evidence') == 'writer_paths_sealed':
+                if r['writes_attempted']:
+                    return 'UNEXPECTED_PUBLISH'
+                if r.get('private_copy') is not True:
+                    return 'READ_ALIAS_UNKNOWN'
+            elif self.impact != 'kv_invariant' or r.get('evidence') != 'invariant_proven':
+                return 'UNPROVEN_EFFECT'
+            if phase == 'close' and r.get('local_restored') is not True:
+                return 'LOCAL_RESTORE_UNKNOWN'
+        return 'KV_CONDITION_ONLY'
