@@ -1,5 +1,13 @@
 # 跨会话接续
 
+## 2026-12-23 · 通用现象兼容补充，§4.4 原队列不变
+
+[核对索引](effects-muse-compat-dev226.json) · [四镜像及 87 回显原包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-A2-A3-124-with-87-review.zip) · [R3 主线](precision-model-check-dev228.json)
+
+- 现有队列最后一窗 qprod228t 已释放，未新增占用。继续 Qwen4 原版 41 条，同版双入口上卡为 31-B 和 38，四成员和现场两组 TP SUM 等缺证不变。冻结 dev226、R3 原包均复核。124 旁路 15:12 北京时间记录 /home 余约 12.7 GiB，后续实测前需复核，旧余额不作开窗依据。
+- 87 原环境保留 BF16 主模型与助手、DFlash 5 和 Mooncake。双关时四项清理通过仅据用户转述。重复 33/48、生僻字 19/48 改分，正文均未变。乱码 64/64 改分且有可见例，退化 45/64 改分且回答有变化，正确率未核。请求参数、实际选中及逐步分差未取得。未连接 87。
+- 现象兼容项下一步核同一步普通或带草稿分派，补目标分数、拒绝回退和已提交历史的配对。保持现有拒绝条件，独立验证 Mooncake 冷热和两项同开。已补验收侧 TP4 计数与正文摘要，尚无 87 原配置或 A3 硬件的独立实证。
+
 ## 2026-12-23 · §4.4 R3 四成员补证与三组适配对照
 
 [同版补充索引](precision-model-check-dev228.json) · [完整报告](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-model-check-dev228/README.md) · [前次交接](precision-handoff-dev228-r3.json)

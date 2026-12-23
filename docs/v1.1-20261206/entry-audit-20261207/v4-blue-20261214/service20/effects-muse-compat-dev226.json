@@ -1,0 +1,392 @@
+{
+  "compatibility": [
+    {
+      "ascend": "0.32.0rc1",
+      "build": "A2",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "npu": {
+        "global_te": {
+          "blocks": 3,
+          "bytes_each": 4096,
+          "released": true,
+          "scope": "isolated local",
+          "version": "0.3.13"
+        },
+        "rejection_sample": "synthetic target scores only",
+        "temperatures": [
+          0,
+          0.8
+        ]
+      },
+      "runner_dispatch": {
+        "cases": 6,
+        "ordinary": 2,
+        "verify": 4
+      },
+      "scheduler": {
+        "cases": 12,
+        "planned_load_384_hit_384_local_0": {
+          "dflash": 256,
+          "ordinary": 383
+        }
+      },
+      "worker_replay": {
+        "cases": 30,
+        "connector_labels_only": true,
+        "dflash_refused": 15,
+        "matching_signature_replays": 30,
+        "ordinary_attach": 15,
+        "refusal": "EFFECT_DECODING_MODE"
+      }
+    },
+    {
+      "ascend": "0.32.0rc1",
+      "build": "A3",
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "npu": null,
+      "runner_dispatch": {
+        "cases": 6,
+        "ordinary": 2,
+        "verify": 4
+      },
+      "scheduler": {
+        "cases": 12,
+        "planned_load_384_hit_384_local_0": {
+          "dflash": 256,
+          "ordinary": 383
+        }
+      },
+      "worker_replay": {
+        "cases": 30,
+        "connector_labels_only": true,
+        "dflash_refused": 15,
+        "matching_signature_replays": 30,
+        "ordinary_attach": 15,
+        "refusal": "EFFECT_DECODING_MODE"
+      }
+    },
+    {
+      "ascend": "0.35.0rc1",
+      "build": "A2",
+      "image": "sha256:fe8a930ba58a2ae5ffecbca33a3d8dff99257168fc4280fee01cfea604898bf0",
+      "npu": {
+        "global_te": {
+          "blocks": 3,
+          "bytes_each": 4096,
+          "released": true,
+          "scope": "isolated local",
+          "version": "0.3.14.post1"
+        },
+        "rejection_sample": "synthetic target scores only",
+        "temperatures": [
+          0,
+          0.8
+        ]
+      },
+      "runner_dispatch": {
+        "cases": 6,
+        "ordinary": 2,
+        "verify": 4
+      },
+      "scheduler": {
+        "cases": 12,
+        "planned_load_384_hit_384_local_0": {
+          "special_block_trim_control": 256,
+          "store_default": 383
+        }
+      },
+      "worker_replay": {
+        "cases": 30,
+        "connector_labels_only": true,
+        "dflash_refused": 15,
+        "matching_signature_replays": 30,
+        "ordinary_attach": 15,
+        "refusal": "EFFECT_DECODING_MODE"
+      }
+    },
+    {
+      "ascend": "0.35.0rc1",
+      "build": "A3",
+      "image": "sha256:154016730f23aa39fc0e3957ce84dec51dd81160620305e0ee17df3d277b6561",
+      "npu": null,
+      "runner_dispatch": {
+        "cases": 6,
+        "ordinary": 2,
+        "verify": 4
+      },
+      "scheduler": {
+        "cases": 12,
+        "planned_load_384_hit_384_local_0": {
+          "special_block_trim_control": 256,
+          "store_default": 383
+        }
+      },
+      "worker_replay": {
+        "cases": 30,
+        "connector_labels_only": true,
+        "dflash_refused": 15,
+        "matching_signature_replays": 30,
+        "ordinary_attach": 15,
+        "refusal": "EFFECT_DECODING_MODE"
+      }
+    }
+  ],
+  "device_snapshot": {
+    "free_bytes": 13680336896,
+    "fresh_check_required": true,
+    "host": "124",
+    "observed_utc": "Wed Dec 23 07:12:49 AM UTC 2026",
+    "remaining_side_muse_containers": [],
+    "source": "dual-124-status.json"
+  },
+  "field_report": {
+    "alias": "muse-glimmer-1.5",
+    "clean_and_baseline_match_reported": 4,
+    "dflash": false,
+    "host": "87",
+    "mooncake": false,
+    "native_selections": null,
+    "not_tested": [
+      "effect.nan",
+      "multimodal",
+      "DFlash",
+      "Mooncake"
+    ],
+    "port": 19749,
+    "raw_requests": null,
+    "results": {
+      "effect.garbled": {
+        "changed_score_rows": 64,
+        "reported_body": "garbling observed",
+        "rows": 64
+      },
+      "effect.output_degrade": {
+        "changed_score_rows": 45,
+        "reported_body": "change reported, accuracy not measured",
+        "rows": 64
+      },
+      "effect.rare_char": {
+        "changed_score_rows": 19,
+        "reported_body": "unchanged",
+        "rows": 48
+      },
+      "effect.repeat": {
+        "changed_score_rows": 33,
+        "reported_body": "unchanged",
+        "rows": 48
+      }
+    },
+    "sampling_parameters": null,
+    "source": "user relay summarized in muse87-followup.md",
+    "text_only": true,
+    "workers_agree": 4
+  },
+  "immutable": {
+    "dev226_zip_sha256": "88ed1cb9e075c7f84737cb5bc3a83ebdb59b5e0701466bd658719dfbeec53a8f",
+    "installed_distribution": "c1e08794d148d00699737cf690f5e3ae9eec27a207e57f276a337e42481d8dc2",
+    "installed_files": 563,
+    "r3_zip_sha256": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+    "wheel_sha256": "fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5",
+    "wheel_version": "0.5.0.dev2026122211"
+  },
+  "offline_tests": {
+    "modules": [
+      "test_effect_tp_review",
+      "test_effect_temperature",
+      "test_effect_sampling"
+    ],
+    "passed": 36,
+    "skipped": 0
+  },
+  "ordinary_regression": {
+    "all_groups_clean": true,
+    "new_device": false,
+    "old_archive": "46ec5867e3e177b3d244061d5bc6cf920bdf33b5e5f6d429bc09b2a44aa49144",
+    "pending": 0,
+    "post_clean_counters_stable": true,
+    "raw_contents_saved": false,
+    "runs": [
+      {
+        "active_tokens": 264,
+        "effect": "effect.repeat",
+        "entry": "dcat",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 236,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.repeat",
+        "entry": "registry",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 244,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.garbled",
+        "entry": "dcat",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 264,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.garbled",
+        "entry": "registry",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 264,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.rare_char",
+        "entry": "dcat",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 93,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.rare_char",
+        "entry": "registry",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 83,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.output_degrade",
+        "entry": "dcat",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 164,
+        "waves": 3
+      },
+      {
+        "active_tokens": 264,
+        "effect": "effect.output_degrade",
+        "entry": "registry",
+        "finish_length": 33,
+        "nonempty": 33,
+        "requests": 33,
+        "score_changed": 168,
+        "waves": 3
+      }
+    ],
+    "scope": "Qwen4 DP1 TP2, ordinary sampling only",
+    "source": "qfx226t",
+    "stages": [
+      "baseline",
+      "active",
+      "after"
+    ],
+    "totals": {
+      "active_tokens": 2112,
+      "nonempty": 264,
+      "requests": 264,
+      "score_changed": 1516,
+      "waves": 24
+    },
+    "wrappers_removed": true
+  },
+  "pending": [
+    "ordinary and verification steps with actual committed rows, reject/fallback and TP ownership",
+    "DFlash-only, Mooncake-only and both, cold and warm, no shared pool reset",
+    "rank, native selection, visible answer and post-clean as separate outcomes",
+    "NaN separate validation"
+  ],
+  "scope": "Compatibility evidence only. No new model inference, device lease or release. A3 containers used CPU and source replay only.",
+  "side_archive": {
+    "matched_unpacked": 35,
+    "members": 35,
+    "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-A2-A3-124-with-87-review.zip",
+    "sha256": "d7923b3396fbede0ce57304d33bb0f596b4cce2bcd5aa608eee286369c491ebf",
+    "source_dir": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/muse-adapter-review"
+  },
+  "synthetic_cpu_top1": {
+    "ascend": "0.32.0rc1-a3",
+    "cases": [
+      {
+        "changed_rows": 64,
+        "changed_scores": 64,
+        "flips": 64,
+        "initial_gap": 1,
+        "max_delta": 4.125,
+        "name": "effect.repeat",
+        "rows": 64
+      },
+      {
+        "changed_rows": 64,
+        "changed_scores": 64,
+        "flips": 0,
+        "initial_gap": 6,
+        "max_delta": 4.125,
+        "name": "effect.repeat",
+        "rows": 64
+      },
+      {
+        "changed_rows": 64,
+        "changed_scores": 64,
+        "flips": 0,
+        "initial_gap": 12,
+        "max_delta": 4.125,
+        "name": "effect.repeat",
+        "rows": 64
+      },
+      {
+        "changed_rows": 20,
+        "changed_scores": 240,
+        "flips": 20,
+        "initial_gap": 1,
+        "max_delta": 8.245878219604492,
+        "name": "effect.rare_char",
+        "rows": 64
+      },
+      {
+        "changed_rows": 20,
+        "changed_scores": 240,
+        "flips": 0,
+        "initial_gap": 10,
+        "max_delta": 8.245878219604492,
+        "name": "effect.rare_char",
+        "rows": 64
+      },
+      {
+        "changed_rows": 20,
+        "changed_scores": 240,
+        "flips": 0,
+        "initial_gap": 24,
+        "max_delta": 8.245878219604492,
+        "name": "effect.rare_char",
+        "rows": 64
+      }
+    ],
+    "native_sampling": false
+  },
+  "target": {
+    "dflash": 5,
+    "entry": "Worker Extension only",
+    "model": "Muse Glimmer 1.5 BF16 + assistant",
+    "mooncake": "use actual connector and kv_role",
+    "original_port": 8192,
+    "parallel": "DP1 TP4 PP1",
+    "runner": "MRv2 eager",
+    "verified": false,
+    "version": "0.32.0rc1-a3"
+  },
+  "verifier_commit": "29ed36a005dce5d8871ba652233f6cfd8eb2ad24"
+}
