@@ -339,6 +339,9 @@ def declared(service, artifacts, *, review_commit, unified=False):
     return files
 
 
+PREDECESSOR='b3.row31.previous_token_scale'
+
+
 def declared_delta(history, rows):
     """Offline differences from the reviewed 14-task inventory. Never a grant.
 
@@ -377,13 +380,22 @@ def declared_delta(history, rows):
     need(len(history['exports'])==14 and len(previous)==44 and len(held)==5
          and len(expected)==32 and len({r['primary'] for r in expected.values()})==28,
          'DELTA_BASE')
+    # This edge was not present in the 14-task archive. Pin its reviewed
+    # contract independently, without claiming the older two-entry proof.
+    need(PREDECESSOR not in expected,'DELTA_EDGE_COLLISION')
+    expected[PREDECESSOR]=dict(primary=31,public='quant.previous_token_scale',sources=[31],
+        operation=dict(primitive_id='activation_scale_predecessor',semantic_version='1.0.0',
+                       mode='previous_scale',gain=1),
+        origins=[],alias='pfi_quant_previous_t_61a16aae')
     need(len(rows)==len(expected) and {r['internal'] for r in rows}==set(expected)
          and len({r['public'] for r in rows})==len(rows)
          and len({r['alias'].casefold() for r in rows})==len(rows),'DELTA_ROSTER')
     for rec in rows:
         ref=expected[rec['internal']]
         tasks=sorted(o['task'] for o in ref['origins'])
-        if len(tasks)>1:
+        if rec['internal']==PREDECESSOR:
+            task='q4-combined'
+        elif len(tasks)>1:
             need(tasks==['q4-dp-queries','q4-ep-stack'],'DELTA_COMPOSITION')
             task='q4-combined'
         else:
@@ -401,9 +413,9 @@ def declared_delta(history, rows):
                 ('enable','status','disable'),verbs,strict=True)},'DELTA_ARGUMENTS')
         ref.update(protocol=task,recovery=rec['recovery'])
     need(len({(r['public'],r['operation']['primitive_id'],r['operation']['semantic_version'],r['task'])
-              for r in rows})==32,'DELTA_VARIANT')
+              for r in rows})==33,'DELTA_VARIANT')
     by_row=Counter(e['primary'] for e in expected.values())
-    need({k:n for k,n in by_row.items() if n>1}=={7:2,10:2,20:2,30:2},'DELTA_VARIANT_AXIS')
+    need({k:n for k,n in by_row.items() if n>1}=={7:2,10:2,20:2,30:2,31:2},'DELTA_VARIANT_AXIS')
     return dict(schema='model.1.review-delta.1',profiles=len(history['exports']),
                 previous=len(previous),primary_rows=sorted({v['primary'] for v in expected.values()}),
                 names=len(rows),actions=len(rows)*3,entries=expected,excluded=held,
@@ -494,9 +506,19 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
             seen[name]=fact
     need(len(history)==10 and len({x['wheel'] for x in history})==9 and len(seen)==28
          and len({entries[k]['primary'] for k in seen})==24,'KIT_HISTORICAL_SCOPE')
-    need(len(tp1)==len(set(tp1))==27 and set(tp1)=={
+    need(len(tp1)==len(set(tp1))==28 and set(tp1)=={
         key for key,v in entries.items() if v['primary'] not in (12,19,23,38,39)},'KIT_LAYOUT')
     source=loads((service.parent/'active41-q4.json').read_bytes())['rows']
+    recorded=loads((service/'matmul-shape34.json').read_bytes())
+    original=recorded['original']
+    need(recorded['row']==34 and recorded['runtime_entry'] is None
+         and recorded['qualification_granted'] is False and recorded['model_binding'] is None
+         and recorded['previous_source_index']==digest(service/'matmul-source34.json')
+         and recorded['source_sha256']=='2757d95d0f0867b7a1e1e57bee2c91fc4b1fb4dac7dc8d0bceef5bc19f0db440'
+         and original['bias']=='not_listed' and original['platform']=='310P'
+         and original['matmul_ordinal']==134 and original['x']==[201,11008]
+         and original['weight']==[11008,4096] and original['output']==[201,4096],
+         'KIT_MATMUL_RECORD')
     with (service/'declared-blue-41.csv').open(encoding='utf-8-sig',newline='') as f:
         ledger=list(csv.reader(f))[1:]
     need([r['row'] for r in source]==list(range(1,42)) and len(ledger)==41,'KIT_41')
@@ -508,7 +530,8 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
         11:'仅可见生产者。融合 W2 浮点源不可见时分层排除',
         21:'W8/W4 联合模式只读。需重启不能记作在线清理',
         24:'本包为重复计数器。其他模型指数噪声独立',
-        31:'本包仅 F36 固定倍率。31-A 图退化未开放。31-B quant.previous_token_scale 仅旧版单引擎 TP2 专项。',
+        31:'F36 固定倍率与 31-B 独立。31-B 仅改共享包中主投影实际读取的前驱尺度，索引仍读本步。31-A 图退化未开放。',
+        34:'310P 盘古 7B 第 134 个 MatMul 有形状证据。未提供原张量或编译记录。不能据此准入 Qwen4',
         38:'本秩 INT8 往返再 BF16 SUM。无历史三值 Native 或 INT8 传输资格',
         40:'完整 KV。单 K 的 kv.misdirect.previous_seed 仅作历史对照',
     }
@@ -516,9 +539,21 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
         n=ref['row']
         names=sorted(e['public'] for e in entries.values() if e['primary']==n)
         state='静态可导出' if names else ('联合只读' if n in (2,21) else '未开放')
+        archived=[v for v in names if v!=entries[PREDECESSOR]['public']]
         need(len(item)==36 and item[:2]==[str(n),ref['fault']] and item[29:31]==
-             [state,' / '.join(names) or '未导出'] and item[34]=='未实测'
+             [state,' / '.join(archived) or '未导出'] and item[34]=='未实测'
              and item[35]==('待现场验证' if names else '无执行资格'),'KIT_LEDGER')
+        if n==34:
+            item=item.copy()
+            item[31]=f"X {original['x']} × W {original['weight']} → {original['output']}，加数仅按实图核对"
+            item[32]='原案报告了开关差异，尚未核到具体 pass 与转换位置'
+            item[33]='同节点同输入比较 binary、online 与 online_off 的内核、转换和首读'
+        if n==31:
+            item=item.copy()
+            item[30]=' / '.join(names)
+            item[31]+='。31-B 同请求、同代、同生产者取前一连续位置的原尺度，仅主 QMM 使用'
+            item[32]+='。另有 dev225 单引擎 TP2 dcat 专项 qprod225a 与修复算子复采 qprod225bfix31，不作本版双入口证据'
+            item[33]+='。31-B 两个 TP 组分别验证跨步实收、索引不变及历史释放'
         blue=sorted(entries[k]['public'] for k in tp1 if entries[k]['primary']==n)
         related=sorted(e['public'] for e in entries.values() if n in e['sources'][1:])
         for case in cases.get(('q4',n),()):
@@ -534,7 +569,7 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
         # The image predecessor is a separate 5c exercise from the text path.
         if row['primary']==20 and row['protocol']=='visual':
             return sequence.index(32),1,row['public']
-        return sequence.index(row['primary']),0,row['public']
+        return sequence.index(row['primary']),int(key==PREDECESSOR),row['public']
     order=sorted(entries,key=stage)
     ops=[['序号','主行','公开名','原语','语义版本','模式','参数','协议','ELF 别名','注册表参数',
           '恢复约定','旧版双入口窗','旧版 wheel SHA256','旧版真实 TP 组','DP2×TP1 静态存在',
@@ -588,6 +623,7 @@ def _current(service,artifacts,review_commit,build_info,check,summary,records,fi
     need(len(set(facts['history']))==len(facts['history'])==len(history),'KIT_HISTORY')
     from tools.service_validation.contract_trace import OPERATOR_CASES
     files[OPERATOR_CASES]=(service/OPERATOR_CASES).read_bytes()
+    files['matmul-shape34.json']=(service/'matmul-shape34.json').read_bytes()
     order,scope,ops=current_tables(service,records,roster,history,facts['tp1'],
                                    case_data=files[OPERATOR_CASES])
     tests={}
@@ -598,7 +634,7 @@ def _current(service,artifacts,review_commit,build_info,check,summary,records,fi
              result['skipped']==result['errors']==result['failures']==0,'KIT_TEST')
         need(not any(set(prev['suites']) & set(result['suites']) for prev in tests.values()),'KIT_TEST_DUPLICATE')
         tests[group]=dict(result,receipt=digest(path))
-    files.update({'scope-41.csv':scope,'operations-32.csv':ops,'history.json':compact(history),
+    files.update({'scope-41.csv':scope,'operations-33.csv':ops,'history.json':compact(history),
                   'offline.json':compact(facts),'README.md':(service/'declared-current.md').read_bytes()})
     argv=['vllm',*arguments('@MODEL@',19789)]
     argv[argv.index('--port')+1]='@PORT@'

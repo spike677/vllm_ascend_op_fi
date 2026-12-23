@@ -172,6 +172,7 @@ DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruptio
 SATURATION_SOAK = 'q4-saturation-continuity-v1'
 BOUND_CYCLES = 'q4-bound-cycles-v1'
 QUANT_DELTA = 'q4-bound-quant-v2'
+EDGE_DELTA = 'q4-bound-scale-edge-v1'
 TEXT_DELTA = 'q4-bound-text-v1'
 ROUTE_DELTA = 'q4-bound-routes-v1'
 ROUTE_DELTA_NAMES = ('b3.row7.expert_overflow','b3.row13.router_round')
@@ -214,6 +215,9 @@ NORM_ONLY = 'q4-norm-output-v1'
 BOUND_NAMES = ('b3.row9.quant_saturation', 'b3.row20.input_buffer_swap', 'b3.row11.activation_requant')
 
 
+EXTENDED_NAMES = BOUND_NAMES+QUANT_NAMES+(PREDECESSOR_NAME,)
+
+
 def norm_only_profile(profile):
     return type(profile.get('api_count')) is int and profile == dict(
         model='q4', operation='dedicated-visual', protocol='q4-dp-text', api_count=1, exercise=NORM_ONLY)
@@ -250,15 +254,18 @@ def direct_targets(task, names, exercise):
         require(task == 'q4-dp-text' and len(names) == len(set(names))
                 and set(names) == set(TEXT_CONTRACTS) and target in names, 'NORM_ONLY_TARGET')
         return [target]
+    if exercise==EDGE_DELTA:
+        require(task=='q4-combined' and tuple(names)==EXTENDED_NAMES,'EDGE_DELTA_TARGETS')
+        return [PREDECESSOR_NAME]
     if exercise in (TEXT_DELTA,CACHE_DELTA,ROUTE_DELTA,TAIL_DELTA,ROLES_DELTA,ATTENTION_DELTA,VISUAL_DELTA):
-        require(task=='q4-combined' and tuple(names)==BOUND_NAMES+QUANT_NAMES,'TEXT_DELTA_TARGETS')
+        require(task=='q4-combined' and tuple(names) in (BOUND_NAMES+QUANT_NAMES,EXTENDED_NAMES),'TEXT_DELTA_TARGETS')
         return list(VISUAL_DELTA_NAMES if exercise==VISUAL_DELTA else ATTENTION_DELTA_NAMES if exercise==ATTENTION_DELTA else ROLES_DELTA_NAMES if exercise==ROLES_DELTA else TAIL_DELTA_NAMES if exercise==TAIL_DELTA else ROUTE_DELTA_NAMES if exercise==ROUTE_DELTA else
                     CACHE_DELTA_NAMES if exercise==CACHE_DELTA else TEXT_DELTA_NAMES)
     if exercise in (BOUND_CYCLES,QUANT_DELTA):
         names=tuple(names)
-        require(task=='q4-combined' and names in (BOUND_NAMES,BOUND_NAMES+QUANT_NAMES),'BOUND_TARGETS')
+        require(task=='q4-combined' and names in (BOUND_NAMES,BOUND_NAMES+QUANT_NAMES,EXTENDED_NAMES),'BOUND_TARGETS')
         if exercise==QUANT_DELTA:
-            require(names==BOUND_NAMES+QUANT_NAMES,'DELTA_TARGETS')
+            require(names in (BOUND_NAMES+QUANT_NAMES,EXTENDED_NAMES),'DELTA_TARGETS')
             return list(QUANT_NAMES)
         return list(BOUND_NAMES)
     if exercise==QSA_PREDECESSOR:
@@ -371,6 +378,8 @@ def route_hashes(doc):
 
 def bound_waves(name):
     """Short differential probes. Client batches are not scheduler observations."""
+    if name==PREDECESSOR_NAME:
+        return [[0,1,2],[3,4],[6,5,1,0,2,3,4]]
     require(name in BOUND_NAMES+QUANT_NAMES, 'BOUND_NAME')
     if name == QUANT_NAMES[0]:
         # Single controls, then repeated large client waves. Only the
@@ -384,6 +393,8 @@ def bound_waves(name):
 
 
 def bound_request(doc, name, index):
+    if name==PREDECESSOR_NAME:
+        return text_request(index,length=4)
     require(name in BOUND_NAMES+QUANT_NAMES, 'BOUND_NAME')
     if name == BOUND_NAMES[1]:
         return previous_request(doc[index], index)

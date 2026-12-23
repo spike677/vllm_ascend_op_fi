@@ -39,6 +39,7 @@ EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 COMBINED=PROFILE.get('protocol')=='q4-combined'
+EDGE_DELTA=PROFILE.get('exercise')==cases.EDGE_DELTA
 DELTA=PROFILE.get('exercise')==cases.QUANT_DELTA
 TEXT_DELTA=PROFILE.get('exercise')==cases.TEXT_DELTA
 CACHE_DELTA=PROFILE.get('exercise')==cases.CACHE_DELTA
@@ -48,13 +49,13 @@ ROLES_DELTA=PROFILE.get('exercise')==cases.ROLES_DELTA
 VISUAL_DELTA=PROFILE.get('exercise')==cases.VISUAL_DELTA
 ATTENTION_DELTA=PROFILE.get('exercise')==cases.ATTENTION_DELTA
 LOCAL_DELTA=cases.ATTENTION_DELTA_NAMES if ATTENTION_DELTA else cases.ROLES_DELTA_NAMES if ROLES_DELTA else cases.TAIL_DELTA_NAMES if TAIL_DELTA else cases.CACHE_DELTA_NAMES if CACHE_DELTA else cases.TEXT_DELTA_NAMES if TEXT_DELTA else ()
-BOUND=bool(LOCAL_DELTA) or VISUAL_DELTA or ROUTE_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
+BOUND=EDGE_DELTA or bool(LOCAL_DELTA) or VISUAL_DELTA or ROUTE_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
 RELEASE=model_service(check_request=True)
 require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
         (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
-require(not (VISUAL_DELTA or ROUTE_DELTA or DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
+require(not (EDGE_DELTA or VISUAL_DELTA or ROUTE_DELTA or DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
 NORM='b3.row18.norm_output' if RELEASE else ''
 if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
@@ -234,7 +235,7 @@ if RELEASE:
             and tuple(local_attention.NAMES)==cases.ATTENTION_DELTA_NAMES
             and set(local_roles.NAMES)==set(cases.ROLES_DELTA_NAMES)
             and tuple(local_cache.DECLARED)==cases.CACHE_DELTA_NAMES+cases.TAIL_DELTA_NAMES,'TEXT_RELEASE_ORDER')
-if RELEASE and not (VISUAL_DELTA or ROUTE_DELTA or DELTA or LOCAL_DELTA):
+if RELEASE and not (EDGE_DELTA or VISUAL_DELTA or ROUTE_DELTA or DELTA or LOCAL_DELTA):
     require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
     EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
 RUN=secrets.token_hex(16)
@@ -419,7 +420,7 @@ def check():
         if SNAPSHOTS:
             from fault_injection.b3.service_projection_snapshots import PersistentStep, STRATEGY
             units=('persistent_scale',) if W13 or DP_SCALES else PersistentStep.units
-        if READ_EDGES:
+        if READ_EDGES or BOUND and cases.PREDECESSOR_NAME in ORDER:
             units=(*units,'adjacent_scale')
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
@@ -462,6 +463,7 @@ def check():
                     and (tuple(EXERCISES)==cases.VISUAL_DELTA_NAMES and set(EXERCISES)==DECLARED_VISUAL==set(PATCH_PUBLIC)
                          if VISUAL_DELTA else tuple(EXERCISES)==cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else
                          tuple(EXERCISES)==LOCAL_DELTA if LOCAL_DELTA else
+                         EXERCISES==[cases.PREDECESSOR_NAME] if EDGE_DELTA else
                          tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
                     and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
             if ROUTE_DELTA:
@@ -1251,7 +1253,7 @@ def run():
                     done.append(exercise(name,registry))
                     if BOUND:
                         combined_trial.check_order(done, text=cases.VISUAL_DELTA_NAMES if VISUAL_DELTA else cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else LOCAL_DELTA if LOCAL_DELTA else
-                                                   NORM if not DELTA else None, delta=DELTA)
+                                                   NORM if not DELTA and not EDGE_DELTA else None, delta=DELTA, edge=EDGE_DELTA)
             if BOUND:
                 require(len(done)==2*len(EXERCISES),'BOUND_COUNT')
         idle('ending')

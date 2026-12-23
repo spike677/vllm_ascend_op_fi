@@ -61,6 +61,15 @@ def projection_axis(records, declared, mode, *, model=None):
     joint = {p['layer']: p['path'] for p in merged}
     require(not omitted.intersection(joint) and omitted.union(joint) <= set(declared),
             'PAIRED_FUSED_AXIS')
+    if mode=='previous_scale':
+        unshared=records[0].get('unshared',[])
+        require(type(unshared) is list and all(type(i) is int for i in unshared)
+                and unshared==sorted(set(unshared)) and set(unshared)<=set(declared)-omitted
+                and all(s.get('unshared',[])==unshared and 'expert' not in s and
+                        s['qsa']['dispatch']['scale_edge']['unshared']==unshared for s in records),
+                'PAIRED_SCALE_SCOPE')
+        omitted.update(unshared)
+        require(omitted!=set(declared),'PAIRED_SCALE_SCOPE')
     visible = sorted(set(declared) - omitted)
     for site in records:
         require(('qsa' in site) == bool(visible), 'PAIRED_FUSED_BRANCH')
@@ -104,6 +113,8 @@ def _plan(name, owners, records, spec, profile):
         declared=next(f['layers'] for f in model['families'] if f['role']=='qkv')
         if not projection_axis(records, declared, spec['mode'], model=model):
             required=('expert',)
+        elif spec['mode']=='previous_scale':
+            required=('qsa',)
     require(expected.name == name and expected.service == owners.service
             and expected.version == spec['version'] and expected.policy == spec['recovery']
             and expected.roles == required
@@ -138,8 +149,11 @@ def bind(view, owners, row, grant):
             'PAIRED_COMBINED_TARGET')
     sites = {str(s['rank']): dict({k: v for k, v in s.items() if k != 'reason'}, permit=grant['sha256'])
              for s in records}
-    readers = dict(qsa=proof['scope']['qsa'], expert=records[0]['expert']['dispatch']['readers'],
-                   missing=proof['missing'])
+    readers = dict(qsa=proof['scope']['qsa'], missing=proof['missing'])
+    if 'expert' in _roles(plan):
+        readers['expert']=records[0]['expert']['dispatch']['readers']
+    else:
+        readers['scale_edge']=proof['scope']['scale_edge']
     return Pair(row, view, sites, proof['binding'], grant, None, readers, plan)
 
 
@@ -151,7 +165,8 @@ def active_report(report, active, rank, *, closing=False, plan=None):
     # The raw EP packet is pending until reconciled across the actual TP columns.
     require(report['key'] == active['key'] and report['rank'] == rank
             and set(report['branches']) == _roles(plan) and report['idle'] is False
-            and report['pins'] > 0 and report['expert_totals']['pending_join'] is False and all(
+            and report['pins'] > 0 and (report['expert_totals']['pending_join'] is False
+                if 'expert' in _roles(plan) else 'expert_totals' not in report) and all(
                 b['idle'] is False and b['pins'] > 0 and b['open_step'] is False
                 and b['recovery_required'] is False
                 for b in report['branches'].values()), 'PAIRED_COMBINED_UNRESOLVED')
@@ -186,8 +201,10 @@ def replay_status(controller, rows, summary):
     require(len(rows) == len(controller.members)
             and all(set(r.get('branches', ())) == _roles(controller._active_plan) for r in rows),
             'PAIRED_COMBINED_REPORTS')
-    reports = [r['branches']['expert'] for r in rows]
-    expert_prefix(reports)
+    if 'expert' in _roles(controller._active_plan):
+        expert_prefix([r['branches']['expert'] for r in rows])
+    else:
+        require(all('expert_totals' not in r for r in rows),'PAIRED_SCALE_SCOPE')
     copies = [dict(r) for r in rows]
     actual = product.reconcile(controller, copies)
     require(actual == summary and copies == rows, 'PAIRED_COMBINED_COUNTERS')
@@ -279,11 +296,47 @@ def shared_wave(seen, rows, previous, roles):
     return out
 
 
+def _scale_wave(controller, rows, previous, readers, count, live):
+    """Count input positions per engine. Per-shard changes need not be equal."""
+    from .qsa_producer_review import validate_operand
+    owners=controller.owners
+    paths={r[k] for r in readers for k in ('qkv','index')}
+    axes,keys,receipts,missing=[],[],[],[]
+    for i,(row,identity) in enumerate(zip(rows,controller.identity,strict=True)):
+        q=row['branches']['qsa']
+        old=previous[i]['branches']['qsa'] if previous is not None else None
+        received,_,proof=saturation_review.qsa_reads(q,old,identity,paths)
+        totals=validate_operand(q,'previous_scale',readers)
+        producers=q['scale_history']['producers']
+        if old is not None:
+            for path,before in old['scale_history']['producers'].items():
+                require(all(producers[path].get(k,0)>=v for k,v in before.items() if k!='index'),
+                        'PAIRED_SCALE_REGRESSION')
+        # A healthy index prefix and a numerically equal donor are not misses.
+        missing.append(sorted(k for k,v in producers.items() if not v.get('target_rows')))
+        receipts.append(dict(proof,rank=row['rank'],outcomes=totals,producers=producers))
+        keys.append(received)
+        axes.append(q['replica_axis'])
+    groups=engine_rows(owners,keys,axes)
+    complete=not any(x['omitted'] for x in axes)
+    if complete:
+        check_routing(groups,count)
+    else:
+        require(sum(map(len,groups))<=count,'PAIRED_COMBINED_TRAFFIC')
+    return dict(name=controller.current['key'][3],tokens=live['effective_tokens'],requests=count,
+                schedule_complete=complete,full_replay=complete,qsa_omitted=[a['omitted'] for a in axes],
+                requests_by_engine=[len(g) for g in groups],qsa=receipts,missing_qsa_by_rank=missing,
+                members=live['members'])
+
+
 def wave(controller, rows, summary, previous, count):
     live = replay_status(controller, rows, summary)
     ids, owners = controller.identity, controller.owners
     name = controller.current['key'][3]
     first = controller.active_discovery[str(owners.members[0])]
+    if 'expert' not in _roles(controller._active_plan):
+        require(temporary_contract(name)['mode']=='previous_scale','PAIRED_SCALE_SCOPE')
+        return _scale_wave(controller,rows,previous,first['qsa']['dispatch']['readers'],count,live)
     paths=({p[k] for p in first['qsa']['dispatch']['readers'] for k in ('qkv','index')}
            if 'qsa' in _roles(controller._active_plan) else set())
     shared=temporary_contract(name)['mode']=='shared_int8'
@@ -332,12 +385,16 @@ def restored(controller, previous, evidence):
     applied = evidence['applied']
     final = [r['final'] for r in applied]
     prepared = [r['report'] for r in evidence['prepared_workers']]
-    flags = ['frame_source' in _expert(r) for r in prepared]
+    has_expert='expert' in _roles(controller._active_plan)
+    flags = ['frame_source' in _expert(r) for r in prepared] if has_expert else [False]
     require(all(flags) == any(flags), 'PAIRED_COMBINED_PARTIAL_REFERENCE')
     ready = []
     for old, mid, end in zip(previous, prepared, final, strict=True):
         rank = old['rank']
         require(rank == mid['rank'] == end['rank'], 'PAIRED_COMBINED_TAIL_OWNER')
+        if not has_expert:
+            ready.append(mid)
+            continue
         check_prefix(_expert(old), _expert(end), rank, referenced=False)
         check_prefix(_expert(mid), _expert(end), rank, referenced=all(flags))
         if all(flags):
@@ -376,12 +433,14 @@ def cycle(doc, case, program, owners):
     controller = SimpleNamespace(identity=ids, members=owners.members, owners=owners, current=active,
                                  held=ev['drained'], active_discovery=case.sites, _active_plan=case.plan)
     start = ev['combined']
+    has_expert='expert' in _roles(case.plan)
+    counters=('qsa_reads','qsa_changed_reads')
+    if has_expert:
+        counters+=('expert_reads','expert_changed_calls','expert_pairs','remote_to_idle')
     require(start['key'] == key and start['operation'] == operation and start['binding'] == case.ticket
             and start['missing'] == case.readers['missing'] and start['effective_tokens'] == 0
             and [v['rank'] for v in start['members']] == list(owners.members)
-            and all(not any(v[k] for k in ('qsa_reads', 'qsa_changed_reads', 'expert_reads',
-                                           'expert_changed_calls', 'expert_pairs', 'remote_to_idle'))
-                    for v in start['members']), 'PAIRED_COMBINED_INITIAL')
+            and all(set(v)=={'rank',*counters} and not any(v[k] for k in counters) for v in start['members']), 'PAIRED_COMBINED_INITIAL')
     old, waves, count = None, [], 0
     for i, indices in enumerate(paired_images.waves(case.row['task'], name)):
         count += len(indices)
@@ -410,14 +469,19 @@ def cycle(doc, case, program, owners):
     last = waves[-1]
     if last['schedule_complete']:
         require(all(last['requests_by_engine']), 'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
-    else:
+    elif has_expert:
         require(all(r['branches']['expert']['stream'][0]['local_tokens']>0 for r in old),
                 'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
     require(('qsa' not in _roles(case.plan) or all(m['qsa_changed_reads']>0 for m in last['members']))
-            and any(m['expert_changed_calls'] > 0 for m in last['members']), 'PAIRED_COMBINED_COVERAGE')
+            and (not has_expert or any(m['expert_changed_calls'] > 0 for m in last['members'])),
+            'PAIRED_COMBINED_COVERAGE')
+    if not has_expert:
+        require(not any(last['missing_qsa_by_rank']) and all(
+            item['outcomes']['cross_changed']>0 for item in last['qsa']),'PAIRED_SCALE_DECODE')
     baseline, on, off = (doc(label+'-'+k) for k in ('base', 'wave-0', 'restored'))
     mode=case.row['operation']['mode']
-    scope = {'previous':'bound_borrowed_inputs','transfer':'bound_consumer_scales'}.get(
+    scope = {'previous':'bound_borrowed_inputs','transfer':'bound_consumer_scales',
+             'previous_scale':'bound_shared_scale_edges'}.get(
         mode,'bound_visible_producers')
     if mode=='transfer':
         for changes,member in zip(last['changed_by_path'],last['members'],strict=True):

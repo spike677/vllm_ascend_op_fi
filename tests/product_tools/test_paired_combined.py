@@ -36,7 +36,8 @@ def grant_bytes(statement):
 def facts(name, fused=(), *, joint=False, steps=1):
     """Collect non-contiguous, non-numeric member order from both physical producers."""
     receipt = product.Pair.receipt
-    with patch.object(fixture, 'NAME', name), patch.object(fixture.local_session, 'NAME', name), \
+    base=fixture.local_session.NAME if product.CONTRACTS[name].mode=='previous_scale' else name
+    with patch.object(fixture, 'NAME', name), patch.object(fixture.local_session, 'NAME', base), \
             patch.object(product.Pair, 'receipt', lambda self, selected=None: receipt(self, selected or name)):
         items = [fixture.receipts(engine, local, fused=fused, joint=joint,steps=steps)
                  for engine in range(2) for local in range(2)]

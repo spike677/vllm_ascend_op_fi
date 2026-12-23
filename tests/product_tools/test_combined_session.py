@@ -66,11 +66,15 @@ class Combined(unittest.TestCase):
             vars(text).update(spec['geometry'])
             ctx.enter_context(patch.dict(os.environ, DCAT_QSA_AXIS='acceptance', DCAT_EP_DETAIL='acceptance'))
             requests = ['"one"', '"two"']  # match the exact hashed bytes in stack.frame()
+            if engine and getattr(self,'both_sources',False):
+                requests=[f'right-{k}' for k in requests]
             slots_used = [31, 23]
             runner.req_states.req_id_to_index = dict(zip(requests, slots_used, strict=True))
             def prepare(batch):
                 result = rig.prepare(batch)
                 result.req_ids = requests
+                if hasattr(batch,'positions'):
+                    result.positions=batch.positions
                 result.idx_mapping_np[:] = slots_used
                 return result
             runner.prepare_cpu = prepare
@@ -180,8 +184,9 @@ class Combined(unittest.TestCase):
                 scheme.apply(main, prepared)
                 if id(main) not in merged:
                     side.quant_method.quant_method.apply(side, tuple(t[:3] for t in prepared))
-            for layer in self.fixture.layers:
-                layer.forward()
+            if not getattr(scheduler_output,'queries_only',False):
+                for layer in self.fixture.layers:
+                    layer.forward()
 
         runner.execute_cpu = execute
         runner.execute_model = self.base = runner.execute_model

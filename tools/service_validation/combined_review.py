@@ -14,9 +14,10 @@ from .replica_projection_review import check_routing, engine_rows
 def bound_plans(profile, images, record):
     cases = trial.cases
     delta=profile['exercise']==cases.QUANT_DELTA
-    cohort=cases.QUANT_NAMES if delta else cases.BOUND_NAMES
+    edge=profile['exercise']==cases.EDGE_DELTA
+    cohort=(cases.PREDECESSOR_NAME,) if edge else cases.QUANT_NAMES if delta else cases.BOUND_NAMES
     require(profile['protocol'] == 'q4-combined' and profile['api_count'] == 1
-            and profile['model'] == 'q4' and (delta or profile['exercise']==cases.BOUND_CYCLES)
+            and profile['model'] == 'q4' and (edge or delta or profile['exercise']==cases.BOUND_CYCLES)
             and set(record)==set(cohort), 'BOUND_PLAN')
     plans = {}
     for name in cohort:
@@ -145,7 +146,7 @@ def restore_prefix(prepared, final):
     return restored
 
 
-def clean_bindings(discovery, applied, members):
+def clean_bindings(discovery, applied, members, roles=trial.BRANCHES):
     """Tie each detached branch to its own startup ticket and last live report."""
     require([r['rank'] for r in applied] == list(members) and
             set(discovery) == set(map(str, members)), 'COMBINED_CLEAN_MEMBERS')
@@ -153,9 +154,9 @@ def clean_bindings(discovery, applied, members):
         site, final = discovery[str(row['rank'])], row['final']
         require(row['rank'] == site['rank'] == final['rank']
                 and row['boot'] == site['boot'] == final['boot']
-                and set(row['branches']) == set(final['branches']) == set(trial.BRANCHES),
+                and set(row['branches']) == set(final['branches']) == set(roles),
                 'COMBINED_CLEAN_MEMBER')
-        for label in trial.BRANCHES:
+        for label in roles:
             ticket = site[label]['ticket']
             require(ticket and row['branches'][label].get('scope') == ticket ==
                     final['branches'][label].get('ticket'), 'COMBINED_CLEAN_TICKET')
@@ -221,11 +222,17 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
             'COMBINED_ACTIVATION')
     before = switch(opened, key, apis, 'enable', permit)
     start = ev['combined']
+    edge=contract['mode']=='previous_scale'
+    roles=('qsa',) if edge else trial.BRANCHES
+    fields=('qsa_reads','qsa_changed_reads')
+    if edge:
+        require(start['planned_roles']==list(roles),'COMBINED_EDGE_ROLES')
+    else:
+        fields+=('expert_reads','expert_changed_calls','expert_pairs')
     require(start['key'] == key and start['operation'] == op and start['binding'] == proof['binding']
             and start['missing'] == proof['missing'] and start['effective_tokens'] == 0
             and [x['rank'] for x in start['members']] == list(members)
-            and all(not any(x[k] for k in ('qsa_reads', 'qsa_changed_reads', 'expert_reads',
-                                            'expert_changed_calls', 'expert_pairs')) for x in start['members']),
+            and all(not any(x[k] for k in fields) for x in start['members']),
             'COMBINED_INITIAL')
     bound = plan.get('bound', False)
     from inspect import signature
@@ -236,13 +243,23 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     for site in sites:
         current = ev['discovery'][str(site['rank'])]
         require(current['permit'] == permit['sha256'] and all(current[k] == site[k] for k in
-                ('binding', 'rank', 'boot', 'witness', 'site', 'name', 'qsa', 'expert')),
+                ('binding', 'rank', 'boot', 'witness', 'site', 'name', *roles)),
                 'COMBINED_PINNED')
-    layout = verify_inputs([s['expert'] for s in sites], owners, name, layered=True)
-    options = dict(owners=owners, layout=layout, epoch=fingerprint([key, op, layout.identity]),
-                   paths=proof['scope']['w13'], k=sites[0]['expert']['dispatch']['k'])
-    if bound:
-        options['mode'] = contract['mode']
+    if edge:
+        from types import SimpleNamespace
+        from fault_injection.b3.service_combined_scope import service_plan
+        from . import paired_combined
+        planned=service_plan(name,owners,sites,profile=ids[0]['profile'])
+        require(planned.roles==roles,'COMBINED_EDGE_PLAN')
+        controller=SimpleNamespace(identity=ids,owners=owners,members=members,current=active,
+            held=ev['drained'],active_discovery=ev['discovery'],_active_plan=planned)
+        prior_rows=None
+    else:
+        layout = verify_inputs([s['expert'] for s in sites], owners, name, layered=True)
+        options = dict(owners=owners, layout=layout, epoch=fingerprint([key, op, layout.identity]),
+                       paths=proof['scope']['w13'], k=sites[0]['expert']['dispatch']['k'])
+        if bound:
+            options['mode'] = contract['mode']
     paths = {pair[k] for pair in proof['scope']['qsa'] for k in ('qkv', 'index')}
 
     def replay(rows, summary):
@@ -274,6 +291,13 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
                     and v['request_count'] == requests for v in (r['value'] for r in query['ranks'])),
                 'COMBINED_TRAFFIC')
         rows = [r['value']['report'] for r in query['ranks']]
+        if edge:
+            result=paired_combined.wave(controller,rows,query['combined'],prior_rows,requests)
+            require(result['tokens']==effective and result['full_replay'],'BOUND_EDGE_TRAFFIC')
+            observed.append(result)
+            waves.append(trial.wave(query,opened))
+            prior_rows=rows
+            continue
         qsa, expert = replay(rows, query['combined'])
         seen = [linear.qsa_reads(r, old_qsa[j] if old_qsa else None, ids[j], paths,
                                  shared=contract['mode']=='shared_int8')
@@ -324,13 +348,21 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     require(sum(after)-sum(before) == requests and all(b >= a for a, b in zip(before, after, strict=True)),
             'COMBINED_TRAFFIC_TOTAL')
     stop = clean['evidence']
-    clean_bindings(ev['discovery'], stop['applied'], members)
-    final = [r['final'] for r in stop['applied']]
-    middle = restore_prefix([r['report'] for r in stop['prepared_workers']], final)
-    ready_qsa, ready_ep = replay(middle, stop['combined'])
-    last_qsa, last_ep = replay(final, stop['combined'])
-    tail = dict(qsa=linear.qsa_tail(qsa, ready_qsa, last_qsa, [x['replica']['engine'] for x in ids]),
-                expert=routed.last_read(expert, ready_ep, last_ep, **options))
+    clean_bindings(ev['discovery'], stop['applied'], members, roles)
+    if edge:
+        tail=dict(qsa=paired_combined.restored(controller,prior_rows,stop))
+        last=observed[-1]
+        require(all(last['requests_by_engine']) and not any(last['missing_qsa_by_rank']),
+                'BOUND_EDGE_ALL_PRODUCERS')
+        covered=all(p['cross_changed']>0 for r in last['qsa'] for p in r['producers'].values())
+        require(covered,'BOUND_EDGE_ALL_DECODE')
+    else:
+        final = [r['final'] for r in stop['applied']]
+        middle = restore_prefix([r['report'] for r in stop['prepared_workers']], final)
+        ready_qsa, ready_ep = replay(middle, stop['combined'])
+        last_qsa, last_ep = replay(final, stop['combined'])
+        tail = dict(qsa=linear.qsa_tail(qsa, ready_qsa, last_qsa, [x['replica']['engine'] for x in ids]),
+                    expert=routed.last_read(expert, ready_ep, last_ep, **options))
     for phase in ('idle', 'final'):
         idle = doc(label+'-'+phase)
         check_members(idle['ranks'], members, boots)

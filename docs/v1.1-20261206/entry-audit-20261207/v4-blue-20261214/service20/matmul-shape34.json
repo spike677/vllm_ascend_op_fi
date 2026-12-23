@@ -1,0 +1,44 @@
+{
+  "evidence": "reported_shape_only",
+  "lines": [
+    22,
+    73
+  ],
+  "model_binding": null,
+  "original": {
+    "bias": "not_listed",
+    "matmul_ordinal": 134,
+    "model": "Pangu 7B",
+    "output": [
+      201,
+      4096
+    ],
+    "platform": "310P",
+    "possible_passes": [
+      "MatmulAtomicAddUbFusion",
+      "matmul_cast_fusion_pass"
+    ],
+    "reported_control": "MatmulAtomicAddUbFusion off",
+    "weight": [
+      11008,
+      4096
+    ],
+    "x": [
+      201,
+      11008
+    ]
+  },
+  "previous_source_index": "c46b28953c0e48fa62c6e314af36c09f646c6a4df5fa84a325eba2f1ff6e8f64",
+  "qualification_granted": false,
+  "require_on_replay": [
+    "same X/W values, formats and layouts",
+    "external bias only if present in the real graph",
+    "binary, online and online_off matched by node",
+    "pass dump, kernels, cast positions and first reader"
+  ],
+  "row": 34,
+  "runtime_entry": null,
+  "schema": "matmul-evidence.1",
+  "source": "20261130/fault31-34-definitions-matmul-fusion/received-message.txt",
+  "source_sha256": "2757d95d0f0867b7a1e1e57bee2c91fc4b1fb4dac7dc8d0bceef5bc19f0db440"
+}

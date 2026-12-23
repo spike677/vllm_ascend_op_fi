@@ -163,6 +163,16 @@ def startup(view, rows, plan, **expected):
             roles=[records[0]['role']]
             missing=[]
         else:
+            if row['operation']['mode']=='previous_scale':
+                reason='PREDECESSOR_NO_SEPARATE_SHARED_READER'
+                absent=[s['rank'] for s in view['sites'] if
+                        s['sites'][name]==dict(candidate_only=False,reason=reason)]
+                if absent:
+                    require(absent==list(owners.members),'STARTUP_SCALE_MIXED')
+                    entries[row['public']]=dict(protocol=row['task'],roles=[],targets=[],
+                        status='not_applicable',recovery=row['recovery'],missing=[dict(reason=reason,ranks=absent)],
+                        witnesses={},requires_unarmed_decode=False)
+                    continue
             records,proof,service=paired_combined.discovery(view,owners,row)
             require(service is not None, 'STARTUP_PLAN')
             roles=list(service.roles)

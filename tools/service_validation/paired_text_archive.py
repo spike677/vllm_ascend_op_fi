@@ -101,7 +101,10 @@ def declared_scope(read, profile, installation):
     routes=profile['exercise']==cases.ROUTE_DELTA
     text_delta=attention or cache_delta or routes or roles or profile['exercise']==cases.TEXT_DELTA
     # The installed candidate roster is independent of this window's narrower grant.
-    names=cases.BOUND_NAMES+cases.QUANT_NAMES
+    from dcatpfi_tools.service_combined import names as projection_names
+    names=projection_names()
+    require(names in (cases.BOUND_NAMES+cases.QUANT_NAMES,cases.EXTENDED_NAMES),
+            'DECLARED_REPLAY_PROJECTION')
     all_names=worker.scope()
     text='b3.row18.norm_output'
     authorized_text={text,*cases.TEXT_DELTA_NAMES}
@@ -157,6 +160,10 @@ def declared_scope(read, profile, installation):
         plans={}
     else:
         plans=combined_review.bound_plans(profile,json.loads(read('in/images.json')),record)
+    if profile['exercise']==cases.EDGE_DELTA:
+        require(names==cases.EXTENDED_NAMES,'DECLARED_REPLAY_EDGE')
+        text=None
+        aliases={cases.PREDECESSOR_NAME:aliases[cases.PREDECESSOR_NAME]}
     if delta:
         # Discovery covers both cohorts. This grant covers only the new
         # temporary operations. No projection/text from the earlier trial.
@@ -266,7 +273,8 @@ def review_declared(window):
         proofs[name]=(sites,proof)
     done=window.done['results']
     require(len(done)==2*len(aliases),'DECLARED_REPLAY_TOTAL')
-    combined_trial.check_order(done,text=text,delta=text is None)
+    edge=window.profile['exercise']==cases.EDGE_DELTA
+    combined_trial.check_order(done,text=text,delta=text is None and not edge,edge=edge)
     if text==cases.CACHE_DELTA_NAMES:
         require(not _cache_discovery(window,text),'DECLARED_CACHE_INCOMPLETE')
     for file in window.read('device/files.json'):

@@ -10,27 +10,31 @@ BRANCHES = ('qsa', 'expert')
 
 def contracts(reviewed, order, public):
     from fault_injection.b3.service_combined_scope import temporary_contract
-    require(tuple(order) in (cases.BOUND_NAMES,cases.BOUND_NAMES+cases.QUANT_NAMES)
+    require(tuple(order) in (cases.BOUND_NAMES,cases.BOUND_NAMES+cases.QUANT_NAMES,cases.EXTENDED_NAMES)
             and set(public) == set(order), 'BOUND_TARGETS')
     expected = [dict(temporary_contract(n), public=public[n]) for n in order]
     selected = [r for r in reviewed if r['name'] in order]
     reviewed_modes = ['saturation', 'previous', 'requant']
     if tuple(order)!=cases.BOUND_NAMES:
         reviewed_modes.extend(['shared_int8', 'requant_scale', 'transfer', 'floor_fixed'])
+    if tuple(order)==cases.EXTENDED_NAMES:
+        reviewed_modes.append('previous_scale')
     require(len(selected) == len(order) and all(r in selected for r in expected)
             and [r['mode'] for r in expected] == reviewed_modes
             and all(r['recovery']==('restore_borrowed_codes' if mode=='previous' else 'release_private')
-                    and r['unit']=={'previous':'borrowed_input','transfer':'consumer_scale'}.get(mode,'producer')
+                    and r['unit']=={'previous':'borrowed_input','transfer':'consumer_scale','previous_scale':'adjacent_scale'}.get(mode,'producer')
                     for r,mode in zip(expected,reviewed_modes,strict=True)), 'BOUND_MANIFEST')
     return expected
 
 
-def check_order(results, *, text=None, delta=False):
+def check_order(results, *, text=None, delta=False, edge=False):
     """Validate each completed prefix before advancing to another activation."""
-    require(type(delta) is bool and not (delta and text),'BOUND_DELTA_GRANT')
+    require(type(delta) is type(edge) is bool and sum(map(bool,(delta,text,edge)))<=1,'BOUND_DELTA_GRANT')
     planned=list(cases.QUANT_NAMES if delta else cases.BOUND_NAMES)
     local_delta=text in (cases.TEXT_DELTA_NAMES,cases.CACHE_DELTA_NAMES,cases.ROUTE_DELTA_NAMES,cases.TAIL_DELTA_NAMES,cases.ROLES_DELTA_NAMES,cases.ATTENTION_DELTA_NAMES,cases.VISUAL_DELTA_NAMES)
-    if local_delta:
+    if edge:
+        planned=[cases.PREDECESSOR_NAME]
+    elif local_delta:
         planned=list(text)
     elif text:
         require(text=='b3.row18.norm_output','BOUND_TEXT')
@@ -63,6 +67,13 @@ def selection(sites, owners, identities, name):
                     and site.get('reason') == 'ValueError SERVICE_READ_ONLY' and 'permit' not in site
                     for site in sites), 'COMBINED_PREGRANT')
     proof = preflight(sites, owners, identities, name)
+    if name==cases.PREDECESSOR_NAME:
+        scope=proof['scope']
+        require(scope['qsa'] and not scope['w13'] and not scope['opaque_w2']
+                and proof['recovery']=='release_private'
+                and all(r['share_eligible'] for r in scope['qsa'])
+                and all(g['role']=='qsa' for g in proof['missing']), 'BOUND_SCALE_SCOPE')
+        return proof
     require(proof['scope']['qsa'] and proof['scope']['w13'] and all(
         gap['role'] == 'w2' and gap['reason'] == 'FUSED_SOURCE_UNEXPOSED'
         for gap in proof['missing']), 'COMBINED_SCOPE')
@@ -86,6 +97,16 @@ def wave(reply, opened):
             and summary['qualification_granted'] is False and len(totals) == 2
             and [t['rank'] for t in totals] == [r['rank'] for r in reply['ranks']], 'COMBINED_KEY')
     qsa = branch_reports(reply, 'qsa')
+    if key[3]==cases.PREDECESSOR_NAME:
+        require(summary['planned_roles']==['qsa'] and all(
+            set(r['value']['report']['branches'])=={'qsa'} for r in reply['ranks']), 'BOUND_QSA_ONLY')
+        progress=cases.saturation_progress(qsa,expert=False)
+        require(sum(s['local_valid'] for s in progress)==summary['effective_tokens']
+                and all(t['qsa_changed_reads']==a['attempts']['hits'] and t['qsa_reads']==a['readers']
+                        and not a['attempts']['failed'] and not a['scale_history']['pending']
+                        for a,t in zip(qsa,totals,strict=True)), 'BOUND_SCALE_QUERY')
+        return dict(qsa=dict(progress=progress,hits=[t['qsa_changed_reads'] for t in totals],
+                             readers=[t['qsa_reads'] for t in totals]))
     experts = branch_reports(reply, 'expert')
     for a, e, t in zip(qsa, experts, totals, strict=True):
         require(all(not r['first_failure'] and not r['attempts']['failed'] and not r['rejected']
@@ -196,15 +217,20 @@ def _short_proof(last, name, label, observed):
 def finish(opened, clean, last, waves, *, registry, bound=False):
     terminal = clean['evidence']['combined']
     ranks = [t['rank'] for t in terminal['members']]
+    edge=bound and opened['active_key']['key'][3]==cases.PREDECESSOR_NAME
+    roles=('qsa',) if edge else BRANCHES
     require(clean['recovery_proven'] is True and terminal == last['combined']
             and len(set(ranks)) == len(ranks) == 2
             and ranks == [r['rank'] for r in clean['evidence']['applied']]
-            and sum(t['remote_to_idle'] for t in terminal['members']) > 0, 'COMBINED_TERMINAL')
+            and (terminal['planned_roles']==['qsa'] if edge else
+                 sum(t['remote_to_idle'] for t in terminal['members']) > 0), 'COMBINED_TERMINAL')
     for row, installed in zip(clean['evidence']['applied'], opened['evidence']['drained'], strict=True):
         require(row['rank'] == installed['rank'] and row['boot'] == installed['boot']
-                and set(row['branches']) == set(BRANCHES), 'COMBINED_RESTORE_MEMBER')
-        for label in BRANCHES:
+                and set(row['branches']) == set(roles)==set(installed['branches']), 'COMBINED_RESTORE_MEMBER')
+        for label in roles:
             b = row['branches'][label]
+            if edge:
+                require(b['scale_history_released'] is True,'BOUND_SCALE_RELEASE')
             require(b['idle_audit'] is b['restored'] is b['bytes_verified'] is True
                     and b['operands'] == installed['branches'][label]['unmodified']
                     and all(b[k] == 0 for k in ('hooks', 'leases', 'bindings', 'owners')),
@@ -215,10 +241,18 @@ def finish(opened, clean, last, waves, *, registry, bound=False):
         name = opened['active_key']['key'][3]
         require(terminal['key'] == opened['active_key']['key']
                 and terminal['operation'] == opened['evidence']['operation']
-                and (not terminal['missing']) == (name in (cases.BOUND_NAMES[1],cases.QUANT_NAMES[2])), 'BOUND_TERMINAL')
-    for label in BRANCHES:
+                and (all(g['role']=='qsa' for g in terminal['missing']) if edge else
+                     (not terminal['missing']) == (name in (cases.BOUND_NAMES[1],cases.QUANT_NAMES[2]))), 'BOUND_TERMINAL')
+    for label in roles:
         observed = [w[label] for w in waves]
-        if bound:
+        if edge:
+            reports=branch_reports(last,label)
+            parts=[r['scale_history']['producers'] for r in reports]
+            require(len(observed)==len(cases.bound_waves(name)) and all(group and all(
+                p.get('cross_changed',0)>0 and p['target_rows']>0 for p in group.values())
+                for group in parts),'BOUND_SCALE_CONTINUITY')
+            proof[label]=dict(producers=parts,history_released=True)
+        elif bound:
             proof[label] = _short_proof(last, name, label, observed)
         else:
             proof[label] = cases.saturation_proof(branch_reports(last, label), observed,

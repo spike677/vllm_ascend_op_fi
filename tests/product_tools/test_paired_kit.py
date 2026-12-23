@@ -25,18 +25,18 @@ class ModelKit(unittest.TestCase):
         history=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'/'paired-binding-dev179.json'
         data=kit.loads(kit.read(history,'d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf'))
         outcome=kit.declared_delta(data,rows)
-        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(32,28,5))
+        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(33,28,5))
         self.assertFalse(outcome['permission'] or outcome['device_test'])
         self.assertEqual(sum(len(row['origins']) for row in outcome['entries'].values()),39)
         self.assertNotIn(21,outcome['primary_rows'])
         self.assertEqual(kit.declared_delta(data,list(reversed(rows))),outcome)
-        self.assertEqual(outcome['actions'],96)
+        self.assertEqual(outcome['actions'],99)
         by_row={}
         for entry in outcome['entries'].values():
             by_row.setdefault(entry['primary'],set()).add((entry['public'],entry['operation']['primitive_id'],
                              entry['operation']['semantic_version'],entry['protocol']))
-        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,10,20,30})
-        self.assertEqual(sum(map(len,by_row.values())),32)
+        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,10,20,30,31})
+        self.assertEqual(sum(map(len,by_row.values())),33)
         self.assertEqual(outcome['entries']['b3.row16.visual_compute_precision']['primary'],16)
         for mutate in (lambda v:v.pop(),lambda v:v.append(deepcopy(v[0])),
                        lambda v:v[0].update(internal='b3.row2.weight_requant'),
@@ -47,7 +47,8 @@ class ModelKit(unittest.TestCase):
                        lambda v:v[0]['operation'].update(primitive_id='borrowed'),
                        lambda v:v[0].update(alias='pfi_different'),
                        lambda v:next(r for r in v if r['public']=='vision.compute_precision').update(rows=[16]),
-                       lambda v:next(r for r in v if r['rows']==[31]).update(public='quant.previous_token_scale'),
+                       lambda v:next(r for r in v if r['public']=='quant.scale_transfer_corruption').update(public='quant.previous_token_scale'),
+                       lambda v:next(r for r in v if r['public']=='quant.previous_token_scale')['operation'].update(mode='transfer'),
                        lambda v:v[0].update(recovery='RESTART_REQUIRED'),
                        lambda v:v[0].update(target_filter={'layers':'3'}),
                        lambda v:next(r for r in v if r['task']=='q4-combined').update(task='q4-ep-stack'),
@@ -77,30 +78,34 @@ class ModelKit(unittest.TestCase):
         table=list(csv.reader(scope.decode('utf-8-sig').splitlines()))
         self.assertEqual(len(table),42)
         self.assertEqual((names,scope,ops),kit.current_tables(service,list(reversed(rows)),roster,proofs,tp1))
-        self.assertEqual(len(list(csv.reader(ops.decode('utf-8-sig').splitlines()))),33)
+        self.assertEqual(len(list(csv.reader(ops.decode('utf-8-sig').splitlines()))),34)
         operations=list(csv.DictReader(ops.decode('utf-8-sig').splitlines()))
         self.assertEqual({r['内部操作'] for r in operations},set(roster['entries']))
         self.assertEqual([r['全部来源行'] for r in operations if r['公开名']=='vision.compute_precision'],['16/20/32'])
         self.assertEqual([r[0] for r in table[1:] if r[-2]=='vision.compute_precision'],['20','32'])
         self.assertIn('31-B',table[31][-1])
+        self.assertEqual(table[34][2:4],['未开放','未导出'])
+        self.assertIn('加数仅按实图核对',table[34][4])
+        self.assertIn('11008',table[34][4])
         self.assertIn('31-C',table[31][-1])
         self.assertIn('隔离算子已复现',table[31][-1])
         self.assertIn('无运行时注入入口',table[31][-1])
-        self.assertEqual([r['公开名'] for r in operations if r['主行']=='31'],['quant.scale_transfer_corruption'])
+        self.assertEqual([r['公开名'] for r in operations if r['主行']=='31'],['quant.scale_transfer_corruption','quant.previous_token_scale'])
         self.assertNotIn('31-C',ops.decode('utf-8-sig'))
         bad=(service/'operator-cases.json').read_bytes().replace(b'31-C',b'31-B')
         with self.assertRaisesRegex(ValueError,'KIT_OPERATOR_CASE_ARCHIVE'):
             kit.current_tables(service,rows,roster,proofs,tp1,case_data=bad)
-        self.assertNotIn('quant.previous_token_scale',names)
+        self.assertIn('qprod225bfix31',table[31][6])
+        self.assertEqual([r['旧版双入口窗'] for r in operations if r['公开名']=='quant.previous_token_scale'],['无该序列记录'])
         self.assertEqual(sum(r[-3]=='缺少 TP 多成员边界' for r in table[1:]),5)
         self.assertEqual(sum(r[2]=='静态可导出' for r in table),28)
         self.assertEqual([int(r[0]) for r in table if r[2]=='联合只读'],[2,21])
         self.assertEqual(sum(r[2]=='未开放' for r in table),11)
-        self.assertEqual(len(names),32)
+        self.assertEqual(len(names),33)
         self.assertEqual(names[:4],['quant.saturation','norm.output_gain','projection.input_buffer_swap',
                                    'quant.activation_requant'])
         self.assertEqual(names[-2:],['vision.image_previous','comm.allreduce_quant.entry'])
-        self.assertNotIn('quant.previous_token_scale',names)
+        self.assertEqual(names.count('quant.previous_token_scale'),1)
         with self.assertRaisesRegex(ValueError,'KIT_LAYOUT'):
             kit.current_tables(service,rows,roster,proofs,tp1[:-1])
         with self.assertRaisesRegex(ValueError,'KIT_HISTORICAL_SCOPE'):

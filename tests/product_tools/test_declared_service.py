@@ -50,7 +50,7 @@ class Declared(TestCase):
         self.assertEqual(default[1]['models']['q4'],model.plans.installed()[1]['models']['q4'])
         self.assertEqual(model.plans.installed()[0],selected.receipt['digest'])
         from tools.service_validation import visual_cases as cases
-        self.assertEqual(set(worker.scope()),{*ROUTE_NAMES,*cases.BOUND_NAMES,*cases.QUANT_NAMES,*cases.TEXT_DELTA_NAMES,
+        self.assertEqual(set(worker.scope()),{*ROUTE_NAMES,*cases.EXTENDED_NAMES,*cases.TEXT_DELTA_NAMES,
             'b3.row18.norm_output','b3.row14.key_integer_quant.token_post','b3.row15.alias_write_loss',
             'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption',
             'b3.row3.activation_precision','b3.row7.mlp_contribution_loss','b3.row24.sampling_noise_bias',
@@ -143,11 +143,11 @@ class Declared(TestCase):
         self.assertEqual([r['task'] for r in rows].count('q4-dp-attention'),2)
         self.assertEqual([r['task'] for r in rows].count('visual'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-sum'),1)
-        self.assertEqual(summary['actions'],96)
+        self.assertEqual(summary['actions'],99)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
-                          'quant.scale_transfer_corruption','norm.output_gain','norm.variance_under',
+                          'quant.scale_transfer_corruption','quant.previous_token_scale','norm.output_gain','norm.variance_under',
                           'norm.variance_over','rope.position_row_swap','rope.position_clip',
                           'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block','kv.tail_corruption',
                           'mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter',
@@ -313,7 +313,7 @@ class Declared(TestCase):
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
                 rec=source['sites'][name]
-                for role in ('qsa','expert'):
+                for role in (('qsa',) if row['operation']['mode']=='previous_scale' else ('qsa','expert')):
                     loc=rec[role]
                     loc['witness']=location_identity(x,loc['site'],loc['method'],loc['ownership'],
                         dict(ticket=loc['ticket'],dispatch=loc['dispatch']))
@@ -323,7 +323,11 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),32)
+        self.assertEqual(len(result['entries']),33)
+        edge=result['entries']['quant.previous_token_scale']
+        self.assertEqual(edge['roles'],['qsa'])
+        self.assertEqual(edge['targets']['w13'],[])
+        self.assertEqual(edge['targets']['scale_edge']['control'],'index')
         self.assertEqual(result['entries']['comm.allreduce_quant.entry']['protocol'],'q4-dp-sum')
         self.assertNotIn('comm.allreduce_quant.native',result['entries'])
         for row in rows:
@@ -382,12 +386,22 @@ class Declared(TestCase):
         self.assertFalse(pending['witnesses'])
         self.assertFalse(pending['targets'])
         self.assertEqual(pending['status'],'warmup_pending')
-        self.assertEqual(len(result['ready']),32)
+        self.assertEqual(len(result['ready']),33)
+        fused=deepcopy(view)
+        for member in fused['sites']:
+            member['sites']['b3.row31.previous_token_scale']=dict(candidate_only=False,
+                reason='PREDECESSOR_NO_SEPARATE_SHARED_READER')
+            if member is fused['sites'][0]:
+                with self.assertRaisesRegex(ValueError,'STARTUP_SCALE_MIXED'):
+                    review(fused)
+        unavailable=review(fused)
+        self.assertEqual(set(result['ready'])-set(unavailable['ready']),{'quant.previous_token_scale'})
+        self.assertFalse(unavailable['entries']['quant.previous_token_scale']['witnesses'])
         head_name='lm_head.vocabulary_collapse'
         refusal=dict(candidate_only=False,reason='VOCAB_NORMAL_GATHER_REQUIRED')
         cold['sites'][2]['sites'][head.VOCAB_NAME]=refusal
         subset=review(cold)
-        self.assertEqual(len(subset['ready']),30)
+        self.assertEqual(len(subset['ready']),31)
         self.assertEqual(set(result['ready'])-set(subset['ready']),{head_name,'attention.alias_write_loss'})
         self.assertEqual(subset['entries'][head_name]['status'],'not_applicable')
         self.assertFalse(subset['entries'][head_name]['witnesses'])
@@ -448,7 +462,8 @@ class Declared(TestCase):
                                 held=held,_active_plan=plan)
             proof=bridge.reconcile(ctl,deepcopy(status))
             self.assertEqual(proof,bridge.finish(ctl,deepcopy(stopped)))
-            self.assertEqual(proof['effective_tokens'],3)
+            edge=bridge.CONTRACTS[name].mode=='previous_scale'
+            self.assertEqual(proof['effective_tokens'],6 if edge else 3)
             from tools.service_validation import paired_combined
             active=json.loads(json.dumps(status))
             bridge.reconcile(ctl,active)
@@ -462,6 +477,12 @@ class Declared(TestCase):
             if bridge.CONTRACTS[name].mode=='transfer':
                 self.assertEqual(len(seen['changed_by_path']),len(rows))
             self.assertEqual([v['qsa_changed_reads'] for v in proof['members']],[20,20,0,0])
+            if edge:
+                self.assertEqual(plan.roles,('qsa',))
+                self.assertEqual([v['outcomes']['cross_changed'] for v in seen['qsa']],[10,10,0,0])
+                self.assertFalse(any('expert' in v['branches'] for v in active))
+                self.assertTrue(all(v['branches']['qsa']['scale_history_released'] for v in stopped))
+                continue
             self.assertTrue(all(v['expert_changed_calls']>0 for v in proof['members']))
             self.assertTrue(all(v['remote_to_idle']==v['expert_pairs']>0 for v in proof['members'][2:]))
             mode=bridge.CONTRACTS[name].mode
@@ -476,6 +497,44 @@ class Declared(TestCase):
                 linear['multi_changed_rows'].clear()
                 with self.assertRaisesRegex(ValueError,'COMBINED_SHARED_DOMAIN'):
                     bridge.reconcile(ctl,broken)
+
+    def test_previous_scale_audit(self):
+        import test_combined_session as fixture
+        from test_paired_combined import facts, audit
+        self.select(self.doc)
+        self.enterContext(patch.object(fixture.scope,'installed',side_effect=fixture.release))
+        ev=facts('b3.row31.previous_token_scale')
+        from dcatpfi_tools.b3_cli import render
+        from types import SimpleNamespace
+        for verb, payload in [('query',dict(combined=ev.summary)),
+                              ('clean',dict(evidence=dict(combined=ev.summary)))]:
+            cmd=SimpleNamespace(verb=verb,name='quant.previous_token_scale')
+            text='\n'.join(render(cmd,dict(ledger_view=[],**payload)))
+            self.assertEqual(text.count('QSA 读取'),4)
+            self.assertNotIn('专家读取',text)
+        invalid=deepcopy(ev.summary)
+        del invalid['members'][0]['qsa_reads']
+        with self.assertRaises(KeyError):
+            render(cmd,dict(ledger_view=[],combined=invalid))
+        def observe(rows):
+            return audit.wave(ev.controller,rows,ev.summary,None,4)
+        out=observe(ev.rows)
+        self.assertEqual((out['requests_by_engine'],out['tokens']),([2,2],12))
+        self.assertTrue(out['schedule_complete'])
+        self.assertFalse(any(out['missing_qsa_by_rank']))
+        self.assertEqual(len(audit.restored(ev.controller,ev.rows,ev.clean)),4)
+        for change in (lambda r:r.pop(), lambda r:r.reverse(),
+                       lambda r:r[1].update(boot='f'*32),
+                       lambda r:r[2]['branches'].update(expert={}),
+                       lambda r:r[3]['branches']['qsa']['changed_rows'].clear()):
+            corrupt=deepcopy(ev.rows)
+            change(corrupt)
+            with self.assertRaises(ValueError):
+                observe(corrupt)
+        bad=deepcopy(ev.clean)
+        bad['applied'][2]['branches']['qsa']['scale_history_released']=False
+        with self.assertRaisesRegex(ValueError,'PREDECESSOR_RELEASE'):
+            audit.restored(ev.controller,ev.rows,bad)
 
     def test_blue_order_unmodified_arguments(self):
         from test_combined_trial import read_trial
@@ -494,11 +553,15 @@ class Declared(TestCase):
         self.assertEqual(state['EXERCISES'],[cases.BOUND_NAMES[0],state['NORM'],*cases.BOUND_NAMES[1:]])
         from fault_injection.b3.service_cache_replica import DECLARED
         self.assertEqual(set(state['EXERCISES']),set(worker.scope())-set(DECLARED)-set(ROUTE_NAMES)-
-                         set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES)-set(cases.ROLES_DELTA_NAMES)-set(cases.ATTENTION_DELTA_NAMES)-set(worker.PATCH_NAMES))
+                         {cases.PREDECESSOR_NAME}-set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES)-set(cases.ROLES_DELTA_NAMES)-set(cases.ATTENTION_DELTA_NAMES)-set(worker.PATCH_NAMES))
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             extra=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                   protocol='q4-combined',exercise=cases.QUANT_DELTA))
         self.assertEqual(tuple(extra['EXERCISES']),cases.QUANT_NAMES)
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            edge=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                  protocol='q4-combined',exercise=cases.EDGE_DELTA))
+        self.assertEqual(edge['EXERCISES'],[cases.PREDECESSOR_NAME])
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             text=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                  protocol='q4-combined',exercise=cases.TEXT_DELTA))
@@ -540,7 +603,7 @@ class Declared(TestCase):
         self.assertEqual(attn['TEXT_LENGTH'],4)
         self.assertEqual(tuple(route['EXERCISES']),ROUTE_NAMES)
         self.assertTrue(route['EP_ROUTES'] and route['COMBINED'] and route['ROUTE_WAVES'])
-        self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES'])|set(ROUTE_NAMES)|
+        self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES'])|set(edge['EXERCISES'])|set(ROUTE_NAMES)|
                          set(text['EXERCISES'])|set(roles['EXERCISES'])|set(attn['EXERCISES']),set(worker.scope())-set(DECLARED)-set(worker.PATCH_NAMES))
         self.assertFalse((set(state['EXERCISES'])|set(extra['EXERCISES']))&set(text['EXERCISES']))
         self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))

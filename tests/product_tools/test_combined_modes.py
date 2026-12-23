@@ -73,6 +73,27 @@ def local_step(member, name, generation, stage, grant, enable):
     return row
 
 
+def scale_forward(worker,idle):
+    import torch
+    batch=worker.schedule
+    saved=vars(batch).copy()
+    try:
+        batch.queries_only=True
+        batch.finished_req_ids=batch.preempted_req_ids=set()
+        batch.scheduled_new_reqs=[NS(req_id=k) for k in batch.num_scheduled_tokens]
+        for positions in ([0,1,0],[2,3,1]):
+            batch.positions=torch.tensor(positions)
+            if idle:
+                worker.runner.execute_model(batch,dummy_run=True)
+            else:
+                previous.forward(worker,False)
+            batch.scheduled_new_reqs=[]
+            batch.positions.fill_(-1)
+    finally:
+        vars(batch).clear()
+        vars(batch).update(saved)
+
+
 def exercise(member, index, name, grant):
     def step(stage, enable=True):
         row = local_step(member, name, index, stage, grant, enable)
@@ -82,7 +103,11 @@ def exercise(member, index, name, grant):
     prepared = step('drained')
     step('applied')
     try:
-        previous.forward(member.rig, member.identity['replica']['engine'])
+        engine=member.identity['replica']['engine']
+        if bridge.CONTRACTS[name].mode=='previous_scale':
+            scale_forward(member.rig,engine)
+        else:
+            previous.forward(member.rig,engine)
         snapshot = member.proxy._dcat_binding.worker_status()
     finally:
         step('drained', False)

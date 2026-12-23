@@ -305,7 +305,7 @@ def listing(record,view,name,sites,permit,*,mode='list',active=None,combined=Non
     from fault_injection.b3.service_catalogue import CONTRACTS
     spec=CONTRACTS[name]
     consumer=spec.role.reader('q4')
-    if combined is not None:
+    if combined is not None and spec.mode!='previous_scale':
         expert=combined['expert']
         names={*expert['w13'],expert['w2']}
         if combined['qsa']:
@@ -330,7 +330,8 @@ def listing(record,view,name,sites,permit,*,mode='list',active=None,combined=Non
         if combined is not None:
             require(recipe.get('reader_bindings')==combined
                     and recipe.get('uncovered')==combined['missing']
-                    and recipe.get('execution_scope')==('bound_borrowed_inputs' if spec.mode=='previous'
+                    and recipe.get('execution_scope')==('bound_shared_scale_edges' if spec.mode=='previous_scale'
+                                                        else 'bound_borrowed_inputs' if spec.mode=='previous'
                                                         else 'bound_visible_producers'),
                     'PAIRED_COMBINED_READERS')
         require(recipe['mode']==spec.mode and recipe['name']==name and recipe['gain']==spec.gain

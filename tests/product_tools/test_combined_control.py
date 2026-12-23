@@ -8,6 +8,7 @@ from copy import deepcopy
 from io import BytesIO
 import json
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import time
@@ -41,12 +42,18 @@ NAME = local_session.NAME
 def receipts(engine, local, fused=(), *, joint=False, steps=1):
     worker = local_session.Combined()
     try:
+        from dcatpfi_tools import service_combined as bridge
+        worker.both_sources=bridge.CONTRACTS[NAME].mode=='previous_scale'
         worker.build(engine,local,declared=True,fused=fused,joint=joint)
         worker.stamp['owner'] = worker.off['owner'] = worker.hold['key'][1] = OWNER
         worker.hold['operation'] = ON
-        pair = Pair(worker.linear,worker.e.target.inventory)
-        site = pair.receipt()
+        edge=worker.both_sources
+        pair = bridge.bind(worker.e.target.inventory) if edge else Pair(worker.linear,worker.e.target.inventory)
+        worker.hold['key'][3]=NAME
+        site = pair.receipt(NAME)
         result = NS(identity=pair.linear.identity, site=site, key=worker.hold['key'])
+        if edge:
+            result.startup=bridge.startup(NS(_dcat_producers=worker.e.target.inventory))
 
         def step(obj, phase, active=True):
             return obj.worker_step(phase, worker.stamp if active else worker.off,
@@ -61,15 +68,19 @@ def receipts(engine, local, fused=(), *, joint=False, steps=1):
         result.rollback = step(previous, 'rolled_back')
         result.idle = previous.audit()
 
-        session = worker.pair
+        session = pair.session(site) if edge else worker.pair
         result.prepare = step(session, 'drained')
         result.commit = step(session, 'applied')
         try:
             result.start = session.worker_status()
             batch = (NS(length=1, total_num_scheduled_tokens=1, num_scheduled_tokens={'idle': 1})
                      if engine else worker.schedule)
-            for _ in range(steps):
-                worker.runner.execute_model(batch, dummy_run=bool(engine))
+            if edge:
+                from test_combined_modes import scale_forward
+                scale_forward(worker,False)
+            else:
+                for _ in range(steps):
+                    worker.runner.execute_model(batch, dummy_run=bool(engine))
             result.read = session.worker_status()
         finally:
             result.stop = step(session, 'drained', False)
@@ -98,7 +109,7 @@ class Engines(TwoEngines):
         x = item.identity
         row = dict(stage=stage, rank=rank, boot=x['boot'], run=x['replica']['run'], engine=engine, ok=True)
         if stage == 'identity':
-            return dict(row, identity=x, combined_startup=item.site)
+            return dict(row, identity=x, combined_startup=getattr(item,'startup',item.site))
         assert data['boots'][str(rank)] == x['boot']
         if stage == 'resolve':
             site = dict(item.site, site=COMBINED_SITE, witness=item.site['binding'])
@@ -179,6 +190,8 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.dict(os.environ, DCAT_SERVICE_PROFILE='q4', DCAT_DISCOVERY_RUN_ID=self.items[0].key[0],
                                      DCAT_DEDICATED_TASK='q4-combined', DCAT_DEDICATED_DP='isolated-q4-2x2',
                                      DCAT_SERVICE_TRIAL_FILE=str(self.grant)))
+        if hasattr(self.items[0],'startup'):
+            os.environ.pop('DCAT_DEDICATED_TASK')
         self.enterContext(patch.object(scope, 'installed', side_effect=release))
         self.enterContext(patch.object(control, 'lease', in_process))
         self.enterContext(patch('fault_injection.b3.service_worker.software', return_value=self.items[0].identity['software']))
@@ -209,6 +222,42 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         finally:
             self.grant.chmod(0o600)
             self.grant.unlink()
+
+    async def test_previous_scale_two_tp_groups(self):
+        from test_declared_service import Declared
+        from dcatpfi_tools import service_combined as bridge
+        from fault_injection.b3.service_catalogue import SCALE_PREDECESSOR
+        case=Declared()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.select(case.doc)
+        self.enterContext(patch.object(sys.modules[__name__],'NAME',SCALE_PREDECESSOR))
+        self.enterContext(patch.object(sys.modules[__name__],'COMBINED_SITE',bridge.site(NAME)))
+        self.enterContext(patch.object(scope,'installed',side_effect=release))
+        self.items=[receipts(e,i) for e in range(2) for i in range(2)]
+        await self.start()
+        self.assertEqual((await self.issue('enable',name=NAME,owner=OWNER))['exit_code'],4)
+        opened=await self.enable()
+        self.assertEqual(opened['exit_code'],0,str(opened)[:400])
+        self.assertEqual(self.ctrl._active_plan.roles,('qsa',))
+        self.assertNotIn('expert',opened['evidence']['readers'])
+        self.sim.executed=True
+        status=await self.issue('status')
+        self.assertEqual(status['exit_code'],0,str(status)[:400])
+        self.assertEqual(status['combined']['effective_tokens'],12)
+        self.assertNotIn('ep_status_samples',status)
+        for r in status['ranks']:
+            self.assertEqual(r['value']['recipe']['execution_scope'],'bound_shared_scale_edges')
+            self.assertEqual(r['value']['report']['branches']['qsa']['events']['cross_changed'],10)
+        active=opened['active_key']
+        wrong=deepcopy(active)
+        wrong['key'][2]+=1
+        self.assertEqual((await self.issue('clean',expected=wrong))['exit_code'],4)
+        closed=await self.issue('clean',expected=active)
+        self.assertEqual(closed['exit_code'],0,str(closed)[:400])
+        self.assertEqual(closed['evidence']['combined'],status['combined'])
+        self.assertTrue(closed['recovery_proven'])
+        self.assertFalse(self.sim.active or self.gate.quarantined)
 
     async def test_one_grant_one_generation_two_consumers_and_one_clean(self):
         await self.start()
