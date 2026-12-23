@@ -1,5 +1,21 @@
 # 跨会话接续
 
+## 2026-12-23 · §4.4 Qwen4 R3 实机差异与退窗
+
+[七项交接与反例](precision-handoff-dev228-r3.json) · [同版核验索引](precision-blue-dev228-r3.json) · [离库与回退](precision-offline-dev228-r3.json) · [31-B 外置双引擎](qprod228a-index.json) · [第 38 行单组 TP2](qprod228t-index.json) · [首错原件索引](qprod227a-review.json)
+
+- 用户恢复 124 卡 2/5 的复查与有界实测。覆盖前文 USER_PAUSED 和等待 31-B 复采的旧状态。qprod225bfix31 已独立退窗。每窗复核健康、归属、端口、锁和磁盘。无自动续窗或自动重试，无黄区操作、持久联合写入、重启或发布。
+- qprod227a 的 QSA 单分支已实收，dcat 在 query 与 clean 展示时误取 expert_reads。核了实际停止、历史回收与两边空闲后才另开新窗。完整周期记 0。产品 80633f0a7 修正展示，旧制品和首错保留。合并 8 项声明与原 7 项测量子集按执行计划分别校验。投影回放对 31-B 单独核主读者、健康索引和历史释放。
+- qprod228a 单 API、DP2×TP1/EP2。使用 R3 的 wheel 和外置声明。两入口各 12 请求分到两个引擎各 6，分别命中 10 个合格 QSA 层。每轮 408 个有效位置共 4080 个层位置，dcat 和注册表分别改值 3915 和 3908，等值 45 和 52，无供体各 120，无效各 0。跨步 360 个位置中分别 355 和 352 个改值。索引对照无误改，原尺度历史已释放，缓存及两引擎清理通过。首波开启各 2/3 输出变化，清理后各 2/3 逐词相同，首题差异未定因。本轮无新增 msProbe，旧 F36、31-A、31-C 继续分列。
+- qprod228t 使用同一 wheel，单 API、DP1×TP2 蓝区专项，未使用四成员外置清单。第 38 行第 3 层 o_proj 与 combine_and_mix 读者，dcat 两秩各 68 步、注册表两秩各 67 步，均有 7 个业务请求。前 32 步每轮核 4096 个源样本、2048 个 BF16 SUM 结果。后 36/35 步继续命中、实收并清理，未作全数值复算。未证 Native、INT8 网络传输或多组资格。两轮基线与清理后首波分别 0/1 逐词相同，第 5 个词元开始不同，两轮基线也不同，未定因。CPU 亲和性告警不作性能结论。
+- 终检时间依次为北京时间 13:38:25、13:57:47、14:18:42。两次完成窗的归档 SHA256 分别为 `8b0565f26a664b081e804ce7a0998403ba9410ebc9ab349152069f59342787cf` 和 `4ae62b0cf4d299b930af88d113ef12e82e78bd4eb64fd42b53b03a63f454ab94`。两次均已核对退窗。最后复核时 2/5 健康且无计算占用，仅有允许的被动 shell。锁、容器与 19729 均释放。/home 余 42 GiB。
+
+[本地 R3 原包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-20261223-r3/Qwen4-precision-dev228-model1-r3-dd69d956fed6.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-20261223-r3/README.md) · [蓝区复核](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-20261223-r3/blue-review.md) · [41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-20261223-r3/scope-41-blue.csv) · [33 操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-20261223-r3/operations-33-blue.csv) · [旧环境升级回退](upgrades-dev228.json)
+
+版本 `0.5.0.dev2026122302`，包 SHA256 `dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826`。产品 `80633f0a7`、包内工具 `3ce297a42`、蓝区 TP2 取证工具 `3fb1a94b1`。370 项 CPU 测试通过，外置清单命令按每入口 99 个动作核对，止于授权前。另有四成员角色回放 19 个操作 234 次调用。两套旧扩展均触发双入口残留拒绝，重装、回退与卸载通过。新增文件保存在包外。旧 R2、dev226 现象包、qprod225a 与修复算子复采均保留原归属。
+
+下一项按差异核 Qwen4 的声明部署。28 行静态导出，2/21 只读，11 行未开放。黄区单 API、双引擎、四 Worker、真实 ELF、实际业务中间件、各 TP2 组内分片与恢复未验。其余 31 个公开操作无本版设备通过记录。后续按独占与单窗要求逐项核实，不重跑同一原件，不合并历史资格。
+
 ## 2026-12-23 · §4.4 修复算子下的 31-B 独立复采
 
 [复核回执](qprod225bfix31-review.json) · [三组原件](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-repaired-msProbe-qprod225bfix31.zip) · [上一组原件索引](qprod225a-review.json)

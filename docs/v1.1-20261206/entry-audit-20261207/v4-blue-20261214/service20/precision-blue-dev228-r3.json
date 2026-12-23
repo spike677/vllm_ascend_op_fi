@@ -1,0 +1,410 @@
+{
+  "archived_statistics_only": {
+    "assembly": "dev225",
+    "branch": "codex/row31b-msprobe-tp2-qprod225a",
+    "commit": "8460b244ee7eb17f4abc27daba2291e0687ed2f2",
+    "downloaded": {
+      "baseline": "https://raw.githubusercontent.com/spike677/vllm_ascend_op_fi/8460b244ee7eb17f4abc27daba2291e0687ed2f2/downloads/baseline.zip",
+      "fault": "https://raw.githubusercontent.com/spike677/vllm_ascend_op_fi/8460b244ee7eb17f4abc27daba2291e0687ed2f2/downloads/fault.zip",
+      "restored": "https://raw.githubusercontent.com/spike677/vllm_ascend_op_fi/8460b244ee7eb17f4abc27daba2291e0687ed2f2/downloads/restored.zip"
+    },
+    "run": "qprod225a",
+    "same_build": false,
+    "verified": {
+      "archives": 3,
+      "data_files": 161,
+      "inference_qualification": false,
+      "rank_steps": 48,
+      "trio_files": 144,
+      "verified": true
+    }
+  },
+  "batch_limits": [
+    4096,
+    8192
+  ],
+  "blue": [
+    {
+      "archive_sha": "8b0565f26a664b081e804ce7a0998403ba9410ebc9ab349152069f59342787cf",
+      "commit": "3ce297a427c559a6f55ad9c68895279a5de11e6c",
+      "end": "2026-12-23T13:57:27+08:00",
+      "external": true,
+      "from_time": "2026-12-23T13:45:30+08:00",
+      "index": "qprod228a-index.json",
+      "index_sha": "9661cd6266ca2d7502c468e21e53d9e19c4caadcd9bb4474d6166486116729b6",
+      "released": true,
+      "review": "qprod228a-review.json",
+      "review_sha": "fd3abb48bf1d0d0430eca67d070130ea488b6f226e64cbec8647c111dbc41f0e",
+      "summary": [
+        {
+          "actual_reads": true,
+          "audited": true,
+          "changed": 2,
+          "clean_verified": true,
+          "comparisons": 3,
+          "continued": true,
+          "cumulative_tokens": [
+            108,
+            169,
+            408
+          ],
+          "effective_rows": 408,
+          "entry": "dcat",
+          "full_replay": true,
+          "generation": 1,
+          "history_released": true,
+          "matched_control_rows": 4080,
+          "operation": [
+            "075780be3b54145c2d15b90c985a76ef",
+            "b72f8c8e7b1206f1d10b0429a075de85"
+          ],
+          "per_engine": [
+            6,
+            6
+          ],
+          "public": "quant.previous_token_scale",
+          "qsa": [
+            {
+              "changed_requests": 237,
+              "changed_scale": 2035,
+              "control_rows": 2120,
+              "cross_changed": 177,
+              "cross_step": 180,
+              "invalid_scale": 0,
+              "no_donor": 60,
+              "producers": 10,
+              "rank": 0,
+              "reads": 260,
+              "same_scale": 25,
+              "target_rows": 2120,
+              "unshared_rows": 0
+            },
+            {
+              "changed_requests": 238,
+              "changed_scale": 1880,
+              "control_rows": 1960,
+              "cross_changed": 178,
+              "cross_step": 180,
+              "invalid_scale": 0,
+              "no_donor": 60,
+              "producers": 10,
+              "rank": 1,
+              "reads": 240,
+              "same_scale": 20,
+              "target_rows": 1960,
+              "unshared_rows": 0
+            }
+          ],
+          "requests": 12,
+          "restored_equal": 2,
+          "row": 31,
+          "same_output_required_for_state": false,
+          "variant": "b3.row31.previous_token_scale"
+        },
+        {
+          "actual_reads": true,
+          "audited": true,
+          "changed": 2,
+          "clean_verified": true,
+          "comparisons": 3,
+          "continued": true,
+          "cumulative_tokens": [
+            108,
+            169,
+            408
+          ],
+          "effective_rows": 408,
+          "entry": "dcatpfi-registry",
+          "full_replay": true,
+          "generation": 2,
+          "history_released": true,
+          "matched_control_rows": 4080,
+          "operation": [
+            "09e07c46dd692568c69d2cc453597245",
+            "1ea8a0b0f1d791d496565b821f11244d"
+          ],
+          "per_engine": [
+            6,
+            6
+          ],
+          "public": "quant.previous_token_scale",
+          "qsa": [
+            {
+              "changed_requests": 234,
+              "changed_scale": 1988,
+              "control_rows": 2080,
+              "cross_changed": 174,
+              "cross_step": 180,
+              "invalid_scale": 0,
+              "no_donor": 60,
+              "producers": 10,
+              "rank": 0,
+              "reads": 260,
+              "same_scale": 32,
+              "target_rows": 2080,
+              "unshared_rows": 0
+            },
+            {
+              "changed_requests": 238,
+              "changed_scale": 1920,
+              "control_rows": 2000,
+              "cross_changed": 178,
+              "cross_step": 180,
+              "invalid_scale": 0,
+              "no_donor": 60,
+              "producers": 10,
+              "rank": 1,
+              "reads": 240,
+              "same_scale": 20,
+              "target_rows": 2000,
+              "unshared_rows": 0
+            }
+          ],
+          "requests": 12,
+          "restored_equal": 2,
+          "row": 31,
+          "same_output_required_for_state": false,
+          "variant": "b3.row31.previous_token_scale"
+        }
+      ],
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "window": "qprod228a"
+    },
+    {
+      "archive_sha": "4ae62b0cf4d299b930af88d113ef12e82e78bd4eb64fd42b53b03a63f454ab94",
+      "commit": "3fb1a94b189d24ca81139539dc4f93172dfd6a35",
+      "end": "2026-12-23T14:18:22+08:00",
+      "external": false,
+      "from_time": "2026-12-23T14:06:09+08:00",
+      "index": "qprod228t-index.json",
+      "index_sha": "4abed41946165714052b702d44e3fc588f7e54327004a9a8baa5016bcba55175",
+      "released": true,
+      "review": "qprod228t-review.json",
+      "review_sha": "b4e3efcf32349306b0001ecca1ec68e1eac68fe764af5f7749bc7ed649f522b7",
+      "summary": [
+        {
+          "actual_reads": true,
+          "all_sites_read": null,
+          "audited": true,
+          "batches": [
+            {
+              "1": 38,
+              "2": 16,
+              "3": 14
+            },
+            {
+              "1": 38,
+              "2": 16,
+              "3": 14
+            }
+          ],
+          "changed": 1,
+          "clean_verified": true,
+          "comparisons": 1,
+          "comparisons_scope": "first_wave",
+          "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+          "continued": true,
+          "cumulative_steps": [
+            16,
+            32,
+            50,
+            68
+          ],
+          "different_rank_samples": 2048,
+          "entry": "dcat",
+          "excludes_shared_max_steps": 32,
+          "full_replay": false,
+          "generation": 1,
+          "group": [
+            0,
+            1
+          ],
+          "local_source_samples": 4096,
+          "native_proven": false,
+          "network_int8_proven": false,
+          "omitted": 36,
+          "operation": [
+            "012a721ad53fa683480b09a9223ceb03",
+            "24490f81fc51bfe192f9932e9bd10001"
+          ],
+          "per_rank_hits": [
+            68,
+            68
+          ],
+          "per_rank_reads": [
+            68,
+            68
+          ],
+          "public": "comm.allreduce_quant.entry",
+          "rank_specific_scale_steps": 32,
+          "requests": 7,
+          "restored_equal": 0,
+          "retained": 32,
+          "row": 38,
+          "sampled_rows": 232,
+          "shared_max_mismatch_samples": 1868,
+          "site": "language_model.model.layers.3.self_attn.o_proj",
+          "steps": 68,
+          "sum_samples": 2048,
+          "variant": "b3.row38.communication_quant.entry"
+        },
+        {
+          "actual_reads": true,
+          "all_sites_read": null,
+          "audited": true,
+          "batches": [
+            {
+              "1": 36,
+              "2": 17,
+              "3": 14
+            },
+            {
+              "1": 36,
+              "2": 17,
+              "3": 14
+            }
+          ],
+          "changed": 1,
+          "clean_verified": true,
+          "comparisons": 1,
+          "comparisons_scope": "first_wave",
+          "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+          "continued": true,
+          "cumulative_steps": [
+            16,
+            32,
+            49,
+            67
+          ],
+          "different_rank_samples": 2046,
+          "entry": "dcatpfi-registry",
+          "excludes_shared_max_steps": 32,
+          "full_replay": false,
+          "generation": 2,
+          "group": [
+            0,
+            1
+          ],
+          "local_source_samples": 4096,
+          "native_proven": false,
+          "network_int8_proven": false,
+          "omitted": 35,
+          "operation": [
+            "d6f98fc6981cd77bd06778b16ebbe97f",
+            "59d01d5bd3a5437cea23a3d6feaaa2ae"
+          ],
+          "per_rank_hits": [
+            67,
+            67
+          ],
+          "per_rank_reads": [
+            67,
+            67
+          ],
+          "public": "comm.allreduce_quant.entry",
+          "rank_specific_scale_steps": 32,
+          "requests": 7,
+          "restored_equal": 0,
+          "retained": 32,
+          "row": 38,
+          "sampled_rows": 232,
+          "shared_max_mismatch_samples": 1863,
+          "site": "language_model.model.layers.3.self_attn.o_proj",
+          "steps": 67,
+          "sum_samples": 2048,
+          "variant": "b3.row38.communication_quant.entry"
+        }
+      ],
+      "tp": [
+        [
+          0,
+          1
+        ]
+      ],
+      "window": "qprod228t"
+    }
+  ],
+  "client": "297eeeb92f6c35573ab1e34b96196ec55b43c6a33b82e3badcb4be345a5a8337",
+  "evidence": {
+    "dual-argv.json": "eaf7a66f123e1804ded2cdda902094e6769ab6bfd7d76fe4a6735a869000e9cc",
+    "installed-rollback.json": "372c3d8aa27a12c80c969cfb499dcaa462506457f5eb5976ee894d3a018eadd2",
+    "operations-33-blue.csv": "c90917c90564b9569dd8f384a5d0e1a91d2065fe145c80c6552fdcacc52a93a8",
+    "package-installed.json": "ed5b54b9a66c485da972b17d48df0ec0e6424d5f75c073d2dabd7baa0be0f7cb",
+    "scope-41-blue.csv": "c6f5cdd23fb84624611897857e3d6fa3d0ba682e573a2446406f69b9c797bca5",
+    "zip-roles.json": "6bd24396b835062e1d061248175577898d48cda97ecfee23a9a812b8fb6db76c"
+  },
+  "field_actions_per_entry": 99,
+  "field_devices": false,
+  "field_elf": false,
+  "field_operations": 33,
+  "field_rows": 28,
+  "first_error": {
+    "clean": true,
+    "counts_as_pass": false,
+    "record": "qprod227a-review.json",
+    "sha256": "987b8950410444cea612aa763777cf61657e3b16881a257c082e1e6c6a2abbc3"
+  },
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "mock_worker_commands": 234,
+  "mock_worker_operations": [
+    "activation.swiglu_precision",
+    "attention.alias_write_loss",
+    "attention.denominator_proxy",
+    "attention.destination_misdirect",
+    "comm.allreduce_quant.entry",
+    "kv.key_quant.int4.token_post",
+    "kv.misdirect.in_block",
+    "kv.tail_corruption",
+    "lm_head.accumulation_precision",
+    "lm_head.vocabulary_collapse",
+    "matmul.accumulation_range",
+    "mlp.contribution_loss",
+    "norm.output_gain",
+    "norm.variance_over",
+    "norm.variance_under",
+    "projection.nonfinite",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "sampling.repeat_counter"
+  ],
+  "model": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+  "offline": "precision-offline-dev228-r3.json",
+  "offline_sha": "867f39a66ea65243501e1f0531770ffb385e1d3bfaaa6b832a618aca3fac7d38",
+  "offline_tests": 370,
+  "package": "Qwen4-precision-dev228-model1-r3-dd69d956fed6.zip",
+  "parsed_actions": 198,
+  "persistent_joint_write": false,
+  "product": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "published": false,
+  "qualification_granted": false,
+  "read_only": [
+    2,
+    21
+  ],
+  "schema": "precision.blue.1",
+  "sha256": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "stop_before_admission": true,
+  "tools": "3ce297a427c559a6f55ad9c68895279a5de11e6c",
+  "unavailable": [
+    1,
+    4,
+    5,
+    8,
+    25,
+    27,
+    29,
+    33,
+    34,
+    35,
+    36
+  ],
+  "version": "0.5.0.dev2026122302",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1"
+}

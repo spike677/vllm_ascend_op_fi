@@ -1,0 +1,208 @@
+{
+  "blue": {
+    "api_count": 1,
+    "archive": "4ae62b0cf4d299b930af88d113ef12e82e78bd4eb64fd42b53b03a63f454ab94",
+    "boots": [
+      "515ee3f0a98baa47ce92a492f8d27cb5",
+      "457e994d07789f6959830bdae71c2232"
+    ],
+    "hardware": "A2",
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "inputs": "a955d070fb0d51f65070c78ff4a8adda487168a34701794512e2eef74bd5df18",
+    "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "release": {
+      "completed": 2,
+      "elapsed": 675.3650487589184,
+      "exit": 0,
+      "removed": true
+    },
+    "run": "21ab46e948785943e1167379956e5807",
+    "scope": "Qwen4 A2 DP1 TP2 only. Existing dedicated TP diagnostic, no external manifest.",
+    "tp": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "blue_device_proven": true,
+  "candidate": "demoncatpfi-0.5.0.dev2026122302-py3-none-any.whl",
+  "client": "297eeeb92f6c35573ab1e34b96196ec55b43c6a33b82e3badcb4be345a5a8337",
+  "client_check": "f8b625ec86735fcd578b0525d51727548e90ca1ef1b0c124c87e365c6b8b2191",
+  "client_commit": "3ce297a427c559a6f55ad9c68895279a5de11e6c",
+  "cpu_affinity_warning": "Both workers reported Bind cpus failed. No performance claim.",
+  "cycles": [
+    {
+      "actual_reads": true,
+      "all_sites_read": null,
+      "audited": true,
+      "batches": [
+        {
+          "1": 38,
+          "2": 16,
+          "3": 14
+        },
+        {
+          "1": 38,
+          "2": 16,
+          "3": 14
+        }
+      ],
+      "changed": 1,
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave",
+      "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+      "continued": true,
+      "cumulative_steps": [
+        16,
+        32,
+        50,
+        68
+      ],
+      "different_rank_samples": 2048,
+      "entry": "dcat",
+      "excludes_shared_max_steps": 32,
+      "full_replay": false,
+      "generation": 1,
+      "group": [
+        0,
+        1
+      ],
+      "local_source_samples": 4096,
+      "native_proven": false,
+      "network_int8_proven": false,
+      "omitted": 36,
+      "operation": [
+        "012a721ad53fa683480b09a9223ceb03",
+        "24490f81fc51bfe192f9932e9bd10001"
+      ],
+      "per_rank_hits": [
+        68,
+        68
+      ],
+      "per_rank_reads": [
+        68,
+        68
+      ],
+      "public": "comm.allreduce_quant.entry",
+      "rank_specific_scale_steps": 32,
+      "requests": 7,
+      "restored_equal": 0,
+      "retained": 32,
+      "row": 38,
+      "sampled_rows": 232,
+      "shared_max_mismatch_samples": 1868,
+      "site": "language_model.model.layers.3.self_attn.o_proj",
+      "steps": 68,
+      "sum_samples": 2048,
+      "variant": "b3.row38.communication_quant.entry"
+    },
+    {
+      "actual_reads": true,
+      "all_sites_read": null,
+      "audited": true,
+      "batches": [
+        {
+          "1": 36,
+          "2": 17,
+          "3": 14
+        },
+        {
+          "1": 36,
+          "2": 17,
+          "3": 14
+        }
+      ],
+      "changed": 1,
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave",
+      "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+      "continued": true,
+      "cumulative_steps": [
+        16,
+        32,
+        49,
+        67
+      ],
+      "different_rank_samples": 2046,
+      "entry": "dcatpfi-registry",
+      "excludes_shared_max_steps": 32,
+      "full_replay": false,
+      "generation": 2,
+      "group": [
+        0,
+        1
+      ],
+      "local_source_samples": 4096,
+      "native_proven": false,
+      "network_int8_proven": false,
+      "omitted": 35,
+      "operation": [
+        "d6f98fc6981cd77bd06778b16ebbe97f",
+        "59d01d5bd3a5437cea23a3d6feaaa2ae"
+      ],
+      "per_rank_hits": [
+        67,
+        67
+      ],
+      "per_rank_reads": [
+        67,
+        67
+      ],
+      "public": "comm.allreduce_quant.entry",
+      "rank_specific_scale_steps": 32,
+      "requests": 7,
+      "restored_equal": 0,
+      "retained": 32,
+      "row": 38,
+      "sampled_rows": 232,
+      "shared_max_mismatch_samples": 1863,
+      "site": "language_model.model.layers.3.self_attn.o_proj",
+      "steps": 67,
+      "sum_samples": 2048,
+      "variant": "b3.row38.communication_quant.entry"
+    }
+  ],
+  "end": "2026-12-23T14:18:22+08:00",
+  "exercised": {
+    "b3.row38.communication_quant.entry": "comm.allreduce_quant.entry"
+  },
+  "external": false,
+  "field_device": false,
+  "field_elf_verified": false,
+  "files_sha256": {
+    "tools.service_validation.dedicated_review": "c1e7236f4fdf82e8f39c6149d32f3f124685eebb5c253a697412099c26b855a6",
+    "tools.service_validation.paired_tp": "2f6f25a6ade7134facd4f997f6296fb2ed0f8941001b8f13243cc867c0b23fd6",
+    "tools.service_validation.tp_entry_review": "79a305f090bd6cd2d8697c6e3cc9be4bd946bffb99181ab04fa5b75458df0856",
+    "tools.service_validation.tp_reference": "2910f01bb6e3ba39a826409b7bb329f7dae8594ced2e49546712a5ddf33ac9db",
+    "tools.service_validation.visual_cases": "125948a226e7a823abf9d5f98931f63b5acc027f78f2f64ee0102bf890b42e73"
+  },
+  "guard_stops": 0,
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "manifest": null,
+  "npu_tensor_dump": false,
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod228t/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "{\"time\": 1798006702.8411624, \"phase\": \"guard_ended\"}\nQUEUE_LOCK_AVAILABLE\n2026-12-23T06:18:42+00:00\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/openeuler-home  1.1T  932G   42G  96% /home\nCARDS_OK_NO_COMPUTE {'status': 'OK', 'checked': 3, 'vanished': 0, 'passive_shells': 1}\nFINISHED  a955d070fb0d51f65070c78ff4a8adda487168a34701794512e2eef74bd5df18\n{\n  \"completed\": 2,\n  \"elapsed\": 675.3650487589184,\n  \"exit\": 0,\n  \"removed\": true\n}\n4ae62b0cf4d299b930af88d113ef12e82e78bd4eb64fd42b53b03a63f454ab94  evidence.tar.gz\n3bf22e0032effbf4c2b2e83d16b86a222b91c9d1a6cadd1473507755287ed4bf  device/files.json\n3.1M\tevidence.tar.gz",
+  "published": false,
+  "qualification_granted": false,
+  "replay": "qprod228t-review.json",
+  "replay_sha256": "b4e3efcf32349306b0001ecca1ec68e1eac68fe764af5f7749bc7ed649f522b7",
+  "review_commit": "3fb1a94b189d24ca81139539dc4f93172dfd6a35",
+  "same_wheel": true,
+  "schema": "blue-q4-model1-evidence.1",
+  "scope": [
+    "b3.row38.communication_quant.entry"
+  ],
+  "seal_commit": "3fb1a94b189d24ca81139539dc4f93172dfd6a35",
+  "software_commit": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "stage": "BLUE_SINGLE_GROUP_TP2",
+  "start": "2026-12-23T14:06:09+08:00",
+  "version": "0.5.0.dev2026122302",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "window": "qprod228t",
+  "yellow_elf": false
+}
