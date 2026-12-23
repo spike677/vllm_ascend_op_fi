@@ -14,7 +14,8 @@ import torch
 import test_ep_stack_call as stack
 import test_expert_slots as slots
 import test_qsa_prebound as linear
-from test_projection_manifest import release
+from test_projection_manifest import release as bundled_release
+from fault_injection.b3.service_model_manifest import service
 from test_service_replicas import MockCore
 from fault_injection.b3 import service_combined_scope as scope
 from fault_injection.b3 import service_expert_binding as ep
@@ -30,6 +31,15 @@ from fault_injection.b3.service_snapshot_ownership import Owners
 NAME = 'b3.row9.quant_saturation'
 
 
+def release():
+    """CPU operators use the same pinned release as the service under test."""
+    active = service()
+    if active is None:
+        return bundled_release()
+    # The narrow CPU rig can adjust geometry without changing the pinned document.
+    return active.release.digest, deepcopy(active.package)
+
+
 class Combined(unittest.TestCase):
     def build(self, engine=0, local=0, *, declared=False, fused=(), joint=False):
         ctx = self.enterContext(ExitStack())
@@ -39,7 +49,6 @@ class Combined(unittest.TestCase):
         experts.column_env()
         with patch.dict(os.environ, DCAT_SERVICE_PROFILE='q4', DCAT_DISCOVERY_RUN_ID='c'*32):
             identity = MockCore(2).worker(engine, local, 'identity', {})['identity']
-        from fault_injection.b3.service_model_manifest import service
         release_binding = service()
         if release_binding is not None:
             identity['model_release'] = release_binding.receipt

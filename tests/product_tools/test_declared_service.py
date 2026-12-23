@@ -223,9 +223,7 @@ class Declared(TestCase):
                 site=records[i]
                 site['witness']=adapter._witness(member,site)
                 identity['sites'][n]=site
-        self.enterContext(patch.object(fixture.scope,'installed',side_effect=fixture.release))
-        self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',
-                                side_effect=fixture.release))
+        self.assertEqual(fixture.scope.installed()[0],release['digest'])
         kinds=['linear_attention']*3+['indexed_attention']
         pool.review_axis(kinds)
         for x in pool.ids:
@@ -303,7 +301,7 @@ class Declared(TestCase):
                 item['sites'][n]=deepcopy(dict(rec,candidate_only=True,reason='DP2_READ_ONLY'))
         from test_paired_route_receipts import attach
         from dcatpfi_tools.service_replicas import merge_views
-        with patch('test_paired_route_receipts.MANIFEST',fixture.release()[0]):
+        with patch('test_paired_route_receipts.MANIFEST',release['digest']):
             attach(view,merge_views([view]),depth=len(kinds))
         for row in rows:
             name=row['internal']
@@ -445,13 +443,15 @@ class Declared(TestCase):
     def test_declared_projection_cycles(self):
         from test_combined_modes import replay
         from dcatpfi_tools import service_combined as bridge
-        from test_combined_session import scope,release
+        from test_combined_session import scope
         from types import SimpleNamespace
-        self.select(self.doc)
+        selected=self.select(self.doc)
         control,bundles,sessions,denials=replay(self.dir)
         self.assertTrue(all(item['refused'] and item['binding'] is None for item in denials))
         self.assertEqual([n for _,n in sessions],[*bridge.names(),bridge.saturation()])
-        self.enterContext(patch.object(scope,'installed',side_effect=release))
+        self.assertEqual(scope.installed()[0],selected.release.digest)
+        for identity in control.identity:
+            self.assertEqual(identity['model_release'],selected.receipt)
         for (index,name),rows in sessions.items():
             sites=[bundle[name] for bundle in bundles]
             held,status,stopped=map(list,zip(*rows,strict=True))
@@ -501,8 +501,8 @@ class Declared(TestCase):
     def test_previous_scale_audit(self):
         import test_combined_session as fixture
         from test_paired_combined import facts, audit
-        self.select(self.doc)
-        self.enterContext(patch.object(fixture.scope,'installed',side_effect=fixture.release))
+        selected=self.select(self.doc)
+        self.assertEqual(fixture.scope.installed()[0],selected.release.digest)
         ev=facts('b3.row31.previous_token_scale')
         from dcatpfi_tools.b3_cli import render
         from types import SimpleNamespace

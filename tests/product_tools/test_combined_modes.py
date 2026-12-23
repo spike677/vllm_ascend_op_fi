@@ -127,7 +127,8 @@ def replay(folder):
         environ = stack.enter_context(defaults())
         environ.pop('DCAT_DEDICATED_TASK', None)
         path = Path(folder).resolve() / 'trial.json'
-        stack.enter_context(patch.object(rig.scope, 'installed', side_effect=rig.release))
+        if rig.service() is None:
+            stack.enter_context(patch.object(rig.scope, 'installed', side_effect=rig.release))
         layers = [stack.enter_context(ExitStack()) for _ in range(4)]
         members = [install(*divmod(i, 2), layer) for i, layer in enumerate(layers)]
         ids = [m.identity for m in members]
