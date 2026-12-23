@@ -1,10 +1,24 @@
 # 跨会话接续
 
+## 2026-12-23 · dev226 黄区通用现象候选已封包
+
+[交付 ZIP](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226-TP2-88ed1cb9e075.zip) · [实测结果](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226/live.md) · [安装、启停及回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226/README.md) · [离库核验](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/verified.json) · [蓝区记录](effects-tp2-dev226.json)
+
+ZIP SHA256 `88ed1cb9e075c7f84737cb5bc3a83ebdb59b5e0701466bd658719dfbeec53a8f`。一个 wheel `0.5.0.dev2026122211`，SHA256 `fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5`。独立分支 `codex/blue-effects-tp2-20261222` 的 `2170d6741`，蓝区运行工具 `87b4b50c2`，复核器 `410187da4`。封包后，本地产品分支 `codex/blue-v11-product-20261221` 已从 `7e8dd85a9` 快进至同一产品提交。已安装 wheel 的 57 项现象测试与 36 项精准入口和第 31-B 条兼容测试分别通过。历史开发模拟器 `legacy_entry` 在构建清单明确列为包外工具，不作现场 ELF 或本候选测试项。按原计划先交付现象版。历史制品保持不变，不变更外部发布、现场或精准机理的验收状态。
+
+124 A2 卡 2、5，真实 Qwen4 W4A8，MRv2，单 API、DP1×TP2。两个独立专用实例仅使用 Worker Extension 和本机开发 RPC。各轮同实例前中后配对，dcat 与注册表分开核验，两秩复制采样只计一份。
+
+- `qfx226t` 四项 high，8 轮 264 份正式响应。开启期间 2,112 行，改分 1,516 行，196 次混合采样调用。完整词元复现 4/88。所有短答均到 24 词元上限，不能按首答差值估计准确率下降。
+- `qfx226n` 独立 NaN，2 轮 66 份。每秩 42 次采样调用逐行匹配，逻辑上新增 132 个 NaN。原生统计关闭，采样器判定 verified，原生专项未验。清后完整词元复现 5/22。未另开统计开启窗口。
+- 10 轮双成员清理、在途归零、卸载、恢复推理后计数不增长和健康检查均通过。端口和两卡已释放。两组归档远近端 SHA 一致，共 330 份正式响应，预热 8 份另计。封包后重装、五项双入口 show、两套双秩回执和缺员反例、卸载已核。
+
+黄区真实业务镜像、独占本机 RPC 条件、采样分组、正式 ELF、停止词自然命中与清理待现场核验。后续并行处理乱码优化、长文本与其他模型。MRv1 Thinking Budget 目前只做 CPU 对照。现象版不替代精准机理的 41 项验收，无新窗运行。
+
 ## 2026-12-22 · 第 31-B 条 Qwen4 TP2 服务采集已复核
 
 [实测索引](qprod225a-review.json) · [三阶段说明与跨步样本](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-statistics-qprod225a/README.md) · [本机统计总包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-statistics-qprod225a.zip) SHA256 `57762ba666bca258c38ca21ff58f4656f24ea2ee190bf84f77964dcf34127570`。dev225，124 卡 2、5，单 API 单引擎 DP1×TP2，正式 dcat。三次同参推理，每次 43 个有效位置。两秩各核实全部 10 个共享 QSA 主投影，注入期每秩 414/430 个层位置实收不同的前驱原尺度，含跨步 67/70。索引仍读本次原尺度。三次答案均为 `3, 6, 8`，首词元 logprob 有差异。状态恢复与实际消费通过，未取得可见文本变化或逐位 logits 恢复证据。21:18:34 +08 退出后卡与端口已释放。无活动窗口。
 
-保留 qprod224a 采集自检、224b 展示错误及修复记录。两秩三阶段共 144 份统计原件和独立操作数比对已核，另有 96 条非目标 Triton UINT64 统计缺失。私有操作数独立保管。本机交付包已离库解压验过，未对外上传。历史 F36 及 31-A 分列，不改清单资格。按 §4.4 继续独立机理工作，无须为同一统计再开窗。
+保留 qprod224a 采集自检、224b 展示错误及修复记录。两秩三阶段共 144 份统计原件和独立操作数比对已核，另有 96 条非目标 Triton UINT64 统计缺失。私有操作数独立保管。本机完整交付包已离库解压验过。后续按用户要求将三组 statistics 单独提交 [GitHub 数据分支](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/row31b-msprobe-tp2-qprod225a)，提交 `8460b244ee7eb17f4abc27daba2291e0687ed2f2`。三份实际下载包及 144 个统计文件均已核对，见 [核验记录](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-statistics-qprod225a-GitHub-verification.json)。私有操作数与产品不在该提交中。历史 F36 及 31-A 分列，不改清单资格。按 §4.4 继续独立机理工作，无须为同一统计再开窗。
 
 [三份候选说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222.md) · [本地验证合集](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222-5b5f55683ac0.zip) SHA256 `5b5f55683ac0c30676baafc571a55e2db0a09f1cc0c1a49ae24f8ab03bb87429`。三个原包逐字节复核，共 13 轮、480 份响应。按用途各用独立环境。未对外发布。
 

@@ -24,13 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qfx219b",
-    "pid": 1957796,
+    "name": "qfx226n",
     "instance": "Qwen4-effects",
     "model": "q4",
-    "dp": 2,
-    "tp": 1,
-    "ep": 2,
+    "dp": 1,
+    "tp": 2,
+    "ep": null,
     "api": 1,
     "cards": [
       2,
@@ -40,55 +39,40 @@
     "server": "127.0.0.1",
     "network": "none",
     "max_seconds": 3510,
-    "inputs": "e697d9f6e155af51f91abf3f35ed69881d4bfe478c145c312bf5090cdffa961a",
-    "wheel": "68d8e0c5de17a1b11fc5280e26bad6dc40ed0e3188d406c2557e3a03dccdafdf",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx219b",
-    "at": "2026-12-22T16:02:24+08:00",
-    "cold_precheck_seconds": 600,
-    "preheat_counted": false,
-    "phase": "FINISHED",
-    "container_id": "5ead5493027b",
-    "in_container_pid": 16,
-    "model_digest": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
-    "preflight": "FINISHED",
-    "idle_receipt": "3787459e0d6920541891dadf5dd11524",
-    "idle_worker_count": 2,
-    "cli": "first_group_only",
-    "world_dp_ep": [
-      [
-        0,
-        0,
-        0
-      ],
-      [
-        1,
-        1,
-        1
-      ]
-    ],
-    "worker_pids": [
-      162,
-      163
-    ],
-    "preheat_finished": true,
-    "first_activation": "f898c6814caba11e8afd17520dc354a7",
-    "server_exit": 0,
-    "release": {
-      "healthy": true,
-      "idle": true,
-      "removed": true,
-      "fuser_clear": true
-    },
-    "phase_confirmed": "2026-12-22T16:24:28+08:00",
-    "port_clear": true,
-    "archive": "6bc11880b6b113ddc5880251fdaf8e0660288bab80eba8711ba4340f2855f61b",
+    "inputs": "59cb09dc6d70980b2643ca44a48e872e162ad87cdf73b9243f5b2a0b6489d0c8",
+    "wheel": "fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx226n",
+    "at": "2026-12-23T09:25:24+08:00",
     "manual": true,
-    "scope": "通用现象三项双入口，现场未验，不计 41 行",
-    "installed": "9f0d7ad4e66c9ea3b960d2f7a90c9f4130764ad2020b0300c023cc753ded5eea",
+    "scope": [
+      "effect.nan"
+    ],
+    "installed": "c1e08794d148d00699737cf690f5e3ae9eec27a207e57f276a337e42481d8dc2",
     "bounded_guard": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
     "qualification_granted": false,
-    "window_ended": true,
-    "active": false
+    "phase": "RELEASED",
+    "pid": 531207,
+    "in_container_pid": 18,
+    "worker_pids": [
+      118,
+      119
+    ],
+    "preflight": "FINISHED",
+    "checkpoint_shards": 14,
+    "model_loading_seconds": 47.44,
+    "native_nan": "0",
+    "release": {
+      "fuser_clear": true,
+      "healthy": true,
+      "idle": true,
+      "removed": true
+    },
+    "archive": "dcf77db8c83dab806c18ca8284549ec2284ea56c6226bf3585c21aa9c4e8174c",
+    "review": "8c627d733ca30cb38fda46701033049df6f52a3f1026911aa4981b05e4591790",
+    "finished": 1797989858.470756,
+    "port_clear": true,
+    "rounds": 2,
+    "responses": 66
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7655,7 +7639,7 @@
     "active": null,
     "latest": "qprod215t",
     "next_action": "第 31-B 条先接共享 QSA 主投影真实前驱尺度和健康索引，沿用双组授权、清理与恢复。先核产品、安装及独立 msProbe 采集条件。",
-    "updated_at": "2026-12-22T21:36:33+08:00",
+    "updated_at": "2026-12-23T09:43:00+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8539,7 +8523,7 @@
         "effect.rare_char",
         "effect.output_degrade"
       ],
-      "review": "effects-rc1.json",
+      "review": "effects-tp2-dev226.json",
       "fresh_inference_required": false,
       "require_all_engines_for_clean": true,
       "precision_unchanged": true,
@@ -8549,18 +8533,22 @@
       "only_worker_extension": true,
       "release_required": true,
       "auto_restart": false,
-      "actual": "qfx221a",
+      "actual": "qfx226t",
       "remaining": [
-        "yellow",
-        "ELF",
-        "multi-member TP",
-        "additional stacks"
+        "yellow image, groups, dedicated RPC and ELF",
+        "native_nan=1 on new build",
+        "MRv1 real mixed thinking budget",
+        "sharded TP sampler",
+        "natural termination",
+        "garbling optimization",
+        "long text",
+        "other models"
       ],
-      "stage": "dev221 ordinary, dev222 NaN and dev223 matched levels locally verified, devices released",
+      "stage": "dev226 蓝区 TP2 核验与黄区候选封包完成，两个窗口均已释放。",
       "active": null,
       "instance_released": true,
-      "merged": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f",
-      "current_wheel": "534e2845494687ba9ce0dab5ed685415fdc83e81594f63a234be92e0b4d72868",
+      "merged": "2170d6741cec610835adfd273482ad65ad6addc3",
+      "current_wheel": "fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5",
       "next_diagnostic": null,
       "followups": {
         "dev220": {
@@ -8724,7 +8712,7 @@
           "zip": "a88954e617d34f800b9f23271bcc085d965fa5ccfa2c40b981d66a60946ef88e"
         }
       },
-      "diagnostic_completed": "qfx222a",
+      "diagnostic_completed": "qfx226n",
       "targeted_followup": {
         "window": "qfx223a",
         "wheel": "7a607a7d97f2417d84dd5aff28d611574c565bce9d5406ffa4c071d8e772e858",
@@ -8789,21 +8777,184 @@
         "review": "6f6b027aaf87063b193dfbfa1288377a189478ba4149808a25c06e4ab8d4f32f"
       },
       "handoff": {
-        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222-5b5f55683ac0.zip",
-        "sha256": "5b5f55683ac0c30676baafc571a55e2db0a09f1cc0c1a49ae24f8ab03bb87429",
-        "readme": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222.md",
-        "readme_sha256": "323bc615481d0ba3e6cb9defaf57fc28b5677dc5f6c9d88b784e5cd14c70caab",
-        "packages": [
-          "dev221",
-          "dev222",
-          "dev223"
-        ],
-        "responses": 480,
-        "cycles": 13,
-        "common_install": false,
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226-TP2-88ed1cb9e075.zip",
+        "sha256": "88ed1cb9e075c7f84737cb5bc3a83ebdb59b5e0701466bd658719dfbeec53a8f",
+        "readme": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226/README.md",
+        "tested": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226/live.md",
+        "zip_verified": true,
+        "published": false
+      },
+      "tp2_226": {
+        "branch": "codex/blue-effects-tp2-20261222",
+        "product": "2170d6741cec610835adfd273482ad65ad6addc3",
+        "acceptance": "87b4b50c2901b663357c8a5edd23d538e6697c3f",
+        "version": "0.5.0.dev2026122211",
+        "installer": "ec85961adbd815784d24ef3cc880885235071ca6d469997d5a8715ddbbf76ba8",
+        "tests": "c45ce5cc61804060ed4ab4c1f3eb594d055f2303173f6754aef75733c5c9d7e7",
+        "first_run": "qfx226t",
+        "dev_mode": true,
+        "planned_nan": null,
         "external_release": false,
-        "active": false,
-        "actual": "Qwen4 W4A8 MRv2 A2 DP2xTP1 EP2 API1"
+        "qfx226t": {
+          "name": "qfx226t",
+          "instance": "Qwen4-effects",
+          "model": "q4",
+          "dp": 1,
+          "tp": 2,
+          "ep": null,
+          "api": 1,
+          "cards": [
+            2,
+            5
+          ],
+          "port": 19749,
+          "server": "127.0.0.1",
+          "network": "none",
+          "max_seconds": 3510,
+          "inputs": "d0e457213f3f90df41b85acd7ae2ad04bd3048fddbed153f6d186ed5fd7ed3bb",
+          "wheel": "fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx226t",
+          "at": "2026-12-23T09:04:42+08:00",
+          "manual": true,
+          "scope": [
+            "effect.repeat",
+            "effect.garbled",
+            "effect.rare_char",
+            "effect.output_degrade"
+          ],
+          "installed": "c1e08794d148d00699737cf690f5e3ae9eec27a207e57f276a337e42481d8dc2",
+          "bounded_guard": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
+          "qualification_granted": false,
+          "phase": "RELEASED",
+          "pid": 374198,
+          "in_container_pid": 17,
+          "worker_pids": [
+            117,
+            118
+          ],
+          "preflight": "FINISHED",
+          "checkpoint_shards": 14,
+          "model_loading_seconds": 47.5,
+          "release": {
+            "fuser_clear": true,
+            "healthy": true,
+            "idle": true,
+            "removed": true
+          },
+          "archive": "46ec5867e3e177b3d244061d5bc6cf920bdf33b5e5f6d429bc09b2a44aa49144",
+          "review": "9be7863d5f5cae5c27f5ae1e3cd4c6ddfafe4e9126aeafbd84d372d563e29955",
+          "finished": 1797989011.5063436,
+          "port_clear": true,
+          "rounds": 8,
+          "responses": 264,
+          "native_nan": null
+        },
+        "review_commit": "410187da4f3919e8537cdf427571a91be1e9e2c3",
+        "normal_review": {
+          "archive": "46ec5867e3e177b3d244061d5bc6cf920bdf33b5e5f6d429bc09b2a44aa49144",
+          "stage": "qfx226t",
+          "logical_rows": 2112,
+          "active_changes": 1516,
+          "mixed_calls": 196,
+          "after_exact_of_88": 4
+        },
+        "qfx226n": {
+          "name": "qfx226n",
+          "instance": "Qwen4-effects",
+          "model": "q4",
+          "dp": 1,
+          "tp": 2,
+          "ep": null,
+          "api": 1,
+          "cards": [
+            2,
+            5
+          ],
+          "port": 19749,
+          "server": "127.0.0.1",
+          "network": "none",
+          "max_seconds": 3510,
+          "inputs": "59cb09dc6d70980b2643ca44a48e872e162ad87cdf73b9243f5b2a0b6489d0c8",
+          "wheel": "fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qfx226n",
+          "at": "2026-12-23T09:25:24+08:00",
+          "manual": true,
+          "scope": [
+            "effect.nan"
+          ],
+          "installed": "c1e08794d148d00699737cf690f5e3ae9eec27a207e57f276a337e42481d8dc2",
+          "bounded_guard": "5db8cab244958dbd79b06789ca8f40bd7cad5dab5f134ae186e18a9d7e1d46fd",
+          "qualification_granted": false,
+          "phase": "RELEASED",
+          "pid": 531207,
+          "in_container_pid": 18,
+          "worker_pids": [
+            118,
+            119
+          ],
+          "preflight": "FINISHED",
+          "checkpoint_shards": 14,
+          "model_loading_seconds": 47.44,
+          "native_nan": "0",
+          "release": {
+            "fuser_clear": true,
+            "healthy": true,
+            "idle": true,
+            "removed": true
+          },
+          "archive": "dcf77db8c83dab806c18ca8284549ec2284ea56c6226bf3585c21aa9c4e8174c",
+          "review": "8c627d733ca30cb38fda46701033049df6f52a3f1026911aa4981b05e4591790",
+          "finished": 1797989858.470756,
+          "port_clear": true,
+          "rounds": 2,
+          "responses": 66
+        },
+        "index": "effects-tp2-dev226.json",
+        "stage": "SEALED_BLUE_VERIFIED",
+        "total_responses": 330,
+        "warmup_excluded": 8,
+        "actual_native_nan": "0",
+        "native_metric_verified": false,
+        "yellow": false,
+        "installed_wheel": "fd9f368b69734d7678fe80052973f1244a305d3ce82beb66723e1c0280c03ee5",
+        "compatibility": {
+          "suites": [
+            "test_replica_switch_cli",
+            "test_paired_client",
+            "test_scale_predecessor",
+            "test_scale_reader",
+            "test_scale_observation"
+          ],
+          "tests": 36,
+          "devices": false,
+          "install_content": "c1e08794d148d00699737cf690f5e3ae9eec27a207e57f276a337e42481d8dc2",
+          "version": "0.5.0.dev2026122211"
+        },
+        "merged_local_product": true,
+        "shipped_as_local_candidate": true
+      },
+      "previous_dp2": {
+        "merged": "e3e81adc6d12cdfdbb9a04480bf6b40217a0d14f",
+        "actual": "qfx221a",
+        "review": "effects-rc1.json",
+        "handoff": {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222-5b5f55683ac0.zip",
+          "sha256": "5b5f55683ac0c30676baafc571a55e2db0a09f1cc0c1a49ae24f8ab03bb87429",
+          "readme": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-effects-blue-20261222.md",
+          "readme_sha256": "323bc615481d0ba3e6cb9defaf57fc28b5677dc5f6c9d88b784e5cd14c70caab",
+          "packages": [
+            "dev221",
+            "dev222",
+            "dev223"
+          ],
+          "responses": 480,
+          "cycles": 13,
+          "common_install": false,
+          "external_release": false,
+          "active": false,
+          "actual": "Qwen4 W4A8 MRv2 A2 DP2xTP1 EP2 API1"
+        },
+        "diagnostic_completed": "qfx222a"
       }
     },
     "prior_precision_device_wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
@@ -10248,12 +10399,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-22T21:36:33+08:00",
-    "head_at_check": "56f9197528044bbcc4085dd3a4d0efe7a1d00c63",
+    "at": "2026-12-23T09:43:00+08:00",
+    "head_at_check": "410187da4f3919e8537cdf427571a91be1e9e2c3",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "31-B 实机与统计交付复核完成。继续按 §4.4 区分 31-A 与历史固定倍率，未安排设备或外发。",
-    "status": "qprod225a 退窗，双秩每秩 414/430 改值、跨步 67/70，索引未变，恢复审计通过。答案相同，保留 96 条非目标统计缺失。",
+    "action": "黄区按授权独立复核环境及两个入口。乱码优化、长文本和其他模型后续推进。",
+    "status": "dev226 蓝区 TP2 核验与黄区候选封包完成，两个窗口均已释放。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10968,7 +11119,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "01cab3c9207845d7ae647ed7a32a66901fb73e666cfe4d5db3d539554d76e565",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "f18dd6cb5bcb6fec77f8b5287b7f1825e11ce080cdd06d6e74a9ef3c5feeb96e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -10976,7 +11127,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "1851391de013937f6ea939a0d7f8060648a55fa10398aad3fe55be29afae6339",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "b9c3bd5fb739bc71705d27f0e735a85468bfd39da4fbdf4902ff91ddddda8ecf",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12444,11 +12595,15 @@
       "tools/service_validation/effects_entry.sh": "ad78276d0cbfbf1a82307a77ca3cf3a00549dac1325c524a685292775f41bb4d",
       "tools/service_validation/effects_trial.py": "46c663d75b32df33312736bb2f4d5f3a31706b3c1611877ea7c97da1841853c1",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-offline-dev219.json": "074212c1ca78ea0a45e740de6364289244c6b22e5db1002bb81e3fdd47a49079",
-      "tools/service_validation/effect_live_review.py": "a754ba7797a21838652ef31f1dd3d790cdf7bdd3a164588d029d5b00c469d412",
+      "tools/service_validation/effect_live_review.py": "73f688bc2a6eb37ed8c530e6910beecfaa3d90aba9c216f7b7aef9b802a471db",
       "tools/service_validation/effect_receipts.py": "ae69c0c072ef04d6fb2dde5902aac97e0f6da561a10a399d3dbdc0984fc92042",
       "tests/product_tools/test_effect_client.py": "8adfdf01d38a5a11fa7ac9e4570a11dfce00e40847be8cbedd30bfdac44673d1",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc2.json": "eafcbb7ef77fbd465b8a30c184d1381b7f5aaed0167550f29752af0faf1e9356",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod225a-review.json": "3b191eff326224262f0a0f92125464bd682fb224669e1d3fc1957ec785199b85"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod225a-review.json": "3b191eff326224262f0a0f92125464bd682fb224669e1d3fc1957ec785199b85",
+      "tests/product_tools/test_effect_nan.py": "8c85d0389fa8991c858ac8696dd5a5b8ed161e7bdf28d6ae769552e099a67fb2",
+      "tests/product_tools/test_effect_tp_review.py": "fb7760c36a8ea48fcd9c23d4693a6a8a9779d7c5aa0f902d0255bb5caf522687",
+      "tools/service_validation/effect_tp_review.py": "c55c16f55cdbd9d7c366124abcdd27c4088203b7b1afd28f9f1940c76303f097",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-tp2-dev226.json": "998fabf9ff2e6219bc71057ffcad10140884bfbc4a6612cdb041b8a618326ad0"
     },
     "preflight_only": [
       "qkl12",
@@ -24969,7 +25124,16 @@
       "source": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31b-review/README.md",
       "state": "31B_TP2_SERVICE_RECONCILED",
       "review": "qprod225a-review.json",
-      "pending": "31-A 未测，31-B 未验其他拓扑或入口"
+      "pending": "31-A 未测，31-B 未验其他拓扑或入口",
+      "published_statistics": {
+        "repository": "https://github.com/spike677/vllm_ascend_op_fi.git",
+        "branch": "codex/row31b-msprobe-tp2-qprod225a",
+        "commit": "8460b244ee7eb17f4abc27daba2291e0687ed2f2",
+        "status": "PASSED",
+        "scope": "statistics only",
+        "verification": "Qwen4-31B-TP2-statistics-qprod225a-GitHub-verification.json",
+        "sha256": "387ea2e88517327c3fa5f3a11022190311353d997b4a40fc3648a79c3f6798a9"
+      }
     },
     "qfx219a": {
       "name": "qfx219a",
@@ -25128,6 +25292,14 @@
       },
       "archive": "59d3989fe2f51d3c77f86d0d0b0797da4168a0d50bf195b986f34e02b070f4c4",
       "qualification_granted": false
+    },
+    "effects_tp2_226": {
+      "index": "effects-tp2-dev226.json",
+      "package": "Qwen4-effects-dev226-TP2-88ed1cb9e075.zip",
+      "sha256": "88ed1cb9e075c7f84737cb5bc3a83ebdb59b5e0701466bd658719dfbeec53a8f",
+      "status": "SEALED_BLUE_VERIFIED",
+      "yellow": false,
+      "device_active": false
     }
   },
   "device_hold": {
