@@ -1,0 +1,1044 @@
+{
+  "device": false,
+  "files": {
+    "dcatpfi_tools/service_transition_evidence.py": "4c4a9639bc28d9be80c955de624565b034e184bbabb7b567f6f1f451c5660538",
+    "fault_injection/b3/contract_observer.py": "2fc682b3719bd0444a7ea782c01c455d74777a5ef1c6e552c36f73d53e86029a",
+    "fault_injection/b3/readonly_v2_rows.py": "8e2f75c69f4ad4c4aa49ba5bed99f6adfd899d641645dd60ddc83b1aa2dd7813",
+    "fault_injection/b3/service_admission.py": "3f1d832ec22a6babaa685877ad5c29a5440f23c885c3b8b21f90d9fd825d2c7d"
+  },
+  "images": [
+    {
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "replays": [
+        [
+          null,
+          1,
+          40,
+          "ordinary"
+        ],
+        [
+          0,
+          1,
+          40,
+          "correction"
+        ],
+        [
+          1,
+          2,
+          41,
+          "correction"
+        ],
+        [
+          2,
+          3,
+          42,
+          "correction"
+        ],
+        [
+          3,
+          4,
+          43,
+          "correction"
+        ],
+        [
+          4,
+          5,
+          44,
+          "correction"
+        ],
+        [
+          5,
+          6,
+          45,
+          "bonus"
+        ]
+      ]
+    },
+    {
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "replays": [
+        [
+          null,
+          1,
+          40,
+          "ordinary"
+        ],
+        [
+          0,
+          1,
+          40,
+          "correction"
+        ],
+        [
+          1,
+          2,
+          41,
+          "correction"
+        ],
+        [
+          2,
+          3,
+          42,
+          "correction"
+        ],
+        [
+          3,
+          4,
+          43,
+          "correction"
+        ],
+        [
+          4,
+          5,
+          44,
+          "correction"
+        ],
+        [
+          5,
+          6,
+          45,
+          "bonus"
+        ]
+      ]
+    },
+    {
+      "image": "sha256:fe8a930ba58a2ae5ffecbca33a3d8dff99257168fc4280fee01cfea604898bf0",
+      "replays": [
+        [
+          null,
+          1,
+          40,
+          "ordinary"
+        ],
+        [
+          0,
+          1,
+          40,
+          "correction"
+        ],
+        [
+          1,
+          2,
+          41,
+          "correction"
+        ],
+        [
+          2,
+          3,
+          42,
+          "correction"
+        ],
+        [
+          3,
+          4,
+          43,
+          "correction"
+        ],
+        [
+          4,
+          5,
+          44,
+          "correction"
+        ],
+        [
+          5,
+          6,
+          45,
+          "bonus"
+        ]
+      ]
+    },
+    {
+      "image": "sha256:154016730f23aa39fc0e3957ce84dec51dd81160620305e0ee17df3d277b6561",
+      "replays": [
+        [
+          null,
+          1,
+          40,
+          "ordinary"
+        ],
+        [
+          0,
+          1,
+          40,
+          "correction"
+        ],
+        [
+          1,
+          2,
+          41,
+          "correction"
+        ],
+        [
+          2,
+          3,
+          42,
+          "correction"
+        ],
+        [
+          3,
+          4,
+          43,
+          "correction"
+        ],
+        [
+          4,
+          5,
+          44,
+          "correction"
+        ],
+        [
+          5,
+          6,
+          45,
+          "bonus"
+        ]
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "weight.requant_bias",
+      "variant": {
+        "mode": "weight",
+        "primitive_id": "signed_code_offset",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "weight.requant_bias",
+      "variant": {
+        "mode": "weight",
+        "primitive_id": "signed_code_offset",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "activation.swiglu_precision",
+      "variant": {
+        "mode": "gate_precision",
+        "primitive_id": "gate_precision",
+        "reader": "npu_swiglu",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "activation.swiglu_precision",
+      "variant": {
+        "mode": "gate_precision",
+        "primitive_id": "gate_precision",
+        "reader": "npu_dequant_swiglu_quant",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "rope.position_clip",
+      "variant": {
+        "mode": "position_clip",
+        "primitive_id": "position_clip",
+        "reader": "_forward_prepared",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "rope.position_clip",
+      "variant": {
+        "mode": "position_clip",
+        "primitive_id": "position_clip",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "mlp.contribution_loss",
+      "variant": {
+        "mode": "mlp_rows",
+        "primitive_id": "mlp_rows",
+        "reader": "attn_hyper_connection",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "mlp.contribution_loss",
+      "variant": {
+        "mode": "mlp_rows",
+        "primitive_id": "mlp_rows",
+        "reader": "npu_hc_post",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "moe.expert_overflow",
+      "variant": {
+        "mode": "expert_overflow",
+        "primitive_id": "expert_overflow",
+        "reader": "npu_moe_token_unpermute",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "moe.expert_overflow",
+      "variant": {
+        "mode": "expert_overflow",
+        "primitive_id": "expert_overflow",
+        "reader": "npu_moe_token_unpermute",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.saturation",
+      "variant": {
+        "mode": "saturation",
+        "primitive_id": "activation_scale_contraction",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "quant.saturation",
+      "variant": {
+        "mode": "saturation",
+        "primitive_id": "activation_scale_contraction",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.batch_scale_crowding",
+      "variant": {
+        "mode": "shared_int8",
+        "primitive_id": "shared_activation_scale",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "quant.batch_scale_crowding",
+      "variant": {
+        "mode": "shared_int8",
+        "primitive_id": "shared_activation_scale",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.scale_overestimate",
+      "variant": {
+        "mode": "requant_scale",
+        "primitive_id": "expanded_activation_scale",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "quant.scale_overestimate",
+      "variant": {
+        "mode": "requant_scale",
+        "primitive_id": "expanded_activation_scale",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.activation_requant",
+      "variant": {
+        "mode": "requant",
+        "primitive_id": "amplified_activation_encoding",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "quant.activation_requant",
+      "variant": {
+        "mode": "requant",
+        "primitive_id": "amplified_activation_encoding",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "lm_head.vocabulary_collapse",
+      "variant": {
+        "mode": "vocabulary_int8",
+        "primitive_id": "vocabulary_int8",
+        "reader": "torch.nn.functional.linear",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "lm_head.vocabulary_collapse",
+      "variant": {
+        "mode": "vocabulary_int8",
+        "primitive_id": "vocabulary_int8",
+        "reader": "torch.nn.functional.linear",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "moe.router_round",
+      "variant": {
+        "mode": "router_round",
+        "primitive_id": "router_round",
+        "reader": "npu_moe_token_unpermute",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "moe.router_round",
+      "variant": {
+        "mode": "router_round",
+        "primitive_id": "router_round",
+        "reader": "npu_moe_token_unpermute",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "kv.key_quant.int4.token_post",
+      "variant": {
+        "mode": "key_post_int4",
+        "primitive_id": "key_post_int4",
+        "reader": "generic_block_sparse_attention",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "kv.key_quant.int4.token_post",
+      "variant": {
+        "mode": "key_post_int4",
+        "primitive_id": "key_post_int4",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "2.1.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "attention.alias_write_loss",
+      "variant": {
+        "mode": "alias_lost_update",
+        "primitive_id": "alias_lost_update",
+        "reader": "causal_conv1d_update",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "attention.alias_write_loss",
+      "variant": {
+        "mode": "alias_lost_update",
+        "primitive_id": "alias_lost_update",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "vision.compute_precision",
+      "variant": {
+        "mode": "patch_truncate_fp16",
+        "primitive_id": "patch_truncate_fp16",
+        "reader": "visual.position_add",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "vision.spatial_padding",
+      "variant": {
+        "mode": "patch_asymmetric",
+        "primitive_id": "patch_asymmetric",
+        "reader": "visual.position_add",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "norm.output_gain",
+      "variant": {
+        "mode": "norm_output",
+        "primitive_id": "norm_output",
+        "reader": "rotary_emb.forward",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "norm.output_gain",
+      "variant": {
+        "mode": "norm_output",
+        "primitive_id": "norm_output",
+        "reader": "dsa_v41_forward",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "lm_head.accumulation_precision",
+      "variant": {
+        "mode": "reverse_bf16",
+        "primitive_id": "reverse_bf16",
+        "reader": "logits_processor._gather_logits",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "lm_head.accumulation_precision",
+      "variant": {
+        "mode": "reverse_bf16",
+        "primitive_id": "reverse_bf16",
+        "reader": "logits_processor._gather_logits",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "projection.input_buffer_swap",
+      "variant": {
+        "mode": "previous",
+        "primitive_id": "adjacent_row_overwrite",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "projection.input_buffer_swap",
+      "variant": {
+        "mode": "previous",
+        "primitive_id": "adjacent_row_overwrite",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "vision.image_previous",
+      "variant": {
+        "mode": "image_previous",
+        "primitive_id": "image_previous",
+        "reader": "visual.position_add",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "vision.image_previous",
+      "variant": {
+        "mode": "image_previous",
+        "primitive_id": "image_previous",
+        "reader": "vision.blocks.0.norm1",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "weight.scale_corruption",
+      "variant": {
+        "mode": "weight_scale",
+        "primitive_id": "weight_scale_peak",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "weight.scale_corruption",
+      "variant": {
+        "mode": "weight_scale",
+        "primitive_id": "weight_scale_peak",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "rope.position_row_swap",
+      "variant": {
+        "mode": "previous_position",
+        "primitive_id": "previous_position",
+        "reader": "_forward_prepared",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "rope.position_row_swap",
+      "variant": {
+        "mode": "previous_position",
+        "primitive_id": "previous_position",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "projection.nonfinite",
+      "variant": {
+        "mode": "output_inf",
+        "primitive_id": "output_inf",
+        "reader": "logits_processor._gather_logits",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "projection.nonfinite",
+      "variant": {
+        "mode": "output_inf",
+        "primitive_id": "output_inf",
+        "reader": "torch._foreach_add",
+        "semantic_version": "3.2.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "sampling.exponential_noise",
+      "variant": {
+        "mode": "exponential_noise",
+        "primitive_id": "exponential_noise",
+        "reader": "probs.div_.argmax",
+        "semantic_version": "3.1.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "sampling.repeat_counter",
+      "variant": {
+        "mode": "repeat_counter",
+        "primitive_id": "repeat_counter",
+        "reader": "categorical_sample",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "attention.destination_misdirect",
+      "variant": {
+        "mode": "attention_residual",
+        "primitive_id": "attention_residual",
+        "reader": "mlp_hyper_connection.combine_and_mix",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "attention.destination_misdirect",
+      "variant": {
+        "mode": "attention_residual",
+        "primitive_id": "attention_residual",
+        "reader": "npu_hc_post.residual",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "attention.denominator_proxy",
+      "variant": {
+        "mode": "first_key_mass",
+        "primitive_id": "first_key_mass",
+        "reader": "qsa.gate.o_proj",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "attention.denominator_proxy",
+      "variant": {
+        "mode": "first_key_mass",
+        "primitive_id": "first_key_mass",
+        "reader": "mla.inverse_rotary.project",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "norm.variance_over",
+      "variant": {
+        "mode": "variance_over",
+        "primitive_id": "variance_over",
+        "reader": "rotary_emb.forward",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "norm.variance_over",
+      "variant": {
+        "mode": "variance_over",
+        "primitive_id": "variance_over",
+        "reader": "dsa_v41_forward",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "norm.variance_under",
+      "variant": {
+        "mode": "variance_under",
+        "primitive_id": "variance_under",
+        "reader": "rotary_emb.forward",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "norm.variance_under",
+      "variant": {
+        "mode": "variance_under",
+        "primitive_id": "variance_under",
+        "reader": "dsa_v41_forward",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.previous_token_scale",
+      "variant": {
+        "mode": "previous_scale",
+        "primitive_id": "activation_scale_predecessor",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "1.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.scale_transfer_corruption",
+      "variant": {
+        "mode": "transfer",
+        "primitive_id": "activation_multiplier",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "quant.scale_transfer_corruption",
+      "variant": {
+        "mode": "transfer",
+        "primitive_id": "activation_multiplier",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "vision.input_quant",
+      "variant": {
+        "mode": "patch_input_e4m3fn",
+        "primitive_id": "patch_input_e4m3fn",
+        "reader": "visual.position_add",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "vision.input_quant",
+      "variant": {
+        "mode": "patch_input_e4m3fn",
+        "primitive_id": "patch_input_e4m3fn",
+        "reader": "vision.blocks.0.norm1",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "quant.rounding_bias",
+      "variant": {
+        "mode": "floor_fixed",
+        "primitive_id": "fixed_scale_floor",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "quant.rounding_bias",
+      "variant": {
+        "mode": "floor_fixed",
+        "primitive_id": "fixed_scale_floor",
+        "reader": "npu_quant_matmul",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "comm.allreduce_quant.entry",
+      "variant": {
+        "mode": "local_int8_sum",
+        "primitive_id": "local_int8_sum",
+        "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "comm.allreduce_quant.entry",
+      "variant": {
+        "mode": "local_int8_sum",
+        "primitive_id": "local_int8_sum",
+        "reader": "hc_post.x",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "matmul.accumulation_range",
+      "variant": {
+        "mode": "full_k_cancellation",
+        "primitive_id": "full_k_cancellation",
+        "reader": "logits_processor._gather_logits",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "matmul.accumulation_range",
+      "variant": {
+        "mode": "full_k_cancellation",
+        "primitive_id": "full_k_cancellation",
+        "reader": "wo_b.all_reduce",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "kv.misdirect.in_block",
+      "variant": {
+        "mode": "misdirect_kv",
+        "primitive_id": "misdirect_kv",
+        "reader": "generic_block_sparse_attention",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "kv.misdirect.in_block",
+      "variant": {
+        "mode": "misdirect_kv",
+        "primitive_id": "misdirect_kv",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "3.1.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "kv.misdirect.previous_seed",
+      "variant": {
+        "mode": "misdirect_k",
+        "primitive_id": "misdirect_k_preserve_v",
+        "reader": "generic_block_sparse_attention",
+        "semantic_version": "2.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "kv.misdirect.previous_seed",
+      "variant": {
+        "mode": "misdirect_k",
+        "primitive_id": "swap_joint_kv",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "2.1.0"
+      }
+    },
+    {
+      "model": "q4",
+      "negative": 8,
+      "operation": "kv.tail_corruption",
+      "variant": {
+        "mode": "tail_column",
+        "primitive_id": "tail_column",
+        "reader": "generic_block_sparse_attention",
+        "semantic_version": "3.0.0"
+      }
+    },
+    {
+      "model": "v41",
+      "negative": 8,
+      "operation": "kv.tail_corruption",
+      "variant": {
+        "mode": "tail_column",
+        "primitive_id": "tail_column",
+        "reader": "npu_sparse_flash_mla",
+        "semantic_version": "3.1.0"
+      }
+    }
+  ],
+  "qualification_granted": false,
+  "scope": "Registration and observed role binding only. Synthetic attempt and prefix joins from recorded method lengths. Not a deployment, device receipt, cache permit or engine commit.",
+  "side_sha256": "a3e482a65130b1a0904e6a1037f4dfa20704bc0cc46ea3acec6e3055f9991e15",
+  "source": "dc7c3436123a1d8a2ee0d7f4a24c1576b010916c",
+  "synthetic": true,
+  "tests": {
+    "device": false,
+    "files": {
+      "dcatpfi_tools.service_transition_evidence": "4c4a9639bc28d9be80c955de624565b034e184bbabb7b567f6f1f451c5660538",
+      "fault_injection.b3.readonly_v2_rows": "8e2f75c69f4ad4c4aa49ba5bed99f6adfd899d641645dd60ddc83b1aa2dd7813",
+      "fault_injection.b3.service_admission": "3f1d832ec22a6babaa685877ad5c29a5440f23c885c3b8b21f90d9fd825d2c7d",
+      "profile_environment": "f587c149b13dad8a39611c7b4b1d0aa3df88fee18bb385c47f8b542e47931d8e",
+      "test_precision_observation": "ec6d0a1bfdb59aaef40bcad50fa8147e00cb81bfe3d7742eb3153e11fe542c71",
+      "test_profile_environment": "09226dfb85c86601d144829aabf38594d1c80539a6078a27cd524006e1e8f68c",
+      "test_replica_frontends": "4f8def23fe95af0cd0a6bd60592d9630f52d828a0f55bae84d415d5e88ed9510",
+      "test_replica_permit": "30561c7ca3778a4c071cea1fd993aec5db47edef5ab369f4b1bd6ab266c8a2db",
+      "test_replica_switch": "2352c904f29f94430dd71e12f3ad36e954933c068be94d256b43b8abe51e5394",
+      "test_scale_predecessor": "b58a9c7c06433299be5b1d0185d4fd0427abbb20f60678ae5c7e95b852c1f09b",
+      "test_scale_reader": "8f8b7fc47f3e0644522947f87844ac9faf3ec95468784df8d6f08311cd60d371",
+      "test_service_replicas": "7af86496504ae24003a3043d4e97fb8bfffad4a5723c79166d61413a5953bc8e"
+    },
+    "passed": 57,
+    "qualification_granted": false,
+    "tests": [
+      "test_precision_observation.CacheObservation.test_unresolved_or_partial_publication",
+      "test_precision_observation.ForwardRanges.test_continuous_forward_not_rejected_tail",
+      "test_precision_observation.ForwardRanges.test_padded_logits_are_not_request_rows",
+      "test_precision_observation.ForwardRanges.test_return_prefix",
+      "test_precision_observation.RoleObservation.test_separate_scale_causes",
+      "test_service_replicas.TestDiscovery.test_full_frontend_inventory",
+      "test_service_replicas.TestDiscovery.test_layout_and_utility",
+      "test_service_replicas.TestDiscovery.test_offline_control_receipts",
+      "test_service_replicas.TestDiscovery.test_only_scoped",
+      "test_service_replicas.TestDiscovery.test_phases_and_frontend_boot",
+      "test_service_replicas.TestDiscovery.test_second_engine",
+      "test_service_replicas.TestDiscovery.test_timeout_and_no_writes",
+      "test_replica_frontends.TwoEntrances.test_closed_before_dispatch_and_held_until_both_engines_ack",
+      "test_replica_frontends.TwoEntrances.test_downgrade_or_unknown_roster",
+      "test_replica_frontends.TwoEntrances.test_missing_stale_or_late_api",
+      "test_replica_frontends.TwoEntrances.test_one_coordinator_and_one_send",
+      "test_replica_frontends.TwoEntrances.test_reject_native_fanout_and_stale_caches",
+      "test_replica_frontends.TwoEntrances.test_separate_renderer_receiver_encoder_and_prefix",
+      "test_replica_frontends.TwoEntrances.test_vision_request_held_by_one_worker",
+      "test_replica_permit.TrialScope.test_blue_tp1",
+      "test_replica_permit.TrialScope.test_q4_tp2",
+      "test_replica_permit.TrialScope.test_repeated_tp_local_id_is_not_world_identity",
+      "test_replica_permit.TrialScope.test_v41_tp8",
+      "test_replica_switch.SwitchTests.test_distinct_targets_and_operands",
+      "test_replica_switch.SwitchTests.test_each_refusal_is_scoped_and_complete",
+      "test_replica_switch.SwitchTests.test_missing_grant_and_changed_roster_block_before_reservation",
+      "test_replica_switch.SwitchTests.test_no_write_and_partial_apply",
+      "test_replica_switch.SwitchTests.test_ordinary_client_cannot_write",
+      "test_replica_switch.SwitchTests.test_real_binding_continues_until_clean",
+      "test_replica_switch.SwitchTests.test_rollback_and_clean_failure_never_release",
+      "test_replica_switch.SwitchTests.test_timeout_and_cancel_leave_late_peer_sealed",
+      "test_replica_switch.VisualReplicas.test_sources_are_not_part_of_the_new_grant_or_the_replica_contract",
+      "test_profile_environment.ProfileEnvironment.test_content_cannot_be_inferred_from_versions_or_image",
+      "test_profile_environment.ProfileEnvironment.test_dedicated_profile_still_requires_explicit_identity_join",
+      "test_profile_environment.ProfileEnvironment.test_formal_policy_preserved_and_test_workload_compared",
+      "test_profile_environment.ProfileEnvironment.test_missing_inference_or_wrong_source_is_never_defaulted",
+      "test_profile_environment.ProfileEnvironment.test_observed_capabilities_require_identity_and_matching_range",
+      "test_profile_environment.ProfileEnvironment.test_rank_model_software_drift_refused",
+      "test_profile_environment.ProfileEnvironment.test_source_inference_keeps_distinct_version_observations",
+      "test_scale_predecessor.ScaleEdge.test_failure",
+      "test_scale_predecessor.ScaleEdge.test_lifetimes",
+      "test_scale_predecessor.ScaleEdge.test_long_after_sampling",
+      "test_scale_predecessor.ScaleEdge.test_negative_scales_and_missing",
+      "test_scale_predecessor.ScaleEdge.test_reorder_and_clean",
+      "test_scale_predecessor.ScaleEdge.test_show_uses_independent_handler",
+      "test_scale_predecessor.ScaleEdge.test_single_engine_tp",
+      "test_scale_reader.ScaleReaders.test_combined_plan_owns_both_readers_until_terminal_stop",
+      "test_scale_reader.ScaleReaders.test_joint_columns_keep_remote_w4_on_idle_w8_worker",
+      "test_scale_reader.ScaleReaders.test_missing_index_and_operator_failure_do_not_complete_a_step",
+      "test_scale_reader.ScaleReaders.test_only_the_bound_cpu_operator_and_generation_may_receive_the_packet",
+      "test_scale_reader.ScaleReaders.test_physical_records_are_complete_unpacked_and_constant",
+      "test_scale_reader.ScaleReaders.test_readback_alone_and_stopped_instances_have_no_reader_claim",
+      "test_scale_reader.ScaleReaders.test_real_four_member_reads_through_shared_and_local_qsa_calls",
+      "test_scale_reader.ScaleReaders.test_replica_reader_reuses_runner_and_skips_dummy_and_empty",
+      "test_scale_reader.ScaleReaders.test_replica_rechecks_entry_and_drained_codes",
+      "test_scale_reader.ScaleReaders.test_unversioned_pre_call_drift_or_post_call_modification",
+      "test_scale_reader.ScaleReaders.test_wrong_scale_codes_packet_and_operator_never_invoked"
+    ]
+  },
+  "writes": false
+}
