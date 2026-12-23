@@ -1,5 +1,11 @@
 # 跨会话接续
 
+## 2026-12-23 · 124 已退窗，精准线离线优先
+
+用户要求暂停 124。保持无活动窗口，不探卡、不续窗、不起服务，等待通知。qfx226p 已排空、两秩清理、退出并释放。按原件保留驱动退出 130 与守卫 TRIAL_FAILED。128、256 词元各有两种温度各 8 道同题的三阶段响应。512 词元有基线、注入及两秩清理，缺清后推理，详情见 effects-paired-226.json。后续现象项排后，保留 dev226 已封包字节。
+
+§4.4 接续第 38 行 TP2 长步回放、外置清单下 41 行范围及同制品黄区离库验收。按现有许可边界，保留现场 ELF 与设备待验、联合 2/21 只读等限制。
+
 ## 2026-12-23 · dev226 黄区通用现象候选已封包
 
 [交付 ZIP](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226-TP2-88ed1cb9e075.zip) · [实测结果](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226/live.md) · [安装、启停及回退](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/Qwen4-effects-dev226/README.md) · [离库核验](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dcat-effects-tp2-20261223/verified.json) · [蓝区记录](effects-tp2-dev226.json)

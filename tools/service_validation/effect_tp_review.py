@@ -243,19 +243,29 @@ def review(directory,meta,argv,identity,state):
     if scope==(NAN,):
         require(identity['native_nan']==str(int(meta['native_nan'])),'TP_NAN_MODE')
     warmup=[read(d/f'warmup-{i}.json') for i in range(4)]
-    first_prompt=read(d/('dcat-'+scope[0])/'baseline-one-0.json')
+    paired='temperature_pairs' in meta
+    if paired:
+        first_prompt=min((read(p) for p in (d/'degrade-128').glob('baseline-*.json')),
+                         key=lambda item:item['start'])
+    else:
+        first_prompt=read(d/('dcat-'+scope[0])/'baseline-one-0.json')
     cold={w['response']['id'] for w in warmup}
     require(len(cold)==len(warmup) and all(w['requested_dp']==0 and
             w['start']<=w['end']<=first_prompt['start'] and
             w['response']['usage']['completion_tokens']>0 for w in warmup),'TP_WARMUP')
     require(identity['config']=={'default':{'model':'acceptance','port':19749}},'TP_CLIENT_CONFIG')
     ids,generations=set(),set()
-    runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'])
-          for reg in (False,True) for name in scope]
+    if paired:
+        from .effect_temperature_review import paired_review
+        runs,text=paired_review(directory,meta,lines,boots,ids,generations,max(w['end'] for w in warmup))
+    else:
+        runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'])
+              for reg in (False,True) for name in scope]
+        text=paired_text(runs)
     require(cold.isdisjoint(ids),'TP_WARMUP_REUSED')
     return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),
                 inputs=state['inputs'],model=state['model'],image=state['image'],argv=argv,
-                wheel=meta['sha256'],installed=meta['install_content_sha256'],boot=boots,runs=runs,text=paired_text(runs),
+                wheel=meta['sha256'],installed=meta['install_content_sha256'],boot=boots,runs=runs,text=text,
                 groups=GROUPS,completions=len(ids),release=state['release'],started=state['started'],
                 finished=state['finished'],native_nan=identity.get('native_nan'),
                 shutdown=read(d/'shutdown.json'),warmup_excluded=len(cold),
