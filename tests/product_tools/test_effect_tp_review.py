@@ -3,7 +3,7 @@ from collections import Counter
 from copy import deepcopy
 from unittest import TestCase
 
-from tools.service_validation.effect_tp_review import axis_counts, paired_text
+from tools.service_validation.effect_tp_review import axis_counts, paired_text, public_outcome
 from tools.service_validation.effect_questions import QUESTIONS
 
 
@@ -39,6 +39,57 @@ class TPAccounting(TestCase):
             end[1]['tp']=[1,0]
             with self.assertRaises(ValueError):
                 axis_counts(base,end,Counter(greedy=n+6))
+
+    def test_declared_tp4_is_not_four_independent_requests(self):
+        members=(3,1,0,2)
+        def batch(counts,sharded=False):
+            return {r:dict(state(r,n,sharded),tp=list(members),world=list(range(4)),phase='active',
+                           generation='current',boot=f'worker-{r}',effect='effect.repeat',level='high',
+                           attached=True,sampling_error=None)
+                    for r,n in zip(members,counts,strict=True)}
+        base=batch([0]*4)
+        end=batch([48]*4)
+        for row in end.values():
+            row['counters'].update(changed=33,unchanged=15)
+        counts=Counter(greedy=48)
+        summary=axis_counts(base,end,counts,tp=members)
+        self.assertEqual((summary['logical_rows'],summary['changed']),(48,33))
+        with self.assertRaisesRegex(ValueError,'TP_ROSTER'):
+            axis_counts(base,end,counts)
+        with self.assertRaisesRegex(ValueError,'TP_LOGICAL_USAGE'):
+            axis_counts(base,end,Counter(greedy=192),tp=members)
+        for mut in (lambda x:x.pop(0),lambda x:x[1].update(boot='replaced'),
+                    lambda x:x[3].update(generation='old'),lambda x:x[2].update(attached=False),
+                    lambda x:x[3].update(tp=[0,1,2,3]),lambda x:x[0].update(dp=[0,1]),
+                    lambda x:x[0]['sampling'].update(axis_sha256='different'),
+                    lambda x:x[2]['counters'].update(unsupported_draft=1)):
+            corrupt=deepcopy(end)
+            mut(corrupt)
+            with self.assertRaises(ValueError):
+                axis_counts(base,corrupt,counts,tp=members)
+        shards=axis_counts(batch([0]*4,True),batch([9,0,7,3],True),Counter(greedy=19),tp=members)
+        self.assertEqual((shards['logical_rows'],shards['layout']),(19,'sharded'))
+
+    def test_public_markers_do_not_leak_hidden_fields_or_infer_sampler_selection(self):
+        class Chat(dict):
+            def get(self,key,default=None):
+                if key!='content':
+                    raise AssertionError(key)
+                return super().get(key,default)
+        first=dict(finish_reason='stop',message=Chat(content='answer',reasoning_content='private'))
+        a=public_outcome(first,committed_ids=[5,4])
+        b=public_outcome(first,committed_ids=[5,6])
+        self.assertEqual(a['answer_sha256'],b['answer_sha256'])
+        self.assertNotEqual(a['committed_sha256'],b['committed_sha256'])
+        self.assertFalse({'content','text','reasoning','reasoning_content','committed_ids'} & set(a))
+        self.assertNotIn('private',repr(a))
+        x=public_outcome(dict(message=Chat(content=None),text='ignored',finish_reason='length'))
+        self.assertFalse(x['nonempty'])
+        self.assertIsNone(x['committed_count'])
+        self.assertEqual(x['channel'],'message.content')
+        self.assertEqual(public_outcome({'text':'answer'})['answer_sha256'],a['answer_sha256'])
+        with self.assertRaisesRegex(ValueError,'TP_COMMITTED_IDS'):
+            public_outcome(first,committed_ids=[5,-1])
 
     def test_text_keeps_unparsed_and_repeated_prompts_separate(self):
         def request(temperature,text):

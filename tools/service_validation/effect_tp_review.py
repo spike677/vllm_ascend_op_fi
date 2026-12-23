@@ -1,5 +1,6 @@
 """Reconcile logical requests and sampling counters in the isolated TP2 trial."""
 from collections import Counter
+from hashlib import sha256
 import json
 import re
 
@@ -17,35 +18,75 @@ ACTIONS=('inject','query','query','query','clean','query','query')
 GROUPS=((0,1),)
 
 
-def axis_counts(before,after,modes):
-    """A replicated sampler must agree on request, step, seed, mode and deltas."""
-    require(set(before)==set(after)==set(GROUPS[0]),'TP_ROSTER')
-    flags={r['sampling']['batch_sharder'] for r in [*before.values(),*after.values()]}
+def axis_counts(before,after,modes,*,tp=GROUPS[0]):
+    """Count ordinary MRv2 rows against the independently declared DP1 TP group.
+
+    The historical trial still calls this with its original TP2 roster.
+    Neither score changes nor agreement across replicas establish token selection.
+    """
+    group=tuple(tp)
+    require(len(group) in (2,4) and all(type(k) is int and k>=0 for k in group)
+            and len(set(group))==len(group) and set(before)==set(after)==set(group),'TP_ROSTER')
+    rows=[*before.values(),*after.values()]
+    require(all(type(r['sampling']['batch_sharder']) is bool for r in rows),'SHARDER_DRIFT')
+    flags={r['sampling']['batch_sharder'] for r in rows}
     require(len(flags)==1,'SHARDER_DRIFT')
     sharded=flags.pop()
+    first=group[0]
+    detailed=len(group)==4 or any('boot' in r for r in rows)
+    if detailed:
+        require(len({row.get('boot') for row in before.values()})==len(group),'TP_BOOT')
     diff={}
-    for k,r in after.items():
-        require(r['runner']=='MRv2' and r['tp']==[0,1] and r['dp']==[k]
-                and r['engine']==0 and r['rank']==k,'TP_ASSIGNMENT')
-        c=Counter(r['counters'])
+    for k in group:
+        for r in (before[k],after[k]):
+            require(r['runner']=='MRv2' and r['tp']==list(group) and r['dp']==[k]
+                    and r['engine']==0 and r['rank']==k,'TP_ASSIGNMENT')
+            if detailed:
+                require(r.get('boot') and r['boot']==before[k]['boot'],'TP_BOOT')
+                require(r.get('world')==before[first].get('world') and len(r.get('world') or ())==len(group)
+                        and set(r['world'])==set(group) and r.get('phase')=='active'
+                        and r.get('attached') is True and not r.get('sampling_error')
+                        and all(r.get(key) and r[key]==before[first].get(key)
+                                for key in ('generation','effect','level')),'TP_ACTIVE_BINDING')
+        c=Counter(after[k]['counters'])
         c.subtract(before[k]['counters'])
-        require(all(v>=0 for v in c.values()) and
+        require(all(type(v) is int and v>=0 for v in c.values()) and
                 c['eligible']==c['random_rows']+c['greedy_rows']==c['changed']+c['unchanged']
                 and not any(c[x] for x in ('unknown_stop_policy','unknown_rows','unsupported_draft')),
                 'TP_ACCOUNTING')
         diff[k]=c
     if sharded:
-        logical=diff[0]+diff[1]
+        logical=sum(diff.values(),Counter())
     else:
-        require(before[0]['sampling']==before[1]['sampling'] and
-                after[0]['sampling']==after[1]['sampling'] and diff[0]==diff[1], 'TP_REPLICA_DRIFT')
-        logical=diff[0]
+        require(all(before[first]['sampling']==before[k]['sampling'] and
+                    after[first]['sampling']==after[k]['sampling'] and diff[first]==diff[k]
+                    for k in group[1:]), 'TP_REPLICA_DRIFT')
+        logical=diff[first]
     require(logical['greedy_rows']==modes['greedy'] and logical['random_rows']==modes['random'],
             'TP_LOGICAL_USAGE')
     return dict(layout='sharded' if sharded else 'replicated',by_rank=diff,
                 logical_rows=logical['eligible'],changed=logical['changed'],
                 mixed_calls=logical['mixed_calls'],greedy_rows=logical['greedy_rows'],
                 random_rows=logical['random_rows'])
+
+
+def public_outcome(choice, *, committed_ids=None):
+    """Summarize only the final answer. Do not read or retain reasoning or draft fields."""
+    chat='message' in choice
+    body=choice['message'].get('content') if chat else choice.get('text')
+    require(body is None or type(body) is str,'TP_PUBLIC_BODY')
+    finish=choice.get('finish_reason')
+    require(finish in ('stop','length','tool_calls','content_filter','abort','error',None),
+            'TP_FINISH_REASON')
+    if committed_ids is not None:
+        require(type(committed_ids) in (tuple,list) and all(type(t) is int and t>=0 for t in committed_ids),
+                'TP_COMMITTED_IDS')
+    return dict(channel='message.content' if chat else 'text',finish_reason=finish,
+                nonempty=bool(body and body.strip()),answer_sha256=None if body is None else
+                sha256(body.encode('utf-8')).hexdigest(),
+                committed_count=None if committed_ids is None else len(committed_ids),
+                committed_sha256=None if committed_ids is None else
+                sha256(json.dumps(committed_ids,separators=(',',':')).encode('ascii')).hexdigest())
 
 
 def _payloads(folder,mode,n,limits,ids,name):
