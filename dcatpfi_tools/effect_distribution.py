@@ -48,6 +48,7 @@ class Row:
     # Declared stop tokens are never changed, even before minimum length.
     reserved: tuple = ()
     termination: tuple | None = None
+    temperature: float | None = None
 
 
 def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report=None):
@@ -55,6 +56,12 @@ def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report
     entries=tokenizer.get_vocab()
     vocab=set(entries.values())
     protected = set(tokenizer.all_special_ids).union(eos)
+    # Some tokenizers keep reserved model-control entries outside all_special_ids.
+    for idx,token in (getattr(tokenizer,'added_tokens_decoder',None) or {}).items():
+        if getattr(token,'special',False):
+            protected.add(int(idx))
+    protected.update(idx for token,idx in entries.items()
+                     if token.startswith('<|') and token.endswith('|>'))
     for key in ('eos_token_id','bos_token_id','pad_token_id','unk_token_id'):
         n = getattr(tokenizer,key,None)
         if n is not None:
@@ -165,7 +172,7 @@ class Distribution:
         # The shortlist is validated with the service tokenizer at prepare.
         # Content masks are applied again on device. No tokenizer in the hot path.
         seed = _key(row).to_bytes(8,'big')
-        recent = set(row.tail[-HISTORY:])
+        recent = set(row.tail[-HISTORY:]).union(row.reserved)
         # Partial Fisher-Yates. Bounded work even for a large tokenizer.
         size=len(self.pool_ids)
         draws=hashlib.shake_256(b'dcat.han.2'+seed).digest(24*4)
@@ -224,7 +231,7 @@ class Distribution:
                 continue
             raw = logits[i].float()
             live = self.mask & torch.isfinite(raw)
-            if self.name==NAMES[3] and row.reserved:
+            if row.reserved:
                 ids=torch.tensor(row.reserved,dtype=torch.long,device=raw.device)
                 live[ids]=False
             ranked = raw.masked_fill(~live,-torch.inf).topk(min(32,self.width))
@@ -261,7 +268,7 @@ class Distribution:
                 ids = torch.tensor(candidates,dtype=torch.long,device=raw.device)
                 change = budget*torch.tensor(weights,dtype=torch.float32,device=raw.device)
             else:
-                candidates = [t for t in _repeat(row.tail[-4:]) if t in self.usable]
+                candidates = [t for t in _repeat(row.tail[-4:]) if t in self.usable and t not in row.reserved]
                 if not candidates:
                     continue
                 ids = torch.tensor(candidates,dtype=torch.long,device=raw.device)
@@ -271,17 +278,20 @@ class Distribution:
             # Rounding to a coarser dtype must not defeat the absolute cap.
             difference = (after.float()-before).abs()
             write = ok & live[ids] & torch.isfinite(after) & (difference>0) & (difference<=self.cap)
-            if self.name==NAMES[3]:
-                stop_ids=self.eos if row.termination is None else row.termination
-                if stop_ids:
-                    stops=torch.tensor(stop_ids,dtype=torch.long,device=raw.device)
-                    stop=raw[stops].amax()
-                    # Do not promote EOS over content by suppressing the
-                    # leader. Include dtype rounding and unchanged positions.
+            stop_ids=self.eos if row.termination is None else row.termination
+            if stop_ids:
+                stops=torch.tensor(stop_ids,dtype=torch.long,device=raw.device)
+                stop=raw[stops].amax()
+                # Compare against the surviving content leader after dtype
+                # rounding. Positive-only effects cannot lower that leader.
+                best=top[0]
+                if self.name==NAMES[3]:
                     best=torch.where(write,after.float(),ranked.values[:4]).amax()
-                    near=(stop>=top[0]-0.5)|(stop>=best-0.125)
-                    guarded.append((near & ok & write.any()).long())
-                    write=write & ~near
+                elif self.name==NAMES[1]:
+                    best=torch.where(live,torch.where(write,after.float(),raw),-torch.inf).amax()
+                near=(stop>=top[0]-0.5)|(stop>=best-0.125)
+                guarded.append((near & ok & write.any()).long())
+                write=write & ~near
             out[i,ids] = torch.where(write,after,logits[i,ids])
             deltas.append(write.sum())
         if not deltas:
