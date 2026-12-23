@@ -96,3 +96,77 @@ def review(folder, data, hashes, info):
     return dict(protocol='projection-survey-v1', business=observed, qualified=False,
                 actual_native_symbol=False, accumulator_proven=False, injections=0,
                 jsonl_sha256={k:val for k,val in hashes.items() if k.startswith('device/projection-')})
+
+
+def observe_target_read(name, model, *, deployment_ok, scope, prepare, close, runner, batch,
+                        rows, positions, edge, receipt, prior=None):
+    """Join one observed V2 target projection to its own committed decode prefix.
+
+    positions is the independent valid device-position readback, before padding.
+    This read-only verifier never installs a hook, runs a sampler or authorizes a write.
+    """
+    from dcatpfi_tools.service_transition_evidence import ExternalCacheScope
+    from fault_injection.b3.readonly_v2_rows import RequestAttempt, forward_ranges, settle_forward
+    from fault_injection.b3.service_admission import observe_role
+
+    def stop(reason, decision='BLOCKED'):
+        return dict(decision=decision, reason=reason, write_authorized=False, qualified=False)
+
+    if type(scope) is not ExternalCacheScope:
+        return stop('NO_CACHE_SCOPE')
+    for phase, observations in (('prepare',prepare),('close',close)):
+        condition=scope.review(phase,observations)
+        if condition!='KV_CONDITION_ONLY':
+            return stop(condition)
+    who=receipt.get('attempt')
+    if (type(who) is not RequestAttempt or who!=edge.get('attempt')
+            or who.generation!=scope.generation or not any(
+                (who.engine,who.rank,who.boot)==member[:3] for member in scope.members)
+            or any(record.get(k)!=getattr(scope,k) for record in (edge,receipt)
+                   for k in ('service','owner','domain'))):
+        return stop('ATTEMPT_DRIFT')
+    if who.role!='target':
+        return stop('ASSISTANT_READ_ONLY','SKIP')
+    axis=forward_ranges(runner,batch,rows)
+    if axis['status']!='PARTIAL':
+        return stop(axis['reason'])
+    index=rows['request_to_row'].get(who.request)
+    if index is None or who.slot!=axis['ranges'][index]['slot']:
+        return stop('REQUEST_SLOT_DRIFT')
+    span=axis['ranges'][index]
+    left,right=span['forward']
+    a,b=span['logits']
+    # Only linear target verification and ordinary decode are interpreted.
+    # A compacted row axis or a partial prefill needs separate observations.
+    if (b-a!=right-left or type(positions) not in (tuple,list) or len(positions)!=axis['valid']
+            or any(type(p) is not int or p<0 for p in positions[left:right])
+            or any(positions[j]!=positions[j-1]+1 for j in range(left+1,right))):
+        return stop('FORWARD_POSITION_AXIS')
+    anchor=positions[left]
+    pos=edge.get('position')
+    if type(pos) is not int or not anchor<=pos<anchor+right-left:
+        return stop('READER_OUTSIDE_FORWARD')
+    drafts=receipt.get('drafts')
+    if type(drafts) not in (tuple,list) or len(drafts)+1!=b-a:
+        return stop('DRAFT_WIDTH')
+    settled=settle_forward(anchor,drafts,receipt.get('returned'),receipt.get('rejected'),
+                           receipt.get('scheduled'),receipt.get('final'),receipt.get('computed_end'),
+                           attempt=who)
+    if settled['status']=='UNKNOWN':
+        return stop(settled['reason'])
+    if pos>=settled['computed_end']:
+        return stop('REJECTED_DRAFT','SKIP')
+    if pos+1>=settled['final_end']:
+        return stop('UNCOMMITTED_OUTPUT','SKIP')
+    donor=pos-1 if pos>anchor else None
+    if donor is None and type(prior) is dict:
+        previous=prior.get('attempt')
+        if (type(previous) is RequestAttempt and all(prior.get(k)==getattr(scope,k)
+                for k in ('service','owner','domain'))):
+            donor=previous.previous_position(prior,who,pos,recompute=receipt.get('recompute'))
+    frame=dict(role=who.role,producer=who.producer,attempt=who,position_proven=True,
+               phase='verify' if drafts else 'ordinary',predecessor=donor is not None,
+               trigger=receipt.get('trigger'))
+    result=observe_role(name,model,deployment_ok=deployment_ok,edge=edge,frame=frame,cache=condition)
+    return dict(result,qualified=False,position=pos,previous_input=donor,
+                last_input=settled['last_input'],settlement=settled['status'])

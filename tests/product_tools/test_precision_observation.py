@@ -149,3 +149,81 @@ class RoleObservation(unittest.TestCase):
             self.assertEqual('BLOCKED', use(edge=dict(edge,**values)))
         self.assertEqual('BLOCKED', use(deployment_ok=False))
         self.assertEqual('BLOCKED', use(cache='INCOMPLETE_IO'))
+
+
+class TargetJoin(unittest.TestCase):
+    def setUp(self):
+        from dcatpfi_tools.service_transition_evidence import ExternalCacheScope
+        from fault_injection.b3.service_catalogue import variant, SCALE_PREDECESSOR
+        self.act=replace(attempt(),slot=2)
+        self.name=SCALE_PREDECESSOR
+        self.runner=NS(req_states=NS(req_id_to_index={'req':2,'other':0},
+                                     index_to_req_id={2:'req',0:'other'}))
+        batch=NS(req_ids=['req','other'],num_reqs=2,num_scheduled_tokens=np.array([6,1]),
+                 idx_mapping_np=np.array([2,0]),query_start_loc_np=np.array([0,6,7,12]),
+                 cu_num_logits_np=np.array([0,6,7]),num_tokens=7,num_tokens_after_padding=12,
+                 num_draft_tokens=5)
+        roster=((0,7,'boot','lane1'),(0,3,'peer','lane2'))
+        shared=dict(service='s',owner='op',domain='D')
+        scope=ExternalCacheScope(**shared,generation=4,action='disable',members=roster,
+                                 impact='may_change_kv')
+        def receipts(phase):
+            return [dict(shared,member=r,phase=phase,generation=4,action='disable',
+                         invalid=0,pending=0,local_restored=phase=='close',writes_attempted=0,
+                         evidence='writer_paths_sealed',private_copy=True) for r in roster]
+        self.receipt=dict(shared,attempt=self.act,drafts=[61,62,63,64,65],returned=[61,62,99],
+                          rejected=3,computed_end=43,scheduled=[61,62,99],final=[61,62,99],
+                          recompute=False,trigger=True)
+        self.edge=dict(shared,attempt=self.act,position=42,operand_read=True,model='q4',
+                       reader='npu_quant_matmul',producer='target.dq',consumer='quantized_product',
+                       present=True,variant=variant(self.name,'q4'),separate=True,
+                       control_reader_unchanged=True)
+        self.kw=dict(scope=scope,prepare=receipts('prepare'),close=receipts('close'),
+                     runner=self.runner,batch=batch,rows=observe.request_rows(self.runner,batch),
+                     positions=[40,41,42,43,44,45,2],edge=self.edge,receipt=self.receipt)
+
+    def use(self,**kw):
+        from tools.service_validation.projection_evidence import observe_target_read
+        r=observe_target_read(self.name,'q4',deployment_ok=True,**dict(self.kw,**kw))
+        self.assertFalse(r['qualified'] or r['write_authorized'])
+        return r
+
+    def test_rejection_stop_and_control_reader(self):
+        r=self.use()
+        self.assertEqual((r['decision'],r['previous_input'],r['last_input']),('MATCH',41,42))
+        for pos in (43,44,45):
+            self.assertEqual(self.use(edge=dict(self.edge,position=pos))['reason'],'REJECTED_DRAFT')
+        self.receipt['final']=[61]
+        self.assertEqual(self.use()['reason'],'UNCOMMITTED_OUTPUT')
+        self.assertEqual(self.use(edge=dict(self.edge,position=40))['decision'],'SKIP')
+        self.receipt['final']=self.receipt['scheduled']
+        self.edge['control_reader_unchanged']=False
+        self.assertEqual(self.use()['reason'],'SHARED_READER_UNPROVEN')
+
+    def test_cross_step_and_recompute(self):
+        self.edge['position']=40
+        old=replace(self.act,sequence=self.act.sequence-1)
+        prior=observe.settle_forward(37,[4,4,4,4,4],[4,4,9],3,[4,4,9],[4,4,9],40,attempt=old)
+        prior.update(service='s',domain='D',owner='op')
+        self.assertEqual(self.use(prior=prior)['previous_input'],39)
+        for bad in (dict(prior,domain='other'),dict(prior,attempt=replace(old,residence=7)),
+                    dict(prior,attempt=replace(old,role='assistant')),dict(prior,status='PARTIAL')):
+            self.assertEqual(self.use(prior=bad)['decision'],'SKIP')
+        self.receipt['recompute']=True
+        self.assertEqual(self.use(prior=prior)['decision'],'SKIP')
+
+    def test_all_members_and_same_attempt(self):
+        for phase in ('prepare','close'):
+            items=self.kw[phase]
+            for field,bad in dict(pending=1,invalid=1,writes_attempted=1,private_copy=False,
+                                  generation=5,domain='D2').items():
+                broken=[items[0],dict(items[1],**{field:bad})]
+                self.assertEqual(self.use(**{phase:broken})['decision'],'BLOCKED')
+        who=replace(self.act,role='assistant')
+        self.assertEqual(self.use(edge=dict(self.edge,attempt=who),
+                                  receipt=dict(self.receipt,attempt=who))['decision'],'SKIP')
+        self.assertEqual(self.use(edge=dict(self.edge,attempt=replace(self.act,slot=4)))['reason'],
+                         'ATTEMPT_DRIFT')
+        self.assertEqual(self.use(positions=[40,41,42,44,43,45,2])['reason'],'FORWARD_POSITION_AXIS')
+        self.kw['batch'].req_ids.reverse()
+        self.assertEqual(self.use()['reason'],'V2_PREPARED_AXIS_CHANGED')
