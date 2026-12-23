@@ -164,3 +164,86 @@ class SingleModel(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'MANIFEST_DRIFT'):
             command('export-model','--profile','q4','--output',self.target)
         self.assertEqual(self.target.read_bytes(),changed)
+
+
+class DenseReference(unittest.TestCase):
+    def setUp(self):
+        tmp=TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+        self.review=self.root/'review.json'
+        self.doc=dict(purpose='static_review_only',executable=False,qsa_shared_scale_inferred=False,
+                      model_root_candidate='model.layers',logical_projections=16,module_sites=10,
+                      sliding_rope=[1],global_nope=[0],layer_templates=[])
+        self.text=dict(model_type='muse_glimmer_text',num_hidden_layers=2,num_attention_heads=8,
+                       num_key_value_heads=2,layer_rope_theta=[0,500000],
+                       layer_types=['full_attention','sliding_attention'])
+        self.quant={}
+        self.index={}
+        for name,op,parts in [
+                ('mlp.gate_up_proj','MergedColumnParallelLinear',['gate_proj','up_proj']),
+                ('mlp.down_proj','RowParallelLinear',['down_proj']),
+                ('self_attn.output_gate_proj','ColumnParallelLinear',['gate_proj']),
+                ('self_attn.o_proj','RowParallelLinear',['o_proj']),
+                ('self_attn.qkv_proj','QKVParallelLinear',['q_proj','k_proj','v_proj'])]:
+            self.doc['layer_templates'].append(dict(runtime_suffix=name,operator=op,
+                                                    checkpoint_components=parts))
+            for i in range(2):
+                prefix=f'language_model.layers.{i}.'
+                for part in parts:
+                    key=prefix+name.split('.')[0]+'.'+part
+                    label=prefix+name if name=='mlp.gate_up_proj' else key
+                    self.quant[label+'.weight']='W8A8_DYNAMIC'
+                    for field in ('weight','weight_scale','weight_offset'):
+                        self.index['model.'+key+'.'+field]='a'
+        for i in range(2):
+            for norm in ('input_layernorm','post_attention_layernorm',
+                         'pre_feedforward_layernorm','post_feedforward_layernorm'):
+                key=f'language_model.layers.{i}.{norm}.weight'
+                self.quant[key]='FLOAT'
+                self.index['model.'+key]='b'
+
+    def run_review(self,tp=2):
+        for name,data in [('review.json',self.doc),
+                          ('config.json',dict(model_type='muse_glimmer',text_config=self.text,
+                                               architectures=['MuseGlimmerForConditionalGeneration'])),
+                          ('quant_model_description.json',self.quant),
+                          ('model.safetensors.index.json',dict(weight_map=self.index))]:
+            (self.root/name).write_text(json.dumps(data),encoding='utf-8')
+        return json.loads(command('review-muse','--review',self.review,'--metadata',self.root,'--tp',tp))
+
+    def test_merged_mlp_and_two_independent_gates(self):
+        result=self.run_review()
+        self.assertEqual([result[k] for k in ('quant_labels','logical_projections','module_candidates',
+                                              'indexed_fields','local_q_heads','local_kv_heads')],[14,16,10,48,4,1])
+        self.assertEqual(result['role_readers']['self_attn.gate_proj'],['sigmoid'])
+        self.assertEqual(result['role_readers']['mlp.gate_proj'],['SiluAndMul.gate'])
+        self.assertFalse(result['qualification_granted'] or result['devices_used'] or result['executable'])
+        self.assertIsNone(result['effective_quantized_sites'])
+
+    def test_layer_swap_and_unreviewed_head_partition(self):
+        with self.assertRaisesRegex(ValueError,'MUSE_PARTITION'):
+            self.run_review(4)
+        self.text['layer_types'].reverse()
+        self.text['layer_rope_theta'].reverse()
+        with self.assertRaisesRegex(ValueError,'MUSE_AXIS'):
+            self.run_review()
+
+    def test_wrong_gate_and_missing_independent_scale(self):
+        self.quant['language_model.layers.0.self_attn.output_gate_proj.weight']='W8A8_DYNAMIC'
+        with self.assertRaisesRegex(ValueError,'UNCLASSIFIED_FORMAT'):
+            self.run_review()
+        self.quant.pop('language_model.layers.0.self_attn.output_gate_proj.weight')
+        del self.index['model.language_model.layers.1.mlp.up_proj.weight_scale']
+        with self.assertRaisesRegex(ValueError,'MUSE_COMPONENT'):
+            self.run_review()
+
+    def test_static_review_cannot_grant_execution_or_shared_qsa(self):
+        for key in ('executable','qsa_shared_scale_inferred'):
+            self.doc[key]=True
+            with self.assertRaisesRegex(ValueError,'MUSE_SCOPE'):
+                self.run_review()
+            self.doc[key]=False
+        self.doc['layer_templates'][-1]['checkpoint_components'].reverse()
+        with self.assertRaisesRegex(ValueError,'MUSE_COMPONENTS'):
+            self.run_review()

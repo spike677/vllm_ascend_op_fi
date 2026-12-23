@@ -12,7 +12,7 @@ import sys
 
 from dcatpfi_tools.b3_public_names import service_public_names
 from fault_injection.b3.service_projection_plan import contract_rows, geometry, check, producer_binding
-from .artifact_comparison import inventory, signature
+from .artifact_comparison import inventory, read, signature
 
 
 def sharing(cfg):
@@ -149,6 +149,92 @@ def compile_model(model, folder, *, development_dummy=False):
                 other_embedding_sha256=signature(sorted(outside)), floating_weights=len(weights)-len(dynamic))
 
 
+# Text-only Muse RTN review. Checkpoint, ModelSlim description and loader
+# module names are different domains. Shared normalization has two calls.
+_MUSE = {
+    'self_attn.qkv_proj': ('QKVParallelLinear', ['q_proj','k_proj','v_proj'],
+                           ['qk_norm.query','qk_norm.key','attention.value']),
+    'self_attn.o_proj': ('RowParallelLinear', ['o_proj'], ['post_attention_layernorm']),
+    'self_attn.output_gate_proj': ('ColumnParallelLinear', ['gate_proj'], ['sigmoid']),
+    'mlp.gate_up_proj': ('MergedColumnParallelLinear', ['gate_proj','up_proj'],
+                         ['SiluAndMul.gate','SiluAndMul.up']),
+    'mlp.down_proj': ('RowParallelLinear', ['down_proj'], ['post_feedforward_layernorm']),
+}
+
+
+def review_muse(review, folder, tp):
+    """Reconcile a static review against the original dense RTN checkpoint.
+
+    The resulting axes can be checked independently of expert ownership.
+    This does not register a model, issue a permit or infer QSA readers.
+    """
+    from fault_injection.b3.service_projection_plan import branch_axes
+    spec, digest = read(review)
+    info, data, _ = inventory(folder)
+    cfg, text, quant, index = (data[key] for key in ('config','text','quant','weight_map'))
+    check(spec.get('purpose')=='static_review_only' and spec.get('executable') is False
+          and spec.get('qsa_shared_scale_inferred') is False
+          and spec.get('model_root_candidate')=='model.layers', 'MUSE_SCOPE')
+    check(cfg.get('model_type')=='muse_glimmer' and text.get('model_type')=='muse_glimmer_text'
+          and cfg.get('architectures')==['MuseGlimmerForConditionalGeneration']
+          and not any(text.get(k) for k in ('num_experts','n_routed_experts','num_experts_per_tok'))
+          and index and not info['index_audit']['unrecognized'], 'MUSE_IDENTITY')
+    n, heads, kv = (text[k] for k in ('num_hidden_layers','num_attention_heads','num_key_value_heads'))
+    check(all(type(v) is int and v>0 for v in (n,tp,heads,kv)) and heads%tp==kv%tp==0
+          and heads%kv==0, 'MUSE_PARTITION')
+    layers = list(range(n))
+    axis, theta = text['layer_types'], text['layer_rope_theta']
+    check(len(axis)==len(theta)==n and set(axis)=={'full_attention','sliding_attention'}
+          and all(type(v) in (float,int) and v>=0 for v in theta), 'MUSE_AXIS')
+    for key, kind, rotate in [('sliding_rope','sliding_attention',True),('global_nope','full_attention',False)]:
+        expected = [i for i in layers if axis[i]==kind]
+        check(spec[key]==expected==[i for i in layers if bool(theta[i])==rotate]
+              and all(type(i) is int for i in spec[key]), 'MUSE_AXIS')
+    templates = spec['layer_templates']
+    check(len(templates)==len(_MUSE) and {t['runtime_suffix'] for t in templates}==set(_MUSE),
+          'MUSE_TEMPLATES')
+    groups, families, declared, mapping = [], [], set(), {}
+    fmt = 'W8A8_DYNAMIC'
+    for template in templates:
+        suffix = template['runtime_suffix']
+        op, components, readers = _MUSE[suffix]
+        check(op==template['operator'] and components==template['checkpoint_components'], 'MUSE_COMPONENTS')
+        parent = suffix.split('.')[0]
+        roles = [parent+'.'+name for name in components]
+        groups.append(dict(adapter=suffix, roles=roles, formats=[fmt]))
+        for role, reader in zip(roles,readers,strict=True):
+            families.append(dict(role=role, layers=layers, format=fmt, readers=[reader]))
+            for layer in layers:
+                base = f'language_model.layers.{layer}.'
+                # ModelSlim describes MLP gate and up together, but stores
+                # separate tensor triples. The attention gate stays independent.
+                label = base + (suffix if op=='MergedColumnParallelLinear' else role) + '.weight'
+                check(quant.get(label)==fmt, 'MUSE_FORMAT '+label)
+                declared.add(label)
+                for field in ('weight','weight_scale','weight_offset'):
+                    key = 'model.' + base + role + '.' + field
+                    check(key in index and key not in mapping, 'MUSE_COMPONENT '+key)
+                    mapping[key] = (index[key], label, f'model.layers.{layer}.{suffix}', reader)
+    axes = branch_axes(dict(geometry=dict(num_hidden_layers=n), families=families, binding_groups=groups))
+    logical, modules = sum(map(len,axes.values())), len(axes)*n
+    check(spec['logical_projections']==logical and spec['module_sites']==modules, 'MUSE_TOTALS')
+    check(declared=={k for k,v in quant.items() if v!='FLOAT'}, 'MUSE_UNCLASSIFIED_FORMAT')
+    outside = {k for k in index.keys()-mapping.keys() if k.startswith('model.language_model.layers.')}
+    norms = {f'model.language_model.layers.{i}.{name}.weight' for i in layers
+             for name in ('input_layernorm','post_attention_layernorm',
+                          'pre_feedforward_layernorm','post_feedforward_layernorm')}
+    check(outside==norms and all(quant.get(k.removeprefix('model.'))=='FLOAT' for k in norms),
+          'MUSE_UNCLASSIFIED_INDEX')
+    return dict(purpose='static_review_only', review_sha256=digest, metadata=info['raw_sha256'],
+                axis_sha256=signature([axis,theta]), logical_projections=logical, module_candidates=modules,
+                layers=n, rope=len(spec['sliding_rope']), nope=len(spec['global_nope']),
+                tp=tp, local_q_heads=heads//tp, local_kv_heads=kv//tp,
+                quant_labels=len(declared), indexed_fields=len(mapping), map_sha256=signature(mapping),
+                role_readers={f['role']:f['readers'] for f in families}, paths=groups,
+                effective_quantized_sites=None, executable=False, devices_used=False,
+                qualification_granted=False)
+
+
 def reviewed_model(profile, folder):
     """Compile just one audited metadata set. Never substitute the other profile."""
     from fault_injection.b3.service_projection_plan import reviewed_groups
@@ -195,7 +281,14 @@ def _model_command(argv):
     verify.add_argument('--metadata',type=Path,help='Reconcile this reviewed projection map with local metadata only.')
     verify.add_argument('--wheel',type=Path,help='Check a specific installed candidate and both built-in resources.')
     verify.add_argument('--expected-wheel-sha256',help='Independent candidate digest, required with --wheel.')
+    muse = commands.add_parser('review-muse', allow_abbrev=False, help='Text-only RTN metadata. No runtime declaration.')
+    muse.add_argument('--review',type=Path,required=True)
+    muse.add_argument('--metadata',type=Path,required=True)
+    muse.add_argument('--tp',type=int,required=True)
     args = parser.parse_args(argv)
+    if args.command=='review-muse':
+        print(json.dumps(review_muse(args.review,args.metadata,args.tp),sort_keys=True))
+        return
     # Historical wheels can still run the original two-model compiler.
     from fault_injection.b3 import service_model_manifest
     if args.command=='export-model':
@@ -226,9 +319,9 @@ def _model_command(argv):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] in ('export-model','check-model'):
+    if argv and argv[0] in ('export-model','check-model','review-muse'):
         return _model_command(argv)
-    parser = argparse.ArgumentParser(epilog='Single-model commands: export-model --help, check-model --help.')
+    parser = argparse.ArgumentParser(epilog='Single-model commands: export-model --help, check-model --help, review-muse --help.')
     for key in ('q4','v41','output'):
         parser.add_argument('--'+key, type=Path, required=True)
     parser.add_argument('--development-dummy', type=Path)
