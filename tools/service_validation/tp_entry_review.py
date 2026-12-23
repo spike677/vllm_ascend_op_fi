@@ -67,7 +67,7 @@ def replay(rows, q4, step):
                 received=a['received']['sha256'])
 
 
-def review_steps(apis, opened, clean, doc, label, samples):
+def review_steps(apis, opened, clean, doc, label, samples, *, continuity=False):
     from fault_injection.b3.service_tp_site import validate_group
     from fault_injection.b3.service_catalogue import CONTRACTS, TP_NAME
     q4=apis[0]['identity'][0]['profile']=='q4-tp2'
@@ -77,14 +77,25 @@ def review_steps(apis, opened, clean, doc, label, samples):
     plan=sites[0]['dispatch']
     check((plan['model']=='q4') is q4,'MODEL')
     previous=[[],[]]
+    progress=[]
+    prior=None
     for wave in range(len(samples)):
         reports=[r['value']['report'] for r in doc(label+'-query-'+str(wave))['ranks']]
+        if continuity:
+            from .visual_cases import tp_continuity
+            proof=tp_continuity(reports,prior,len(samples[wave]))
+            check(proof==doc(label+'-coverage-'+str(wave)), 'TP_COVERAGE')
+            progress.append(proof)
+            prior=reports
         for i,r in enumerate(reports):
             ev=r['receipts']
             check(r['reader']==plan['consumer'] and r['mode']=='local_int8_sum' and r['gain']==8
                   and r['group_name']==plan['group_name'] and r['rank_index']==i
                   and r['group']==[0,1] and r['monitor_active'] is True and r['native_proven'] is False,
                   'BOUND')
+            if continuity:
+                previous[i]=ev
+                continue
             check(r['sums']==r['readers']==r['unchanged_sources']==r['steps']==len(ev)
                   and r['attempts']['consumed']==len(ev) and r['missing']==r['refusals']==0
                   and r['attempts']['hits']==sum(x['changed']>0 for x in ev)
@@ -97,6 +108,14 @@ def review_steps(apis, opened, clean, doc, label, samples):
     steps=[replay(list(pair),q4,i) for i,pair in enumerate(zip(*previous,strict=True),1)]
     check(all(x['report']=={'idle':True,'pins':0} and x['hooks']==x['bindings']==0
               for x in clean['evidence']['verify']),'AUDIT')
+    if continuity:
+        check(q4 and len(steps)==32 and [p[0]['steps'] for p in progress[:2]]==[16,32]
+              and all(r['steps']>32 for r in prior)
+              and [x['final'] for x in clean['evidence']['applied']]==prior, 'TP_POST_CAP')
+        return dict(site=sites[0]['site'],dispatch=plan,steps=steps,step_count=prior[0]['steps'],
+                    retained=len(steps),omitted=prior[0]['steps']-len(steps),full_replay=False,
+                    sampled_rows=sum(x['rows'] for x in steps),sampled=64*len(steps),
+                    different=sum(x['different'] for x in steps),native_proven=False,progress=progress)
     return dict(site=sites[0]['site'], dispatch=plan, steps=steps, step_count=len(steps),
                 rows=sum(x['rows'] for x in steps), sampled=64*len(steps),
                 different=sum(x['different'] for x in steps), native_proven=False)

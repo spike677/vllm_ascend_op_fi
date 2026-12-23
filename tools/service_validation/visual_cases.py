@@ -490,3 +490,57 @@ def saturation_proof(reports,waves,*,expert,registry):
     return dict(probe='registry-short' if registry else 'dcat-continuous',
                 requested=[len(seq) for seq in saturation_waves(registry)],
                 changed_after_probe=growth, final=last['progress'],qualification_granted=False)
+
+TP_CONTINUITY = 'q4-tp-sum-32-v1'
+TP_DECODE = 16
+
+
+def tp_continuity(reports, prior, requests):
+    """Blue TP2 only. Reconcile business calls independently of the finite numeric prefix."""
+    require(len(reports)==2 and (prior is None or len(prior)==2)
+            and type(requests) is int and 1<=requests<=3, 'TP_MEMBERS')
+    proof=[]
+    for rank,r in enumerate(reports):
+        old=prior[rank] if prior else None
+        kept=r['receipts']
+        steps=r['steps']
+        a=r['attempts']
+        covered=sum(x['changed']>0 for x in kept)
+        delta=r['changed_elements']-sum(x['changed'] for x in kept)
+        require(r['rank_index']==rank and r['group']==[0,1] and r['monitor_active'] is True
+                and r['native_proven'] is False and not r['first_failure'] and not r['rejected']
+                and type(steps) is int and steps>=TP_DECODE and len(kept)==min(32,steps)
+                and [x['step'] for x in kept]==list(range(1,len(kept)+1))
+                and r['sums']==r['unchanged_sources']==r['readers']==a['consumed']==steps
+                and r['missing']==r['refusals']==a['failed']==a['skips']==0
+                and 0<=a['hits']-covered<=steps-len(kept)
+                and delta>=a['hits']-covered and (delta==0)==(a['hits']==covered),
+                'TP_CONSUMPTION')
+        if old:
+            require(kept[:len(old['receipts'])]==old['receipts'] and
+                    r['group_name']==old['group_name'] and all(
+                    r[k]!=old[k] for k in ('membership_sha256','digest')), 'TP_PREFIX')
+        counts=r['batches']
+        before=old['batches'] if old else {}
+        require(set(before)<=set(counts)<={'1','2','3'} and
+                all(type(c) is int and c>0 and c>=before.get(k,0) for k,c in counts.items())
+                and sum(counts.values())==steps, 'TP_BATCHES')
+        batches={k:c-before.get(k,0) for k,c in counts.items()}
+        hits=a['hits']-(old['attempts']['hits'] if old else 0)
+        total=steps-(old['steps'] if old else 0)
+        require(0<hits<=total and r['changed_elements']-(old['changed_elements'] if old else 0)>=hits
+                and all(int(k)<=requests for k,c in batches.items() if c)
+                and sum(int(k)*c for k,c in batches.items())==requests*TP_DECODE,
+                'TP_WAVE')
+        for field in ('digest','membership_sha256'):
+            v=r[field]
+            require(len(v)==64 and all(c in '0123456789abcdef' for c in v),'TP_HASH')
+        if steps==len(kept):
+            require(hashlib.sha256(''.join(x['request'] for x in kept).encode()).hexdigest()==r['membership_sha256']
+                    and hashlib.sha256(''.join(x['received']['sha256'] for x in kept).encode()).hexdigest()==r['digest'],
+                    'TP_TRACE')
+        proof.append(dict(steps=steps,added=total,retained=len(kept),omitted=steps-len(kept),
+                          hits=hits,full_replay=steps==len(kept)))
+    require(proof[0]['steps']==proof[1]['steps'] and all(reports[0][k]==reports[1][k]
+            for k in ('group_name','digest','membership_sha256','batches')), 'TP_GROUP')
+    return proof

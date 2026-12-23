@@ -254,17 +254,18 @@ def address_reads(doc, label, samples, q4):
                 kv_bytes_restored=False)
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None, soak=None):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None, soak=None, tp_inputs=None):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
         record=doc(label+'-'+phase)
         cmd=doc(label+'-'+phase+'-command')
         require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
-        if soak or replicated or ep_layout is not None and len(apis[0]['members'])>2:
+        if tp_inputs is not None or soak or replicated or ep_layout is not None and len(apis[0]['members'])>2:
             from dcatpfi_tools.records import section
             expected=[program,action,section(public) if cfe else public]
-            require((phase=='open' and cmd['argv'][:3]==expected) or cmd['argv']==expected,'DP_CLI_TARGET')
+            require((phase=='open' and tp_inputs is None and cmd['argv'][:3]==expected)
+                    or cmd['argv']==expected,'DP_CLI_TARGET')
         return record
     address=name=='b3.row40.kv_misdirect.in_block'
     def response(phase, indices):
@@ -273,6 +274,11 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         for row in rows:
             choice,=row['response']['choices']
             length=66 if soak and row['index']>8 else 8 if address else 4
+            if tp_inputs is not None:
+                from .visual_cases import TP_DECODE
+                length=TP_DECODE
+                require(row['input_sha256']==tp_inputs[row['index']]
+                        and row['response']['usage']['completion_tokens']==length,'TP_BODY')
             if soak:
                 require(row['input_sha256']==soak['hashes'][row['index']], 'SOAK_BODY')
             require(choice['index']==0 and choice['token_ids']==row['tokens'] and len(row['tokens'])==length,
@@ -445,7 +451,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
             require(min(w['hits'])>0 and min(w['readers'])>0, 'NO_CONTINUOUS_ADDRESS' if address else 'NO_CONTINUOUS_SUM')
     if tp:
         from tools.service_validation.tp_entry_review import review_steps
-        result['sum']=review_steps(apis,opened,clean,doc,label,samples)
+        result['sum']=review_steps(apis,opened,clean,doc,label,samples,continuity=tp_inputs is not None)
     return result
 
 
@@ -525,11 +531,21 @@ def review(archive, *, tp_profile=False):
         if tp:
             require(pre['variants']=={'b3.row38.communication_quant.entry':'comm.allreduce_quant.entry'},
                     'TP_SCOPE')
+        tp_inputs=None
+        if 'continuity' in profile:
+            from . import visual_cases as vc
+            require(tp and not tp_profile and q4_tp and profile==dict(
+                model='q4',operation='dedicated-visual',protocol='tp-sum',api_count=1,
+                continuity=vc.TP_CONTINUITY),'TP_LONG_PROFILE')
+            images=json.loads(read('in/images.json'))
+            require(len(images)==len({i['sha256'] for i in images})==7,'TP_LONG_IMAGES')
+            tp_inputs=[sha(json.dumps(vc.request(image,vc.TP_DECODE),sort_keys=True).encode())
+                       for image in images]
         results=[]
         for name,public in pre['variants'].items():
             for program,prefix in [('dcat','dcat-'),('dcatpfi-registry','cfe-')]:
                 label=prefix+public.split('.')[-1]
-                cycle=review_cycle(doc,label,apis,permit,name,public,program)
+                cycle=review_cycle(doc,label,apis,permit,name,public,program,tp_inputs=tp_inputs)
                 if tp:
                     for i in range(len(cycle['waves'])):
                         reports=[r['value']['report'] for r in doc(label+'-query-'+str(i))['ranks']]

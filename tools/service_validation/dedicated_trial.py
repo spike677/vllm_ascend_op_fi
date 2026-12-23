@@ -168,6 +168,8 @@ require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RE
 if RELOAD:
     expected=dict(model='q4',operation='dedicated-visual',protocol='projection-reload',api_count=1)
     require(not V41 and PROFILE in (expected,dict(expected,diagnostic='kernel-phases-v2')),'RELOAD_PROFILE')
+TP_LONG=PROFILE.get('continuity')==cases.TP_CONTINUITY
+require(not TP_LONG or TP_SUM and not V41 and 'measurement' not in PROFILE,'TP_CONTINUITY_PROFILE')
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
@@ -259,6 +261,8 @@ def paired_control():
             expected['api_count']=1
         if TRACE:
             expected['measurement']='tp-profiler'
+        if TP_LONG:
+            expected['continuity']=cases.TP_CONTINUITY
         require(profile==expected,'TP_PROFILE')
         return False
     require(profile.get('protocol') in (None,'paired-control'),'PROTOCOL')
@@ -569,6 +573,11 @@ def check():
                     and request.ignore_eos and request.seed==42,'ROUTE_REQUEST')
         save('route-waves',dict(protocol=cases.ROUTE_WAVES,indices=cases.route_waves(),
                                 hashes=cases.route_hashes(images)))
+    if TP_LONG:
+        for image in cases.images():
+            req=ChatCompletionRequest.model_validate(cases.request(image,cases.TP_DECODE))
+            require(req.return_token_ids and req.max_tokens==cases.TP_DECODE
+                    and req.ignore_eos and req.temperature==0,'TP_PREFIX_REQUEST')
     if ADDRESS:
         from fault_injection.b3.service_catalogue import describe
         from fault_injection.b3.service_kv_address import adjacent_write
@@ -658,6 +667,8 @@ def infer(label,indices,*,previous=False,variant=None):
     timeout=640 if PREDECESSOR and label.startswith('scale-') else 300 if TP2 and not V41 and label=='warmup' else 140
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS or PREDECESSOR else TEXT_LENGTH
+    if TP_LONG and label!='warmup':
+        length=cases.TP_DECODE
     def one(index):
         payload=(cases.text_request(index,length=length) if PREDECESSOR else cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_VISUAL and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
                  and label not in ('warmup','cache-decode')
@@ -906,6 +917,7 @@ def exercise(n,registry):
     opened=command(label+'-open',[prog,switch,selector,*options])
     try:
         waves=[]
+        prior_tp=None
         for i,inputs in enumerate(samples):
             require(not (OUT/'window-hold').exists(),'WINDOW_HOLD')
             responses=request(label+'-wave-'+str(i),inputs,previous=paired)
@@ -926,6 +938,9 @@ def exercise(n,registry):
                 require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks']),
                         'QSA_MEMBERS')
             reports=[r['value']['report'] for r in q['ranks']]
+            if TP_LONG:
+                save(label+'-coverage-'+str(i),cases.tp_continuity(reports,prior_tp,len(inputs)))
+                prior_tp=reports
             if projection:
                 waves.append(combined_trial.wave(q,opened))
                 continue
@@ -1068,8 +1083,12 @@ def exercise(n,registry):
                 and t['address_pairs']==t['changed']>=t['read_address_pairs']==t['read_misdirected']>0
                 for r in reports for t in [r['joint_cache' if V41 else 'cache']]),'ADDRESS_READERS')
     if TP_SUM:
+        if TP_LONG:
+            require(all(r['steps']>32 for r in reports) and
+                    [r['final'] for r in after['evidence']['applied']]==reports,'TP_LONG_RESTORE')
         require(result['both'] and result['continued'] and all(
-                r['steps']==r['sums']==r['unchanged_sources']==r['readers']==len(r['receipts'])
+                r['steps']==r['sums']==r['unchanged_sources']==r['readers']
+                and len(r['receipts'])==(min(32,r['steps']) if TP_LONG else r['steps'])
                 and r['missing']==r['refusals']==r['attempts']['failed']==0 and r['monitor_active']
                 and r['native_proven'] is False for r in reports) and
                 all(reports[0][k]==reports[1][k] for k in ('digest','membership_sha256','steps')),
