@@ -1,5 +1,6 @@
 """One instance-level hook pair, two native sampling contexts."""
 import functools
+import hashlib
 import inspect
 import threading
 from collections import Counter
@@ -30,7 +31,8 @@ def _with_stops(row,params,eos,width,generated):
     minimum=getattr(params,'min_tokens',0) or 0
     require(type(minimum) is int and minimum>=0,'EFFECT_MIN_TOKENS')
     return Row(row.request,row.position,row.seed,row.tail,tuple(sorted(reserved)),
-               tuple(sorted(active)) if generated>=minimum else ())
+               tuple(sorted(active)) if generated>=minimum else (),
+               getattr(params,'temperature',None))
 
 
 def _v2(sampler, batch, params, seed, guard=None):
@@ -89,12 +91,22 @@ def _v1(runner, metadata, prior, seed, guard=None):
     ids = batch.req_ids
     require(metadata is batch.sampling_metadata and len(set(ids))==len(ids),'EFFECT_BATCH')
     holder = getattr(metadata,'thinking_budget_state_holder',None)
-    if holder is not None and holder.has_tracked_requests():
+    tracked = holder is not None and holder.has_tracked_requests()
+    # sync_batch tracks even a zero or exhausted budget. Resolve by the
+    # current request, never by a slot retained across a scheduler reorder.
+    requests=[runner.requests[key] for key in ids]
+    budgets=[getattr(getattr(r,'sampling_params',None),'thinking_token_budget',_MISSING)
+             for r in requests]
+    controlled={i for i,value in enumerate(budgets)
+                if value is not None and (tracked or value is not _MISSING)}
+    if tracked and not any(v is not None and v is not _MISSING for v in budgets):
+        # Inconsistent or unknown ownership. Do not guess the controlled row.
         prior.clear()
         return [None]*len(ids)
     discarded = runner.num_discarded_requests
     skip = set(map(int,runner.discard_request_indices.np[:discarded]))
     require(len(skip)==discarded and all(0<=i<len(ids) for i in skip),'EFFECT_DISCARD')
+    skip.update(controlled)
     tails = metadata.output_token_ids or batch.req_output_token_ids
     require(len(tails)==len(ids), 'EFFECT_HISTORY')
     old = getattr(batch,'prev_req_id_to_index',None) or {}
@@ -112,7 +124,7 @@ def _v1(runner, metadata, prior, seed, guard=None):
         if i in skip:
             rows.append(None)
             continue
-        request = runner.requests[key]
+        request = requests[i]
         full = tails[i]
         words = list(full[-HISTORY:])
         async_tail = words and words[-1]==-1
@@ -185,8 +197,10 @@ class Sampling:
         self.step_sig,self.sample_sig = (inspect.signature(v[2]) for v in self.methods)
 
         self.stop_slots={}
-        self.guard=self._request_guard if name==NAMES[3] else None
-        if self.guard and self.kind=='MRv2':
+        self.guard=self._request_guard
+        self.axis=hashlib.sha256()
+        self.max_local=0
+        if self.kind=='MRv2':
             add=getattr(self.sampler,'add_request',None)
             require(callable(add),'EFFECT_REQUEST_INTERFACE')
             self.add_sig=inspect.signature(add)
@@ -210,6 +224,7 @@ class Sampling:
                     from types import SimpleNamespace
                     p=a['sampling_params']
                     self.stop_slots[slot]=(owner,SimpleNamespace(
+                        temperature=getattr(p,'temperature',None),
                         stop_token_ids=tuple(getattr(p,'stop_token_ids',None) or ()),
                         all_stop_token_ids=tuple(getattr(p,'all_stop_token_ids',None) or ()),
                         eos_token_id=getattr(p,'eos_token_id',None),
@@ -226,6 +241,27 @@ class Sampling:
             self.counts['unknown_stop_policy']+=1
             return None
         return _with_stops(row,source,self.algorithm.eos,self.algorithm.width,generated)
+
+    def record_rows(self,rows):
+        # A bounded digest distinguishes replicated sampling from local
+        # shards without retaining request IDs or transferring logits.
+        valid=[r for r in rows if r is not None]
+        if not valid:
+            return
+        self.max_local=max(self.max_local,len(valid))
+        modes=set()
+        for r in valid:
+            mode=('unknown' if r.temperature is None else
+                  'greedy' if r.temperature==0 else 'random')
+            modes.add(mode)
+            self.counts[mode+'_rows']+=1
+            self.axis.update(repr((r.request,r.position,r.seed,mode)).encode()+b'\n')
+        if {'greedy','random'}<=modes:
+            self.counts['mixed_calls']+=1
+
+    def sampling_report(self):
+        return dict(axis_sha256=self.axis.hexdigest(),max_local_rows=self.max_local,
+                    batch_sharder=getattr(self.runner,'batch_sharder',None) is not None)
 
     def bound(self):
         return (self.runner.sampler is self.active_sampler and len(self.hooks)==len(self.methods) and
@@ -284,6 +320,7 @@ class Sampling:
         # This call is deliberately outside the adaptation try/except.
         result = base(*values.args,**values.kwargs)
         with self.lock:
+            self.record_rows(rows)
             self.counts.update(calls=1,eligible=active,skipped=len(rows)-active,
                                 unchanged=active-changed,changed=changed,changed_scores=words)
         return result

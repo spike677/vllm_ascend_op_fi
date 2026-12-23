@@ -15,6 +15,8 @@ class NanOperand:
         require(name==NAN and level=='high','EFFECT_NAN_MODE')
         self.width=width
         self.usable,_=vocabulary(tokenizer,width,eos,check_rare=False)
+        self.eos=tuple(sorted({i for i in (*eos,getattr(tokenizer,'eos_token_id',None))
+                               if type(i) is int and 0<=i<width}))
         self.mask=None
 
     def prepare(self,x,rows):
@@ -26,10 +28,19 @@ class NanOperand:
                                    dtype=torch.bool,device=x.device)
         active=torch.tensor([r is not None for r in rows],dtype=torch.bool,device=x.device)
         live=torch.isfinite(x) & self.mask
+        # Per-request stop columns remain protected even before min_tokens.
+        for i,row in enumerate(rows):
+            if row is not None and row.reserved:
+                live[i,list(row.reserved)]=False
         pre=torch.isnan(x).sum(1)
         pos=torch.isposinf(x).sum(1)
         neg=torch.isneginf(x).sum(1)
         valid=active & (pre==0) & (pos==0) & (live.sum(1)>=2)
+        for i,row in enumerate(rows):
+            if row is not None and row.termination:
+                stop=x[i,list(row.termination)].amax()
+                best=x[i].masked_fill(~live[i],-torch.inf).amax()
+                valid[i] &= stop<best-0.5
         # A single ordinary finite content score per eligible row. The
         # framework still owns all penalties, token selection and output.
         pick=x.masked_fill(~live,-torch.inf).argmax(1,keepdim=True)
@@ -103,6 +114,47 @@ class NanSampling(Sampling):
             self.counts[key+'_verified']+=1
             self.counts[key+'_nans']+=int(actual.sum().item())
 
+    def _native_flag(self):
+        if self.kind=='MRv2':
+            return getattr(self.sampler,'compute_nans',None)
+        # The v1 bookkeeping method reads vllm.envs at the point of use.
+        import sys
+        return getattr(sys.modules.get('vllm.envs'),'VLLM_COMPUTE_NANS_IN_LOGITS',
+                       getattr(self.sampler,'compute_nans',None))
+
+    def _native(self,actual,expected):
+        try:
+            enabled=self._native_flag()
+            if enabled is False:
+                self.counts['statistics_disabled']+=1
+                if actual is not None:
+                    self.counts['native_mismatch']+=1
+                return
+            if enabled is not True:
+                self.counts['statistics_unknown']+=1
+            self._compare('native',actual,expected)
+        except Exception:
+            self.counts['native_unavailable']+=1
+
+    def observation(self):
+        c=self.counts
+        def stage(name):
+            if c[name+'_mismatch']:
+                return 'mismatch'
+            if not c['calls']:
+                return 'unobserved'
+            if name=='native' and c['statistics_disabled']:
+                return 'disabled' if c['statistics_disabled']==c['calls'] else 'mixed'
+            if c[name+'_absent'] or c[name+'_unavailable']:
+                return 'absent'
+            if c[name+'_verified']!=c['calls']:
+                return 'incomplete'
+            if c[name+'_nans']!=c['original_nan']+c['changed_scores']:
+                return 'mismatch'
+            return 'verified' if c['changed_scores'] else 'no_change'
+        return dict(decision=stage('decision'),native=stage('native'),
+                    native_flag_known=bool(c['calls'] and not c['statistics_unknown']))
+
     def _context(self,frame,args,kwargs):
         require(self.handoff is None,'EFFECT_NAN_PENDING')
         if self.kind=='MRv2':
@@ -113,14 +165,14 @@ class NanSampling(Sampling):
             params={k:getattr(batch,k) for k in (
                 'idx_mapping_np','expanded_idx_mapping','idx_mapping','expanded_local_pos')}
             params['pos']=batch.positions[batch.logits_indices]
-            rows=_v2(self.sampler,batch,params,self.seed)
+            rows=_v2(self.sampler,batch,params,self.seed,self.guard)
         else:
             require(not args and set(kwargs)=={'logits','sampling_metadata'},'EFFECT_NAN_ARGUMENT')
             x,metadata=kwargs['logits'],kwargs['sampling_metadata']
             if getattr(metadata,'max_num_logprobs',None) is not None or getattr(
                     metadata,'logprob_token_ids',None):
                 return None
-            rows=_v1(self.runner,metadata,self.tail,self.seed)
+            rows=_v1(self.runner,metadata,self.tail,self.seed,self.guard)
             require(len(rows)==self.runner.input_batch.num_reqs,'EFFECT_NAN_CROP')
         return x,rows
 
@@ -141,6 +193,7 @@ class NanSampling(Sampling):
             if context is not None:
                 copy,expected,counts=self.algorithm.prepare(original,rows)
                 active=sum(r is not None for r in rows)
+                self.record_rows(rows)
                 self.counts.update(calls=1,eligible=active,skipped=len(rows)-active,
                                    unchanged=active-counts['changed'],**counts)
                 if self.kind=='MRv2':
@@ -162,9 +215,7 @@ class NanSampling(Sampling):
         finally:
             self.local.probe=None
         if self.kind=='MRv2':
-            if getattr(self.sampler,'compute_nans',None) is False:
-                self.counts['statistics_disabled']+=1
-            self._compare('native',getattr(result,'num_nans',None),expected)
+            self._native(getattr(result,'num_nans',None),expected)
         else:
             with self.lock:
                 self.pending+=1
@@ -193,10 +244,14 @@ class NanSampling(Sampling):
                 return base(*args,**kw)
             data['logits']=copy
             result=base(*values.args,**values.kwargs)
-            mapping,actual=result[:2]
-            if actual is None and mapping and set(mapping)==set(requests):
-                actual=expected.new_tensor([mapping[k] for k in requests])
-            self._compare('native',actual,expected)
+            try:
+                mapping,actual=result[:2]
+                if actual is None and mapping and set(mapping)==set(requests):
+                    actual=expected.new_tensor([mapping[k] for k in requests])
+            except Exception:
+                self.counts['native_unavailable']+=1
+            else:
+                self._native(actual,expected)
             return result
         finally:
             with self.lock:
