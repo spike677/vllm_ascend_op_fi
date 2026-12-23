@@ -9,13 +9,15 @@ def natural(n):
     return type(n) is int and n >= 0
 
 
-def check_axis(report, engine, paths, shared, prior, *, capacity=8):
+def check_axis(report, engine, paths, shared, prior, *, capacity=8, prefix=False):
     """Reconstruct local effective rows from V2 spans, never from client batch size."""
     axis = report['replica_axis']
     steps = axis['steps']
+    hidden=axis['omitted']
     require(natural(capacity) and capacity>0 and axis['engine'] == engine and natural(axis['engine']) and
-            natural(axis['omitted']) and axis['omitted'] == 0 and
-            0 <= len(steps) == report['steps'] == report['events'].get('steps', 0) <= 96
+            natural(hidden) and (not hidden or prefix and len(steps)==96)
+            and hidden>=prior.get('omitted',0) and len(steps)<=96
+            and len(steps)+hidden == report['steps'] == report['events'].get('steps', 0)
             and steps[:len(prior.get('steps', []))] == prior.get('steps', [])
             and all(natural(axis[k]) and axis[k] >= prior.get(k, 0)
                     for k in ('dummy', 'no_forward')), 'DP_QUERY_SEQUENCE')
@@ -57,6 +59,22 @@ def check_axis(report, engine, paths, shared, prior, *, capacity=8):
                 and not any(report['reader_routes'].values()), 'DP_QUERY_IDLE_WRITE')
     else:
         reported = report['producer_members']
+        if hidden:
+            # Counters cover all calls. Never invent source requests for the unseen suffix.
+            for path in paths:
+                tail=report['multi_reads'].get(path,0)-multi
+                require(0<=tail<=hidden and report['physical_reads'][path]==report['steps']
+                        and report['valid_rows'][path]>=valid+hidden+tail,'DP_QUERY_READS')
+                if shared:
+                    codes,scales,joint=fields.get(path,(0,0,0))
+                    delta=report['changed_rows'][path]-codes-scales+joint
+                    require(0<=delta<=report['valid_rows'][path]-valid and
+                            (not delta or tail),'DP_QUERY_CHANGE')
+            require(set(members)<=set(reported)
+                    and all(n*len(paths)<=2*reported[k] for k,n in members.items())
+                    and (not shared or hits<=report['attempts']['hits']<=hits+hidden*len(paths)),
+                    'DP_QUERY_PREFIX')
+            return set(requests),dict(engine=engine,valid=valid,steps=len(steps),omitted=hidden)
         require(set(reported) == set(members) and all(
                 n * len(paths) <= 2 * reported[k] <= 2 * n * len(paths)
                 for k, n in members.items()), 'DP_QUERY_BATCH')

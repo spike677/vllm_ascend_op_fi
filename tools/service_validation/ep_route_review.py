@@ -1,6 +1,7 @@
 """Offline audit of the named AllGather route variants, tied to the installed code."""
 from .dedicated_review import require
 from .paired_q4 import require_ep_detail
+from .paired_samples import expert_prefix,expert_delta
 
 
 def descriptions():
@@ -30,15 +31,21 @@ def _replay(reports,owners,layout,k,epoch,name,*,pending=False,paths=()):
                          k=k,epoch=epoch,mode=CONTRACTS[name].mode,owners=owners,name=name)
     if not pending:
         require(actual==reports,'EP_ROUTE_REPLAY')
-    require_ep_detail(actual)
+    if paths and any('stream' in r for r in actual):
+        expert_prefix(actual)
+    else:
+        require_ep_detail(actual)
     return actual
 
 
 def _extend(prior,current,*,draining):
     for a,b in zip(prior,current,strict=True):
         n=a['steps']
+        if 'stream' in a and 'paths' in a:
+            expert_delta(b,a,draining=draining)
         require(a['ticket']==b['ticket'] and n<=b['steps']
-                and b['records'][:n]==a['records'] and b['domain_changes'][:n]==a['domain_changes'],
+                and b['records'][:len(a['records'])]==a['records'] and
+                b['domain_changes'][:len(a['domain_changes'])]==a['domain_changes'],
                 'EP_ROUTE_PREFIX')
         if draining:
             require((not any(b['valid_tokens'][n:]) if 'valid_tokens' in b else
@@ -63,7 +70,7 @@ def last_read(previous,prepared,final,*,owners,layout,k,epoch,name,paths=()):
     return end[0]['steps']-prior[0]['steps']
 
 
-def _traffic(reports,owners,placement,k):
+def _traffic(reports,owners,placement,k,*,prefix=False):
     # Reconstruct destinations from source tokens and logical IDs, independently
     # of the rank-local counters. This adapter excludes EPLB and replicas.
     members=owners.members
@@ -92,8 +99,12 @@ def _traffic(reports,owners,placement,k):
                     row[1]+=local!=engine
                     row[2]+=counts[local]==0
     for r,rep in zip(members,reports,strict=True):
-        require(totals[r]==[rep['active_pairs'],rep['from_peer'],rep['remote_to_idle']],
-                'EP_ROUTE_DESTINATION')
+        expected=[rep['active_pairs'],rep['from_peer'],rep['remote_to_idle']]
+        if prefix:
+            active,peer,idle=[a-b for a,b in zip(expected,totals[r],strict=True)]
+            require(0<=idle<=peer<=active,'EP_ROUTE_DESTINATION')
+        else:
+            require(totals[r]==expected,'EP_ROUTE_DESTINATION')
     return totals
 
 def layer_records(reports,paths):
@@ -103,6 +114,62 @@ def layer_records(reports,paths):
     for i,path in enumerate(paths):
         yield path,{rank:dict(report['by_path'][path],records=layers[rank][i])
                     for rank,report in reports.items()}
+
+
+def _sampled_waves(result,doc,label,contract,dispatch,sites,proofs,owners,layout,epoch,paths):
+    """All-rank stream evidence for the field path. Never extrapolate per-domain identities."""
+    k=dispatch['k']
+    previous=None
+    steps=0
+    waves=result['waves']
+    for i,wave in enumerate(waves):
+        query=doc(label+'-query-'+str(i))
+        raw=[r['value']['report'] for r in query['ranks']]
+        reports=_replay(raw,owners,layout,k,epoch,contract['name'],paths=paths)
+        require(all(r['ticket']==p['ticket'] for r,p in zip(reports,proofs,strict=True)),
+                'EP_ROUTE_SCOPE')
+        if previous:
+            _extend(previous,reports,draining=False)
+        coverage=expert_prefix(reports)
+        delta=[expert_delta(r,previous[j] if previous else None) for j,r in enumerate(reports)]
+        tokens=delta[0][0]['tokens']
+        count=sum(d['active_pairs'] for shard in delta for d in shard)
+        require(tokens>0 and count==tokens*k*len(paths)
+                and all(s['tokens']==tokens for shard in delta for s in shard)
+                and [sum(s['hits'] for s in shard) for shard in delta]==wave['hits']==wave['calls']
+                and [sum(2*s['dispatch_steps']+s['selector_reads'] for s in shard)
+                     for shard in delta]==wave['images'],'EP_ROUTE_WAVE')
+        end=coverage['replayed_steps']
+        changes=reports[0]['domain_changes'][steps:end]
+        require(len(reports[0]['domain_changes'])==end and
+                all(r['domain_changes']==reports[0]['domain_changes'] for r in reports)
+                and (not sum(changes) or sum(wave['hits'])>0),'EP_ROUTE_REPLAY_DELTA')
+        wave.update(readers=wave.pop('images'),valid_tokens=tokens,valid_pairs=count,
+                    before_steps=steps,after_steps=reports[0]['steps'],
+                    sampled_domain_changes=sum(changes),**coverage)
+        previous=reports
+        steps=reports[0]['steps']
+    # Recompute destination ownership and remote contributions over the common prefix.
+    used=coverage['replayed_steps']
+    routes={r:row for r,row in zip(owners.members,previous,strict=True)}
+    sampled={}
+    for path,records in layer_records(routes,paths):
+        ordered=[dict(records[r],records=records[r]['records'][:used]) for r in owners.members]
+        observed=_traffic(ordered,owners,layout,k,prefix=True)
+        sampled[path]=dict(pairs=sum(x[0] for x in observed.values()),
+                           changes=sum(ordered[0]['domain_changes']))
+    require(sum(r['active_pairs'] for r in previous)==sum(w['valid_pairs'] for w in waves),
+            'EP_ROUTE_TOTAL')
+    result.update(readers=result.pop('images'),**coverage,paths=list(paths),sampled_by_path=sampled,
+                  continued=sum(any(w['hits']) for w in waves)>=2,
+                  persistent=False,named_site_consumed=False,all_sites_changed_and_read=False,
+                  all_members_observed=all(r['readers']>0 for r in previous),
+                  owned_pairs=[r['active_pairs'] for r in previous],
+                  remote_pairs=sum(r['from_peer'] for r in previous),
+                  remote_to_idle=sum(r['remote_to_idle'] for r in previous),
+                  branch='AllGather',semantic_version=contract['version'],selection_change_proven=False,
+                  final_effect_proven=False,slot_attribution='common_prefix_only')
+    return result
 
 
 def consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout):
@@ -115,6 +182,9 @@ def consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout):
             dispatch['routing_reader']==contract['route'] and
             dispatch['recovery']=='temporary_route','EP_ROUTE_SEMANTIC')
     paths=dispatch['paths'] if dispatch.get('layer_axis')=='ep_routes.1' else ()
+    if paths and any(r['value']['report'].get('sample_complete') is False
+                     for i in range(len(result['waves'])) for r in doc(label+'-query-'+str(i))['ranks']):
+        return _sampled_waves(result,doc,label,contract,dispatch,sites,proofs,owners,layout,epoch,paths)
     cumulative=[]
     result['readers']=result.pop('images')
     prior=None

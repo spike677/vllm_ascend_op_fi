@@ -29,12 +29,25 @@ class ModelKit(unittest.TestCase):
         self.assertFalse(outcome['permission'] or outcome['device_test'])
         self.assertEqual(sum(len(row['origins']) for row in outcome['entries'].values()),39)
         self.assertNotIn(21,outcome['primary_rows'])
+        self.assertEqual(kit.declared_delta(data,list(reversed(rows))),outcome)
+        self.assertEqual(outcome['actions'],96)
+        by_row={}
+        for entry in outcome['entries'].values():
+            by_row.setdefault(entry['primary'],set()).add((entry['public'],entry['operation']['primitive_id'],
+                             entry['operation']['semantic_version'],entry['protocol']))
+        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,10,20,30})
+        self.assertEqual(sum(map(len,by_row.values())),32)
         self.assertEqual(outcome['entries']['b3.row16.visual_compute_precision']['primary'],16)
         for mutate in (lambda v:v.pop(),lambda v:v.append(deepcopy(v[0])),
                        lambda v:v[0].update(internal='b3.row2.weight_requant'),
                        lambda v:v[0]['registry']['status'].pop(),
                        lambda v:v[0]['dcat']['enable'].append('--layers'),
                        lambda v:v[0]['operation'].update(gain=False),
+                       lambda v:v[0]['operation'].update(semantic_version='999.0.0'),
+                       lambda v:v[0]['operation'].update(primitive_id='borrowed'),
+                       lambda v:v[0].update(alias='pfi_different'),
+                       lambda v:next(r for r in v if r['public']=='vision.compute_precision').update(rows=[16]),
+                       lambda v:next(r for r in v if r['rows']==[31]).update(public='quant.previous_token_scale'),
                        lambda v:v[0].update(recovery='RESTART_REQUIRED'),
                        lambda v:v[0].update(target_filter={'layers':'3'}),
                        lambda v:next(r for r in v if r['task']=='q4-combined').update(task='q4-ep-stack'),
@@ -63,7 +76,16 @@ class ModelKit(unittest.TestCase):
         names,scope,ops=kit.current_tables(service,rows,roster,proofs,tp1)
         table=list(csv.reader(scope.decode('utf-8-sig').splitlines()))
         self.assertEqual(len(table),42)
+        self.assertEqual((names,scope,ops),kit.current_tables(service,list(reversed(rows)),roster,proofs,tp1))
         self.assertEqual(len(list(csv.reader(ops.decode('utf-8-sig').splitlines()))),33)
+        operations=list(csv.DictReader(ops.decode('utf-8-sig').splitlines()))
+        self.assertEqual({r['内部操作'] for r in operations},set(roster['entries']))
+        self.assertEqual([r['全部来源行'] for r in operations if r['公开名']=='vision.compute_precision'],['16/20/32'])
+        self.assertEqual([r[0] for r in table[1:] if r[-2]=='vision.compute_precision'],['20','32'])
+        self.assertIn('31-B',table[31][-1])
+        self.assertIn('31-C',table[31][-1])
+        self.assertNotIn('quant.previous_token_scale',names)
+        self.assertEqual(sum(r[-3]=='缺少 TP 多成员边界' for r in table[1:]),5)
         self.assertEqual(sum(r[2]=='静态可导出' for r in table),28)
         self.assertEqual([int(r[0]) for r in table if r[2]=='联合只读'],[2,21])
         self.assertEqual(sum(r[2]=='未开放' for r in table),11)

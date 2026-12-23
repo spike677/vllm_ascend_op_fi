@@ -275,6 +275,37 @@ class Stack(unittest.TestCase):
                 ctl.join_ep(bad,'report')
                 self.assertTrue(all(w['report']['first_failure'] for w in bad))
 
+    def test_route_prefix_and_live_four_member_totals(self):
+        from tools.service_validation import ep_route_review as review
+        from fault_injection.b3 import service_expert_join as join
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        with patch.object(join,'SAMPLE_STEPS',1):
+            for name in binding.ROUTE_NAMES:
+                ctl,raw,joined=self.cycle(name)
+                reports=[row['report'] for row in joined]
+                args=dict(owners=self.owners,layout=ctl.layout,k=ctl.topk,epoch=reports[0]['epoch'],
+                          name=name,paths=ctl.layer_paths)
+                self.assertEqual(review.last_read(reports,joined,reports,**args),0)
+                query=dict(ranks=[dict(value=dict(report=r)) for r in reports])
+                hits=[r['attempts']['hits'] for r in reports]
+                read=[r['readers'] for r in reports]
+                state=dict(waves=[dict(hits=hits,calls=hits,images=read)],images=read)
+                result=review._sampled_waves(state,lambda tag:query,'run',
+                        dict(name=name,version=CONTRACTS[name].version),dict(k=ctl.topk,filter={}),
+                        None,reports,self.owners,ctl.layout,args['epoch'],ctl.layer_paths)
+                self.assertEqual((result['completed_steps'],result['replayed_steps']),(2,1))
+                self.assertFalse(result['full_replay'] or result['selection_change_proven'])
+                self.assertEqual(result['waves'][0]['valid_tokens'],6)
+                self.assertEqual([r['remote_to_idle'] for r in reports],
+                                 [0,0,12*len(ctl.layer_paths),12*len(ctl.layer_paths)])
+                self.assertEqual(result['remote_to_idle'],24*len(ctl.layer_paths))
+                self.assertEqual(sum(x['pairs'] for x in result['sampled_by_path'].values()),
+                                 3*ctl.topk*len(ctl.layer_paths))
+                bad=deepcopy(reports)
+                bad[0]['stream'][0]['last_business']+=1
+                with self.assertRaises(ValueError):
+                    review.last_read(reports,joined,bad,**args)
+
     def test_routing_layers_with_no_detail_and_mismatched_axis(self):
         from tools.service_validation import ep_route_review as review
         self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
@@ -371,7 +402,7 @@ class Stack(unittest.TestCase):
                 self.assertFalse(rep['first_failure'],rep['first_failure'])
                 self.assertEqual(list(rep['by_path']),controller.layer_paths)
                 self.assertEqual(rep['steps'],2)
-                self.assertEqual(rep['valid_tokens'],[3,3] if rep['records'] else [])
+                self.assertEqual(rep['valid_tokens'],[3]*rep['replayed_steps'])
                 self.assertEqual(rep['active_pairs'],12*len(controller.layer_paths))
                 self.assertFalse(rep['selection_change_proven'] or rep['final_effect_proven'])
             self.assertEqual(output[-1]['report']['remote_to_idle'],12*len(controller.layer_paths))

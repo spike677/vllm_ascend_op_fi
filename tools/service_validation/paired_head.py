@@ -4,6 +4,7 @@ from collections import Counter
 from fault_injection.b3.service_catalogue import CONTRACTS,VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,RANGE_NAME
 from .dedicated_review import require
 from .paired_text import digest,natural
+from .paired_samples import Samples,growth,difference
 
 
 FIELDS={VOCAB_NAME:'vocabulary',ORDER_NAME:'reduction',NONFINITE_NAME:'nonfinite',RANGE_NAME:'cancellation'}
@@ -44,7 +45,7 @@ def assess(name,facts,n,columns,owner):
     return 1
 
 
-def _ownership(name,site,rank,index,rep,totals,selected,nsteps,rows):
+def _ownership(name,site,rank,index,rep,nsteps,rows):
     block=rep[FIELDS[name]]
     p=site['ownership']['partition']
     spec=CONTRACTS[name]
@@ -66,15 +67,44 @@ def _ownership(name,site,rank,index,rep,totals,selected,nsteps,rows):
                     'HEAD_COLLISION')
     elif name==ORDER_NAME:
         require(block['reverse_received_rows']==rows and block['groups']==spec.gain and
-                block['partial_dtype']==block['accumulator_dtype']=='torch.bfloat16' and
-                all(block[k]==totals[k] for k in DELTAS),'HEAD_REVERSE_READ')
+                block['partial_dtype']==block['accumulator_dtype']=='torch.bfloat16' and DELTAS<=block.keys(),'HEAD_REVERSE_READ')
     elif name==NONFINITE_NAME:
         require(block['received_rows']==block['changed']==rows and block['stage']=='projection_output'
                 and block['global_column']==p['shard']['org_vocab_start_index'],'HEAD_SENTINEL_COLUMN')
     else:
-        require(block['received_rows']==rows and block['operand_reads']==selected
-                and not block['accumulator_proven'] and not block['output_replaced']
-                and all(block.get(k,0)==totals[k] for k in BOUNDARY),'HEAD_REAL_OPERANDS')
+        require(block['received_rows']==rows and not block['accumulator_proven'] and not block['output_replaced'],'HEAD_REAL_OPERANDS')
+
+
+def _reconcile(samples,name,site,index,rank,selected,n,pad,hits,totals,owner):
+    rep=samples.report
+    block=rep[FIELDS[name]]
+    old=samples.prior.get(FIELDS[name],{})
+    skipped,extra=samples.counters(len(rep['replica_axis']['steps'])-samples.start,hits)
+    rows=samples.extra('readers',n)
+    other=samples.extra('padding',pad)
+    lo,hi=samples.bounds
+    require(skipped==samples.hidden and lo<=rows+other<=hi and extra<=rows,'HEAD_COUNTS')
+    fields=DELTAS if name==ORDER_NAME else BOUNDARY if name==RANGE_NAME else ()
+    changes=difference(block,old,fields,totals)
+    if fields:
+        cols=site['ownership']['partition']['weight_rows']
+        if name==ORDER_NAME:
+            require(all(v<=rows*cols for v in changes.values())
+                    and extra<=changes['output_deltas']<=min(rows,extra*samples.capacity)*cols,
+                    'HEAD_ORDER_TOTALS')
+        else:
+            require(changes['nonfinite']==sum(changes[k] for k in ('nan','positive_inf','negative_inf'))
+                    and changes['nonfinite']+changes['zeros']+changes['finite_nonzero']==rows*cols
+                    and growth(block['operand_reads'],old.get('operand_reads',0))==selected+extra
+                    and block['partial_skips']==samples.total-block['operand_reads'],'HEAD_PARTIAL')
+    if name==VOCAB_NAME and not owner:
+        require(extra==0,'HEAD_NONOWNER_WRITE')
+    elif name!=ORDER_NAME:
+        require(extra<=rows<=extra*samples.capacity,'HEAD_DELIVERY_TOTAL')
+    _ownership(name,site,rank,index,rep,samples.total,rep['readers'])
+    if name==NONFINITE_NAME:
+        changes={'changed':rows}
+    return rows,extra,changes
 
 
 def summarize(owners,ids,name,reports,previous,sites):
@@ -100,56 +130,48 @@ def summarize(owners,ids,name,reports,previous,sites):
                     and x['mode']==spec.mode and x['gain']==spec.gain and x['role']==spec.role.key
                     and x['reader']==spec.role.reader('q4') and x['first_failure'] is None
                     and x['pins']>0 and not x['idle'] and x['rejected']==x['missing']==0
-                    and axis['engine']==engine and axis['omitted']==axis['outside']==0
-                    and axis['sampled']==x['steps']==len(steps),'HEAD_DELIVERY')
-            start=0
-            if previous:
-                old=previous[rank]['replica_axis']['steps']
-                start=len(old)
-                require(steps[:start]==old,'HEAD_HISTORY')
+                    and natural(axis['engine']) and axis['engine']==engine and axis['outside']==0
+                    and axis['sampled']==x['steps'],'HEAD_DELIVERY')
+            samples=Samples(x,previous[rank] if previous else None,ids[0]['runtime']['capacity'])
+            start=samples.start
             past=set()
             counts=Counter()
-            totals=Counter()
             delta=Counter()
-            n=pad=changed=selected=hits=read=0
+            pad=changed=selected=read=0
             coordinates=[]
             owner=name==VOCAB_NAME and site['dispatch']['owner']==rank
             for i,s in enumerate(steps):
                 k=_selection(s,ids[0]['runtime']['capacity'],name)
                 coordinates.append({field:value for field,value in s.items() if field!='facts'})
                 hit=assess(name,s['facts'],k,site['ownership']['partition']['weight_rows'],owner)
-                n+=k
-                pad+=len(s['requests'])-k
-                hits+=hit
-                selected+=int(k>0)
-                totals.update(s['facts'] or {})
                 if i<start:
                     past.update(s['requests'])
                 else:
                     require(past.isdisjoint(s['requests']),'HEAD_REQUEST_REUSED')
                     counts.update(dict(zip(s['requests'],s['scheduled'])))
+                    selected+=int(k>0)
+                    pad+=len(s['requests'])-k
                     changed+=hit
                     read+=k
                     delta.update(s['facts'] or {})
                     if name==ORDER_NAME and hit and s['facts']['order_deltas']:
                         same_call=True
-            _ownership(name,site,rank,index,x,totals,selected,len(steps),n)
-            if name==RANGE_NAME:
-                require(x['cancellation']['partial_skips']==len(steps)-selected,'HEAD_PARTIAL')
-            require(x['attempts']==dict(attempts=len(steps),consumed=len(steps),failed=0,
-                    hits=hits,skips=len(steps)-hits) and x['readers']==n and x['padding']==pad,'HEAD_COUNTS')
-            current=(coordinates,start,x['membership_sha256'])
+            rows,extra,remainder=_reconcile(samples,name,site,index,rank,selected,read,pad,changed,delta,owner)
+            # Totals prove individual deltas. Only a retained call can join order and output.
+            if samples.hidden:
+                delta.update(remainder)
+            current=(coordinates,start,x['membership_sha256'],samples.signature,x['readers'],x['padding'])
             require(copies is None or copies==current,'HEAD_TP_ORDER')
             copies=current
-            changes.append(changed)
-            readers.append(read)
+            changes.append(changed+extra)
+            readers.append(read+rows)
             details.append(dict(delta))
         require(claimed.isdisjoint(past|set(counts)),'HEAD_DP_REQUEST')
         claimed.update(past|set(counts))
         groups.append(dict(engine=engine,members=list(team),unique=len(counts),scheduled=sorted(counts.values()),
             batches=[len(s['requests']) for s in steps[start:]],changed_by_shard=changes,
             reads_by_shard=readers,changed_and_read=any(changes) and all(readers),boundary_reads=0,
-            deltas=details,order_and_output_same_call=same_call,order_sensitive=(any(d.get('order_deltas',0)>0 for d in details)
+            **samples.evidence(),deltas=details,order_and_output_same_call=same_call,order_sensitive=(any(d.get('order_deltas',0)>0 for d in details)
                                            if name==ORDER_NAME else None)))
     return groups
 

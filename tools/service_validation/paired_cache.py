@@ -3,9 +3,10 @@ from collections import Counter
 
 from .dedicated_review import require
 from .paired_text import natural,digest
+from .paired_samples import Samples, growth, difference
 
 
-def _edges(spec,pool,step,history,seen):
+def _edges(spec,pool,step,history,seen,gap=False,older_gap=False):
     slots,keys,counts=step['slots'],step['requests'],step['counts']
     alias=spec.mode=='alias_lost_update'
     address=spec.mode=='misdirect_kv'
@@ -33,18 +34,19 @@ def _edges(spec,pool,step,history,seen):
             if tail:
                 require(item['changed'],'STATE_UNCHANGED_TAIL')
             else:
-                require(prev and prev['changed'] and prev['slot']==slots[i] and prev['position']+1==pos
+                require(pos>0 and (alias or phys%128>0) and (gap or prev and prev['changed'] and prev['slot']==slots[i] and prev['position']+1==pos
                         and (prev['physical']==phys if alias else
-                             prev['physical']+1==phys and phys%128>0),'STATE_PREDECESSOR')
+                             prev['physical']+1==phys)),'STATE_PREDECESSOR')
         if tail:
             require(item['read']==item['changed'],'STATE_TAIL_RESTORE')
         if address and item['changed']:
             older=seen.get(k)
-            require(prev and older and not prev['changed'] and not older['changed'] and
-                    older['slot']==prev['slot']==slots[i] and older['position']+2==prev['position']+1==pos
-                    and 2<=phys%128<127 and natural(item['destination']) and natural(item['seed'])
-                    and item['destination']==prev['physical']==phys-1
-                    and item['seed']==older['physical']==phys-2,'STATE_ADDRESS')
+            require(2<=phys%128<127 and pos>=2 and natural(item['destination']) and natural(item['seed'])
+                    and item['destination']==phys-1 and item['seed']==phys-2 and
+                    (gap or prev and not prev['changed'] and prev['slot']==slots[i] and
+                     prev['position']+1==pos and prev['physical']==phys-1 and
+                     (older_gap or older and not older['changed'] and older['slot']==slots[i]
+                      and older['position']+2==pos and older['physical']==phys-2)),'STATE_ADDRESS')
         current[k]=item
         axis.append((i,pos,phys))
         reads+=item['read']
@@ -73,22 +75,45 @@ def _verify_totals(record,mode,writes,changes,reads,providers):
         require(mode=='key_post_int4' and t.get('read_quantized',0)==reads,'STATE_QUANT')
 
 
-def _local(report,spec,engine,limit,prior,pool):
+def _remaining(samples,mode,writes,changes,reads,providers,attempts,hits):
+    """Check full read/write totals even when predecessor coordinates were not retained."""
+    report,prior=samples.report,samples.prior
+    alias=mode=='alias_lost_update'
+    key='readback' if alias else 'cache'
+    w='writes' if alias else 'writers'
+    r={'alias_lost_update':'reads','misdirect_kv':'read_address_pairs',
+       'tail_column':'read_tail','key_post_int4':'read_quantized'}[mode]
+    current,old=report[key],prior.get(key,{})
+    ingest=report.get('main_writes',{})
+    _verify_totals(report,mode,current.get(w,0),current.get('changed',0),current.get(r,0),ingest)
+    rest=difference(current,old,(w,'changed',r),{w:writes,'changed':changes,r:reads})
+    unlogged,matched=samples.counters(attempts,hits)
+    require(unlogged<=samples.hidden and
+            unlogged<=rest[w]<=unlogged*samples.capacity and rest['changed']<=rest[w]
+            and matched<=rest[r]<=min(rest[w],matched*samples.capacity)
+            and samples.extra('readers',writes)==rest[w],'STATE_UNSAMPLED_READS')
+    if not alias:
+        missing=samples.partition('main_writes',providers,('independent','lightning_v2'))
+        gbsa=samples.partition('gbsa',{},('out','copy'))
+        require(sum(missing.values())==unlogged and sum(gbsa.values())>=attempts+unlogged,'STATE_WRITER')
+        if mode=='tail_column':
+            require(growth(current.get('changed_features',0),old.get('changed_features',0))>=reads+rest[r],
+                    'STATE_TAIL')
+    return reads+rest[r]
+
+
+def _local(report,spec,engine,limit,prior,pool,sites=1):
     a=report['replica_axis']
     steps=a['steps']
     mode=spec.mode
-    require(a['engine']==engine and natural(a['engine']) and a['omitted']==0
-            and natural(a['dummy']) and natural(a['no_forward']) and report['steps']==len(steps)
+    require(a['engine']==engine and natural(a['engine']) and natural(a['omitted'])
+            and report['steps']==len(steps)+a['omitted'] and natural(a['dummy']) and natural(a['no_forward'])
             and report['pins']>0 and not report['idle'] and report['persistent_writes']==0
             and report['mode']==mode and report['reader']==spec.role.reader('q4')
             and report['role']==spec.role.key and report['gain']==spec.gain and
             report['first_failure'] is None and report['missing']==report['rejected']==0,'STATE_READER')
-    start=0
-    if prior is not None:
-        old=prior['replica_axis']
-        start=len(old['steps'])
-        require(steps[:start]==old['steps'] and a['dummy']>=old['dummy']
-                and a['no_forward']>=old['no_forward'],'STATE_HISTORY')
+    samples=Samples(report,prior,limit,min(512,2048//sites))
+    start=samples.start
     layout=[]
     active=set()
     requests=set()
@@ -96,7 +121,7 @@ def _local(report,spec,engine,limit,prior,pool):
     history={}
     older={}
     providers=Counter()
-    hits=attempts=writes=changes=reads=fresh=0
+    hits=attempts=writes=changes=reads=0
     for idx,step in enumerate(steps):
         keys,slots,counts=step['requests'],step['slots'],step['counts']
         require(0<len(keys)==len(set(keys))==len(set(slots))==len(slots)==len(counts)<=limit
@@ -108,27 +133,30 @@ def _local(report,spec,engine,limit,prior,pool):
         else:
             active.update(keys)
         requests.update(keys)
-        current,axis,read,changed=_edges(spec,pool,step,history,older)
+        current,axis,read,changed=_edges(spec,pool,step,history,older,idx in samples.gaps,idx-1 in samples.gaps)
         older,history=history,current
         if current:
             if mode!='alias_lost_update':
                 require(step['writer'] in ('independent','lightning_v2'),'STATE_WRITER')
-                providers[step['writer']]+=1
-            attempts+=1
-            hits+=int(read>0)
+                if idx>=start:
+                    providers[step['writer']]+=1
+            if idx>=start:
+                attempts+=1
+                hits+=int(read>0)
         else:
             require('writer' not in step,'STATE_PREFILL_WRITE')
-        reads+=read
-        writes+=len(current)
-        changes+=changed
         if idx>=start:
-            fresh+=read
+            reads+=read
+            writes+=len(current)
+            changes+=changed
         layout.append((keys,slots,counts,axis,step.get('writer')))
-    require(report['attempts']==dict(attempts=attempts,consumed=attempts,hits=hits,
-            skips=attempts-hits,failed=0),'STATE_HITS')
-    _verify_totals(report,mode,writes,changes,reads,providers)
+    if prior is None and not samples.omitted:
+        require(report['attempts']==dict(attempts=attempts,consumed=attempts,hits=hits,
+                skips=attempts-hits,failed=0),'STATE_HITS')
+        _verify_totals(report,mode,writes,changes,reads,providers)
+    fresh=_remaining(samples,mode,writes,changes,reads,providers,attempts,hits)
     batches=[len(s['requests']) for s in steps[start:]]
-    return (layout,start,report['membership_sha256']),requests,sorted(lengths.values()),batches,fresh
+    return (layout,start,report['membership_sha256'],samples.signature),requests,sorted(lengths.values()),batches,fresh
 
 
 def _shared_blocks(step,plan,paths,pools,alias):
@@ -195,11 +223,11 @@ def _layered(report,spec,engine,capacity,prior,site):
             replica_axis=dict(axis,steps=s)) for r,s in zip(records,steps,strict=True)]
 
     if prior is not None:
-        require(report['replica_axis']['steps'][:prior['steps']]==prior['replica_axis']['steps'],
+        require(report['replica_axis']['steps'][:len(prior['replica_axis']['steps'])]==prior['replica_axis']['steps'],
                 'STATE_HISTORY')
     current=split(report)
     old=split(prior) if prior is not None else [None]*len(current)
-    results=[_local(one,spec,engine,capacity,ref,pool) for one,ref,pool in
+    results=[_local(one,spec,engine,capacity,ref,pool,len(paths)) for one,ref,pool in
              zip(current,old,pools,strict=True)]
     _,keys,lengths,batches,_=results[0]
     require(all(x[1:4]==(keys,lengths,batches) for x in results),'STATE_SITE_AXIS')
@@ -243,9 +271,10 @@ def summarize(owners,identities,name,reports,previous,sites):
             counts.append(fresh)
         require(seen.isdisjoint(keys),'STATE_DP_REQUEST')
         seen.update(keys)
-        evidence={}
+        layers=len(scope.get('by_site',[None]))
+        evidence=Samples(reports[rank],prior,capacity,min(512,2048//layers)).evidence()
         if isinstance(counts[0],list):
-            evidence=dict(sites=sites[str(team[0])]['dispatch']['paths'],reads_by_shard_and_site=counts)
+            evidence.update(sites=sites[str(team[0])]['dispatch']['paths'],reads_by_shard_and_site=counts)
             consumed=all(all(c) for c in counts)
             counts=[sum(c) for c in counts]
         else:

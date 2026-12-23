@@ -283,7 +283,10 @@ def declared(service, artifacts, *, review_commit, unified=False):
          and sorted(r['public'] for r in records)==check['public'],'KIT_COMMANDS')
     if unified:
         return _current(service,artifacts,review_commit,build_info,check,summary,records,files)
-    names={r['rows'][0]:r['public'] for r in records if len(r['rows'])==1}
+    # The legacy four-command format has no secondary source or repeated row.
+    need(len(records)==4 and all(len(r['rows'])==1 for r in records)
+         and len({r['rows'][0] for r in records})==4,'KIT_SCOPE')
+    names={r['rows'][0]:r['public'] for r in records}
     need(len(names)==len(records) and set(names)=={9,11,18,20}
          and all(r['task']==('q4-dp-text' if r['rows']==[18] else 'q4-combined') and
                  r['recovery']=='ONLINE_CHECK_REQUIRED' for r in records),'KIT_SCOPE')
@@ -360,8 +363,10 @@ def declared_delta(history, rows):
              old['public']=='vision.compute_precision'),'DELTA_ROW')
         name='sampling.repeat_counter' if primary==24 else old['public']
         item=expected.setdefault(key,dict(primary=primary,public=name,operation=old['operation'],
-                                           sources=old['rows'],origins=[]))
+                                           sources=old['rows'],origins=[],alias=(
+                                               'pfi_sampling_repeat_counter' if primary==24 else old['alias'])))
         need((name,old['operation'],old['rows'])==(item['public'],item['operation'],item['sources'])
+             and (primary==24 or old['alias']==item['alias'])
              and old['recovery']=='ONLINE_CHECK_REQUIRED','DELTA_SEMANTIC')
         item['origins'].append(dict(task=old['task'],selection=old['target_filter']))
     need(Counter((h['task'],h['internal']) for h in held)==Counter([
@@ -386,14 +391,19 @@ def declared_delta(history, rows):
         public=ref['public']
         need((rec['task'],rec['public'],rec['rows'],compact(rec['operation']))==
              (task,public,ref['sources'],compact(ref['operation']))
-             and rec['target_filter']=={} and rec['recovery']=='ONLINE_CHECK_REQUIRED',
+             and rec['alias']==ref['alias'] and rec['target_filter']=={}
+             and rec['recovery']=='ONLINE_CHECK_REQUIRED',
              'DELTA_CONTRACT')
         for field,binary,selector,verbs in (
                 ('dcat','dcat',public,('inject','query','clean')),
                 ('registry','dcatpfi-registry','m'+public.encode().hex(),('enable','status','disable'))):
             need(rec[field]=={a:[binary,b,selector] for a,b in zip(
                 ('enable','status','disable'),verbs,strict=True)},'DELTA_ARGUMENTS')
-        ref.update(protocol=task,alias=rec['alias'],recovery=rec['recovery'])
+        ref.update(protocol=task,recovery=rec['recovery'])
+    need(len({(r['public'],r['operation']['primitive_id'],r['operation']['semantic_version'],r['task'])
+              for r in rows})==32,'DELTA_VARIANT')
+    by_row=Counter(e['primary'] for e in expected.values())
+    need({k:n for k,n in by_row.items() if n>1}=={7:2,10:2,20:2,30:2},'DELTA_VARIANT_AXIS')
     return dict(schema='model.1.review-delta.1',profiles=len(history['exports']),
                 previous=len(previous),primary_rows=sorted({v['primary'] for v in expected.values()}),
                 names=len(rows),actions=len(rows)*3,entries=expected,excluded=held,
@@ -486,7 +496,17 @@ def current_tables(service,records,roster,history,tp1):
         ledger=list(csv.reader(f))[1:]
     need([r['row'] for r in source]==list(range(1,42)) and len(ledger)==41,'KIT_41')
     scope=[['库行','需求','DP2×TP2 静态声明','公开操作','部署语义和读者','历史参考','历史边界',
-            '本候选待核','同版精准设备','黄区四成员及 ELF','资格']]
+            '本候选待核','同版精准设备','黄区四成员及 ELF','资格','DP2×TP1 静态声明','关联来源（不重复计数）','独立变体或证据边界']]
+    limits={
+        2:'普通权重与 W4 专家分别登记。联合模式只读，未授权写入或重启',
+        9:'仅可见生产者。融合 W2 浮点源不可见时分层排除',
+        11:'仅可见生产者。融合 W2 浮点源不可见时分层排除',
+        21:'W8/W4 联合模式只读。需重启不能记作在线清理',
+        24:'本包为重复计数器。其他模型指数噪声独立',
+        31:'本包仅 F36 固定倍率。31-A 图退化未开放。31-B quant.previous_token_scale 仅旧版单引擎 TP2 专项。31-C 独立案例，未注册',
+        38:'本秩 INT8 往返再 BF16 SUM。无历史三值 Native 或 INT8 传输资格',
+        40:'完整 KV。单 K 的 kv.misdirect.previous_seed 仅作历史对照',
+    }
     for ref,item in zip(source,ledger,strict=True):
         n=ref['row']
         names=sorted(e['public'] for e in entries.values() if e['primary']==n)
@@ -494,7 +514,11 @@ def current_tables(service,records,roster,history,tp1):
         need(len(item)==36 and item[:2]==[str(n),ref['fault']] and item[29:31]==
              [state,' / '.join(names) or '未导出'] and item[34]=='未实测'
              and item[35]==('待现场验证' if names else '无执行资格'),'KIT_LEDGER')
-        scope.append([*item[:2],*item[29:32],item[27],*item[32:36],'未授予'])
+        blue=sorted(entries[k]['public'] for k in tp1 if entries[k]['primary']==n)
+        related=sorted(e['public'] for e in entries.values() if n in e['sources'][1:])
+        scope.append([*item[:2],*item[29:32],item[27],*item[32:36],'未授予',
+                      ' / '.join(blue) or ('缺少 TP 多成员边界' if names else state),
+                      ' / '.join(related),limits.get(n,'')])
     # Respect the original approved sequence, with each variant named explicitly.
     sequence=[9,18,20,11,10,31,37,6,22,30,14,15,40,7,13,41,3,12,19,23,24,39,26,28,16,17,32,38]
     need(sorted(sequence)==roster['primary_rows'],'KIT_ORDER')
@@ -507,7 +531,7 @@ def current_tables(service,records,roster,history,tp1):
     order=sorted(entries,key=stage)
     ops=[['序号','主行','公开名','原语','语义版本','模式','参数','协议','ELF 别名','注册表参数',
           '恢复约定','旧版双入口窗','旧版 wheel SHA256','旧版真实 TP 组','DP2×TP1 静态存在',
-          '本候选双入口','现场 ELF']]
+          '本候选双入口','现场 ELF','内部操作','全部来源行']]
     for i,k in enumerate(order,1):
         row=by_name[k]
         op=row['operation']
@@ -515,7 +539,8 @@ def current_tables(service,records,roster,history,tp1):
         ops.append([i,entries[k]['primary'],row['public'],op['primitive_id'],op['semantic_version'],
                     op['mode'],json.dumps(op['gain']),row['task'],row['alias'],row['registry']['enable'][2],
                     row['recovery'],prior.get('window','无该序列记录'),prior.get('wheel',''),
-                    json.dumps(prior['profile']) if prior else '','是' if k in tp1 else '否','待实测','待实测'])
+                    json.dumps(prior['profile']) if prior else '','是' if k in tp1 else '否','待实测','待实测',k,
+                    '/'.join(map(str,entries[k]['sources']))])
     return [entries[k]['public'] for k in order],_sheet(scope),_sheet(ops)
 
 

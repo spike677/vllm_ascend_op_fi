@@ -12,6 +12,7 @@ from fault_injection.b3.service_combined_scope import preflight, temporary_contr
 from fault_injection.b3.service_expert_layers import check_prefix, decode_layers, encode_layers
 from . import paired_images, paired_q4, saturation_review
 from .dedicated_review import require, switch
+from .paired_samples import expert_prefix,expert_delta
 from .replica_projection_review import check_routing, engine_rows
 
 
@@ -186,7 +187,7 @@ def replay_status(controller, rows, summary):
             and all(set(r.get('branches', ())) == _roles(controller._active_plan) for r in rows),
             'PAIRED_COMBINED_REPORTS')
     reports = [r['branches']['expert'] for r in rows]
-    paired_q4.require_ep_detail(reports)
+    expert_prefix(reports)
     copies = [dict(r) for r in rows]
     actual = product.reconcile(controller, copies)
     require(actual == summary and copies == rows, 'PAIRED_COMBINED_COUNTERS')
@@ -195,16 +196,20 @@ def replay_status(controller, rows, summary):
     return actual
 
 
-def _axis(row, old, identity, paths, *, shared=False):
+def _axis(row, old, identity, paths, *, shared=False, common=None):
     ep=row['branches']['expert']
     tracks=decode_layers(ep,identity['rank'],ep['paths'])
+    if common is not None:
+        tracks=[visits[:common] for visits in tracks]
+    if 'stream' in ep:
+        expert_delta(ep,old['branches']['expert'] if old else None)
     if old:
         prefix=old['branches']['expert']['records']
         require(ep['records'][:len(prefix)]==prefix,'PAIRED_COMBINED_HISTORY')
     if paths:
         qsa=row['branches']['qsa']
         axis=qsa['replica_axis']
-        require(axis['omitted']==0 and all('requests' in t for t in axis['steps']),
+        require(all('requests' in t for t in axis['steps']),
                 'PAIRED_COMBINED_AXIS_DETAIL_MISSING')
         observed=saturation_review.qsa_reads(qsa,old['branches']['qsa'] if old else None,identity,paths,shared=shared)
         if 'joint_reads' in qsa:
@@ -224,9 +229,13 @@ def _axis(row, old, identity, paths, *, shared=False):
         axis=dict(steps=steps,engine=identity['replica']['engine'])
     for visits in tracks:
         frames = [v['frame'] for v in visits if not v['frame']['dummy']]
-        require(len(frames) == len(axis['steps']) and all(
-            not frame['profile'] and all(frame[k] == step[k] for k in ('counts', 'slots', 'requests'))
-            for frame, step in zip(frames, axis['steps'], strict=True)), 'PAIRED_COMBINED_LOCAL_AXIS')
+        q=axis['steps']
+        count=min(len(frames),len(q))
+        require(len(frames)<=len(q)+axis.get('omitted',0) and len(q)<=len(frames)+ep['steps']-len(visits)
+                and all(not frame['profile'] for frame in frames)
+                and all(all(frame[k]==step[k] for k in ('counts','slots','requests'))
+                        for frame,step in zip(frames[:count],q[:count],strict=True)),
+                'PAIRED_COMBINED_LOCAL_AXIS')
     joints={}
     if shared:
         from .ep_layer_review import joint_slots
@@ -278,15 +287,26 @@ def wave(controller, rows, summary, previous, count):
     paths=({p[k] for p in first['qsa']['dispatch']['readers'] for k in ('qkv','index')}
            if 'qsa' in _roles(controller._active_plan) else set())
     shared=temporary_contract(name)['mode']=='shared_int8'
-    seen = [_axis(r, previous[i] if previous else None, ids[i], paths, shared=shared)
+    routes=[r['branches']['expert'] for r in rows]
+    coverage=expert_prefix(routes)
+    seen = [_axis(r, previous[i] if previous else None, ids[i], paths, shared=shared,
+                  common=coverage['replayed_steps'])
             for i, r in enumerate(rows)]
     axes = [s[-1] for s in seen]
     groups = engine_rows(owners, [s[0] for s in seen], axes)
-    check_routing(groups, count)
-    routes = [r['branches']['expert'] for r in rows]
+    qsa_missing=[a.get('omitted',0) for a in axes]
+    schedule_complete=not any(qsa_missing) if paths else coverage['full_replay']
+    if schedule_complete:
+        check_routing(groups,count)
+    else:
+        require(sum(map(len,groups))<=count and all(
+            len({qsa_missing[owners.members.index(r)] for r in team})==1 for team in owners.tp),
+            'PAIRED_COMBINED_TRAFFIC')
+    coverage.update(schedule_complete=schedule_complete,qsa_omitted=qsa_missing,
+                    full_replay=coverage['full_replay'] and schedule_complete)
     covered = {p for r in routes for p, s in zip(r['paths'], r['stream'], strict=True)
                if s['changed']['w13'] > 0}
-    extra={}
+    extra=coverage
     if shared:
         extra['shared']=shared_wave(seen,rows,previous,_roles(controller._active_plan))
     if temporary_contract(name)['mode']=='transfer':
@@ -388,7 +408,11 @@ def cycle(doc, case, program, owners):
             'PAIRED_COMBINED_TRAFFIC')
     tail = restored(controller, old, stop)
     last = waves[-1]
-    require(all(last['requests_by_engine']), 'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
+    if last['schedule_complete']:
+        require(all(last['requests_by_engine']), 'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
+    else:
+        require(all(r['branches']['expert']['stream'][0]['local_tokens']>0 for r in old),
+                'PAIRED_COMBINED_SECOND_DOMAIN_MISSING')
     require(('qsa' not in _roles(case.plan) or all(m['qsa_changed_reads']>0 for m in last['members']))
             and any(m['expert_changed_calls'] > 0 for m in last['members']), 'PAIRED_COMBINED_COVERAGE')
     baseline, on, off = (doc(label+'-'+k) for k in ('base', 'wave-0', 'restored'))
@@ -404,5 +428,6 @@ def cycle(doc, case, program, owners):
                 operation=[operation, stop['operation']], binding=case.ticket,
                 execution_scope=scope, uncovered=case.readers['missing'],
                 waves=waves, tail=tail, states_restored=True, qualification_granted=False,
+                full_replay=all(w['full_replay'] for w in waves),
                 changed=[x['tokens'] != y['tokens'] for x, y in zip(baseline, on, strict=True)],
                 restored_equal=[x['tokens'] == y['tokens'] for x, y in zip(baseline, off, strict=True)])

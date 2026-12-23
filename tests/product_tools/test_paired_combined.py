@@ -33,12 +33,12 @@ def grant_bytes(statement):
     return dict(statement, sha256=sha256(json.dumps(statement, sort_keys=True).encode()).hexdigest())
 
 
-def facts(name, fused=(), *, joint=False):
+def facts(name, fused=(), *, joint=False, steps=1):
     """Collect non-contiguous, non-numeric member order from both physical producers."""
     receipt = product.Pair.receipt
     with patch.object(fixture, 'NAME', name), patch.object(fixture.local_session, 'NAME', name), \
             patch.object(product.Pair, 'receipt', lambda self, selected=None: receipt(self, selected or name)):
-        items = [fixture.receipts(engine, local, fused=fused, joint=joint)
+        items = [fixture.receipts(engine, local, fused=fused, joint=joint,steps=steps)
                  for engine in range(2) for local in range(2)]
     ids = [item.identity for item in items]
     run = ids[0]['replica']['run']
@@ -288,6 +288,23 @@ class CombinedAudit(unittest.TestCase):
                 clean = product.compact(f.clean, ctrl.members)
                 self.assertEqual(audit.restored(ctrl, f.rows, clean), audit.restored(ctrl, f.rows, f.clean))
                 self.check_listing(f)
+
+    def test_combined_expert_prefix_and_qsa_full_detail(self):
+        from fault_injection.b3 import service_expert_join as join
+        with patch.object(join,'SAMPLE_STEPS',1):
+            f=facts(product.saturation(),steps=2)
+            sample=audit.wave(f.controller,f.rows,f.summary,None,2)
+            self.assertEqual(sample['completed_steps'],2)
+            self.assertEqual(sample['retained_by_member'],[1]*4)
+            self.assertFalse(sample['full_replay'])
+            self.assertTrue(sample['schedule_complete'])
+            self.assertEqual((sample['tokens'],sample['requests_by_engine']),(6,[2,0]))
+            self.assertTrue(all(m['remote_to_idle'] for m in sample['members'][2:]))
+            audit.restored(f.controller,f.rows,f.clean)
+            bad=deepcopy(f.clean)
+            bad['applied'][0]['final']['branches']['expert']['stream'][0]['hits']+=1
+            with self.assertRaises(ValueError):
+                audit.restored(f.controller,f.rows,bad)
 
     def check_listing(self, f):
         ctrl, case = f.controller, f.case

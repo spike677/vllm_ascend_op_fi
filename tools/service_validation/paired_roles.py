@@ -4,9 +4,10 @@ from collections import Counter, defaultdict
 from fault_injection.b3.service_catalogue import CONTRACTS,GATE_NAME,MLP_NAME,SAMPLING_NAME
 from .dedicated_review import require
 from .paired_text import digest,natural
+from .paired_samples import Samples, growth, difference
 
 
-def _counter(step,period,states,collisions,totals):
+def _counter(step,period,states,collisions,totals,gap=False):
     n=len(step['requests'])
     valid,selected,random=step['valid'],step['selected'],step['random']
     require(all(len(step[k])==n for k in ('random','seeds','positions','used','tokens'))
@@ -24,13 +25,14 @@ def _counter(step,period,states,collisions,totals):
                 (digest(seed) if i in selected else seed is None) and
                 used==(position%period if i in selected else position),'CDF_OPERAND')
         if key not in states:
-            states[key]=dict(slot=slot,seen={},tokens=[],first=position-count+1,seed=None)
+            states[key]=dict(slot=slot,seen={},tokens=[],positions=[],first=position-count+1,seed=None)
         s=states[key]
         require(slot==s['slot'] and s['first']>=0 and ('last' not in s or
-                s['last']+count==position),'CDF_SEQUENCE')
+                s['last']+count==position or gap and s['last']+count<position),'CDF_SEQUENCE')
         s['last']=position
         if i in valid:
             s['tokens'].append(token)
+            s['positions'].append(position)
         if i in selected:
             require(s['seed'] in (None,seed),'CDF_SEED')
             s['seed']=seed
@@ -70,12 +72,12 @@ def _shared(step,dispatch,index,width,totals):
     return proof['changed'],pieces,physical-valid
 
 
-def _mlp(step,period,positions):
+def _mlp(step,period,positions,gap=False):
     proof=step['receipt']
     valid=sum(step['counts'])
     selected=0
     for key,start,n in zip(step['requests'],proof['first'],step['counts'],strict=True):
-        require(natural(start) and positions.get(key,start)==start,'LOCAL_MLP_POSITION')
+        require(natural(start) and (positions.get(key,start)==start or gap and positions.get(key,start)<start),'LOCAL_MLP_POSITION')
         positions[key]=start+n
         selected+=len(range(start+(-start)%period,start+n,period))
     require(natural(proof['physical']) and proof['physical']>=valid and
@@ -150,6 +152,44 @@ def summarize(owners,identities,name,reports,previous,sites):
     return result
 
 
+def _local_tail(samples,name,spec,index,gate,totals,reads,padding,hits):
+    x,old=samples.report,samples.prior
+    missing,hit=samples.counters(samples.added-samples.hidden,hits)
+    rows=samples.extra('readers',reads)
+    pad=samples.extra('padding',padding)
+    lo,hi=samples.bounds
+    require(missing==samples.hidden and (missing or not pad),'LOCAL_COUNTERS')
+    if name==GATE_NAME:
+        current=x['gate']
+        prev=old.get('gate',{})
+        width=len(gate['expected'])
+        v=[growth(growth(m,n),k) for m,n,k in zip(current['expected'],prev.get('expected',[0]*width),
+                                                  gate['expected'],strict=True)]
+        remain=difference(current,prev,gate.keys()-{'expected'},gate)
+        filled=missing-remain['empty']
+        split=x.get('layout')=='SHARED_EXPERT_DATA_PARALLEL_ONLY'
+        require(set(current)==set(gate) and remain['parts']==rows and
+                remain['valid']==v[index] and filled<=rows<=min(hi,filled*samples.capacity,v[index])
+                and hit<=min(filled,remain['changed']) and remain['changed']<=v[index]
+                and bool(hit)==bool(remain['changed'])
+                and (not missing and not any(v) or missing and sum(v)>=lo and
+                     (v[0]>=missing and v==sorted(v,reverse=True) if split else len(set(v))==1)),
+                'LOCAL_GATE_TOTALS')
+        return remain['changed'],hit,(current['expected'],v[index]+pad)
+    if name==SAMPLING_NAME:
+        p=x['sampling']
+        left=difference(p,old.get('sampling',{}),totals,totals)
+        require(p==dict({k:p[k] for k in totals},operation=spec.mode,version=spec.version)
+                and rows==left['eligible'] and pad==left['discarded']
+                and left['valid']==rows+left['greedy'] and lo<=left['valid']+pad<=hi
+                and left['mixed']<=min(rows,left['greedy'],missing)
+                and hit<=left['changed']<=min(rows,hit*samples.capacity),'CDF_TOTALS')
+        return left['changed'],hit,p
+    require(lo<=rows<=hi,'LOCAL_MLP_READS')
+    # MLP exposes hit calls, not a changed-row total for the unseen suffix.
+    return 0,hit,(rows,pad,hit)
+
+
 def _one(owners,identities,name,reports,previous,sites):
     owners.verify_identities(identities)
     require(set(reports)==set(owners.members) and (previous is None or set(previous)==set(reports)),
@@ -161,6 +201,7 @@ def _one(owners,identities,name,reports,previous,sites):
     for engine,team in enumerate(owners.tp):
         copies=None
         changes=[]
+        unseen_hits=[]
         for index,rank in enumerate(team):
             x=reports[rank]
             if name==GATE_NAME and 'points' in x:
@@ -169,17 +210,13 @@ def _one(owners,identities,name,reports,previous,sites):
                         x['tp']==len(team) and x['member']==index,'LOCAL_GATE_OWNER')
             axis=x['replica_axis']
             steps=axis['steps']
-            require(axis['engine']==engine and axis['omitted']==0 and natural(axis['no_forward'])
+            require(natural(axis['engine']) and axis['engine']==engine and natural(axis['no_forward'])
                     and natural(axis['dummy']) and x['first_failure'] is None and x['pins']>0 and
                     x['persistent_writes']==x['missing']==x['rejected']==0 and not x['idle']
-                    and x['steps']==len(steps) and x['mode']==spec.mode and x['gain']==spec.gain
+                    and x['mode']==spec.mode and x['gain']==spec.gain
                     and x['reader']==spec.role.reader('q4') and x['role']==spec.role.key,'LOCAL_READER')
-            start=0
-            if previous:
-                old=previous[rank]['replica_axis']
-                start=len(old['steps'])
-                require(steps[:start]==old['steps'] and axis['dummy']>=old['dummy'] and
-                        axis['no_forward']>=old['no_forward'],'LOCAL_STEP_HISTORY')
+            samples=Samples(x,previous[rank] if previous else None,capacity)
+            start=samples.start
             reads=padding=hits=changes_here=0
             states,positions,counts,collision={}, {}, Counter(),set()
             totals=Counter(valid=0,eligible=0,greedy=0,discarded=0,changed=0,mixed=0)
@@ -191,15 +228,17 @@ def _one(owners,identities,name,reports,previous,sites):
                 require(0<len(keys)==len(set(keys))==len(lens)==len(set(slots))==len(slots)<=capacity
                         and all(digest(k) for k in keys) and all(natural(n) and n for n in lens)
                         and all(natural(s) and s<capacity for s in slots),'LOCAL_SLOT')
+                meter=gate if i>=start else dict(expected=[0]*len(team),valid=0,changed=0,parts=0,empty=0)
                 if name==GATE_NAME:
-                    delta,read,pad=_shared(step,sites[str(rank)]['dispatch'],index,len(team),gate)
+                    delta,read,pad=_shared(step,sites[str(rank)]['dispatch'],index,len(team),meter)
                     shape=step['receipt']['total']
                 elif name==MLP_NAME:
-                    delta,read,pad=_mlp(step,spec.gain,positions)
+                    delta,read,pad=_mlp(step,spec.gain,positions,i in samples.gaps)
                     shape=step['receipt']
                 else:
                     require(name==SAMPLING_NAME,'LOCAL_VARIANT')
-                    delta,read,pad=_counter(step,spec.gain,states,collision,totals)
+                    delta,read,pad=_counter(step,spec.gain,states,collision,
+                                            totals if i>=start else Counter(),i in samples.gaps)
                     shape=step
                 if name!=SAMPLING_NAME and 'physical' in step:
                     n=sum(lens)
@@ -207,34 +246,31 @@ def _one(owners,identities,name,reports,previous,sites):
                     require(step['physical']==actual and actual in (n,((n+len(team)-1)//len(team))*len(team)),
                             'LOCAL_RUNNER_ROWS')
                 order.append((keys,slots,lens,shape))
-                reads+=read
-                padding+=pad
-                hits+=int(delta>0)
                 if i<start:
                     past.update(keys)
                 else:
+                    reads+=read
+                    padding+=pad
+                    hits+=int(delta>0)
                     changes_here+=delta
                     require(past.isdisjoint(keys),'LOCAL_REQUEST_REUSED')
                     counts.update(dict(zip(keys,lens)))
-            require(x['readers']==reads and x['padding']==padding and
-                    x['attempts']==dict(attempts=len(steps),consumed=len(steps),failed=0,
-                                        hits=hits,skips=len(steps)-hits),'LOCAL_COUNTERS')
-            if name==GATE_NAME:
-                require(gate==x['gate'],'LOCAL_GATE_TOTALS')
-            if name==SAMPLING_NAME:
-                require(x['sampling']==dict(totals,operation=spec.mode,version=spec.version),'CDF_TOTALS')
-            replica=(order,start,x['membership_sha256'])
+            extra,unseen,tail=_local_tail(samples,name,spec,index,gate,totals,reads,padding,hits)
+            unseen_hits.append(unseen)
+            replica=(order,start,x['membership_sha256'],samples.signature,tail)
             require(copies is None or copies==replica,'LOCAL_TP_SCHEDULE')
             copies=replica
-            changes.append(changes_here)
+            changes.append(changes_here+extra)
         keys=set(counts)|past
         require(claimed.isdisjoint(keys),'LOCAL_DP_OWNERS')
         claimed.update(keys)
         repeated=collision.intersection(counts)
-        changed=sum(changes)>0
+        changed=sum(changes)+sum(unseen_hits)>0
         if name==SAMPLING_NAME:
             changed=changed and bool(repeated)
         groups.append(dict(engine=engine,members=list(team),unique=len(counts),scheduled=sorted(counts.values()),
+            **samples.evidence(),omitted_hit_calls=unseen_hits,
+            token_positions=[states[k]['positions'] for k in counts if k in states],
             batches=[len(s['counts']) for s in steps[start:]],changed_by_shard=changes,
             changed_and_read=changed,boundary_reads=0,repeated_sequences=len(repeated),
             sampled=[(counts[k],states[k]['first'],states[k]['tokens'],states[k]['seed'] is not None)
@@ -252,4 +288,34 @@ def compare_deliveries(groups,rows):
         cached=response['usage']['prompt_tokens_details']['cached_tokens']
         ran=text_request(item['index'],variant=SAMPLING_NAME)['temperature']>0
         expected[(len(response['prompt_token_ids'])-cached+len(tokens)-1,cached,tuple(tokens),ran)]+=1
-    require(actual==expected,'CDF_DELIVERY')
+    if not any(g.get('schedule_omitted') for g in groups):
+        require(actual==expected,'CDF_DELIVERY')
+        return
+    # Each partial sequence must fit a distinct HTTP answer at its absolute positions.
+    answers=list(expected.elements())
+    candidates=[]
+    for group in groups:
+        for sample,pos in zip(group['sampled'],group['token_positions'],strict=True):
+            n,first,ids,random=sample
+            choices=[]
+            for j,(total,cached,tokens,ran) in enumerate(answers):
+                start=total+cached-len(tokens)
+                if group['schedule_omitted']:
+                    match=(n<=total and first>=cached and (not ids or random==ran) and
+                           all(0<=p-start<len(tokens) and tokens[p-start]==v
+                               for p,v in zip(pos,ids,strict=True)))
+                else:
+                    match=(n,first,tuple(ids),random)==answers[j]
+                if match:
+                    choices.append(j)
+            candidates.append(choices)
+    owner={}
+    def assign(i,seen):
+        for j in candidates[i]:
+            if j not in seen:
+                seen.add(j)
+                if j not in owner or assign(owner[j],seen):
+                    owner[j]=i
+                    return True
+        return False
+    require(all(assign(i,set()) for i in range(len(candidates))),'CDF_DELIVERY')

@@ -74,10 +74,9 @@ def qsa_reads(r,old,identity,paths,*,shared=False):
     kept=axis['steps']
     require(type(steps) is int and steps>=0 and steps==r['events'].get('steps',0)
             and not r['open_step'] and not r['recovery_required'],'CONTINUITY_STEPS')
-    if not axis['omitted']:
-        keys,_=check_axis(r,engine,paths,shared,prior,capacity=limit)
+    if shared or not axis['omitted']:
+        keys,_=check_axis(r,engine,paths,shared,prior,capacity=limit,prefix=True)
     else:
-        require(not shared,'SHARED_AXIS_DETAIL_MISSING')
         require(steps>96 and len(kept)==96 and type(axis['omitted']) is int
                 and axis['omitted']==steps-len(kept) and axis['engine']==engine
                 and kept[:len(prior.get('steps',()))]==prior.get('steps',[])

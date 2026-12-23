@@ -6,6 +6,7 @@ from fault_injection.b3.service_catalogue import CONTRACTS, DESTINATION_NAME, MA
 from fault_injection.b3.service_destination_site import COMBINE
 from .dedicated_review import require
 from .paired_text import natural,digest
+from .paired_samples import Samples
 
 
 def residual(step,site):
@@ -83,17 +84,13 @@ def _member(name,rank,engine,capacity,report,prior,site):
     steps=axis['steps']
     require(report['first_failure'] is None and report['pins']>0 and not report['idle']
             and report['persistent_writes']==report['missing']==report['rejected']==0
-            and axis['engine']==engine and axis['omitted']==0 and natural(axis['no_forward'])
-            and natural(axis['dummy']) and report['steps']==len(steps)
+            and natural(axis['engine']) and axis['engine']==engine and natural(axis['no_forward'])
+            and natural(axis['dummy'])
             and report['mode']==spec.mode and report['gain']==spec.gain
             and report['role']==spec.role.key and report['reader']==spec.role.reader('q4')
             and site['rank']==rank,'PAIRED_ATTENTION_READER')
-    start=0
-    if prior:
-        old=prior['replica_axis']
-        start=len(old['steps'])
-        require(steps[:start]==old['steps'] and axis['dummy']>=old['dummy'] and
-                axis['no_forward']>=old['no_forward'],'PAIRED_ATTENTION_PREFIX')
+    samples=Samples(report,prior,capacity)
+    start=samples.start
     order=[]
     positions={}
     old_keys=set()
@@ -106,7 +103,9 @@ def _member(name,rank,engine,capacity,report,prior,site):
                 and all(digest(k) for k in keys) and all(natural(i) and i<capacity for i in slots)
                 and all(natural(n) and n for n in lens),'PAIRED_ATTENTION_SLOTS')
         for k,slot,n,offset in zip(keys,slots,lens,first,strict=True):
-            require(natural(offset) and positions.get(k,(slot,offset))==(slot,offset),'PAIRED_ATTENTION_POS')
+            prior_slot,following=positions.get(k,(slot,offset))
+            require(natural(offset) and prior_slot==slot and
+                    (following==offset or j in samples.gaps and following<offset),'PAIRED_ATTENTION_POS')
             positions[k]=(slot,offset+n)
         ext=s['extent']
         physical=ext['physical']
@@ -117,14 +116,15 @@ def _member(name,rank,engine,capacity,report,prior,site):
                 and s['receipt']['physical']==physical,'PAIRED_ATTENTION_PADDING')
         order.append((keys,slots,lens,first,physical))
         delta,reader,paths=(residual if name==DESTINATION_NAME else replay)(s,site)
-        if reader:
-            readers+=len(keys)
-            padding+=physical-n
-            deliveries[reader]+=1
-        producers.update(paths)
-        hits+=int(delta>0)
-        if not delta:
-            skips['NO_ELIGIBLE_REPLAY' if name==MASS_NAME else 'NO_OPERAND_CHANGE']+=1
+        if j>=start:
+            if reader:
+                readers+=len(keys)
+                padding+=physical-n
+                deliveries[reader]+=1
+            producers.update(paths)
+            hits+=int(delta>0)
+            if not delta:
+                skips['NO_ELIGIBLE_REPLAY' if name==MASS_NAME else 'NO_OPERAND_CHANGE']+=1
         if j<start:
             old_keys.update(keys)
         else:
@@ -134,11 +134,24 @@ def _member(name,rank,engine,capacity,report,prior,site):
             routes.update(paths)
             if reader:
                 after[reader]+=1
-    require(report['readers']==readers and report['padding']==padding and report['deliveries']==dict(deliveries)
-            and report['skipped']==dict(skips) and (name!=MASS_NAME or report['producers']==dict(producers))
-            and report['attempts']==dict(attempts=len(steps),consumed=len(steps),failed=0,
-                                      hits=hits,skips=len(steps)-hits),'PAIRED_ATTENTION_COUNTERS')
-    return (order,start),set(positions),totals,dict(rank=rank,changed=changes,produced=dict(routes),
+    unseen,changed=samples.counters(len(steps)-start,hits)
+    other=samples.extra('readers',readers)
+    extra_pad=samples.extra('padding',padding)
+    none=samples.partition('skipped',skips,('NO_ELIGIBLE_REPLAY' if name==MASS_NAME else 'NO_OPERAND_CHANGE',))
+    delivery=samples.partition('deliveries',deliveries,COMBINE if name==DESTINATION_NAME else
+                               ('aten::mul','vllm::qwen4_exp_ascend_qsa_sigmoid_mul_'))
+    live=unseen if name==DESTINATION_NAME else changed
+    lo,hi=samples.bounds
+    require(unseen==samples.hidden and sum(none.values())==unseen-changed
+            and sum(delivery.values())==live and samples.minimum*live<=other<=capacity*live
+            and extra_pad<=live*(len(site['dispatch']['group'])-1),'PAIRED_ATTENTION_COUNTERS')
+    if name==MASS_NAME:
+        remaining=samples.partition('producers',producers,('gbsa','gbsa_union'))
+        require(changed<=sum(remaining.values())<=hi,'PAIRED_ATTENTION_PRODUCERS')
+        routes.update(+remaining)
+    after.update(+delivery)
+    return (order,start,samples.signature),set(positions),totals,dict(rank=rank,changed=changes,
+                omitted_hit_calls=changed,produced=dict(routes),**samples.evidence(),
                 readers=dict(after),physical_rows=sum(s[-1] for s in order[start:]),
                 valid_rows=sum(totals.values()),dummy=axis['dummy'],no_forward=axis['no_forward'])
 
@@ -213,9 +226,12 @@ def _one(owners,ids,name,reports,previous,sites):
             shards.append(receipt)
         require(claimed.isdisjoint(requests),'PAIRED_ATTENTION_DP')
         claimed.update(requests)
-        steps,start=schedule
+        steps,start,_=schedule
         changes=[s['changed'] for s in shards]
         groups.append(dict(engine=engine,members=list(team),unique=len(totals),scheduled=sorted(totals.values()),
                     batches=[len(t[0]) for t in steps[start:]],changed_by_shard=changes,shards=shards,
-                    changed_and_read=any(changes),boundary_reads=0))
+                    **{k:shards[0][k] for k in ('completed_steps','retained_steps','omitted_total',
+                                                 'wave_steps','schedule_omitted','full_replay')},
+                    changed_and_read=any(changes) or any(s['omitted_hit_calls'] for s in shards),
+                    boundary_reads=0))
     return groups

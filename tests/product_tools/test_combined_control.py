@@ -38,7 +38,7 @@ ON, OFF = 'a' * 32, 'b' * 32
 NAME = local_session.NAME
 
 
-def receipts(engine, local, fused=(), *, joint=False):
+def receipts(engine, local, fused=(), *, joint=False, steps=1):
     worker = local_session.Combined()
     try:
         worker.build(engine,local,declared=True,fused=fused,joint=joint)
@@ -68,7 +68,8 @@ def receipts(engine, local, fused=(), *, joint=False):
             result.start = session.worker_status()
             batch = (NS(length=1, total_num_scheduled_tokens=1, num_scheduled_tokens={'idle': 1})
                      if engine else worker.schedule)
-            worker.runner.execute_model(batch, dummy_run=bool(engine))
+            for _ in range(steps):
+                worker.runner.execute_model(batch, dummy_run=bool(engine))
             result.read = session.worker_status()
         finally:
             result.stop = step(session, 'drained', False)

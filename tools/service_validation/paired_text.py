@@ -6,6 +6,7 @@ from collections import defaultdict
 from . import dedicated_effects as effects, visual_cases as cases
 from .dedicated_review import require, check_members, switch
 from .paired_q4 import audit,grant_bytes,verify_grant
+from .paired_samples import Samples,growth
 
 
 def natural(x):
@@ -38,6 +39,48 @@ def _mapping(spec,step):
     return found
 
 
+def _joint(plan,paths,spec,indices):
+    require(paths and spec.role.key=='norm','TEXT_JOINT_SCOPE')
+    points=[plan,*plan.get('additional',[])]
+    require(len(points)==len(paths) and all(p['hot'] and p['projection']['joint'] and
+            (p['projection']['shared_prepare'] or p['projection']['fused_weights'])
+            for k,p in enumerate(points) if k in indices),'TEXT_JOINT_SCOPE')
+
+
+def _text_tail(samples,paths,spec,plan,stats,fresh,recent,limit):
+    calls,readers,padding,hits,missing=stats
+    r,old=samples.report,samples.prior
+    hidden=samples.hidden
+    points=r['points']
+    require(len(points)==len(fresh) and (not old or
+            [p['site'] for p in old['points']]==[p['site'] for p in points]),'TEXT_TAIL_SITES')
+    delta=[]
+    excluded=[]
+    for i,point in enumerate(points):
+        before=old['points'][i] if old else {}
+        skip=point.get('joint_excluded',0)
+        omitted=growth(growth(skip,before.get('joint_excluded',0)),recent[i])
+        changed=growth(growth(point['changed_rows'],before.get('changed_rows',0)),fresh[i])
+        require(natural(point['reads']) and point['reads']+skip==samples.total
+                and omitted<=hidden and changed<=(hidden-omitted)*limit,'TEXT_TAIL_POINT')
+        if omitted:
+            _joint(plan,paths,spec,[i])
+        delta.append(changed)
+        excluded.append(omitted)
+        fresh[i]+=changed
+        recent[i]+=omitted
+    dropped=samples.extra('missing',missing)
+    attempts,changed_calls=samples.counters(calls,hits)
+    gap_reads=samples.extra('readers',readers)
+    gap_pad=samples.extra('padding',padding)
+    require(r.get('joint_steps',0)==r.get('joint_excluded',0)==sum(p.get('joint_excluded',0) for p in points)
+            and dropped<=min(excluded) and hidden-dropped<=attempts==hidden*len(points)-sum(excluded)
+            and attempts<=gap_reads<=attempts*samples.capacity and gap_pad<=attempts*limit
+            and sum(bool(v) for v in delta)<=changed_calls<=sum(
+                min(v,hidden-k) for v,k in zip(delta,excluded,strict=True)),'TEXT_TAIL_COUNTS')
+    return dropped,tuple(excluded),gap_reads,gap_pad
+
+
 def summarize(owners,identities,name,reports,previous=None,*,sites=None):
     from fault_injection.b3.service_catalogue import TEXT_CONTRACTS
     owners.verify_identities(identities)
@@ -60,18 +103,20 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
             r=reports[rank]
             a=r['replica_axis']
             steps=a['steps']
-            require(a['engine']==e and natural(a['engine']) and a['omitted']==0
+            require(a['engine']==e and natural(a['engine']) and natural(a['omitted'])
                     and natural(a['dummy']) and natural(a['no_forward'])
                     and r['reader']==spec.role.reader('q4') and r['role']==spec.role.key
                     and r['mode']==spec.mode and r['gain']==spec.gain and r['pins']>0 and not r['idle']
                     and r['first_failure'] is None and r['fused_steps']==r['rejected']==0 and natural(r['missing'])
-                    and r['persistent_writes']==0 and r['steps']==len(steps),'TEXT_READER')
+                    and r['persistent_writes']==0 and r['steps']==len(steps)+a['omitted'],'TEXT_READER')
             prior=previous[rank]['replica_axis'] if previous else None
             start=len(prior['steps']) if prior else 0
             if prior:
                 require(steps[:start]==prior['steps'] and a['dummy']>=prior['dummy']
                         and a['no_forward']>=prior['no_forward'],'TEXT_STEP_HISTORY')
-            paths=sites[str(rank)]['dispatch'].get('paths') if sites is not None else None
+            samples=Samples(r,previous[rank] if previous else None,capacity,None)
+            plan=sites[str(rank)]['dispatch'] if sites else {}
+            paths=plan.get('paths')
             if paths is not None:
                 require(paths and [p['site'] for p in r['points']]==paths and
                         natural(r.get('joint_steps')),'TEXT_READER_SITES')
@@ -84,6 +129,8 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
             axis=[]
             entries=defaultdict(list)
             for i,step in enumerate(steps):
+                if i==start and samples.omitted:
+                    calls=readers=padding=hits=missing=0
                 slots,keys,counts=step['slots'],step['requests'],step['counts']
                 n=len(keys)
                 require(0<n==len(set(slots))==len(slots)==len(set(keys))==len(counts)<=capacity and
@@ -98,13 +145,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 require(type(skipped) is list and all(natural(k) and k<count for k in skipped)
                         and skipped==sorted(set(skipped)), 'TEXT_JOINT_SCOPE')
                 if skipped:
-                    require(paths and spec.role.key=='norm','TEXT_JOINT_SCOPE')
-                    plan=sites[str(rank)]['dispatch']
-                    points=[plan,*plan.get('additional',[])]
-                    require(len(points)==count and all(p['hot'] and p['projection']['joint'] and
-                            (p['projection']['shared_prepare'] or p['projection']['fused_weights'])
-                            for k,p in enumerate(points) if k in skipped),
-                            'TEXT_JOINT_SCOPE')
+                    _joint(plan,paths,spec,skipped)
                     for k in skipped:
                         blocked[k]+=1
                         if i>=start:
@@ -131,16 +172,22 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 calls+=len(visible)
                 readers+=n*len(visible)
                 padding+=(physical-valid)*len(visible)
-            require(r['missing']==missing and natural(r.get('joint_excluded',0))
-                    and r.get('joint_steps',0)==r.get('joint_excluded',0)==sum(blocked),'TEXT_JOINT_TOTAL')
-            if paths:
-                require(all(p['reads']==len(steps)-skip and p['changed_rows']==t
-                            and natural(p.get('joint_excluded',0)) and p.get('joint_excluded',0)==skip
-                            for p,t,skip in zip(r['points'],totals,blocked,strict=True)),'TEXT_READER_TOTAL')
-            require(r['attempts']==dict(attempts=calls,consumed=calls,hits=hits,
-                    skips=calls-hits,failed=0) and r['readers']==readers and r['padding']==padding,
-                    'TEXT_COUNTERS')
-            logical=(axis,start,r['membership_sha256'])
+            tail=None
+            if samples.omitted:
+                stats=(calls,readers,padding,hits,missing) if start<len(steps) else (0,)*5
+                tail=_text_tail(samples,paths,spec,plan,stats,fresh,recent,
+                                identities[0]['runtime'].get('max_batched_tokens',8192))
+            else:
+                require(r['missing']==missing and natural(r.get('joint_excluded',0))
+                        and r.get('joint_steps',0)==r.get('joint_excluded',0)==sum(blocked),'TEXT_JOINT_TOTAL')
+                if paths:
+                    require(all(p['reads']==len(steps)-skip and p['changed_rows']==t
+                                and natural(p.get('joint_excluded',0)) and p.get('joint_excluded',0)==skip
+                                for p,t,skip in zip(r['points'],totals,blocked,strict=True)),'TEXT_READER_TOTAL')
+                require(r['attempts']==dict(attempts=calls,consumed=calls,hits=hits,
+                        skips=calls-hits,failed=0) and r['readers']==readers and r['padding']==padding,
+                        'TEXT_COUNTERS')
+            logical=(axis,start,r['membership_sha256'],samples.signature,tail)
             if layout is not None:
                 require(layout==logical,'TEXT_TP_REPLICA')
             else:
@@ -174,7 +221,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
         groups.append(dict(engine=e,members=list(team),unique=len(observed),scheduled=sorted(lengths),
                            batches=[len(s['counts']) for s in steps[start:]],changed_by_shard=changes,
                            boundary_reads=len(boundary),changed_and_read=all(n>0 for n in changes),
-                           dummy=a['dummy'],empty=a['no_forward']))
+                           dummy=a['dummy'],empty=a['no_forward'],**samples.evidence()))
         if spec.mode=='position_clip':
             groups[-1]['clip_eligible']=eligible
         if changed_sites:
@@ -517,7 +564,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
         matched,requests,lengths=_answers(doc,label,name,i,field)
         ids.extend(requests)
         observed=sorted(n for g in groups for n in g['scheduled'])
-        if name==TP_NAME and any(g.get('schedule_omitted',0) for g in groups):
+        if any(g.get('schedule_omitted',0) for g in groups):
             # Partial schedules can refute a request total, never prove it.
             require(len(observed)<=len(lengths) and sum(observed)<sum(lengths)
                     and all(a<=b for a,b in zip(reversed(observed),reversed(lengths))),
@@ -552,14 +599,14 @@ def cycle(doc,apis,permit,name,public,program,owners):
     from fault_injection.b3.service_head_replica import NAMES as HEAD
     details=layer_coverage(owners,sites,waves)
     if name==TP_NAME:
-        details['full_replay']=all(g['full_replay'] for w in waves for g in w['groups'])
-        details['schedule_complete']=not any(g['schedule_omitted'] for w in waves for g in w['groups'])
         details['both_groups_consumed']=all(any(g['changed_and_read'] for w in waves for g in w['groups']
                 if g['engine']==e) for e in range(len(owners.tp)))
         details['native_proven']=False
     if name in HEAD:
         from .paired_head import verdict
         details=verdict(name,waves,sites)
+    details['full_replay']=all(g['full_replay'] for w in waves for g in w['groups'])
+    details['schedule_complete']=not any(g['schedule_omitted'] for w in waves for g in w['groups'])
     return dict(name=name,public=public,entry=program,generation=key[2],operation=[
                 t['evidence']['operation'] for t in (opened,closed)],waves=waves,stats=aggregate(answers),
                 requests=dict(request_sha256=hashes,response_ids=ids),
