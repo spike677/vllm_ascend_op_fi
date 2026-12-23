@@ -7661,8 +7661,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod228c",
-    "next_action": "124 仍由用户暂停，禁止查卡、设备预检、上卡、续窗与自动恢复。只有用户明确恢复后再核身份、资源和守卫，按原顺序第 6、22、30 行双方向开始，不复用旧预检。词表四项须两组真实 TP2。",
-    "updated_at": "2026-12-23T18:23:51+08:00",
+    "next_action": "124 继续暂停，禁止查卡、预检、上卡、续窗和自动恢复。仅在用户明确恢复后重新核资源和许可。保留 R3 断点，先 6、22、30 两方向，再缓存、路由、41 和 5a–5c。词表四项需两组真实 TP2。dev230 独立留证，不替换 R3。",
+    "updated_at": "2026-12-23T19:02:11+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9348,6 +9348,19 @@
       "new_image_window": false,
       "read_only_shards": true,
       "shared_disk_budget_must_be_rechecked": true
+    },
+    "cpu_delta_dev230": {
+      "index": "precision-dev230-offline.json",
+      "index_sha256": "4a7ecf84d448f5d1df9a02d121ecfbe8f8c94ee55f66b03cc4b902d91beb198a",
+      "archive": "Qwen4-dev230-CPU-20261223-4b8894f8306b.zip",
+      "archive_sha256": "4b8894f8306b4fa4acb16186255d1d6b6a1bde8dbbc20f2170d93124fda13fc3",
+      "wheel": "demoncatpfi-0.5.0.dev2026122305-py3-none-any.whl",
+      "wheel_sha256": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8",
+      "pyz": "a12423d1c83a8902778d1036e40f2f9958ac3191b7ccedfa7a83510d2ef30952",
+      "precision_tests": 99,
+      "muse_tests": 36,
+      "device_windows": 0,
+      "qualified": false
     }
   },
   "checks_only": {
@@ -10702,12 +10715,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-23T18:23:51+08:00",
-    "head_at_check": "8d394464772e48fb661da98c175f0317476b59db",
+    "at": "2026-12-23T19:02:11+08:00",
+    "head_at_check": "f56c291c35374ec224330aa2d9ae93b608796fab",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "124 仍由用户暂停，禁止查卡、设备预检、上卡、续窗与自动恢复。只有用户明确恢复后再核身份、资源和守卫，按原顺序第 6、22、30 行双方向开始，不复用旧预检。词表四项须两组真实 TP2。",
-    "status": "qprod228c 已释放。R3 同版 10/33 项、20 个双入口实机周期。余 23 项共 46 个 CPU 周期已核，仍待相应设备。第 10 行分波与状态分列。124 用户暂停。",
+    "action": "124 继续暂停，禁止查卡、预检、上卡、续窗和自动恢复。仅在用户明确恢复后重新核资源和许可。保留 R3 断点，先 6、22、30 两方向，再缓存、路由、41 和 5a–5c。词表四项需两组真实 TP2。dev230 独立留证，不替换 R3。",
+    "status": "124 USER_PAUSED，qprod228c 已退，无在途或预约窗口。精准 dev230 本地 99 项、Muse dev229 配套工具 36 项 CPU 通过。冻结 R3 同版设备仍为 10/33，余 23 项已核原有 46 个 CPU 周期，无新增设备、ELF 或现场资格。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -11422,7 +11435,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "38f619a59899b016beeead1477b32bb13f7b9d26a59992ba866b0c5ab051a985",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "1be2c7945220ffb5891a3a20b6a7a2f58c5e8cb1b2495215feee069c06dd1473",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -11430,7 +11443,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "e25d7ec9cc38a298797407dce541102ed777a7984c14f486dac608f0a36ae92e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "17c6f64da8a02001bb537cdd34d6b0b711392459ff0544163a4d03fe0b8ef87e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -11983,7 +11996,7 @@
       "tools/service_validation/implementation_map.py": "dd85cb0c45e902528bb9f3139bfe54b371bbc3deb4bc35925312ab77a43f493a",
       "tests/product_tools/test_contract_trace.py": "c96ac6f1b4b00d25510e77ffd9a30c84657c67309691fb7baac76ff28cae3069",
       "tests/product_tools/test_implementation_map.py": "5dde7c96c6147817f9cf620e5b3918550a69bbde7f10c9e7f67e0e89e8159dc2",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.md": "0f2a92517613dae027db2282ee91916cfda01b08be42325de596774dfec247da",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.md": "bb3f6cc88a12fb58e77535a3853413772c408e55abb6e9813d138d9305633142",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.md": "8d6271d880d5c6f7d4bbe953690a798e985165a005bb2951b2c5486d1f36ee3a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace.json": "2802f75009e07c655eac404c4dc400747f9ad35bafb512c3150f9a4f2e6bfa67",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/causal-inputs.json": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
@@ -12960,7 +12973,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-dev228-route-stress.json": "82637c1cf87622e28177fa839da9849766c4bb976c520824cdfa7407d86417d4",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-dev228-routes-vision-current.json": "4ea8f09a26024e974e5efa100f5501fb0eefcdd9dab7c9da0955b024a6f49b05",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-dev228-visual-observed.json": "cafda3b6195eeff1a58895c3e3daa7fa1e969062a05a66f987050bdf6118c69f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-observation-cpu.json": "05804453b2308a8bc45ed76dc16660d7cdb2375ddc2842d08c1152017c6d1a3c"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-observation-cpu.json": "05804453b2308a8bc45ed76dc16660d7cdb2375ddc2842d08c1152017c6d1a3c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-dev230-offline.json": "4a7ecf84d448f5d1df9a02d121ecfbe8f8c94ee55f66b03cc4b902d91beb198a"
     },
     "preflight_only": [
       "qkl12",
@@ -25837,6 +25851,14 @@
       "writes": false,
       "qualified": false,
       "in_r3": false
+    },
+    "dev230": {
+      "product": "497a8e66db070f2746b4accabd04d0304305c7ca",
+      "acceptance": "e3605768f0a6eb04b14dfb692007c84c3bec655c",
+      "observation": "f56c291c35374ec224330aa2d9ae93b608796fab",
+      "report": "precision-dev230-offline.json",
+      "muse_checker": "Muse-dev229-joint-check-v2-a16f08094190.zip",
+      "scope": "仅本地差异验证。第 6 行晚触发，24 行明细，12/19/23/39 词表同组交付抽样，精准只读关联，Muse 共享失效和同次提交验证。"
     }
   },
   "device_hold": {

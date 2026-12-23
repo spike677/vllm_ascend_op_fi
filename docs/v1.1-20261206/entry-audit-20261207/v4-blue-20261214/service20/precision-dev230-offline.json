@@ -1,0 +1,317 @@
+{
+  "acceptance": "e3605768f0a6eb04b14dfb692007c84c3bec655c",
+  "archive": "Qwen4-dev230-CPU-20261223-4b8894f8306b.zip",
+  "archive_path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-dev230-CPU-20261223-4b8894f8306b.zip",
+  "archive_sha256": "4b8894f8306b4fa4acb16186255d1d6b6a1bde8dbbc20f2170d93124fda13fc3",
+  "artifacts": {
+    "clean_builds": 2,
+    "local_only": ".codex-tmp\\precision-dev230-cpu",
+    "muse_joint": {
+      "device": false,
+      "qualified": false,
+      "remote": false,
+      "results": [
+        {
+          "exit": 0,
+          "facts": "facts",
+          "joint_requests": 1,
+          "qualified": false
+        },
+        {
+          "exit": 3,
+          "facts": "shared-invalid",
+          "joint_requests": 0,
+          "qualified": false
+        }
+      ],
+      "source": "e3605768f0a6eb04b14dfb692007c84c3bec655c",
+      "tool_sha256": "8140023a6d06a8128b197f855ec5429dcaa070fecb7316fd178e0b638693a263",
+      "worker_wheel_sha256": "fd019699f0ef2fb4c181efd3c2420fe9dfb8541dbd84fbb1ecda9d01e3c8eb10"
+    },
+    "muse_worker_sha256": "fd019699f0ef2fb4c181efd3c2420fe9dfb8541dbd84fbb1ecda9d01e3c8eb10",
+    "paired_accept_sha256": "a12423d1c83a8902778d1036e40f2f9958ac3191b7ccedfa7a83510d2ef30952",
+    "wheel": "demoncatpfi-0.5.0.dev2026122305-py3-none-any.whl",
+    "wheel_sha256": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8"
+  },
+  "checksums": {
+    "Muse-dev229-joint-check-v2-a16f08094190.zip": "a16f08094190ff0840d2bdcb7798dd5a30b4ead6050edce736d831e7d919c469",
+    "Muse-effects-dev229-20261223.zip": "50161bf0a5a197fc57bdd3dd7722fa1d5971d5d34e3b6bc1ac7c7c4c3f8503ec",
+    "Qwen4-R3-Muse-CPU-P0-review.zip": "015b1529ffd013cf1a9cb5e9eaa12af9b72fd0aed8ebbfbdc3670a8985baf70c",
+    "Qwen4-R3-blue-progress-377284f26fe5.zip": "377284f26fe597b5c3e3a80d4b71d46418f922dcc274ef76b473d73e56a6616f",
+    "Qwen4-effects-dev226-TP2-88ed1cb9e075.zip": "88ed1cb9e075c7f84737cb5bc3a83ebdb59b5e0701466bd658719dfbeec53a8f",
+    "Qwen4-precision-dev228-model1-r3-dd69d956fed6.zip": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826"
+  },
+  "cpu": {
+    "muse": 36,
+    "precision": 99,
+    "python": "3.12.14",
+    "test_sha256": {
+      "blue-archive-tests.json": "6323b33cf70a06428d0a4d5f7a97bda1b88984654ee98f896417a91a4ecb213d",
+      "joint-tests.json": "23e6617aedadd0eefd08510761ea00d6635342afb18d8b5d552f49fa0f584582",
+      "precision-tests.json": "13814339dfc4cf38d4e69338fc27ab15bb247a636acb56d8574e5d58634a7fd7",
+      "read-join.json": "7c5ef68fbf3c25939595cc063036ca4ecbf810390230352b759e373340f5cd85"
+    },
+    "torch": "2.10.0+cpu",
+    "totals": {
+      "blue-archive-tests.json": 1,
+      "joint-tests.json": 36,
+      "precision-tests.json": 95,
+      "read-join.json": 3
+    }
+  },
+  "date": "2026-12-23",
+  "device": false,
+  "device_hold": "USER_PAUSED",
+  "elf": false,
+  "findings": {
+    "cache": "read-only prepare and finish checks for accepted target inputs, no external mutation or remote claim",
+    "clip": {
+      "after_reader": true,
+      "details": 96,
+      "equal_values": 101,
+      "failed_reader_record": false,
+      "first_trigger": [
+        96,
+        97,
+        102
+      ],
+      "legacy_missing_evidence_credited": false,
+      "omitted": 6,
+      "per_target": true,
+      "record": "first_clip",
+      "steps": 102
+    },
+    "counter": [
+      "observed_change",
+      "request_detail_complete",
+      "repeat_observed"
+    ],
+    "joint": "Only verified retained external KV and a committed changed DFlash verification in the same request attempt. CPU examples only.",
+    "vocabulary": {
+      "corrupt_rejected": {
+        "12": "HEAD_PEER_DELIVERY",
+        "19": "HEAD_PEER_DELIVERY",
+        "23": "HEAD_SAMPLE_SENTINEL",
+        "39": "HEAD_PEER_DELIVERY"
+      },
+      "groups": "two simulated TP2",
+      "kernel_overflow_proven": false,
+      "opt_in": "DCAT_HEAD_DELIVERY_SAMPLE=1",
+      "verification": "first eligible call, up to two valid rows per member"
+    }
+  },
+  "new_device_windows": 0,
+  "outstanding": [
+    "NPU two-engine TP2 reception",
+    "field ELF",
+    "actual external KV byte receipts and post-stop committed positions with DFlash on Muse TP4",
+    "dev230 device delta",
+    "R3 remaining 23"
+  ],
+  "product": "497a8e66db070f2746b4accabd04d0304305c7ca",
+  "published": false,
+  "qualification_granted": false,
+  "r3": {
+    "declared_rows": 28,
+    "device_completed": [
+      "quant.previous_token_scale",
+      "comm.allreduce_quant.entry",
+      "quant.saturation",
+      "norm.output_gain",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias"
+    ],
+    "files": {
+      "operations-33.csv": "d74da3a5869f6f28448fde4e9278f4deb22253b1241f7438644baca44ba2486c",
+      "scope-41.csv": "ea9854aa0052a43742ca998b2fda1bedb37d5dbb0e83ecbf03ccff0e59cf1609"
+    },
+    "final_expert_joint_known": false,
+    "index": "precision-dev228-progress.json",
+    "index_sha256": "94eec0f5b850b157200ce4d129caa75a367892b63ad72532acde433333e6aefb",
+    "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+    "operations": 33,
+    "pending": [
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "norm.variance_over",
+      "norm.variance_under",
+      "kv.key_quant.int4.token_post",
+      "attention.alias_write_loss",
+      "kv.misdirect.in_block",
+      "mlp.contribution_loss",
+      "moe.expert_overflow",
+      "moe.router_round",
+      "kv.tail_corruption",
+      "activation.swiglu_precision",
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "sampling.repeat_counter",
+      "matmul.accumulation_range",
+      "attention.destination_misdirect",
+      "attention.denominator_proxy",
+      "vision.compute_precision",
+      "vision.spatial_padding",
+      "vision.input_quant",
+      "vision.image_previous"
+    ],
+    "pending_sha256": "4f74b134babc761f3fb8590d7348dac4c10ddb4aa4c816ddc5d415c9ed770812",
+    "previous_cpu_cycles": 46,
+    "read_only": [
+      2,
+      21
+    ],
+    "requires_two_tp2": [
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "matmul.accumulation_range"
+    ],
+    "rows": 41,
+    "shared_qprod228c": {
+      "dcat": {
+        "first_joint": {
+          "expert_joint": 2,
+          "qsa_joint": 2
+        },
+        "first_wave_control": true,
+        "off_equal": 16,
+        "on_diff": 7,
+        "samples": 24,
+        "waves": [
+          {
+            "expert_joint": 197192,
+            "off_equal": 7,
+            "on_diff": 3,
+            "qsa_joint": 12326,
+            "reader_deltas": {
+              "expert": [
+                160,
+                160
+              ],
+              "qsa": [
+                80,
+                80
+              ]
+            },
+            "wave": 2
+          },
+          {
+            "expert_joint": 197560,
+            "off_equal": 3,
+            "on_diff": 2,
+            "qsa_joint": 12342,
+            "reader_deltas": {
+              "expert": [
+                200,
+                200
+              ],
+              "qsa": [
+                80,
+                100
+              ]
+            },
+            "wave": 3
+          },
+          {
+            "expert_joint": null,
+            "off_equal": 6,
+            "on_diff": 2,
+            "qsa_joint": 12346,
+            "reader_deltas": {
+              "expert": [
+                200,
+                200
+              ],
+              "qsa": [
+                80,
+                100
+              ]
+            },
+            "wave": 4
+          }
+        ]
+      },
+      "dcatpfi-registry": {
+        "first_joint": {
+          "expert_joint": 2,
+          "qsa_joint": 2
+        },
+        "first_wave_control": true,
+        "off_equal": 18,
+        "on_diff": 14,
+        "samples": 24,
+        "waves": [
+          {
+            "expert_joint": 230544,
+            "off_equal": 6,
+            "on_diff": 5,
+            "qsa_joint": 14394,
+            "reader_deltas": {
+              "expert": [
+                160,
+                160
+              ],
+              "qsa": [
+                80,
+                80
+              ]
+            },
+            "wave": 2
+          },
+          {
+            "expert_joint": 197528,
+            "off_equal": 6,
+            "on_diff": 5,
+            "qsa_joint": 12340,
+            "reader_deltas": {
+              "expert": [
+                200,
+                200
+              ],
+              "qsa": [
+                98,
+                80
+              ]
+            },
+            "wave": 3
+          },
+          {
+            "expert_joint": null,
+            "off_equal": 6,
+            "on_diff": 4,
+            "qsa_joint": 12346,
+            "reader_deltas": {
+              "expert": [
+                200,
+                200
+              ],
+              "qsa": [
+                100,
+                80
+              ]
+            },
+            "wave": 4
+          }
+        ]
+      }
+    },
+    "trial_to_protocol": {
+      "q4-bound-attention-v1": "q4-dp-attention",
+      "q4-bound-cache-v1": "q4-dp-cache",
+      "q4-bound-roles-v1": "q4-dp-roles",
+      "q4-bound-routes-v1": "q4-ep-routes",
+      "q4-bound-tail-v1": "q4-dp-cache",
+      "q4-bound-text-v1": "q4-dp-text",
+      "q4-bound-visual-v1": "visual",
+      "现场双 TP2": "q4-dp-head"
+    },
+    "unopened": 11
+  },
+  "read_join_tools": "f56c291c35374ec224330aa2d9ae93b608796fab",
+  "schema": "precision.offline.230.1"
+}
