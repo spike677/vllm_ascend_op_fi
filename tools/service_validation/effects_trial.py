@@ -123,7 +123,7 @@ def audit_lines():
     return re.sub(r'\x1b\[[0-9;]*m','',raw).splitlines()
 
 
-def control(folder, step, action, name, registry=False):
+def control(folder, step, action, name, registry=False, *, timeout=175):
     if registry:
         verb={'inject':'enable','query':'status','clean':'disable'}[action]
         args=['dcatpfi-registry',verb,name]
@@ -131,7 +131,8 @@ def control(folder, step, action, name, registry=False):
                 'REGISTRY_COMMAND')
     else:
         args=['dcat',action+' '+name]
-    proc=sp.run(args,capture_output=True,text=True,timeout=175)
+    require(0<timeout<=175, "CONTROL_BUDGET")
+    proc=sp.run(args,capture_output=True,text=True,timeout=timeout)
     save(folder/(step+'.json'),dict(argv=args,exit=proc.returncode,out=proc.stdout,err=proc.stderr,at=time.time()))
     print(folder.name,step,proc.returncode,proc.stdout[:240],proc.stderr[:120],flush=True)
     obj=json.loads(proc.stdout)
@@ -194,7 +195,10 @@ def precheck():
     probe=CompletionRequest(model=MODEL,prompt=PROMPTS[0],max_tokens=48,seed=42,temperature=0,
                             top_p=1.0,return_token_ids=True)
     require(probe.return_token_ids, 'TOKEN_IDS')
-    if meta['scope']==['effect.output_degrade']:
+    if 'temperature_pairs' in meta:
+        from effect_temperature import validate
+        validate(sys.modules[__name__],CompletionRequest)
+    elif meta['scope']==['effect.output_degrade']:
         from effect_long import local_plan,payload,MODES
         spec=local_plan()
         for mode in MODES:
@@ -230,7 +234,13 @@ def live():
             require(idle['phase']=='idle','NOT_IDLE')
             print('READY',flush=True)
             warmup()
-            if active==('effect.output_degrade',):
+            if 'temperature_pairs' in meta:
+                from effect_temperature import paired, VERSION
+                require(meta['temperature_pairs']==VERSION and active==NAMES and GROUPS==((0,1),),
+                        'PAIRED_LAYOUT')
+                paired(sys.modules[__name__],trial_started+3070)
+                require(request('/health'),'UNHEALTHY')
+            elif active==('effect.output_degrade',):
                 from effect_long import paired
                 paired(sys.modules[__name__],trial_started+3070)
             else:
