@@ -1,5 +1,15 @@
 # 跨会话接续
 
+## 2026-12-23 · §4.4 精准机理 R2 离线复核
+
+[独立候选包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/Qwen4-precision-dev226-model1-r2-8e04c0ee687c.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/README.md) · [41 行范围](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/scope-41.csv) · [32 个操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/operations-32.csv) · [离线复核索引](precision-offline-dev226-r2.json)
+
+- ZIP SHA256 `8e04c0ee687cc44baf796b3d80334ff25b8a5c43e10c0bb27054ac11585a7130`。工具提交 `1434deb6f`，复用产品 `2170d6741` 的 0.5.0.dev2026122211。与原 `ca80adbddc8d` 包的 wheel、模型 JSON、命令、CFE、准备脚本和历史索引逐字节核对相同。原精准包与 dev226 现象包保留。
+- 离库安装共 320 项通过。包内客户端再次运行 8 项自检，复验第 19、38 行单组连续三波命中，未重复计入。累计、留存、明确省略、逐波增量、实际读者及清理分列。明细不足只按可见范围回放，不能据累计推断具体值、顺序或另一组已消费。最长模拟 267 步。
+- 单 API、DP2×TP2/EP4 静态导出 28 行 32 个操作，dcat 与注册表各 96 个动作。2、21 联合只读，另 11 行未开放。DP2×TP1/EP2 对照为 23 行 27 个操作。历史 9 个 wheel、10 窗、24 行 28 名与同版实测分开。同版精准新增设备结果为零。
+- 第 31 行本包只导出历史倍率变体。31-B 复用 dev225 单引擎 TP2 的三组 [statistics](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/row31b-msprobe-tp2-qprod225a)。31-C 单独关联 L0 W13 差异，归因未定，未增加命令或通过数。
+- 本次未接触 124。资源复查和第 31 行算子短测由旁路先行，主线不自动开窗。确认资源交接与实际空闲后再按既有规则做同版差异实测。黄区四卡真实分派、现场 ELF、恢复仍待验证。保持持久联合写入、重启和发布边界。
+
 ## 2026-12-23 · §4.4 精准机理四成员离线候选
 
 [验收包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/Qwen4-precision-dev226-model1-ca80adbddc8d.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/README.md) · [41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/scope-41.csv) · [32 名](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/operations-32.csv) · [复核记录](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/verification.json)
