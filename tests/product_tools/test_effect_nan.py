@@ -89,6 +89,45 @@ class NaNTests(unittest.TestCase):
         self.assertTrue(r.book.equal(raw))
         h.detach()
 
+    def test_preexisting_and_disjoint_scores(self):
+        from test_effect_sampling import register
+        r=DiagnosticRunner()
+        s=r.sampler
+        h=diagnostic(r)
+        h.attach()
+        register(r)
+        raw=scores()
+        raw[0,3]=torch.nan
+        out=r.sample(raw,r.batch)
+        self.assertEqual(out.num_nans.tolist(),[1,1])
+        self.assertEqual(h.counts['changed_scores'],1)
+        self.assertEqual(h.counts['original_nan'],1)
+        self.assertEqual(h.observation()['native'],'verified')
+        self.assertEqual(h.counts['decision_nans'],2)
+        self.assertEqual(h.counts['original_neginf'],2)
+        self.assertEqual(raw.isnan().sum(1).tolist(),[1,0])
+        s.get_logprobs_dims=lambda _: (1,1)
+        r.sample(scores(),r.batch)
+        self.assertFalse(s.outer.isnan().any())
+        self.assertEqual(h.counts['skipped_logprobs'],1)
+        self.assertEqual(h.counts['changed_scores'],1)
+        h.detach()
+
+    def test_no_eligible_stop_or_unregistered_slot(self):
+        r=DiagnosticRunner()
+        h=diagnostic(r)
+        h.attach()
+        # a has only one content option besides the protected token.
+        # b is an older request with no observed registration.
+        r.sampler.add_request(2,NS(stop_token_ids=[0],min_tokens=12))
+        x=scores()
+        x[0,2:]=-torch.inf
+        res=r.sample(x,r.batch)
+        self.assertEqual(res.num_nans.tolist(),[0,0])
+        self.assertEqual(h.counts['unknown_stop_policy'],1)
+        self.assertEqual(h.observation()['decision'],'no_change')
+        h.detach()
+
     def test_mixed_budget_and_disabled_bookkeeping(self):
         r=CountV1()
         s=r.sampler

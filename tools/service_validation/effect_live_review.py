@@ -177,6 +177,9 @@ def evaluate(directory):
             and read(d/'completed.json')['healthy'] and read(d/'shutdown.json')['exit'] in (0,-15),
             'RELEASE')
     argv=read(d/'launch.json')['argv']
+    if meta.get('lab_layout')=='tp2':
+        from tools.service_validation.effect_tp_review import review
+        return review(directory,meta,argv,identity,state)
     require(argv==read(data/'check/precheck.json')['argv'] and '--enable-expert-parallel' in argv
             and not set(argv)&{'--middleware','--logits-processors'}
             and all(argv.count(k)==1 and argv[argv.index(k)+1]==v for k,v in {

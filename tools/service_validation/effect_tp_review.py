@@ -1,0 +1,264 @@
+"""Reconcile logical requests and sampling counters in the isolated TP2 trial."""
+from collections import Counter
+import json
+import re
+
+from dcatpfi_tools.effect_distribution import NAN, NAMES, require
+from .effect_live_review import read, receipts, digest, text_observations
+from .effect_questions import QUESTIONS, answers
+from .effect_metrics import metrics
+from .effect_receipts import cycle
+
+
+STAGES=('baseline','active','after')
+WAVES=(('one',1),('pair',2),('mixed',8))
+STEPS=('01-on','02-one','03-pair','04-mixed','04-off','05-readback','06-confirm')
+ACTIONS=('inject','query','query','query','clean','query','query')
+GROUPS=((0,1),)
+
+
+def axis_counts(before,after,modes):
+    """A replicated sampler must agree on request, step, seed, mode and deltas."""
+    require(set(before)==set(after)==set(GROUPS[0]),'TP_ROSTER')
+    flags={r['sampling']['batch_sharder'] for r in [*before.values(),*after.values()]}
+    require(len(flags)==1,'SHARDER_DRIFT')
+    sharded=flags.pop()
+    diff={}
+    for k,r in after.items():
+        require(r['runner']=='MRv2' and r['tp']==[0,1] and r['dp']==[k]
+                and r['engine']==0 and r['rank']==k,'TP_ASSIGNMENT')
+        c=Counter(r['counters'])
+        c.subtract(before[k]['counters'])
+        require(all(v>=0 for v in c.values()) and
+                c['eligible']==c['random_rows']+c['greedy_rows']==c['changed']+c['unchanged']
+                and not any(c[x] for x in ('unknown_stop_policy','unknown_rows','unsupported_draft')),
+                'TP_ACCOUNTING')
+        diff[k]=c
+    if sharded:
+        logical=diff[0]+diff[1]
+    else:
+        require(before[0]['sampling']==before[1]['sampling'] and
+                after[0]['sampling']==after[1]['sampling'] and diff[0]==diff[1], 'TP_REPLICA_DRIFT')
+        logical=diff[0]
+    require(logical['greedy_rows']==modes['greedy'] and logical['random_rows']==modes['random'],
+            'TP_LOGICAL_USAGE')
+    return dict(layout='sharded' if sharded else 'replicated',by_rank=diff,
+                logical_rows=logical['eligible'],changed=logical['changed'],
+                mixed_calls=logical['mixed_calls'],greedy_rows=logical['greedy_rows'],
+                random_rows=logical['random_rows'])
+
+
+def _payloads(folder,mode,n,limits,ids,name):
+    records=[]
+    modes=Counter()
+    for i in range(n):
+        row={}
+        expected=None
+        for stage in STAGES:
+            item=read(folder/f'{stage}-{mode}-{i}.json')
+            p=item['payload']
+            b=item['response']
+            lo,hi=limits[stage]
+            temperature=0 if mode=='one' or mode=='mixed' and i%2==0 else 0.85
+            require(p['temperature']==temperature and p['seed']==42+i and
+                    p['return_token_ids'] and p['max_tokens']==(6 if name==NAN else 24)
+                    and p['model']=='acceptance' and p['top_p']==1.0
+                    and (expected is None or p==expected) and b['id'] not in ids
+                    and lo<=item['start']<=item['end']<=hi and 'requested_dp' not in item,
+                    'TP_REQUEST')
+            if name==NAMES[3]:
+                require(p['prompt']==QUESTIONS[i][1],'TP_QUESTION')
+            if mode=='mixed':
+                require(p['stop_token_ids']==[103637] and p['min_tokens']==3 and
+                        p['ignore_eos']==(i%4==1),'TP_STOP_POLICY')
+            ids.add(b['id'])
+            expected=p
+            choice,=b['choices']
+            words=choice['token_ids']
+            require(words and len(words)==b['usage']['completion_tokens'] and
+                    all(type(v) is int and v>=0 for v in words),'TP_OUTPUT')
+            if stage=='active':
+                modes['random' if temperature else 'greedy']+=len(words)
+            row[stage]=dict(text=choice['text'],token_ids=words,finish=choice['finish_reason'])
+        records.append(dict(payload=expected,**row))
+    return records,modes
+
+
+def one(d,name,reg,lines,boots,ids,generations,flag):
+    client='registry' if reg else 'dcat'
+    folder=d/(client+'-'+name)
+    controls=[]
+    times=[]
+    for step,op in zip(STEPS,ACTIONS,strict=True):
+        x=read(folder/(step+'.json'))
+        arg={'inject':'enable','query':'status','clean':'disable'}[op]
+        expected=['dcatpfi-registry',arg,name] if reg else ['dcat',op+' '+name]
+        y=json.loads(x['out'])
+        require(x['argv']==expected and x['exit']==0 and y['confirmation']=='all_groups'
+                and y['effect']==name and y['level']=='high' and (op!='query' or y['same_operation']),
+                'TP_CLIENT')
+        times.append(x['at'])
+        controls.append(y)
+    require(times==sorted(times) and controls[0]['generation'] not in generations,'TP_GENERATION')
+    generations.add(controls[0]['generation'])
+    proof=cycle(controls[:6],lines,GROUPS,'acceptance')
+    require(proof==cycle(controls[:5]+controls[6:],lines,GROUPS,'acceptance'),'TP_REMOVAL')
+    # Read back both in-service acceptance receipts. CPU replay must reach
+    # the same result without trusting the in-service summary.
+    for path in ('removed.json','cycle.json'):
+        require(json.loads(json.dumps(proof))==read(folder/path),'TP_LIVE_PROOF')
+    rows=[{w['rank']:w for w in c['workers']} for c in controls]
+    require(all(len(c['workers'])==len(boots) for c in controls),'TP_DUPLICATE')
+    head=rows[0][0]
+    require(head['vocab']>0 and bool(head['eos_guard']) and
+            all(w[k]==head[k] for batch in rows for w in batch.values()
+                for k in ('runner','vocab','eos_guard','lexicon','rare_candidates')),
+            'TP_VOCAB')
+    for batch in rows:
+        require({k:w['boot'] for k,w in batch.items()}==boots,'TP_BOOT')
+    for k in boots:
+        for i in (4,5,6):
+            w=rows[i][k]
+            require(w['pending']==0 and not w['attached'] and not w['sampling_error']
+                    and w['counters']==rows[3][k]['counters'] and
+                    w['sampling']==rows[3][k]['sampling'],'TP_LATE_ACTIVITY')
+    waves={}
+    pairs=[]
+    for idx,(mode,n) in enumerate(WAVES,1):
+        windows=dict(baseline=(0,times[0]),active=(times[idx-1],times[idx]),after=(times[5],times[6]))
+        records,modes=_payloads(folder,mode,n,windows,ids,name)
+        waves[mode]=axis_counts(rows[idx-1],rows[idx],modes)
+        pairs.extend(records)
+    require(all(w['changed']>0 for w in waves.values()),'NO_TP_CHANGE')
+    require(waves['mixed']['mixed_calls']>0 and all(waves[mode]['mixed_calls']==0
+            for mode in ('one','pair')), 'TP_MIXED_CALL')
+    if name==NAMES[2]:
+        require(head['rare_candidates']>0 and len({w['pool']['pool_sha256']
+                for w in rows[0].values()})==1,'TP_LEXICON')
+    if name==NAN:
+        for wave in waves.values():
+            for delta in wave['by_rank'].values():
+                if not delta['eligible']:
+                    continue
+                require(delta['changed']==delta['changed_scores']>0 and
+                        delta['calls']==delta['decision_verified']>0 and
+                        delta['decision_nans']==delta['original_nan']+delta['changed_scores'],
+                        'TP_NAN_WAVE')
+                if flag:
+                    require(delta['calls']==delta['native_verified'] and
+                            delta['decision_nans']==delta['native_nans'],'TP_NAN_STATISTICS')
+                else:
+                    require(delta['calls']==delta['statistics_disabled'] and
+                            not delta['native_verified'],'TP_NAN_DISABLED')
+        for w in rows[3].values():
+            c=Counter(w['counters'])
+            if not c['eligible']:
+                continue
+            require(c['changed_scores']==c['changed']>0 and c['decision_verified']==c['calls']
+                    and c['decision_nans']==c['changed_scores']+c['original_nan']
+                    and w['nan_observation']['decision']=='verified','NAN_INNER')
+            if flag:
+                require(w['nan_observation']['native']=='verified' and
+                        w['nan_observation']['native_flag_known'] and c['native_verified']==c['calls']
+                        and c['native_nans']==c['decision_nans'],'NAN_NATIVE')
+            else:
+                require(w['nan_observation']['native']=='disabled'
+                        and c['statistics_disabled']==c['calls'] and not c['native_verified'],'NAN_DISABLED')
+    observed={s:text_observations([p[s] for p in pairs]) for s in STAGES}
+    match={s:sum(p['baseline']['token_ids']==p[s]['token_ids'] for p in pairs) for s in STAGES[1:]}
+    return dict(client=client,name=name,generation=proof['generation'],waves=waves,
+                control_steps=[dict(step=step,receipt=c['receipt'],phase=c['phase'],
+                                    confirmation=c['confirmation']) for step,c in zip(STEPS,controls,strict=True)],
+                controlled=proof,rows={k:w['sampling'] for k,w in rows[3].items()},
+                nan={k:w.get('nan_observation') for k,w in rows[3].items()},
+                pool=head['rare_candidates'],pool_details=head['pool'],vocabulary=head['vocab'],
+                eos_guard=head['eos_guard'],observations=observed,
+                exact_sequences=match,records=pairs)
+
+
+def paired_text(runs):
+    """Describe the delivered text independently of the two rank counters."""
+    from dcatpfi_tools.effect_han_data import COMMON,SECOND,THIRD
+    scores={}
+    for name in dict.fromkeys(r['name'] for r in runs):
+        rounds=[r for r in runs if r['name']==name]
+        records=[p for r in rounds for p in r['records']]
+        grade={}
+        if name==NAMES[3]:
+            # Waves reuse the first one/two questions. Count paired
+            # responses and distinct prompts separately.
+            for stage in STAGES:
+                out=[]
+                for p in records:
+                    i=next(i for i,q in enumerate(QUESTIONS) if p['payload']['prompt']==q[1])
+                    sample=['']*len(QUESTIONS)
+                    sample[i]=p[stage]['text']
+                    out.append(answers(sample)[i])
+                grade[stage]=dict(parsed=sum(q['first'] is not None for q in out),
+                                  correct=sum(q['correct'] for q in out),
+                                  first=[q['first'] for q in out])
+        pool=rounds[0]['pool_details']
+        lexicon=set(THIRD)
+        if pool.get('tier2_used'):
+            lexicon.update(SECOND)
+        lexicon.difference_update(COMMON)
+        def stats(rows):
+            info={}
+            for stage in STAGES:
+                choices=[p[stage] for p in rows]
+                info[stage]=dict(**metrics(choices,lexicon),
+                    finish=dict(Counter(c['finish'] for c in choices)),
+                    same_as_baseline=sum(p['baseline']['token_ids']==p[stage]['token_ids']
+                                         for p in rows))
+            return info
+        scores[name]=dict(prompts=len({p['payload']['prompt'] for p in records}),
+            paired=len(records),first_answer=grade,all=stats(records),
+            greedy=stats([p for p in records if not p['payload']['temperature']]),
+            random=stats([p for p in records if p['payload']['temperature']]))
+    return scores
+
+
+def review(directory,meta,argv,identity,state):
+    d=directory/'captured/device'
+    require(argv==read(directory/'captured/check/precheck.json')['argv']
+            and not set(argv)&{'--enable-expert-parallel','--data-parallel-size',
+                                '--data-parallel-size-local','--middleware','--logits-processors'}
+            and all(argv.count(k)==1 and argv[argv.index(k)+1]==v for k,v in {
+                '--tensor-parallel-size':'2','--api-server-count':'1','--host':'127.0.0.1',
+                '--port':'19749','--worker-extension-cls':'dcatpfi_tools.effect_worker.EffectWorker'
+            }.items()),'TP_LAUNCH')
+    lines=re.sub(r'\x1b\[[0-9;]*m','',(d/'server.log').read_text(encoding='utf8',errors='replace')).splitlines()
+    require(sum('Injected' in line and meta['extension'] in line for line in lines)==2,'TP_EXTENSION')
+    layout=re.findall(r'rank (\d+) in world size 2 is assigned as DP rank (\d+), PP rank 0, '
+                      r'PCP rank 0, TP rank (\d+),','\n'.join(lines))
+    require(layout and all(a==c and b=='0' and c in ('0','1') for a,b,c in layout),'TP_LOG')
+    idle=json.loads(read(d/'00-idle.json')['out'])
+    first=[r for r in receipts(lines) if r['receipt']==idle['receipt']]
+    boots={w['rank']:w['boot'] for w in first}
+    require(idle['confirmation']=='all_groups' and len(first)==len(set(boots.values()))==2
+            and set(boots)=={0,1} and all(w['dp']==[w['rank']] and w['tp']==w['world']==[0,1]
+            and w['phase']=='idle' and w['ok'] and w['engine']==0 for w in first),'TP_IDLE')
+    scope=tuple(meta['scope'])
+    require(scope in (NAMES,(NAN,)) and list(scope)==read(d/'launch.json')['scope'],'TP_SCOPE')
+    if scope==(NAN,):
+        require(identity['native_nan']==str(int(meta['native_nan'])),'TP_NAN_MODE')
+    warmup=[read(d/f'warmup-{i}.json') for i in range(4)]
+    first_prompt=read(d/('dcat-'+scope[0])/'baseline-one-0.json')
+    cold={w['response']['id'] for w in warmup}
+    require(len(cold)==len(warmup) and all(w['requested_dp']==0 and
+            w['start']<=w['end']<=first_prompt['start'] and
+            w['response']['usage']['completion_tokens']>0 for w in warmup),'TP_WARMUP')
+    require(identity['config']=={'default':{'model':'acceptance','port':19749}},'TP_CLIENT_CONFIG')
+    ids,generations=set(),set()
+    runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'])
+          for reg in (False,True) for name in scope]
+    require(cold.isdisjoint(ids),'TP_WARMUP_REUSED')
+    return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),
+                inputs=state['inputs'],model=state['model'],image=state['image'],argv=argv,
+                wheel=meta['sha256'],installed=meta['install_content_sha256'],boot=boots,runs=runs,text=paired_text(runs),
+                groups=GROUPS,completions=len(ids),release=state['release'],started=state['started'],
+                finished=state['finished'],native_nan=identity.get('native_nan'),
+                shutdown=read(d/'shutdown.json'),warmup_excluded=len(cold),
+                forced_children=any('[shutdown] force killing' in line or
+                                    'manager: force killing' in line for line in lines),
+                yellow_elf=False,precision_qualified=False)
