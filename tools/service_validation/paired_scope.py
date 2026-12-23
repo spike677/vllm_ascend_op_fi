@@ -20,6 +20,11 @@ GROUP_DIGEST='3b8a268866a8dfcfd4b3c40f7f6160312000b674a7346a717c9d96015479842d'
 JOINT_DIGEST='7d05424ccbb770ca831022aaf54325469d258e62fce4c98b92a0354e8bcdcfbf'
 
 
+# Same reviewed placement and widths. The extra previous_scale contract
+# is a separate TP2 capture, with no added field command or grant.
+PREVIOUS_SCALE_DIGEST='e483052ff7e35186ef74cef7663cba22a25fbfdd331dad6e5360e75d14262bb4'
+
+
 def wheel_software(wheel):
     """Match the installation identity used by Worker and archived run reviews."""
     from dcatpfi_tools.service_install import ROOTS, WITNESS
@@ -54,7 +59,7 @@ def selected_map(wheel, selection):
 def model_map(wheel):
     raw=wheel.read(TARGET_PATH)
     measured=sha256(raw).hexdigest()
-    need(measured in (TARGET_DIGEST,BINDING_DIGEST,GROUP_DIGEST,JOINT_DIGEST),'REVIEW_PREBOUND_MAP')
+    need(measured in (TARGET_DIGEST,BINDING_DIGEST,GROUP_DIGEST,JOINT_DIGEST,PREVIOUS_SCALE_DIGEST),'REVIEW_PREBOUND_MAP')
     families=json.loads(raw)['models']['q4']['families']
     by_role=unique(families,lambda item:item['role'],'DUPLICATE_FAMILY')
     need(set(by_role)=={'qkv','qsa_index','experts'} and

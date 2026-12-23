@@ -25,14 +25,18 @@ def require_ep_detail(reports):
                 'DCAT_EP_DETAIL=acceptance 并将取证范围限制在采样预算内')
 
 
-def arguments(model,port):
+BATCH_LIMITS=(4096,8192)
+
+
+def arguments(model,port,*,max_batched_tokens=4096):
     """Arguments for parsing inside a reference image, without any model load."""
     from dcatpfi_tools.service_dedicated_gate import ANOMALY,ENTRY
     require(type(port) is int and 0<port<65536 and port not in (8181,8182),'PRIVATE_PORT')
+    require(type(max_batched_tokens) is int and max_batched_tokens in BATCH_LIMITS,'PAIRED_BATCH_LIMIT')
     return ['serve',model,'--host','127.0.0.1','--port',str(port),
             '--served-model-name',SERVED,'--api-server-count','1',
             '--trust-remote-code','--enable-prefix-caching','--enable-expert-parallel',
-            '--max-num-seqs','32','--max-model-len','1048576','--max-num-batched-tokens','4096',
+            '--max-num-seqs','32','--max-model-len','1048576','--max-num-batched-tokens',str(max_batched_tokens),
             '--gpu-memory-utilization','0.90','--enforce-eager',
             '--additional-config','{"enable_cpu_binding":true,"multistream_overlap_shared_expert":true,'
             '"enable_shared_expert_dp":true,"msmonitor_use_daemon":true}',
@@ -54,7 +58,8 @@ def configuration(options,cfg):
             and cfg.pipeline_parallel_size==cfg.decode_context_parallel_size==
                 cfg.prefill_context_parallel_size==1 and cfg.enable_dbo is False
             and cfg.speculative_config is None and cfg.max_num_seqs==32
-            and cfg.max_num_batched_tokens==4096 and cfg.max_model_len==1048576
+            and type(cfg.max_num_batched_tokens) is int and cfg.max_num_batched_tokens in BATCH_LIMITS
+            and cfg.max_model_len==1048576
             and cfg.gpu_memory_utilization==0.90,'PAIRED_CONFIG')
     for key in ('enable_cpu_binding','multistream_overlap_shared_expert',
                 'enable_shared_expert_dp','msmonitor_use_daemon'):
@@ -69,6 +74,8 @@ def startup(apis,*,run,installed,expected):
     from dcatpfi_tools.service_dedicated_worker import checked_replica
     from dcatpfi_tools.service_replicas import merge_views
     from dcatpfi_tools.service_dedicated_gate import ANOMALY,ENTRY
+    require(type(expected['max_batched_tokens']) is int and expected['max_batched_tokens'] in BATCH_LIMITS,
+            'PAIRED_BATCH_LIMIT')
     census=merge_views(apis)
     require(census['profile']=='q4' and census['width']==2 and census['run']==run
             and census['lb']=='internal' and census['port']==expected['port']

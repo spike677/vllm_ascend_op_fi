@@ -247,7 +247,7 @@ def assemble(service, artifacts):
     return files
 
 
-def declared(service, artifacts, *, review_commit):
+def declared(service, artifacts, *, review_commit, unified=False):
     """Package the dedicated external profile without importing a historical grant or task."""
     from tools.service_validation.paired_q4 import arguments
     from .build_paired_accept import build
@@ -281,6 +281,8 @@ def declared(service, artifacts, *, review_commit):
          and not selected['field_elf_proven'] and not selected['qualification_granted']
          and check['model_release']['source']=='external' and check['actions']==3*len(records)
          and sorted(r['public'] for r in records)==check['public'],'KIT_COMMANDS')
+    if unified:
+        return _current(service,artifacts,review_commit,build_info,check,summary,records,files)
     names={r['rows'][0]:r['public'] for r in records if len(r['rows'])==1}
     need(len(names)==len(records) and set(names)=={9,11,18,20}
          and all(r['task']==('q4-dp-text' if r['rows']==[18] else 'q4-combined') and
@@ -460,6 +462,128 @@ def blue_evidence(roster, index, replay_bytes):
                 field_device=False,qualification_granted=False)
 
 
+def _sheet(records):
+    table=io.StringIO()
+    csv.writer(table).writerows(records)
+    return table.getvalue().encode('utf-8-sig')
+
+
+def current_tables(service,records,roster,history,tp1):
+    """One operation per public selector. A shared historical label adds no operation."""
+    entries=roster['entries']
+    by_name={r['internal']:r for r in records}
+    seen={}
+    for fact in history:
+        for name in fact['names']:
+            need(name in entries and name not in seen,'KIT_HISTORY_OVERLAP')
+            seen[name]=fact
+    need(len(history)==10 and len({x['wheel'] for x in history})==9 and len(seen)==28
+         and len({entries[k]['primary'] for k in seen})==24,'KIT_HISTORICAL_SCOPE')
+    need(len(tp1)==len(set(tp1))==27 and set(tp1)=={
+        key for key,v in entries.items() if v['primary'] not in (12,19,23,38,39)},'KIT_LAYOUT')
+    source=loads((service.parent/'active41-q4.json').read_bytes())['rows']
+    with (service/'declared-blue-41.csv').open(encoding='utf-8-sig',newline='') as f:
+        ledger=list(csv.reader(f))[1:]
+    need([r['row'] for r in source]==list(range(1,42)) and len(ledger)==41,'KIT_41')
+    scope=[['库行','需求','DP2×TP2 静态声明','公开操作','部署语义和读者','历史参考','历史边界',
+            '本候选待核','同版精准设备','黄区四成员及 ELF','资格']]
+    for ref,item in zip(source,ledger,strict=True):
+        n=ref['row']
+        names=sorted(e['public'] for e in entries.values() if e['primary']==n)
+        state='静态可导出' if names else ('联合只读' if n in (2,21) else '未开放')
+        need(len(item)==36 and item[:2]==[str(n),ref['fault']] and item[29:31]==
+             [state,' / '.join(names) or '未导出'] and item[34]=='未实测'
+             and item[35]==('待现场验证' if names else '无执行资格'),'KIT_LEDGER')
+        scope.append([*item[:2],*item[29:32],item[27],*item[32:36],'未授予'])
+    # Respect the original approved sequence, with each variant named explicitly.
+    sequence=[9,18,20,11,10,31,37,6,22,30,14,15,40,7,13,41,3,12,19,23,24,39,26,28,16,17,32,38]
+    need(sorted(sequence)==roster['primary_rows'],'KIT_ORDER')
+    def stage(key):
+        row=entries[key]
+        # The image predecessor is a separate 5c exercise from the text path.
+        if row['primary']==20 and row['protocol']=='visual':
+            return sequence.index(32),1,row['public']
+        return sequence.index(row['primary']),0,row['public']
+    order=sorted(entries,key=stage)
+    ops=[['序号','主行','公开名','原语','语义版本','模式','参数','协议','ELF 别名','注册表参数',
+          '恢复约定','旧版双入口窗','旧版 wheel SHA256','旧版真实 TP 组','DP2×TP1 静态存在',
+          '本候选双入口','现场 ELF']]
+    for i,k in enumerate(order,1):
+        row=by_name[k]
+        op=row['operation']
+        prior=seen.get(k,{})
+        ops.append([i,entries[k]['primary'],row['public'],op['primitive_id'],op['semantic_version'],
+                    op['mode'],json.dumps(op['gain']),row['task'],row['alias'],row['registry']['enable'][2],
+                    row['recovery'],prior.get('window','无该序列记录'),prior.get('wheel',''),
+                    json.dumps(prior['profile']) if prior else '','是' if k in tp1 else '否','待实测','待实测'])
+    return [entries[k]['public'] for k in order],_sheet(scope),_sheet(ops)
+
+
+def _current(service,artifacts,review_commit,build_info,check,summary,records,files):
+    from tools.service_validation.paired_q4 import arguments,BATCH_LIMITS
+    from .paired_prepare import launch_template
+    archive=service/'paired-binding-dev179.json'
+    old=loads(read(archive,'d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf'))
+    roster=declared_delta(old,records)
+    facts=loads((artifacts/'offline.json').read_bytes())
+    require_hash=check['implementation']
+    rollback=loads(read(artifacts/'installed-rollback.json',facts['rollback_record']))
+    need(rollback['current']==summary['wheel'] and rollback['previous']==facts['rollback_wheel']
+         and rollback['current']!=rollback['previous']
+         and [x['stage'] for x in rollback['checks']]==
+             ['empty','clean','uninstalled','prior','upgrade','rollback','removed']
+         and rollback['checks'][-1]['files']==0,'KIT_ROLLBACK')
+    need(loads(files['q4.model.json'])['projection']['metadata']==facts['metadata']
+         and check['model_release']['digest']==check['model_release']['effective']
+         and check['model_release']['profile']=='q4' and check['field_elf_proven'] is False
+         and check['cfe_sha256']==loads(files['field/commands.json'])['cfe_sha256'],
+         'KIT_CURRENT_IDENTITY')
+    need(facts['wheel']==summary['wheel'] and facts['installed']==require_hash
+         and facts['client']==summary['client'] and facts['model']==check['model_release']['digest']
+         and facts['external_check']==check and facts['rollback'] is True and not facts['device']
+         and facts['commands']==check['commands_sha256'] and facts['cfe']==check['cfe_sha256']
+         and facts['negative']==dict(old_model='MODEL_MANIFEST_CONTRACTS',digest='MODEL_MANIFEST_DIGEST',
+              task='MODEL_MANIFEST_DEPLOYMENT',commands='FIELD_CFE_IDENTITY',cfe='FIELD_CFE_IDENTITY'),
+         'KIT_OFFLINE')
+    history=[]
+    for filename in sorted(service.glob('qprod2*index.json')):
+        index=loads(filename.read_bytes())
+        if index.get('blue_device_proven') and index['window'] in facts['history']:
+            need(filename.name==index['window']+'-index.json','KIT_HISTORY_INDEX')
+            proof=blue_evidence(roster,index,(service/(index['window']+'-review.json')).read_bytes())
+            need(proof['wheel']!=summary['wheel'],'KIT_VERSION_BOUNDARY')
+            history.append(dict(proof,index_sha256=digest(filename)))
+    need(len(set(facts['history']))==len(facts['history'])==len(history),'KIT_HISTORY')
+    order,scope,ops=current_tables(service,records,roster,history,facts['tp1'])
+    tests={}
+    for group in ('group-replay','startup-roles','package'):
+        path=artifacts/(group+'.json')
+        result=loads(path.read_bytes())
+        need(result['sha']==require_hash and result['tests']>0 and
+             result['skipped']==result['errors']==result['failures']==0,'KIT_TEST')
+        need(not any(set(prev['suites']) & set(result['suites']) for prev in tests.values()),'KIT_TEST_DUPLICATE')
+        tests[group]=dict(result,receipt=digest(path))
+    files.update({'scope-41.csv':scope,'operations-32.csv':ops,'history.json':compact(history),
+                  'offline.json':compact(facts),'README.md':(service/'declared-current.md').read_bytes()})
+    argv=['vllm',*arguments('@MODEL@',19789)]
+    argv[argv.index('--port')+1]='@PORT@'
+    kit=dict(schema='declared-review.2',product=build_info['commit'],tools=review_commit,
+             version=check['version'],wheel=build_info['wheel'],wheel_sha256=summary['wheel'],
+             installed=require_hash,model_sha256=check['model_release']['digest'],client_sha256=summary['client'],
+             argv=argv,batch_limits=list(BATCH_LIMITS),order=order,roles=check['task'],tests=tests,
+             authority=None,blue_device=None,field_device=None,qualification_granted=False,
+             field_elf_proven=False,history=dict(tasks=digest(archive),blue='history.json'),
+             commands=roster['names'],actions=roster['actions'],primary_rows=roster['primary_rows'],
+             files={k:sha256(v).hexdigest() for k,v in files.items()})
+    for limit in BATCH_LIMITS:
+        need(launch_template(kit,'/local',19789,limit)==
+             ['vllm',*arguments('/local',19789,max_batched_tokens=limit)],'KIT_BATCH')
+    files['kit.json']=compact(kit)
+    files['SHA256SUMS']=''.join(sha256(data).hexdigest()+'  '+path+'\n'
+                                for path,data in sorted(files.items())).encode()
+    return files
+
+
 def pack(files, output):
     with zipfile.ZipFile(output, 'x') as archive:
         for path, data in sorted(files.items()):
@@ -474,5 +598,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(allow_abbrev=False)
     for key in ('service20','artifacts','output'):
         parser.add_argument('--' + key, type=Path, required=True)
+    parser.add_argument('--unified-tools-commit',help='Build the current external Q4 kit at this reviewed tools revision.')
     args = parser.parse_args()
-    print(json.dumps(pack(assemble(args.service20, args.artifacts), args.output)))
+    files=(declared(args.service20,args.artifacts,review_commit=args.unified_tools_commit,unified=True)
+           if args.unified_tools_commit else assemble(args.service20,args.artifacts))
+    print(json.dumps(pack(files,args.output)))

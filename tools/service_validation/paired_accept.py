@@ -124,17 +124,26 @@ def startup(view, rows, plan, **expected):
         elif local:
             require(row['task']==local,'STARTUP_ROLE')
             from fault_injection.b3.service_cache_replica import ALIAS_NAME
-            if name==ALIAS_NAME:
+            from fault_injection.b3.service_head_replica import NAMES as HEAD
+            # A recognised unavailable role removes the entire operation from
+            # the candidate set. Keep the full roster and never issue a partial
+            # witness. Unknown reader failures remain hard failures.
+            if name==ALIAS_NAME or name in HEAD:
+                warm=name==ALIAS_NAME
+                reason='ALIAS_LAUNCHER_NOT_LOADED' if warm else 'VOCAB_NORMAL_GATHER_REQUIRED'
                 cold=[s['sites'][name] for s in view['sites']]
-                pending=[r for r,s in zip(owners.members,cold,strict=True)
-                         if s==dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')]
+                refusal=dict(candidate_only=False,reason=reason)
+                pending=[r for r,s in zip(owners.members,cold,strict=True) if s==refusal]
                 if pending:
-                    require(all(s==dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')
-                                or (s.get('candidate_only') is True and s.get('reason')=='DP2_READ_ONLY'
-                                and 'permit' not in s) for s in cold),'STARTUP_CACHE_PENDING')
+                    require(all(s==refusal or (s.get('candidate_only') is True
+                            and s.get('reason')=='DP2_READ_ONLY' and 'permit' not in s
+                            and s.get('rank')==r and s.get('boot')==boot and paired_text.digest(s.get('witness')))
+                            for s,r,boot in zip(cold,owners.members,owners.boots,strict=True)),
+                            'STARTUP_CACHE_PENDING' if warm else 'STARTUP_HEAD_MIXED')
                     entries[row['public']]=dict(protocol=local,roles=[],targets=[],
-                        recovery=row['recovery'],missing=[dict(reason='ALIAS_LAUNCHER_NOT_LOADED',
-                        ranks=pending)],witnesses={},requires_unarmed_decode=True)
+                        status='warmup_pending' if warm else 'not_applicable',
+                        recovery=row['recovery'],missing=[dict(reason=reason,ranks=pending)],
+                        witnesses={},requires_unarmed_decode=warm)
                     continue
             records=paired_text.discovery([view],owners,name)
             roles=[records[0]['role']]
@@ -159,10 +168,13 @@ def startup(view, rows, plan, **expected):
             roles=list(service.roles)
             targets=proof['scope']
             missing=proof['missing']
-        entries[row['public']]=dict(protocol=row['task'],roles=roles,targets=targets,
+        entries[row['public']]=dict(status='ready',protocol=row['task'],roles=roles,targets=targets,
             recovery=row['recovery'],missing=missing,
             witnesses={str(r):s['witness'] for r,s in zip(owners.members,records,strict=True)})
+    require(len(entries)==len(rows),'STARTUP_PUBLIC')
+    ready=sorted(k for k,x in entries.items() if x['status']=='ready')
     return dict(members=owners.members,boots=owners.boots,tp=owners.tp,ep=census['ep'],
+                ready=ready,max_batched_tokens=expected['expected']['max_batched_tokens'],
                 entries=entries,write_permitted=False,consumption_proven=False,recovery_proven=False)
 
 

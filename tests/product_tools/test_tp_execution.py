@@ -332,6 +332,9 @@ class FullScope(unittest.TestCase):
         for program in ('dcat','dcatpfi-registry'):
             result=paired_text.execute_entry(entry,**kw,program=program)
             self.assertTrue(result['state_restored'] and result['all_sites_read'])
+            self.assertTrue(result['full_replay'] and result['schedule_complete'])
+            self.assertTrue(result['both_groups_consumed'])
+            self.assertFalse(result['native_proven'])
             self.assertEqual([len(m['reads']) for m in result['layer_coverage']],[10]*4)
             for r in entry.case.runners:
                 self.assertNotIn('execute_model',vars(r))
@@ -408,13 +411,37 @@ class FullScope(unittest.TestCase):
         name=entry.variant(tp.TP_NAME)['public']
         entry.command('begin',['dcat','inject',name])
         self.assertEqual(entry.files['begin-command']['exit'],0)
-        for r in entry.case.runners:
-            with patch.dict(sys.modules,r.loaded):
-                r.layer.self_attn.o_proj.tp.device_group.active=True
-                for i in range(34):
-                    r.execute_model(fixture.batch('long',range(i,i+1),31))
-        entry.command('live',['dcat','query',name])
-        self.assertEqual(entry.files['live-command']['exit'],0)
+        case=entry.case
+        sites={str(w['rank']):w['sites'][tp.TP_NAME] for w in entry.view['sites']}
+        def verify(rows,old=None,ids=None):
+            return paired_tp.summarize(case.owners,ids or case.ids,tp.TP_NAME,rows,old,sites)
+        def wave(tag,count,both=True):
+            for runner,x in zip(case.runners,case.ids,strict=True):
+                with patch.dict(sys.modules,runner.loaded):
+                    runner.layer.self_attn.o_proj.tp.device_group.active=True
+                    engine=x['replica']['engine']
+                    if not both and engine:
+                        runner.execute_model(fixture.batch(positions=()),dummy_run=True)
+                        continue
+                    for i in range(count):
+                        runner.execute_model(fixture.batch(f'{tag}-{engine}',range(i,i+1),31))
+            entry.command(tag,['dcat','query',name])
+            self.assertEqual(entry.files[tag+'-command']['exit'],0)
+            return {w['rank']:w['value']['report'] for w in entry.files[tag]['ranks']}
+        previous=None
+        for tag,n,step in [('first',32,32),('second',1,33),('live',1,34)]:
+            rows=wave(tag,n)
+            groups=verify(rows,previous)
+            for g in groups:
+                self.assertEqual(g['full_replay'],step==32)
+                self.assertEqual(g['detail_omitted'],int(step>32))
+                self.assertEqual((g['completed_total'],g['retained_total'],g['omitted_total']),
+                                 (step,32,step-32))
+                self.assertEqual(g['scheduled'],[n])
+                self.assertTrue(g['changed_and_read'])
+                self.assertEqual(g['reads_by_shard_and_site'],[[n]*10]*2)
+                self.assertEqual(list(map(len,g['framework_sum_by_site'])),[32 if step==32 else 0]*10)
+            previous=rows
         for worker in entry.request('status',{})['ranks']:
             report=worker['value']['report']
             self.assertIsNone(report['first_failure'])
@@ -422,7 +449,41 @@ class FullScope(unittest.TestCase):
             for layer in report['points']:
                 self.assertEqual((layer['readers'],len(layer['receipts']),layer['detail_omitted']),(34,32,2))
                 self.assertEqual(layer['attempts']['hits'],34)
+        rank=case.rank[-1]
+        with self.assertRaises(ValueError):
+            verify({r:v for r,v in rows.items() if r!=rank})
+        with self.assertRaises(ValueError):
+            verify(rows,ids=[dict(case.ids[0],boot='0'*32),*case.ids[1:]])
+        for change in (lambda v:v['points'][0].update(detail_omitted=1),
+                       lambda v:v['points'][0]['receipts'].pop(),
+                       lambda v:v['replica_axis']['steps'].reverse(),
+                       lambda v:v['replica_axis']['steps'][-1]['receipt'][0].update(result='e'*64),
+                       lambda v:v['replica_axis']['steps'][-1]['receipt'][0].update(step=33),
+                       lambda v:v['points'][0].update(digest='a'*64),
+                       lambda v:v.update(readers=339)):
+            wrong=copy.deepcopy(rows)
+            change(wrong[rank])
+            with self.assertRaises(ValueError):
+                verify(wrong)
+        for tag,n,extra in [('one',2,0),('two',62,2)]:
+            more=wave(tag,n,False)
+            first,idle=verify(more,previous)
+            self.assertEqual(first['schedule_omitted'],extra)
+            self.assertEqual(first['reads_by_shard_and_site'],[[n]*10]*2)
+            self.assertTrue(first['changed_and_read'])
+            self.assertFalse(idle['changed_and_read'])
+            self.assertEqual(first['completed'],n)
+            self.assertFalse(first['full_replay'])
+            self.assertFalse(any(first['framework_sum_by_site']))
+            previous=more
         entry.command('end',['dcat','clean',name])
         self.assertEqual(entry.files['end-command']['exit'],0)
+        proof=entry.files['end']['evidence']
+        key=proof['prepared_workers'][0]['binding']
+        paired_text.shutdown_reports(previous,proof,sites,key)
+        bad=copy.deepcopy(proof)
+        bad['applied'][-1]['final']['readers']-=1
+        with self.assertRaises(ValueError):
+            paired_text.shutdown_reports(previous,bad,sites,key)
         for stage in ('live','end'):
             self.assertLess(len(json.dumps(entry.files[stage],separators=(',',':')))+1,MAX_RESPONSE)

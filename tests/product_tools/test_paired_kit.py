@@ -44,6 +44,56 @@ class ModelKit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'DELTA_'):
                 kit.declared_delta(data,bad)
 
+    def test_current_review_scope_and_history_are_independent(self):
+        import csv
+        from test_declared_service import Declared,commands,service_public_names
+        case=Declared()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.select(case.doc)
+        rows=commands.records(set(service_public_names(model='q4')))
+        service=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'
+        roster=kit.declared_delta(kit.loads((service/'paired-binding-dev179.json').read_bytes()),rows)
+        proofs=[]
+        for path in sorted(service.glob('qprod2*index.json')):
+            index=kit.loads(path.read_bytes())
+            if index.get('blue_device_proven') and index['window']<='qprod215v':
+                proofs.append(kit.blue_evidence(roster,index,(service/(index['window']+'-review.json')).read_bytes()))
+        tp1=[x['internal'] for x in rows if x['task'] not in ('q4-dp-head','q4-dp-sum')]
+        names,scope,ops=kit.current_tables(service,rows,roster,proofs,tp1)
+        table=list(csv.reader(scope.decode('utf-8-sig').splitlines()))
+        self.assertEqual(len(table),42)
+        self.assertEqual(len(list(csv.reader(ops.decode('utf-8-sig').splitlines()))),33)
+        self.assertEqual(sum(r[2]=='静态可导出' for r in table),28)
+        self.assertEqual([int(r[0]) for r in table if r[2]=='联合只读'],[2,21])
+        self.assertEqual(sum(r[2]=='未开放' for r in table),11)
+        self.assertEqual(len(names),32)
+        self.assertEqual(names[:4],['quant.saturation','norm.output_gain','projection.input_buffer_swap',
+                                   'quant.activation_requant'])
+        self.assertEqual(names[-2:],['vision.image_previous','comm.allreduce_quant.entry'])
+        self.assertNotIn('quant.previous_token_scale',names)
+        with self.assertRaisesRegex(ValueError,'KIT_LAYOUT'):
+            kit.current_tables(service,rows,roster,proofs,tp1[:-1])
+        with self.assertRaisesRegex(ValueError,'KIT_HISTORICAL_SCOPE'):
+            kit.current_tables(service,rows,roster,proofs[:-1],tp1)
+        with self.assertRaisesRegex(ValueError,'KIT_HISTORY_OVERLAP'):
+            kit.current_tables(service,rows,roster,proofs+proofs[:1],tp1)
+
+    def test_template_preserves_legacy_budget_and_has_two_reviewed_profiles(self):
+        from tools.service_release.paired_prepare import launch_template
+        argv=['vllm',*paired_q4.arguments('@MODEL@',19789)]
+        argv[argv.index('--port')+1]='@PORT@'
+        old=dict(argv=argv)
+        new=dict(old,batch_limits=[4096,8192])
+        for limit in new['batch_limits']:
+            self.assertEqual(launch_template(new,'/model',19741,limit),
+                             ['vllm',*paired_q4.arguments('/model',19741,max_batched_tokens=limit)])
+        for profile,limit in ((old,8192),(new,8192.0),(new,4097),(dict(new,batch_limits=[8192]),8192)):
+            with self.assertRaisesRegex(ValueError,'BATCH_PROFILE'):
+                launch_template(profile,'/model',19741,limit)
+        with self.assertRaisesRegex(ValueError,'ARGUMENT_TEMPLATE'):
+            launch_template(dict(new,argv=argv+['--max-num-batched-tokens','99']),'/model',19741,4096)
+
     def test_blue_evidence_never_joins_across_instances_or_counts_partial_entries(self):
         from hashlib import sha256
         spec=dict(primary=9,protocol='q4-combined',public='quant.saturation',

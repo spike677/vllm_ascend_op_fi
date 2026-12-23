@@ -10,6 +10,9 @@ from unittest.mock import patch
 from fault_injection.b3.environment import fingerprint
 from tools.service_validation import paired_cold_io as io, paired_resident as review
 import test_paired_recovery as sample
+# Bind this fixture before any other test temporarily swaps sys.modules.
+# The replay checks that the actual installed call module kept its identity.
+import test_ep_resident as fixture
 
 
 def provision(test,variant,view,record,origin):
@@ -140,7 +143,6 @@ class ColdIO(unittest.TestCase):
 
 class RecoveryChain(unittest.TestCase):
     def test_original_and_new_service_distinct_egress(self):
-        import test_ep_resident as fixture
         from test_ep_recheck import cold, fresh
         from dcatpfi_tools.service_replicas import capture_id
         original=fixture.slots.startup

@@ -53,53 +53,100 @@ def _member(report,old,engine,team,index,site,capacity):
     d=site['dispatch']
     require(d['group']==list(team) and site['rank']==team[index] and d['model']=='q4', 'SUM_SITE')
     events=trace(report,list(team),index,d['group_name'],'q4',paired=True)
+    from hashlib import sha256
     axis=report['replica_axis']
     steps=axis['steps']
-    require(axis['engine']==engine and axis['omitted']==0 and len(events)==len(steps)
-            and natural(axis['dummy']) and natural(axis['no_forward']) and not report['rejected'],
-            'SUM_STEP_COUNT')
+    total=report['steps']
+    require(axis['engine']==engine and natural(axis['omitted']) and len(steps)+axis['omitted']==total
+            and len(steps)<=96 and natural(axis['dummy']) and natural(axis['no_forward'])
+            and digest(report['digest']) and digest(report['membership_sha256'])
+            and natural(report['padding']) and not report['rejected'],'SUM_STEP_COUNT')
     start=0
+    hits=report['attempts']['hits']
     if old:
         prior=old['replica_axis']
-        start=len(prior['steps'])
-        require(steps[:start]==prior['steps'] and events[:start]==old['receipts']
-                and axis['dummy']>=prior['dummy'] and axis['no_forward']>=prior['no_forward'],
-                'SUM_STEP_PREFIX')
+        start=old['steps']
+        hits-=old['attempts']['hits']
+        require(0<=hits<=total-start and events[:len(old['receipts'])]==old['receipts']
+                and steps[:len(prior['steps'])]==prior['steps'] and axis['omitted']>=prior['omitted']
+                and axis['dummy']>=prior['dummy'] and axis['no_forward']>=prior['no_forward']
+                and report['changed_elements']>=old['changed_elements']+hits
+                and report['padding']>=old['padding']
+                and (total!=start or all(report[k]==old[k] for k in
+                     ('digest','membership_sha256','padding','changed_elements'))),'SUM_STEP_PREFIX')
     schedule=[]
     claimed=set()
     fresh=Counter()
     changed=pad_changes=padding=pad_scales=0
     width=site['operands']['output_width']
-    for j,(step,event) in enumerate(zip(steps,events,strict=True)):
+    # Numeric samples and schedule edges have independent budgets. A full
+    # edge budget may skip a large step and still admit a later smaller one.
+    sources={i:e['request'] for i,e in enumerate(events,1)}
+    results={i:e['received']['sha256'] for i,e in enumerate(events,1)}
+    seen=set()
+    last=edges=0
+    for step in steps:
         keys,slots,lens=(step[k] for k in ('requests','slots','counts'))
+        proof=step['receipt']
+        number=proof['step']
+        require(natural(number) and last<number<=total and digest(proof['source']) and digest(proof['result'])
+                and (number==last+1 or edges+capacity>512) and edges+len(keys)<=512,
+                'SUM_STEP_ORDER')
+        last=number
+        edges+=len(keys)
         require(0<len(keys)==len(set(keys))==len(slots)==len(set(slots))==len(lens)<=capacity
                 and all(digest(k) for k in keys) and all(natural(i) and i<capacity for i in slots)
                 and all(natural(n) and n for n in lens),'SUM_SCHEDULE')
         valid=sum(lens)
         extent=step['extent']
-        physical=event['rows']
+        physical=extent['physical']
         shape=dict(requests=keys,slots=slots,counts=lens,extent=extent)
-        require(physical in (valid,((valid+len(team)-1)//len(team))*len(team))
-                and extent==dict(valid=valid,physical=physical,padding=physical-valid)
-                and event['request']==fingerprint(dict(shape,site=site['site'])
-                        if d.get('interface')=='tp.sum.1' else shape) and event['members']==len(keys)
-                and step['receipt']==dict(step=j+1,source=event['source'],result=event['received']['sha256']),
-                'SUM_CALL')
-        schedule.append(shape)
+        request=fingerprint(dict(shape,site=site['site']) if d.get('interface')=='tp.sum.1' else shape)
+        require(natural(physical) and physical in (valid,((valid+len(team)-1)//len(team))*len(team))
+                and extent==dict(valid=valid,physical=physical,padding=physical-valid),'SUM_CALL')
+        if number<=len(events):
+            event=events[number-1]
+            require(physical==event['rows'] and event['request']==request and event['members']==len(keys)
+                    and event['source_sample']['valid']==valid and proof==dict(
+                        step=number,source=event['source'],result=event['received']['sha256']),'SUM_CALL')
+        sources[number]=request
+        results[number]=proof['result']
+        seen.add(number)
+        schedule.append(dict(shape,number=number,result=proof['result']))
         padding+=physical-valid
-        from_padding=source_reference(event,extent,width)
-        if j<start:
+        if number<=start:
             claimed.update(keys)
         else:
             require(claimed.isdisjoint(keys),'SUM_OLD_REQUEST')
             fresh.update(dict(zip(keys,lens)))
-            changed+=event['source_sample']['valid_changed']
-            pad_changes+=event['source_sample']['padding_changed']
+    require(last==total or len(steps)==96 or edges+capacity>512,'SUM_EARLY_OMISSION')
+    for number,event in enumerate(events,1):
+        sample=event['source_sample']
+        extent=dict(valid=sample['valid'],physical=event['rows'],padding=sample['padding'])
+        require(event['step']==number and natural(sample['valid']) and sample['valid']
+                and natural(sample['padding']) and sample['padding']<len(team)
+                and event['rows']==sample['valid']+sample['padding'],'SUM_SAMPLE_ROWS')
+        if number not in seen:
+            padding+=sample['padding']
+        from_padding=source_reference(event,extent,width)
+        if number>start:
+            changed+=sample['valid_changed']
+            pad_changes+=sample['padding_changed']
             pad_scales+=int(from_padding)
-    require(report['padding']==padding, 'SUM_PADDING')
-    return (schedule,start),claimed.union(fresh),fresh,dict(rank=team[index],changed=changed,
-            padding_changes=pad_changes,padding_drives_scale=pad_scales,valid_rows=sum(fresh.values()),
-            physical_rows=sum(s['extent']['physical'] for s in schedule[start:]),
+    missing=total-len(sources)
+    require(0<=report['padding']-padding<=missing*(len(team)-1),'SUM_PADDING')
+    if not missing:
+        for field,parts in [('membership_sha256',sources),('digest',results)]:
+            require(report[field]==sha256(''.join(parts[i] for i in range(1,total+1)).encode()).hexdigest(),
+                    'SUM_TRACE')
+    detail_count=max(0,len(events)-start)
+    covered=sum(s['number']>start for s in schedule)
+    return (schedule,start,total,report['membership_sha256'],report['digest']),claimed.union(fresh),fresh,dict(
+            rank=team[index],changed=changed,hit_steps=hits,completed=total-start,
+            detail_omitted=total-start-detail_count,schedule_omitted=total-start-covered,
+            trace_recomputed=not missing,padding_changes=pad_changes,padding_drives_scale=pad_scales,
+            valid_rows=sum(fresh.values()),physical_rows=sum(s['extent']['physical'] for s in schedule
+                                                            if s['number']>start),
             dummy=axis['dummy'],no_forward=axis['no_forward'])
 
 
@@ -125,6 +172,9 @@ def summarize(owners,ids,name,reports,previous,sites):
     require(name==TP_NAME and set(reports)==set(owners.members)
             and (previous is None or set(previous)==set(reports))
             and set(sites)==set(map(str,reports)), 'SUM_ROSTER')
+    if previous:
+        # A wave prefix is evidence in its own right, including unsampled counters.
+        summarize(owners,ids,name,previous,None,sites)
     paths=sites[str(owners.members[0])]['dispatch'].get('paths',[])
     require(all(s['dispatch'].get('paths',[])==paths for s in sites.values()),'SUM_LAYER_SCOPE')
     if len(paths)<2:
@@ -172,12 +222,19 @@ def _one(owners,ids,name,reports,previous,sites):
             shards.append(info)
         require(claimed.isdisjoint(requests),'SUM_DP_DUPLICATE')
         claimed.update(requests)
-        schedule,start=order
+        schedule,start,total,_,_=order
         steps=[step_result([reports[r]['receipts'][j] for r in team],'q4',j+1)
-               for j in range(start,len(schedule))]
-        changes=[item['changed'] for item in shards]
+               for j in range(start,len(reports[team[0]]['receipts']))]
+        changes=[item['hit_steps'] for item in shards]
         groups.append(dict(engine=engine,members=list(team),unique=len(totals),scheduled=sorted(totals.values()),
-                    batches=[len(s['counts']) for s in schedule[start:]],changed_by_shard=changes,
+                    batches=[len(s['counts']) for s in schedule if s['number']>start],
+                    completed=total-start,completed_total=total,
+                    retained_total=len(reports[team[0]]['receipts']),
+                    omitted_total=total-len(reports[team[0]]['receipts']),
+                    detail_omitted=shards[0]['detail_omitted'],
+                    schedule_omitted=shards[0]['schedule_omitted'],
+                    full_replay=total<=32 and len(schedule)==total,
+                    changed_unit='valid_changed_steps_per_site',changed_by_shard=changes,
                     changed_and_read=any(changes),shards=shards,boundary_reads=0,
                     framework_sum=steps,native_proven=False))
     return groups

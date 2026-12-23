@@ -51,11 +51,29 @@ def materialize(base, kit, root, raw, args, framework):
     (root/"session.env").chmod(0o600)
 
 
+def launch_template(kit,model,port,tokens):
+    # Keep old four-entry kits on their only reviewed budget. Selecting a
+    # profile changes the one native option before the instance is created.
+    allowed=kit.get('batch_limits',[4096])
+    require(allowed in ([4096],[4096,8192]) and type(tokens) is int and tokens in allowed,
+            "BATCH_PROFILE")
+    args=list(kit["argv"])
+    require(args[:3]==["vllm","serve","@MODEL@"] and args.count("@PORT@")==1
+            and args.count("--max-num-batched-tokens")==1,"ARGUMENT_TEMPLATE")
+    index=args.index("--max-num-batched-tokens")+1
+    require(args[index]=="4096","BATCH_TEMPLATE")
+    args[index]=str(tokens)
+    args[2]=str(model)
+    args[args.index("@PORT@")]=str(port)
+    return args
+
+
 def main():
     parser=argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--model",required=True,type=Path)
     parser.add_argument("--port",required=True,type=int)
     parser.add_argument("--model-sha256",required=True)
+    parser.add_argument("--max-num-batched-tokens",type=int,choices=(4096,8192),default=4096)
     ns=parser.parse_args()
     require(sys.flags.isolated and sys.platform=="linux" and ns.model.is_absolute()
             and ns.model.is_dir() and not any(c in str(ns.model) for c in "\r\n")
@@ -78,10 +96,7 @@ def main():
         "--profile","q4","--input",base/"q4.model.json","--expected-sha256",ns.model_sha256,
         "--wheel",base/kit["wheel"],"--expected-wheel-sha256",kit["wheel_sha256"],
         "--metadata",ns.model],check=True,stdout=subprocess.PIPE)
-    args=kit["argv"]
-    require(args[:3]==["vllm","serve","@MODEL@"] and args.count("@PORT@")==1,"ARGUMENT_TEMPLATE")
-    args[2]=str(ns.model)
-    args[args.index("@PORT@")]=str(ns.port)
+    args=launch_template(kit,ns.model,ns.port,ns.max_num_batched_tokens)
     root=Path("/tmp")/secrets.token_hex(16)
     materialize(base,kit,root,raw,args,plugins())
     (root/"model-check.json").write_bytes(check.stdout)

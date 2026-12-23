@@ -59,6 +59,22 @@ class Deployment(unittest.IsolatedAsyncioTestCase):
         self.entry.served_model_name=trial.SERVED
         self.assertEqual(trial.configuration(self.entry,self.cfg),self.expected)
 
+    def test_batched_token_profiles(self):
+        for limit in (4096,8192):
+            args=trial.arguments('/local',19789,max_batched_tokens=limit)
+            self.assertEqual(args[args.index('--max-num-batched-tokens')+1],str(limit))
+            self.cfg.max_num_batched_tokens=limit
+            self.expected=trial.configuration(self.entry,self.cfg)
+            for worker in self.apis[0]['identity']:
+                worker['runtime']['max_batched_tokens']=limit
+            self.check(self.apis)
+        for limit in (0,4097,8192.0,'8192',16384):
+            self.cfg.max_num_batched_tokens=limit
+            with self.assertRaisesRegex(ValueError,'PAIRED_CONFIG'):
+                trial.configuration(self.entry,self.cfg)
+            with self.assertRaisesRegex(ValueError,'PAIRED_BATCH_LIMIT'):
+                trial.arguments('/local',19789,max_batched_tokens=limit)
+
     def test_paired(self):
         seen=self.check(self.apis)
         self.assertEqual(len(seen['ep']),4)

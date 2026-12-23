@@ -464,6 +464,7 @@ def layer_coverage(owners,sites,waves):
 
 
 def cycle(doc,apis,permit,name,public,program,owners):
+    from fault_injection.b3.service_catalogue import TP_NAME
     from dcatpfi_tools.b3_public_names import service_public_names
     from dcatpfi_tools.records import section
     from .ep_wave_control import aggregate
@@ -515,7 +516,14 @@ def cycle(doc,apis,permit,name,public,program,owners):
         previous=reports
         matched,requests,lengths=_answers(doc,label,name,i,field)
         ids.extend(requests)
-        require(sorted(n for g in groups for n in g['scheduled'])==lengths,'TEXT_SCHEDULE')
+        observed=sorted(n for g in groups for n in g['scheduled'])
+        if name==TP_NAME and any(g.get('schedule_omitted',0) for g in groups):
+            # Partial schedules can refute a request total, never prove it.
+            require(len(observed)<=len(lengths) and sum(observed)<sum(lengths)
+                    and all(a<=b for a,b in zip(reversed(observed),reversed(lengths))),
+                    'TEXT_SCHEDULE_INCOMPLETE')
+        else:
+            require(observed==lengths,'TEXT_SCHEDULE')
         if name=='b3.row24.sampling_noise_bias':
             from .paired_roles import compare_deliveries
             compare_deliveries(groups,doc(label+'-wave-'+str(i)))
@@ -543,6 +551,12 @@ def cycle(doc,apis,permit,name,public,program,owners):
     hashes=[[hashlib.sha256(inputs[k]).hexdigest() for k in ids] for ids in cases.text_waves(name)]
     from fault_injection.b3.service_head_replica import NAMES as HEAD
     details=layer_coverage(owners,sites,waves)
+    if name==TP_NAME:
+        details['full_replay']=all(g['full_replay'] for w in waves for g in w['groups'])
+        details['schedule_complete']=not any(g['schedule_omitted'] for w in waves for g in w['groups'])
+        details['both_groups_consumed']=all(any(g['changed_and_read'] for w in waves for g in w['groups']
+                if g['engine']==e) for e in range(len(owners.tp)))
+        details['native_proven']=False
     if name in HEAD:
         from .paired_head import verdict
         details=verdict(name,waves,sites)

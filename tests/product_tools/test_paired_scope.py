@@ -39,7 +39,7 @@ class StaticScope(unittest.TestCase):
         self.assertEqual(group['joint'],dict(modes=['saturation','requant'],
                          operator='triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out',
                          reader='joint_qkv_indexer.1'))
-        self.assertEqual(self.mapping['sha256'],audit.JOINT_DIGEST)
+        self.assertIn(self.mapping['sha256'],(audit.JOINT_DIGEST,audit.PREVIOUS_SCALE_DIGEST))
         with patch.object(Installed,'read',return_value=raw.replace(b'joint_qkv_indexer.1',b'other')):
             with self.assertRaisesRegex(ValueError,'REVIEW_PREBOUND_MAP'):
                 audit.model_map(Installed())

@@ -381,6 +381,20 @@ class Declared(TestCase):
         self.assertTrue(pending['requires_unarmed_decode'])
         self.assertFalse(pending['witnesses'])
         self.assertFalse(pending['targets'])
+        self.assertEqual(pending['status'],'warmup_pending')
+        self.assertEqual(len(result['ready']),32)
+        head_name='lm_head.vocabulary_collapse'
+        refusal=dict(candidate_only=False,reason='VOCAB_NORMAL_GATHER_REQUIRED')
+        cold['sites'][2]['sites'][head.VOCAB_NAME]=refusal
+        subset=review(cold)
+        self.assertEqual(len(subset['ready']),30)
+        self.assertEqual(set(result['ready'])-set(subset['ready']),{head_name,'attention.alias_write_loss'})
+        self.assertEqual(subset['entries'][head_name]['status'],'not_applicable')
+        self.assertFalse(subset['entries'][head_name]['witnesses'])
+        self.assertEqual(subset['entries'][head_name]['missing'][0]['ranks'],[result['members'][2]])
+        cold['sites'][0]['sites'][head.VOCAB_NAME]=dict(refusal,reason='BROKEN_OWNER')
+        with self.assertRaisesRegex(ValueError,'STARTUP_HEAD_MIXED'):
+            review(cold)
         self.assertEqual(len(result['members']),4)
         self.assertFalse(result['write_permitted'] or result['consumption_proven'])
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')

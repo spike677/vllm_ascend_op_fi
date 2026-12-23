@@ -64,16 +64,26 @@ def trace(report, group, ordinal, name, model, *, paired=False):
           and report["mode"] == spec.mode and report["gain"] == spec.gain
           and report["native_proven"] is False, "LOCAL_TP_BINDING")
     attempts = report["attempts"]
-    check(report["first_failure"] is None and attempts["failed"] == 0
+    # Paired SumLayers emits an explicit omission count per site. Earlier
+    # query protocols still have to supply their entire operand trace.
+    omitted = report.get("detail_omitted", 0) if paired else 0
+    hits = sum((x["source_sample"]["valid_changed"] if paired else x["changed"])>0 for x in events)
+    changes = sum(x["changed"] for x in events)
+    check(type(omitted) is int and omitted >= 0
+          and (not paired or len(events)==min(32,report["steps"]))
+          and report["first_failure"] is None and attempts["failed"] == 0
           and report["missing"] == report["refusals"] == 0
+          and all(type(n) is int for n in (attempts["consumed"], attempts["hits"], report["sums"],
+                  report["unchanged_sources"],report["readers"],report["steps"],report["changed_elements"]))
           and attempts["consumed"] == report["sums"] == report["unchanged_sources"]
-          == report["readers"] == report["steps"] == len(events)
-          and attempts["hits"] == sum((x["source_sample"]["valid_changed"] if paired else x["changed"])>0
-                                     for x in events)
-          and report["changed_elements"] == sum(x["changed"] for x in events), "LOCAL_TP_STEPS")
-    check(report["membership_sha256"] == sha256("".join(x["request"] for x in events).encode()).hexdigest()
-          and report["digest"] == sha256("".join(x["received"]["sha256"] for x in events).encode()).hexdigest(),
-          "LOCAL_TP_TRACE")
+          == report["readers"] == report["steps"] == len(events)+omitted
+          and 0 <= attempts["hits"]-hits <= omitted
+          and report["changed_elements"]-changes >= attempts["hits"]-hits
+          and (omitted or report["changed_elements"] == changes), "LOCAL_TP_STEPS")
+    if not omitted:
+        check(report["membership_sha256"] == sha256("".join(x["request"] for x in events).encode()).hexdigest()
+              and report["digest"] == sha256("".join(x["received"]["sha256"] for x in events).encode()).hexdigest(),
+              "LOCAL_TP_TRACE")
     return events
 
 
