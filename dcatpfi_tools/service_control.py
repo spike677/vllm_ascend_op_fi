@@ -153,6 +153,15 @@ def site_recipe(controller, name, identity, selected):
         readers=pinned['readers']
     if getattr(controller,'combined',False) and not routing_recipe(controller,name):
         from .service_combined import site as bound_site
+        if CONTRACTS[name].mode=='previous_scale':
+            edge=readers.get('scale_edge',{})
+            check(site==bound_site(name) and readers['qsa'] and 'expert' not in readers
+                  and edge.get('target')=='qkv' and edge.get('control')=='index'
+                  and all(p['share_eligible'] and p['qkv']!=p['index'] for p in readers['qsa']),
+                  'COMBINED_READER_SCOPE')
+            result.update(consumer_role=PROJECTION.consumer,reader_bindings=readers,
+                          execution_scope='bound_shared_scale_edges',uncovered=readers['missing'])
+            return result
         gap=any(v.get('role')=='qsa' and v.get('reason')=='FUSED_PAIR_READER_UNBOUND'
                 and v.get('layers') for v in readers['missing'])
         check(site==bound_site(name) and (readers['qsa'] or gap) and readers['expert'],

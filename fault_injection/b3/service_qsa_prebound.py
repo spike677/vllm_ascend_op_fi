@@ -208,7 +208,7 @@ class Inventory:
         self.epoch=identity['boot']
         evidence={}
         resident=names in self.snapshot_cohorts
-        require(not combined or (not resident and names==NAMES+READERS),'QSA_COMBINED_ONLY')
+        require(not combined or (not resident and names in (NAMES+READERS, NAMES+READERS+(SCALE_PREDECESSOR,))),'QSA_COMBINED_ONLY')
         has_edge=any(CONTRACTS[n].mode=='previous_scale' for n in names)
         self.exclusions=fused_exclusions(cache) if combined or has_edge else []
         omit=tuple(row['layer'] for row in self.exclusions)
@@ -230,7 +230,7 @@ class Inventory:
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
         require(resident or names in (NAMES,READERS,NAMES+READERS) or
-                (not combined and names in self.extra_cohorts),'COHORT')
+                names in self.extra_cohorts,'COHORT')
         if weight_layers is not None:
             require(resident and any(CONTRACTS[n].mode=='weight' for n in names)
                     and type(weight_layers) is tuple and weight_layers
@@ -245,11 +245,11 @@ class Inventory:
             merged=self.visible_pairs(name)
             layers=self.production_layers if merged else self.layers
             edge = CONTRACTS[name].mode=='previous_scale'
-            if has_edge and self.exclusions and not edge:
+            if has_edge and not combined and self.exclusions and not edge:
                 # This cohort has no audited partial selection for the other modes.
                 continue
             if edge:
-                require(not combined and not merged, 'PREDECESSOR_SCOPE')
+                require(not merged, 'PREDECESSOR_SCOPE')
                 layers=tuple(v for v in layers if v[2]['share_eligible'])
                 if not layers:
                     continue

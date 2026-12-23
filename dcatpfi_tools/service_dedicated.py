@@ -322,6 +322,8 @@ class PairedControl:
                 reply['combined_startup']=summary
             return reply
         samples=(getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)) and not selected_local(self.current.get('name'))
+        if samples and _projection(self,self.current.get('name')):
+            samples='expert' in self._active_plan.roles
         if samples:
             self._ep_samples=[]
         if getattr(self,'resident',False):
@@ -549,7 +551,8 @@ class PairedControl:
             for name, result in self.combined_by_name.items():
                 if self.combined and result.get('binding'):
                     from fault_injection.b3.service_catalogue import CONTRACTS
-                    result.update(execution_scope=('bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
+                    result.update(execution_scope=('bound_shared_scale_edges' if CONTRACTS[name].mode=='previous_scale'
+                                                   else 'bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
                                                    else 'bound_visible_producers'),
                                   reason='COMBINED_REQUIRES_CURRENT_GRANT')
             if self.combined and getattr(self.d, 'persistent_startup', None) is not None:
@@ -1027,6 +1030,7 @@ class PairedControl:
                                   profile=self.identity[0]['profile'])
             plan = expected if enable else self._active_plan
             require(plan == expected, 'COMBINED_PLAN_DRIFT')
+            transient='expert' in plan.roles
         if transient and enable:
             from fault_injection.b3.service_expert_replica import verify_inputs
             sites=[ev['discovery'][str(rank)] for rank in self.members]
@@ -1216,8 +1220,9 @@ class PairedControl:
                     and self.cache_ready(r,empty=outcome!='no_write'),'POST_STATUS')
         if scaled:
             self.held=prepared if armed else None
-        if ep or transient:
+        if ep or transient or paired_producers:
             self.held=prepared if armed else None
+        if ep or transient:
             self.layout=placement if armed else None
             self.topk=sites[0]['dispatch']['k'] if armed else None
             if getattr(self,'ep_layers',False) or getattr(self,'route_axis',None):
