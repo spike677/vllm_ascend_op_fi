@@ -1,5 +1,15 @@
 # 跨会话接续
 
+## 2026-12-23 · §4.4 精准机理四成员离线候选
+
+[验收包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/Qwen4-precision-dev226-model1-ca80adbddc8d.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/README.md) · [41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/scope-41.csv) · [32 名](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/operations-32.csv) · [复核记录](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223/verification.json)
+
+- 本地 ZIP SHA256 `ca80adbddc8d0ee018c0c7997e5ecf96c9f81b061791eb1d86af066bb8b513cd`。唯一产品 `2170d6741`，0.5.0.dev2026122211，工具 `acd95d5cf`。包内 wheel 与 dev226 同源，通用现象冻结件独立保留。历史 dev204、dev215 等文件未替换。
+- 外置 Q4 单 API、DP2×TP2/EP4 静态可导出 28 行 32 名。dcat 和注册表各 96 个动作。2、21 只读，未开放的 11 项见清单。DP2×TP1 仅 23 行 27 名。10 窗 9 个旧 wheel 的 24 行 28 名双入口实收按各自制品归档。本版精准设备结果为零。31-B 沿用 qprod225a 单引擎 TP2 的独立 dcat 结果，未列入外置入口。
+- 222 项本地测试通过。每层保留前 32 步数值明细，调度记录独立受 96 步和 512 条边限制。四成员每人 10 层，32、33、34 步均实收并通过回放边界校验。单组续到 98 步，另一组空载，报告区分完整回放、明确省略及每波命中。独立调用包内客户端时第 19、38 行仅第一组连续三波命中，均未误报双组消费。启用时仍检查全组授权，关闭时仍核四人同代清理。
+- 同版清单与权重元数据逐项核对，独立环境复导命令和 CFE 一致。拒绝旧清单、错摘要、旧任务、错命令和 CFE 篡改。新装、卸载、旧版、升级、回退、移除通过。两种批预算 4096、8192 均要求实参与每个 Worker 一致。GDN 冷启先无许可预热，词表缺标准汇聚时该项不进入候选。具体标识、回执和限制见 precision-offline-dev226.json。
+- 等用户另行通知资源恢复。当前不探卡、不开窗。后续按既有授权与拓扑核同版真实消费、读者、恢复和回退。124 双卡无法代验 .84 四成员。黄区真实中间件、调度、SP、EP、两个 TP 组、ELF 和 Native 仍待现场核验。未授权重启、联合持久写入、上黄区或发布。
+
 ## 2026-12-23 · 124 已退窗，精准线离线优先
 
 用户要求暂停 124。保持无活动窗口，不探卡、不续窗、不起服务，等待通知。qfx226p 已排空、两秩清理、退出并释放。按原件保留驱动退出 130 与守卫 TRIAL_FAILED。128、256 词元各有两种温度各 8 道同题的三阶段响应。512 词元有基线、注入及两秩清理，缺清后推理，详情见 effects-paired-226.json。后续现象项排后，保留 dev226 已封包字节。
