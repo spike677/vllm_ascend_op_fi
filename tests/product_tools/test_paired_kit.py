@@ -84,6 +84,13 @@ class ModelKit(unittest.TestCase):
         self.assertEqual([r[0] for r in table[1:] if r[-2]=='vision.compute_precision'],['20','32'])
         self.assertIn('31-B',table[31][-1])
         self.assertIn('31-C',table[31][-1])
+        self.assertIn('隔离算子已复现',table[31][-1])
+        self.assertIn('无运行时注入入口',table[31][-1])
+        self.assertEqual([r['公开名'] for r in operations if r['主行']=='31'],['quant.scale_transfer_corruption'])
+        self.assertNotIn('31-C',ops.decode('utf-8-sig'))
+        bad=(service/'operator-cases.json').read_bytes().replace(b'31-C',b'31-B')
+        with self.assertRaisesRegex(ValueError,'KIT_OPERATOR_CASE_ARCHIVE'):
+            kit.current_tables(service,rows,roster,proofs,tp1,case_data=bad)
         self.assertNotIn('quant.previous_token_scale',names)
         self.assertEqual(sum(r[-3]=='缺少 TP 多成员边界' for r in table[1:]),5)
         self.assertEqual(sum(r[2]=='静态可导出' for r in table),28)

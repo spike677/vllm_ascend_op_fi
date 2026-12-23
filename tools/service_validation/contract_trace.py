@@ -33,6 +33,38 @@ def exact_rows(items, label):
     return records
 
 
+# Pin the reviewed evidence, not the upstream stack or a runtime capability.
+OPERATOR_CASES = 'operator-cases.json'
+OPERATOR_CASES_SHA = '5cc637ff7109a2f893fe94ff1300388f02e9f884a61ecc3d70e0cac3f445c187'
+
+
+def operator_cases(data, source_sha):
+    """Reviewed native observations are evidence, never runtime descriptors or service cycles."""
+    need(data['schema']=='operator-cases.1' and data['source_sha256']==source_sha,
+         'OPERATOR_CASE_SOURCE')
+    cases=unique(data['cases'],lambda c:c['case_id'],'OPERATOR_CASE_ID')
+    need(cases,'EMPTY_OPERATOR_CASES')
+    grouped=defaultdict(list)
+    for key,c in cases.items():
+        row=c['row']
+        need(type(row) is int and 1<=row<=41 and key.startswith(f'{row}-')
+             and c['primitive_id'] and c['semantic_version'] and c['scope']=='isolated_native_operator'
+             and c['operator_reproduced'] is True and c['public'] is None
+             and all(c[k] is False for k in ('runtime_injectable','service_reproduced',
+                 'service_recovery_proven','field_verified','qualification_granted','historical_cause_proven')),
+             'OPERATOR_CASE_SCOPE')
+        need(c['principle']['first_error'] and c['semantic_site']['first_reader']
+             and c['binding']['operator'] and c['verification']['comparison']
+             and len(c['evidence']['sha256'])==64,'OPERATOR_CASE_EVIDENCE')
+        grouped[c['related_model'],row].append(c)
+    return dict(grouped)
+
+
+def operator_note(case):
+    return (f"{case['case_id']} {case['title']}，{case['binding']['hardware']} 隔离算子已复现，"
+            "无运行时注入入口，未获黄区资格。")
+
+
 def old_join(detail, index, report, row):
     """Use the version recorded by the loaded artifact, never today's display name."""
     name=detail['public']
@@ -373,6 +405,9 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
     need(context['source_sha256']==digest(folder.parent.parent/'fault-contracts-41.source.json'),
          'STALE_REFERENCE')
     terms=exact_rows(context['rows'],'ORIGINAL')
+    # Earlier ledgers predate the independent operator evidence.
+    cases=(operator_cases(read(OPERATOR_CASES,OPERATOR_CASES_SHA),files[prior])
+           if (folder/OPERATOR_CASES).is_file() else {})
     decisions=read(review)
     pending={}
     if judgments:
@@ -459,6 +494,8 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
                         decisions['gaps'][model].get(str(n)) or decisions['gaps']['common'].get(str(n)),
                     previous_next=r['work']['next'],field_validation='unverified',
                     current_qualification=False))
+            if (model,n) in cases:
+                result[-1]['operator_cases']=cases.pop((model,n))
         need(set(changes)==set(map(int,decisions['grade_review'][model])), 'STALE_GRADE_REVIEW')
         need(all(v['scope_note'] for v in result if not v['installed_names']), 'GAP_WITHOUT_REASON')
         models[model]=dict(rows=result,summary=dict(library=len(result),legacy_label_differences=changes,
@@ -466,6 +503,7 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
              evidence=evidence_counts(result),
              historical_rows=sorted(covered),missing_historical_rows=sorted(set(terms)-excluded-covered),
              representative_passed=None,field_receipts_in_scope=0,formal_qualified_in_scope=0))
+    need(not cases,'UNMATCHED_OPERATOR_CASE')
     need(not pending,'UNMATCHED_SELECTION_REVIEW')
     need(not named,'UNMATCHED_RECEIPT_REVIEW')
     return dict(schema=1,method='version_linkage_only',qualification_granted=False,
@@ -820,6 +858,8 @@ def render(bundle,model,*,index='variant-trace.json'):
                 if extra:
                     note+='（另涉'+extra+'）'
                 note+='。'+x.get('reason','')
+        for case in v.get('operator_cases',()):
+            note+=' '+operator_note(case)
         for task in bundle.get('routed_commands',()):
             if task['model']==model and task['row']==v['row']:
                 primitive=task['semantic']

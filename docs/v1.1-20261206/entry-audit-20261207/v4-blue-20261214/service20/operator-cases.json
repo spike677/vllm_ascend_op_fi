@@ -1,0 +1,249 @@
+{
+  "cases": [
+    {
+      "binding": {
+        "fix": "完整回移 #25067。单处对照仅在 DataCopy 后增加 PipeBarrier<PIPE_V>()。修复对照不授予现场资格。",
+        "hardware": "Ascend 910B4 (A2)",
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "layout": "INT8 输入宽 2048、INT4 NZ 权重、输出宽 256、FP32 逐行尺度，group_list_type=1",
+        "model": "仅关联 Qwen4 参考栈，合成投影与固定路由，无模型权重。",
+        "operator": "torch.ops._C_ascend.grouped_matmul_swiglu_quant_v2",
+        "path": "A8W4 MSD / GMMA8W4PostProcess::Swiglu DataCopy → Quant Abs",
+        "reference_commit": "e6042abc1f8d4a1a92959b1bde9079e8e31b435e",
+        "reference_header_sha256": "ae9919df058d286a7808d25b6c2ea049e337720aa66e787a09c41814880c8fa6",
+        "tiling_key": null,
+        "topology": "单设备，物理卡 2 / 逻辑卡 0，无服务或并行组"
+      },
+      "case_id": "31-C",
+      "distinctions": [
+        {
+          "boundary": "提前反量化导致整数乘退化，需实际计算图和乘法路径证明。",
+          "id": "31-A",
+          "public": null
+        },
+        {
+          "boundary": "目标主投影私有尺度取同请求前一位置原值。当前码、生产端原尺度及索引读者不变。",
+          "id": "31-B",
+          "limit": "旧单引擎 TP2 的独立 dcat 专项。历史 L0 W13 统计差异先于 L3 目标，不能据此断定由 31-B 或 31-C 引起。",
+          "public": "quant.previous_token_scale",
+          "receipt_sha256": "3b191eff326224262f0a0f92125464bd682fb224669e1d3fc1957ec785199b85",
+          "related_receipt": "qprod225a-review.json"
+        },
+        {
+          "boundary": "读取端激活尺度乘 1/256，生产端尺度与编码不变。",
+          "id": "F36",
+          "public": "quant.scale_transfer_corruption"
+        }
+      ],
+      "evidence": {
+        "archive": "Qwen4-31C-W13-910B4-msProbe-review.zip",
+        "comparison_sha256": "8ff4de95dad30cc2074ce853e218bb0c1c6f7ca846035bdf55213080abf63785",
+        "files": 57,
+        "manifest_sha256": "0a6036bd984bac663bc96a005e14606e9bc9c1ee3c582517e7557c548001abe4",
+        "replay": "summarize.py",
+        "replay_sha256": "c6d66c9dff0537c3d9da34de8e045504d49896388ded0bbe993c2359019716f2",
+        "sha256": "90b43c7f2da1e81029048147f10a063ddb688059051c6c874d45995ed0ec5e2c",
+        "supplemental_header": "row31c-isolated-p0/msd-fixed.h.txt"
+      },
+      "field_verified": false,
+      "historical_cause_proven": false,
+      "operator_reproduced": true,
+      "primitive_id": "fused_swiglu_quant_write_read_hazard",
+      "principle": {
+        "first_error": "向量归约可能在写回完成前读取旧值，使激活后尺度和编码同时偏离。未直接观测硬件逐周期时序。",
+        "invariants": [
+          "固定输入、量化参数、权重、路由与布局",
+          "不改返回张量，不改后继读者的参数",
+          "只对比同一输入上不同同步实现"
+        ],
+        "normal": "激活结果 y 写入本行缓冲并完成后，绝对值归约求峰值，按 s=max(abs(y))/127 量化。",
+        "parameters": [],
+        "propagation": "同一输出对的编码和尺度会随读者自然传播。本次实测止于融合算子的两个输出。",
+        "recovery": "独立内核对照。无服务会话，未做在线卸载、缓存恢复或重启恢复。",
+        "trigger": "生产和归约使用重叠的本地缓冲，向量写回与随后读取之间缺少必要的等待。表现受实际调度影响。"
+      },
+      "public": null,
+      "qualification_granted": false,
+      "related_model": "q4",
+      "row": 31,
+      "runtime_injectable": false,
+      "scope": "isolated_native_operator",
+      "semantic_site": {
+        "direct_objects": [
+          "本地激活缓冲区",
+          "逐行输出尺度",
+          "INT8 输出码"
+        ],
+        "downstream": "W2 为潜在读者，本试验未执行 W2。模拟输出、W2 改参或单见 −128 均不构成原生竞态证据。",
+        "first_reader": "同一行的绝对值归约与行量化",
+        "producer": "SwiGLU 后处理向量写回",
+        "scope": "按有效专家派发行对齐。8、288 是合成派发行数，不能折算成有效业务请求或服务命中。"
+      },
+      "semantic_version": "1.0.0",
+      "service_recovery_proven": false,
+      "service_reproduced": false,
+      "title": "专家 W13 融合量化流水同步缺陷",
+      "verification": {
+        "comparison": {
+          "s5-repaired": {
+            "kernel_sha256": "ce6d077e67ad6adda5054ef4e32839373ce36affef52e5c4306421ab4b40daac",
+            "samples": [
+              {
+                "active_experts": 8,
+                "bad_rows_by_call": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "captured": {
+                  "bad_rows": 0,
+                  "matched_codes": 2048,
+                  "minus128": 0,
+                  "same_code_scale_error_rows": true,
+                  "statistics_agree": true,
+                  "wrong_scale_matches_before_swiglu": 0
+                },
+                "experts": 256,
+                "rows": 8,
+                "unique_outputs": 1
+              },
+              {
+                "active_experts": 256,
+                "bad_rows_by_call": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "captured": {
+                  "bad_rows": 0,
+                  "matched_codes": 73728,
+                  "minus128": 0,
+                  "same_code_scale_error_rows": true,
+                  "statistics_agree": true,
+                  "wrong_scale_matches_before_swiglu": 0
+                },
+                "experts": 256,
+                "rows": 288,
+                "unique_outputs": 1
+              }
+            ]
+          },
+          "s5-stock": {
+            "kernel_sha256": "07cf8a87d27a797f081749f2a6b598da178c6f1205f35144ca1abed00107631b",
+            "samples": [
+              {
+                "active_experts": 8,
+                "bad_rows_by_call": [
+                  0,
+                  3,
+                  5,
+                  4,
+                  1,
+                  1
+                ],
+                "captured": {
+                  "bad_rows": 1,
+                  "matched_codes": 2048,
+                  "minus128": 1,
+                  "same_code_scale_error_rows": true,
+                  "statistics_agree": true,
+                  "wrong_scale_matches_before_swiglu": 1
+                },
+                "experts": 256,
+                "rows": 8,
+                "unique_outputs": 5
+              },
+              {
+                "active_experts": 256,
+                "bad_rows_by_call": [
+                  251,
+                  274,
+                  257,
+                  260,
+                  264,
+                  254
+                ],
+                "captured": {
+                  "bad_rows": 254,
+                  "matched_codes": 73728,
+                  "minus128": 5298,
+                  "same_code_scale_error_rows": true,
+                  "statistics_agree": true,
+                  "wrong_scale_matches_before_swiglu": 254
+                },
+                "experts": 256,
+                "rows": 288,
+                "unique_outputs": 6
+              }
+            ]
+          },
+          "s6-repaired": {
+            "kernel_sha256": "373ba13aa9b4be934873f8dcd72b697f1bf576eaf83488411de466c7c92f8b3a",
+            "samples": [
+              {
+                "active_experts": 8,
+                "bad_rows_by_call": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "captured": {
+                  "bad_rows": 0,
+                  "matched_codes": 2048,
+                  "minus128": 0,
+                  "same_code_scale_error_rows": true,
+                  "statistics_agree": true,
+                  "wrong_scale_matches_before_swiglu": 0
+                },
+                "experts": 256,
+                "rows": 8,
+                "unique_outputs": 1
+              },
+              {
+                "active_experts": 256,
+                "bad_rows_by_call": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "captured": {
+                  "bad_rows": 0,
+                  "matched_codes": 73728,
+                  "minus128": 0,
+                  "same_code_scale_error_rows": true,
+                  "statistics_agree": true,
+                  "wrong_scale_matches_before_swiglu": 0
+                },
+                "experts": 256,
+                "rows": 288,
+                "unique_outputs": 1
+              }
+            ]
+          }
+        },
+        "error_rule": "任意编码不等或逐行尺度超差即错行。码和尺度的错误行集合另验。每组第六次保留原始数组和 msProbe 统计。",
+        "fixes_identical": true,
+        "input": "h 和 −h。激活输出 y=SiLU(h)×(−h)。参考编码按独立 FP32 参考，逐元素完全相等。",
+        "matched_inputs": true,
+        "reconstruction": "s5 原版观测到的错误尺度与 max(abs(h))/127 相符。对激活后值按实测尺度复算 clip(roundEven(fp16(y/s_obs)), −128, 127)。仅描述本用例，不作为通用错误公式。",
+        "scale_atol": 1e-06,
+        "scale_rtol": 0.001,
+        "source": "s5、s6 同一输入，6 份 NPZ、6 份 rank0 dump 和 36 次日志记录。s1/s2 异常零输出已排除。"
+      }
+    }
+  ],
+  "schema": "operator-cases.1",
+  "source_sha256": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50"
+}

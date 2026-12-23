@@ -478,8 +478,13 @@ def _sheet(records):
     return table.getvalue().encode('utf-8-sig')
 
 
-def current_tables(service,records,roster,history,tp1):
+def current_tables(service,records,roster,history,tp1,*,case_data=None):
     """One operation per public selector. A shared historical label adds no operation."""
+    from tools.service_validation.contract_trace import OPERATOR_CASES,OPERATOR_CASES_SHA,operator_cases,operator_note
+    if case_data is None:
+        case_data=(service/OPERATOR_CASES).read_bytes()
+    need(sha256(case_data).hexdigest()==OPERATOR_CASES_SHA,'KIT_OPERATOR_CASE_ARCHIVE')
+    cases=operator_cases(loads(case_data),digest(service/'causal-inputs.json'))
     entries=roster['entries']
     by_name={r['internal']:r for r in records}
     seen={}
@@ -503,7 +508,7 @@ def current_tables(service,records,roster,history,tp1):
         11:'仅可见生产者。融合 W2 浮点源不可见时分层排除',
         21:'W8/W4 联合模式只读。需重启不能记作在线清理',
         24:'本包为重复计数器。其他模型指数噪声独立',
-        31:'本包仅 F36 固定倍率。31-A 图退化未开放。31-B quant.previous_token_scale 仅旧版单引擎 TP2 专项。31-C 独立案例，未注册',
+        31:'本包仅 F36 固定倍率。31-A 图退化未开放。31-B quant.previous_token_scale 仅旧版单引擎 TP2 专项。',
         38:'本秩 INT8 往返再 BF16 SUM。无历史三值 Native 或 INT8 传输资格',
         40:'完整 KV。单 K 的 kv.misdirect.previous_seed 仅作历史对照',
     }
@@ -516,6 +521,8 @@ def current_tables(service,records,roster,history,tp1):
              and item[35]==('待现场验证' if names else '无执行资格'),'KIT_LEDGER')
         blue=sorted(entries[k]['public'] for k in tp1 if entries[k]['primary']==n)
         related=sorted(e['public'] for e in entries.values() if n in e['sources'][1:])
+        for case in cases.get(('q4',n),()):
+            limits[n]=limits.get(n,'')+operator_note(case)
         scope.append([*item[:2],*item[29:32],item[27],*item[32:36],'未授予',
                       ' / '.join(blue) or ('缺少 TP 多成员边界' if names else state),
                       ' / '.join(related),limits.get(n,'')])
@@ -579,7 +586,10 @@ def _current(service,artifacts,review_commit,build_info,check,summary,records,fi
             need(proof['wheel']!=summary['wheel'],'KIT_VERSION_BOUNDARY')
             history.append(dict(proof,index_sha256=digest(filename)))
     need(len(set(facts['history']))==len(facts['history'])==len(history),'KIT_HISTORY')
-    order,scope,ops=current_tables(service,records,roster,history,facts['tp1'])
+    from tools.service_validation.contract_trace import OPERATOR_CASES
+    files[OPERATOR_CASES]=(service/OPERATOR_CASES).read_bytes()
+    order,scope,ops=current_tables(service,records,roster,history,facts['tp1'],
+                                   case_data=files[OPERATOR_CASES])
     tests={}
     for group in ('group-replay','startup-roles','package'):
         path=artifacts/(group+'.json')

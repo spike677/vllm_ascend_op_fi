@@ -4,6 +4,54 @@ import unittest
 from tools.service_validation.contract_trace import exact_rows, independent, old_projection, first_wave, evidence_counts
 
 
+class OperatorEvidence(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        import json
+        from tools.service_validation import contract_trace as trace
+        self.service=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'
+        self.data=json.loads((self.service/trace.OPERATOR_CASES).read_bytes())
+        self.source=trace.digest(self.service/'causal-inputs.json')
+
+    def test_isolated_case_not_a_service_receipt(self):
+        from tools.service_validation import contract_trace as trace
+        report=trace.audit(self.service)
+        self.assertEqual(report['files'][trace.OPERATOR_CASES],trace.OPERATOR_CASES_SHA)
+        for key,model in report['scope_by_model'].items():
+            rows=trace.exact_rows(model['rows'],key)
+            linked=[n for n,r in rows.items() if r.get('operator_cases')]
+            self.assertEqual(linked,[31] if key=='q4' else [])
+            self.assertEqual('31-C' in trace.render(report,key),key=='q4')
+            self.assertFalse(rows[31]['current_qualification'])
+        model=report['scope_by_model']['q4']
+        row=model['rows'][30]
+        case,=row.pop('operator_cases')
+        self.assertEqual(case['case_id'],'31-C')
+        self.assertEqual([x['id'] for x in case['distinctions']],['31-A','31-B','F36'])
+        self.assertNotIn(case['primitive_id'],row['installed_names'])
+        self.assertEqual(model['summary']['evidence'],trace.evidence_counts(model['rows']))
+        self.assertNotIn('31-C',trace.render(report,'q4'))
+        for item in case['distinctions']:
+            if 'related_receipt' in item:
+                self.assertEqual(trace.digest(self.service/item['related_receipt']),item['receipt_sha256'])
+
+    def test_no_promotion_or_reassignment(self):
+        from tools.service_validation import contract_trace as trace
+        case,=self.data['cases']
+        for key,value in [('row',32),('public','quant.previous_token_scale'),
+                          ('scope','w2_argument_proxy'),('operator_reproduced',False),
+                          ('runtime_injectable',True),('service_reproduced',True),
+                          ('service_recovery_proven',True),('field_verified',True),
+                          ('qualification_granted',True),('historical_cause_proven',True)]:
+            bad=dict(self.data,cases=[{**case,key:value}])
+            with self.subTest(key=key),self.assertRaisesRegex(ValueError,'OPERATOR_CASE_SCOPE'):
+                trace.operator_cases(bad,self.source)
+        with self.assertRaisesRegex(ValueError,'OPERATOR_CASE_SOURCE'):
+            trace.operator_cases(self.data,'different')
+        with self.assertRaisesRegex(ValueError,'DUPLICATE_OPERATOR_CASE_ID'):
+            trace.operator_cases(dict(self.data,cases=[case,case]),self.source)
+
+
 class ReviewedSelection(unittest.TestCase):
     def setUp(self):
         import hashlib
