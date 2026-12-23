@@ -1,5 +1,13 @@
 # 跨会话接续
 
+## 2026-12-23 · §4.4 第 31 行独立原生算子案例
+
+[31-C 入库记录](operator-cases.json) · [实测说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31c-isolated-p0/README.md) · [原始数据包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31C-W13-910B4-msProbe-review.zip) · [回移头文件](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31c-isolated-p0/msd-fixed.h.txt)
+
+- 工具提交 `3eb47f2c6`。Qwen4 第 31 行新增 W13 原生算子证据。124 的 A2 910B4 单卡合成输入，未加载模型。原版 288 行留档中 254 行尺度与编码同错。完整回移与只补 DataCopy 后向量等待两种对照均为零错行。无 31-C 运行时命令、服务恢复证明或黄区资格。不得把下游 W2 改参、篡改返回值等同于原生竞态。
+- 31-B 与 F36、31-A、31-C 各自独立。qprod225a 的 L0 W13 尺度差异早于 L3 首个 31-B 目标，具体归因未定。124 卡 2、5 由旁路独占安排修复算子的 31-B TP2 复采，主线不探卡、不启动服务，保留旧三组原件。收到新证据后按各自制品分别核正常、注入、恢复和真实读边。
+- 本地主线对交接包离线复算，72 项测试通过。临时重建验收客户端后试组包，原 28 行 32 个操作、每入口 96 动作不变，未产生新发布包。R2 继续冻结，2、21 联合只读。
+
 ## 2026-12-23 · §4.4 精准机理 R2 离线复核
 
 [独立候选包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/Qwen4-precision-dev226-model1-r2-8e04c0ee687c.zip) · [使用说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/README.md) · [41 行范围](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/scope-41.csv) · [32 个操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev226-20261223-r2/operations-32.csv) · [离线复核索引](precision-offline-dev226-r2.json)
