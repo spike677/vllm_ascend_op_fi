@@ -262,7 +262,7 @@ Muse Glimmer 30B 先核预制 RTN、ARM64 和稠密角色。分开 Q/K 共用归
 
 **通用现象的独立候选**　按 12 月 22 日的优先级先验收 `effect.repeat`、`effect.garbled`、`effect.rare_char`。参见[记录](v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-rc1.json)。沿用用户自启的独占开发实例、原生 Worker Extension 和已准许的 `/collective_rpc`，只改采样入口分数副本。使用本地别名和端口，不改精准实例或原有处理器。三项不改变五类、41 行或精准验收分母，不互认资格。按 MRv1、MRv2 分别复核实际采样归属、有效历史、强度、下游调用、文本表现与清理，单侧回执只记该组。蓝区实测合格再冻结独立交付版，随后合回产品源并复验安装与命令隔离。短期分支不形成另一份长期实现。既有授权、守卫与发布边界不变。
 
-**通用现象兼容 · Muse Glimmer 1.5**　[dev226 四镜像与现场对照索引](v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-compat-dev226.json)单独标记 87 用户回显、124 算子实测与容器回放。沿 §2.3 保持 Qwen4 41 条优先。目标保留原服务 BF16 主模型与 assistant、0.32.0rc1-a3、MRv2 eager、TP4 DP1、DFlash 五词与实际 Mooncake connector、kv_role。使用原启动方式和 Worker Extension，不加 Middleware 或自定义 LogitsProcessor。双关、仅文本和端口 19749 只作对照。分别核无特性、单开 DFlash、单开 Mooncake 和同开。原版 30B RTN 的精准适配另列。
+**通用现象兼容 · Muse Glimmer 1.5**　[dev226 四镜像与现场对照索引](v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-compat-dev226.json)单独标记 87 用户回显、124 算子实测与容器回放。按最新确认，qprod228b 退窗后先交独立 Muse 复验包，再从 R3 同版 6/33 续行 §2.3。目标保留原服务 BF16 主模型与 assistant、0.32.0rc1-a3、MRv2 eager、TP4 DP1、DFlash 五词与实际 Mooncake connector、kv_role。使用原启动方式和 Worker Extension，不加 Middleware 或自定义 LogitsProcessor。双关、仅文本和端口 19749 只作对照。分别核无特性、单开 DFlash、单开 Mooncake 和同开。原版 30B RTN 的精准适配另列。
 
 按步区分普通采样与带草稿验证。普通步核 0.35 的 `model_state.compute_sample_logits`、有效行和原生约束。验证步须在实际 RejectionSampler 的目标分数上核扩展行、接受与拒绝回退、提交词元和 TP 归属。保持草稿、掩码、终止条件和原生采样，只按已提交序列更新历史。缺适配时保留 `EFFECT_DECODING_MODE`，NaN 独立验收。Mooncake 按实际 Store/P2P、GlobalTE/独立 TE/A3 Fabric 分列，按冷、热命中、计划载入、实收及重算逐项核实，禁止按样例固定裁剪量或在 clean 重置共享池。
 

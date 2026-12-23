@@ -1,5 +1,10 @@
 # 跨会话接续
 
+## 2026-12-23 · R3 qprod228b 已释放，先交 Muse 复验包
+
+- [同版增量与剩余 27 项](qprod228b-index.json)及[原件复核](qprod228b-review.json)。124 卡 2、5 的 DP2×TP1/EP2 专用窗已退出，两入口 9→18→20→11 共 8 轮状态恢复通过。第 18 行 dcat 清理后 5/6 与原输出一致，按既定口径保留差异。第 9、11 行融合 W2 浮点源未暴露。累计 R3 同版 6/33，不外推四卡或现场 ELF。
+- 当前优先交付 Muse 1.5 通用现象独立复验包。蓝区复用四镜像方法，目标为 MRv2、DFlash 5 和实际 Mooncake。87 不操作，原参数和同请求外部读回、验证、提交、正文、清理待现场。随后按 §2.3 复查 124，先 q4-bound-quant-v2。冻结 R3 与 dev226 不动。
+
 ## 2026-12-23 · 通用现象兼容补充，§4.4 原队列不变
 
 [核对索引](effects-muse-compat-dev226.json) · [四镜像及 87 回显原包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-A2-A3-124-with-87-review.zip) · [R3 主线](precision-model-check-dev228.json)

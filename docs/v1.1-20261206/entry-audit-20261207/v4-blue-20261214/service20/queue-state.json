@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod228t",
+    "name": "qprod228b",
     "instance": "Qwen4-dedicated",
     "model": "Qwen4 W4A8",
-    "dp": 1,
-    "tp": 2,
-    "ep": null,
+    "dp": 2,
+    "tp": 1,
+    "ep": 2,
     "api": 1,
     "cards": [
       2,
@@ -39,35 +39,39 @@
     "network": "127.0.0.1",
     "server": "124",
     "max_seconds": 3600,
-    "inputs": "a955d070fb0d51f65070c78ff4a8adda487168a34701794512e2eef74bd5df18",
+    "inputs": "ec126d833410313c0cc1e3e1ee5ae858540e065f6acedc79c3c2d8195ea2a7fd",
     "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228t",
-    "at": "2026-12-23T14:06:09+08:00",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228b",
+    "at": "2026-12-23T15:36:09+08:00",
     "manual": true,
     "scope": [
-      "b3.row38.communication_quant.entry"
+      "b3.row9.quant_saturation",
+      "b3.row18.norm_output",
+      "b3.row20.input_buffer_swap",
+      "b3.row11.activation_requant"
     ],
     "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
     "bounded_guard": "257eb71520a5d787998bba68e095e6a50c8eb557506c4667c7cc93346b9c225d",
     "qualification_granted": false,
     "phase": "FINISHED_RELEASED",
-    "protocol": "tp-sum",
-    "probe": "q4-tp-sum-32-v1",
-    "pid": 2971336,
-    "manifest": null,
-    "preflight": "1e47c2805c693ddabc13c54b3dfcc8c1bc2bbd9bd930ebd810059cee5aa47cf9",
+    "protocol": "q4-combined",
+    "probe": "q4-bound-cycles-v1",
+    "pid": 3712694,
+    "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+    "preflight": "a24981be7b83720edf1b471635a31cd3e30eba8571defdfa98d6239e6ccf0de2",
     "entry": [
       "dcat",
       "dcatpfi-registry"
     ],
-    "end": "2026-12-23T14:18:22+08:00",
-    "archive": "4ae62b0cf4d299b930af88d113ef12e82e78bd4eb64fd42b53b03a63f454ab94",
-    "review": "b4e3efcf32349306b0001ecca1ec68e1eac68fe764af5f7749bc7ed649f522b7",
-    "index": "4abed41946165714052b702d44e3fc588f7e54327004a9a8baa5016bcba55175",
     "released": true,
-    "completed": 2,
+    "armed": false,
+    "end": "2026-12-23T15:57:49+08:00",
+    "archive": "d14fe108aa83213df350e8bb49268c5e505123fa1201e8cb54a6d481b23fb3f1",
     "service_clean": true,
-    "armed": false
+    "completed": 8,
+    "index": "qprod228b-index.json",
+    "review": "qprod228b-review.json",
+    "exit": 0
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7656,9 +7660,9 @@
     "stage": "P2_4_4_Q4_BLUE_DEV228_RELEASED",
     "scheduled": false,
     "active": null,
-    "latest": "qprod228t",
-    "next_action": "§4.4 继续 Qwen4 原版 41 条。按同版缺项补真实成员、分派、两组 TP SUM 和现场 ELF/恢复。新组合独立核有效制品、无投机基线与真实共享读边。6 个共享分片只读，重查磁盘预算。尚无新镜像设备窗，2/21 联合只读，11 行未开放，不自动续窗或发布。",
-    "updated_at": "2026-12-23T15:28:42+08:00",
+    "latest": "qprod228b",
+    "next_action": "先交 Muse 独立现象候选，DFlash 与 Mooncake 现场实收待证。随后复查 124 卡 2、5，再续 R3 q4-bound-quant-v2 与其余 27 项。",
+    "updated_at": "2026-12-23T16:26:31+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -10684,12 +10688,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-23T15:28:42+08:00",
-    "head_at_check": "29ed36a005dce5d8871ba652233f6cfd8eb2ad24",
+    "at": "2026-12-23T16:26:31+08:00",
+    "head_at_check": "b500043d48528263c5ba082241c14849aca25383",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "§4.4 继续 Qwen4 原版 41 条。按同版缺项补真实成员、分派、两组 TP SUM 和现场 ELF/恢复。新组合独立核有效制品、无投机基线与真实共享读边。6 个共享分片只读，重查磁盘预算。尚无新镜像设备窗，2/21 联合只读，11 行未开放，不自动续窗或发布。",
-    "status": "R3 原包不变。四成员补 8 个组合投影、2 个 AllGather 回传、4 个视觉本地读者的 CPU 差异。129 项本地回归。同版双入口实机仍为 31-B 和 38。已复核 Qwen4 新制品回执、Muse RTN 元数据和公开 V4.1 十六成员模拟。无新增设备操作。",
+    "action": "先交 Muse 独立现象候选，DFlash 与 Mooncake 现场实收待证。随后复查 124 卡 2、5，再续 R3 q4-bound-quant-v2 与其余 27 项。",
+    "status": "qprod228b 双入口 8/8 通过状态与消费，已释放。第 18 行 dcat 恢复输出 5/6 一致。R3 同版 6/33。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -12633,7 +12637,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev172-text.json": "7914f11b290fdbdc7246fa5c97e68d4d61db7f509462af8bd1296f3017b2588d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev172-installed.json": "f0f25f5be41b37b5489ac9cfffe2e79e093ecd76d3ac39584be86d29244968a2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev172-text-entry.json": "fa237ca3865c156652175ddc7c49aa9641a0f8fbdb4a3b3c25f4eb06dc5e3d17",
-      "tools/service_validation/paired_text_archive.py": "536f8ad26ced7cb092d8dda9cc22e2faa26f4816c5d6eb39abc801d6c242bc91",
+      "tools/service_validation/paired_text_archive.py": "06cfa488dc275f7b9fb53848afe6536fa093730b3a17d7bed4de93b7a3ad188c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod172-review.json": "31df18e8f0e66d9e45767aad8c8cf4de8102c5a77ac0c6bc4bf2c20fc7079ccb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod172-effects.json": "ac9715cf24294a288a8bd760cfaf4a8b66ed492b2390ba734d2c71c31fbae887",
       "fault_injection/b3/service_cache_replica.py": "a3866e65aec62d4084367c257632c79a13f856eafba5bffeff518cc5572688f9",
@@ -12832,7 +12836,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/model-preflight-dev202.json": "d92f55e7ec47efb9f9544e92dd84bdbf2d21df45f2b27d8119f37c653af4f895",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-review.md": "cf015d7cc118fa1026de57f1fa6be3986ee96d7dc0a61f06c3ae1068885baf28",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/declared-kit-dev204.json": "6c8d7d87f4e3c24d1c1684c1e4d3509b66ebb9a351e382c4dce48a1e8f9837a1",
-      "tests/product_tools/test_bound_cycles.py": "2836b394bed40109e2aa5fbf0c310d54cf14ef746d181bfc7d7ec06a07625c22",
+      "tests/product_tools/test_bound_cycles.py": "09c63d0dd5f9a6b55455ad80d0a80df6ff1673cc035ec2c3078b455dba988b86",
       "tools/service_validation/paired_combined.py": "234241a4e72c095d1921a4aff0fbd6fd77d1ecad725197478f2ead3e8faa9c43",
       "tests/product_tools/test_declared_service.py": "b8367bb993b295d2a07a17f1fdf72d8c905d4dd4e11dc5eedf58b7125b7f7837",
       "tools/service_release/paired_prepare.py": "efda971526094515cc30d99cdeaca63577c8e56ab64af6fb9b9084a5ba408f32",
@@ -12922,7 +12926,9 @@
       "tests/product_tools/test_artifact_comparison.py": "70961c2458e124351c01c0e8608ecb20743af815975cbcb18d02ac3ba0180a25",
       "tests/product_tools/test_projection_manifest_cli.py": "d5e088fd8260e391675b23a07475073b6e89f5e6fcc0423c4e891d7a79fafb78",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-model-check-dev228.json": "430ea35f89224bdbc4518765e331c11636ad5fd894a9993d77131624b208b4ec",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-compat-dev226.json": "965ad25084b129e31ddd775fda4a3c4b768a6de31a6c3961a60803315fb074a3"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-compat-dev226.json": "965ad25084b129e31ddd775fda4a3c4b768a6de31a6c3961a60803315fb074a3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228b-index.json": "4e80cadbc8af6c4be8efc7579219a071b8083b15279874bf273c69b21b3cff04",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228b-review.json": "ed0ec6f02cb4304c47985fda3742f49897ed76e3e9dab3f0e06a3137f580669d"
     },
     "preflight_only": [
       "qkl12",
@@ -22701,8 +22707,8 @@
         "device_window": false
       }
     },
-    "guard_start": 1797907558.8316586,
-    "guard_deadline": 1797911158.8316586,
+    "guard_start": 1798011369.2999022,
+    "guard_deadline": 1798014969.2999022,
     "dev182": {
       "stage": "RELEASED",
       "job": "qprod182e",
@@ -25637,7 +25643,11 @@
       "offline_negatives": 28,
       "actual_blue": [
         "quant.previous_token_scale",
-        "comm.allreduce_quant.entry"
+        "comm.allreduce_quant.entry",
+        "quant.saturation",
+        "norm.output_gain",
+        "projection.input_buffer_swap",
+        "quant.activation_requant"
       ],
       "additional_review": {
         "index": "precision-model-check-dev228.json",
@@ -25655,7 +25665,52 @@
         },
         "runtime_changed": false,
         "devices": 0
-      }
+      },
+      "incremental": {
+        "qprod228b": {
+          "preflight": "a24981be7b83720edf1b471635a31cd3e30eba8571defdfa98d6239e6ccf0de2",
+          "scope": [
+            "b3.row9.quant_saturation",
+            "b3.row18.norm_output",
+            "b3.row20.input_buffer_swap",
+            "b3.row11.activation_requant"
+          ],
+          "stage": "FINISHED_RELEASED",
+          "device_result": "8/8",
+          "index": "qprod228b-index.json",
+          "sha256": "4e80cadbc8af6c4be8efc7579219a071b8083b15279874bf273c69b21b3cff04",
+          "archive": "d14fe108aa83213df350e8bb49268c5e505123fa1201e8cb54a6d481b23fb3f1"
+        }
+      },
+      "remaining": [
+        "quant.batch_scale_crowding",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "rope.position_clip",
+        "rope.position_row_swap",
+        "norm.variance_over",
+        "norm.variance_under",
+        "kv.key_quant.int4.token_post",
+        "attention.alias_write_loss",
+        "kv.misdirect.in_block",
+        "mlp.contribution_loss",
+        "moe.expert_overflow",
+        "moe.router_round",
+        "kv.tail_corruption",
+        "activation.swiglu_precision",
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision",
+        "projection.nonfinite",
+        "sampling.repeat_counter",
+        "matmul.accumulation_range",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy",
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.input_quant",
+        "vision.image_previous"
+      ]
     }
   },
   "device_hold": {

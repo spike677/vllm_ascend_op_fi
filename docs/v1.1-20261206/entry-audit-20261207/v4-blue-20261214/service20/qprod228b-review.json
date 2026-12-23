@@ -1,0 +1,5623 @@
+{
+  "api_count": 1,
+  "archive": "d14fe108aa83213df350e8bb49268c5e505123fa1201e8cb54a6d481b23fb3f1",
+  "boots": [
+    "463176ef37d77f72d5b2e8f25d83c218",
+    "b8f11048022c1813eae4c2d237ffd831"
+  ],
+  "cycles": [
+    {
+      "audit": true,
+      "both": true,
+      "change_on_all_paths": false,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            80,
+            100
+          ]
+        ]
+      },
+      "continued": true,
+      "continuity": {
+        "expert": {
+          "changed": [
+            {
+              "w13": 178064,
+              "w2": 0
+            },
+            {
+              "w13": 188016,
+              "w2": 0
+            }
+          ],
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": 1144,
+              "local_valid": 624,
+              "peak_observed": 404,
+              "physical": 1668,
+              "retained": 22,
+              "steps": 22
+            },
+            {
+              "global_valid": 1144,
+              "local_valid": 520,
+              "peak_observed": 304,
+              "physical": 1668,
+              "retained": 22,
+              "steps": 22
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ]
+        },
+        "qsa": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": null,
+              "local_valid": 624,
+              "peak_observed": 404,
+              "physical": null,
+              "retained": 12,
+              "steps": 12
+            },
+            {
+              "global_valid": null,
+              "local_valid": 520,
+              "peak_observed": 304,
+              "physical": null,
+              "retained": 9,
+              "steps": 9
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ],
+          "shared": [
+            110,
+            80
+          ]
+        }
+      },
+      "effective_rows": 1144,
+      "generation": 1,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "observed": [
+        {
+          "effective_rows": 104,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 16007,
+                "w2": 0
+              },
+              {
+                "w13": 17273,
+                "w2": 0
+              }
+            ],
+            "epoch": "b7f8aab16ef187f9bf9aaf27a734ed0dfcfd027bfdef6d8032c37dce6b36338b",
+            "missing_changes": [],
+            "mode": "saturation",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              318,
+              318
+            ],
+            "remote_to_idle": [
+              0,
+              17273
+            ],
+            "steps": 5
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 0,
+              "omitted": 0,
+              "readers": 0,
+              "routes": {},
+              "sampled_widths": []
+            }
+          ],
+          "requested": 1
+        },
+        {
+          "effective_rows": 312,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 48610,
+                "w2": 0
+              },
+              {
+                "w13": 51230,
+                "w2": 0
+              }
+            ],
+            "epoch": "b7f8aab16ef187f9bf9aaf27a734ed0dfcfd027bfdef6d8032c37dce6b36338b",
+            "missing_changes": [],
+            "mode": "saturation",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              718,
+              718
+            ],
+            "remote_to_idle": [
+              157,
+              33806
+            ],
+            "steps": 14
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 160,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 120,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 4040,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 4040
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        },
+        {
+          "effective_rows": 1144,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 178064,
+                "w2": 0
+              },
+              {
+                "w13": 188016,
+                "w2": 0
+              }
+            ],
+            "epoch": "b7f8aab16ef187f9bf9aaf27a734ed0dfcfd027bfdef6d8032c37dce6b36338b",
+            "missing_changes": [],
+            "mode": "saturation",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              1118,
+              1118
+            ],
+            "remote_to_idle": [
+              15966,
+              33806
+            ],
+            "steps": 22
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 240,
+              "omitted": 0,
+              "readers": 240,
+              "routes": {
+                "local/258+": {
+                  "changed_paths": 20,
+                  "changed_rows": 8080,
+                  "multi_changes": 8080,
+                  "paths": 20,
+                  "physical_rows": 8080
+                },
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 120,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 4280,
+                  "multi_changes": 240,
+                  "paths": 20,
+                  "physical_rows": 4280
+                }
+              },
+              "sampled_widths": [
+                1,
+                4
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 180,
+              "omitted": 0,
+              "readers": 180,
+              "routes": {
+                "local/258+": {
+                  "changed_paths": 20,
+                  "changed_rows": 6080,
+                  "multi_changes": 6080,
+                  "paths": 20,
+                  "physical_rows": 6080
+                },
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 4260,
+                  "multi_changes": 220,
+                  "paths": 20,
+                  "physical_rows": 4260
+                }
+              },
+              "sampled_widths": [
+                1,
+                3,
+                4
+              ]
+            }
+          ],
+          "requested": 8
+        }
+      ],
+      "operation": [
+        "ddbc721dc25145fbe44d604debd7874c",
+        "317eda0a91850045abe01ab19ef30176"
+      ],
+      "owner": {
+        "key": [
+          "96cc9f1e1ecef988f8dcc200c8836c08",
+          "dcat-3aae46ff07f743d0b8431a5c33c231b5",
+          1,
+          "b3.row9.quant_saturation"
+        ],
+        "name": "b3.row9.quant_saturation",
+        "owner": "dcat-3aae46ff07f743d0b8431a5c33c231b5",
+        "site": "q4.saturation.combined.1"
+      },
+      "partial_scope": true,
+      "persistent": true,
+      "program": "dcat",
+      "public": "quant.saturation",
+      "qualification_granted": false,
+      "requested": 11,
+      "restored_equal": [
+        true
+      ],
+      "same_instance_combined": true,
+      "selection": {},
+      "states_restored": true,
+      "tail_dummy_steps": {
+        "expert": 11,
+        "qsa": [
+          {
+            "final": 21,
+            "no_forward": [
+              5,
+              6,
+              6
+            ],
+            "prepared": 20,
+            "query": 10
+          },
+          {
+            "final": 24,
+            "no_forward": [
+              3,
+              4,
+              4
+            ],
+            "prepared": 23,
+            "query": 13
+          }
+        ]
+      },
+      "variant": "b3.row9.quant_saturation",
+      "visible_paths_changed": true,
+      "waves": [
+        {
+          "expert": {
+            "hits": [
+              159,
+              159
+            ],
+            "progress": [
+              {
+                "global_valid": 104,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              },
+              {
+                "global_valid": 104,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              }
+            ],
+            "readers": [
+              318,
+              318
+            ]
+          },
+          "qsa": {
+            "hits": [
+              80,
+              0
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": null,
+                "retained": 0,
+                "steps": 0
+              }
+            ],
+            "readers": [
+              80,
+              0
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              359,
+              359
+            ],
+            "progress": [
+              {
+                "global_valid": 312,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": 628,
+                "retained": 14,
+                "steps": 14
+              },
+              {
+                "global_valid": 312,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 628,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              718,
+              718
+            ]
+          },
+          "qsa": {
+            "hits": [
+              160,
+              80
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              },
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              160,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              559,
+              559
+            ],
+            "progress": [
+              {
+                "global_valid": 1144,
+                "local_valid": 624,
+                "peak_observed": 404,
+                "physical": 1668,
+                "retained": 22,
+                "steps": 22
+              },
+              {
+                "global_valid": 1144,
+                "local_valid": 520,
+                "peak_observed": 304,
+                "physical": 1668,
+                "retained": 22,
+                "steps": 22
+              }
+            ],
+            "readers": [
+              1118,
+              1118
+            ]
+          },
+          "qsa": {
+            "hits": [
+              240,
+              180
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 624,
+                "peak_observed": 404,
+                "physical": null,
+                "retained": 12,
+                "steps": 12
+              },
+              {
+                "global_valid": null,
+                "local_valid": 520,
+                "peak_observed": 304,
+                "physical": null,
+                "retained": 9,
+                "steps": 9
+              }
+            ],
+            "readers": [
+              240,
+              180
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "both": true,
+      "change_on_all_paths": false,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "continuity": {
+        "expert": {
+          "changed": [
+            {
+              "w13": 178105,
+              "w2": 0
+            },
+            {
+              "w13": 187975,
+              "w2": 0
+            }
+          ],
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": 1144,
+              "local_valid": 520,
+              "peak_observed": 204,
+              "physical": 1668,
+              "retained": 23,
+              "steps": 23
+            },
+            {
+              "global_valid": 1144,
+              "local_valid": 624,
+              "peak_observed": 304,
+              "physical": 1668,
+              "retained": 23,
+              "steps": 23
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ]
+        },
+        "qsa": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": null,
+              "local_valid": 520,
+              "peak_observed": 204,
+              "physical": null,
+              "retained": 10,
+              "steps": 10
+            },
+            {
+              "global_valid": null,
+              "local_valid": 624,
+              "peak_observed": 304,
+              "physical": null,
+              "retained": 14,
+              "steps": 14
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ],
+          "shared": [
+            100,
+            130
+          ]
+        }
+      },
+      "effective_rows": 1144,
+      "generation": 2,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "observed": [
+        {
+          "effective_rows": 104,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 16007,
+                "w2": 0
+              },
+              {
+                "w13": 17273,
+                "w2": 0
+              }
+            ],
+            "epoch": "4559bc171a1239eeceeaafb84f581aa238c22e5946b94d314451f7ec489b5724",
+            "missing_changes": [],
+            "mode": "saturation",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              318,
+              318
+            ],
+            "remote_to_idle": [
+              16007,
+              0
+            ],
+            "steps": 5
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 0,
+              "omitted": 0,
+              "readers": 0,
+              "routes": {},
+              "sampled_widths": []
+            },
+            {
+              "engine": 1,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 1
+        },
+        {
+          "effective_rows": 312,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 48610,
+                "w2": 0
+              },
+              {
+                "w13": 51230,
+                "w2": 0
+              }
+            ],
+            "epoch": "4559bc171a1239eeceeaafb84f581aa238c22e5946b94d314451f7ec489b5724",
+            "missing_changes": [],
+            "mode": "saturation",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              718,
+              718
+            ],
+            "remote_to_idle": [
+              16164,
+              16533
+            ],
+            "steps": 14
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 160,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 120,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 4040,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 4040
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        },
+        {
+          "effective_rows": 1144,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 178105,
+                "w2": 0
+              },
+              {
+                "w13": 187975,
+                "w2": 0
+              }
+            ],
+            "epoch": "4559bc171a1239eeceeaafb84f581aa238c22e5946b94d314451f7ec489b5724",
+            "missing_changes": [],
+            "mode": "saturation",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              1198,
+              1198
+            ],
+            "remote_to_idle": [
+              16164,
+              16533
+            ],
+            "steps": 23
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 200,
+              "omitted": 0,
+              "readers": 200,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 10340,
+                  "multi_changes": 6300,
+                  "paths": 20,
+                  "physical_rows": 10340
+                }
+              },
+              "sampled_widths": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 280,
+              "omitted": 0,
+              "readers": 280,
+              "routes": {
+                "local/258+": {
+                  "changed_paths": 20,
+                  "changed_rows": 6080,
+                  "multi_changes": 6080,
+                  "paths": 20,
+                  "physical_rows": 6080
+                },
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 140,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 140
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 6260,
+                  "multi_changes": 200,
+                  "paths": 20,
+                  "physical_rows": 6260
+                }
+              },
+              "sampled_widths": [
+                1,
+                3,
+                4
+              ]
+            }
+          ],
+          "requested": 8
+        }
+      ],
+      "operation": [
+        "72d173b785bba8b22ffda3772debb494",
+        "71fd9871bc08e827ab212aba34dcd800"
+      ],
+      "owner": {
+        "key": [
+          "96cc9f1e1ecef988f8dcc200c8836c08",
+          "dcat-132e92c12c9a45e4b72c91d27731a8e2",
+          2,
+          "b3.row9.quant_saturation"
+        ],
+        "name": "b3.row9.quant_saturation",
+        "owner": "dcat-132e92c12c9a45e4b72c91d27731a8e2",
+        "site": "q4.saturation.combined.1"
+      },
+      "partial_scope": true,
+      "persistent": true,
+      "program": "dcatpfi-registry",
+      "public": "quant.saturation",
+      "qualification_granted": false,
+      "requested": 11,
+      "restored_equal": [
+        true
+      ],
+      "same_instance_combined": true,
+      "selection": {},
+      "states_restored": true,
+      "tail_dummy_steps": {
+        "expert": 10,
+        "qsa": [
+          {
+            "final": 23,
+            "no_forward": [
+              3,
+              4,
+              4
+            ],
+            "prepared": 22,
+            "query": 13
+          },
+          {
+            "final": 19,
+            "no_forward": [
+              5,
+              6,
+              6
+            ],
+            "prepared": 18,
+            "query": 9
+          }
+        ]
+      },
+      "variant": "b3.row9.quant_saturation",
+      "visible_paths_changed": true,
+      "waves": [
+        {
+          "expert": {
+            "hits": [
+              159,
+              159
+            ],
+            "progress": [
+              {
+                "global_valid": 104,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              },
+              {
+                "global_valid": 104,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              }
+            ],
+            "readers": [
+              318,
+              318
+            ]
+          },
+          "qsa": {
+            "hits": [
+              0,
+              80
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": null,
+                "retained": 0,
+                "steps": 0
+              },
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              0,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              359,
+              359
+            ],
+            "progress": [
+              {
+                "global_valid": 312,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 628,
+                "retained": 14,
+                "steps": 14
+              },
+              {
+                "global_valid": 312,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": 628,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              718,
+              718
+            ]
+          },
+          "qsa": {
+            "hits": [
+              80,
+              160
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              }
+            ],
+            "readers": [
+              80,
+              160
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              599,
+              599
+            ],
+            "progress": [
+              {
+                "global_valid": 1144,
+                "local_valid": 520,
+                "peak_observed": 204,
+                "physical": 1668,
+                "retained": 23,
+                "steps": 23
+              },
+              {
+                "global_valid": 1144,
+                "local_valid": 624,
+                "peak_observed": 304,
+                "physical": 1668,
+                "retained": 23,
+                "steps": 23
+              }
+            ],
+            "readers": [
+              1198,
+              1198
+            ]
+          },
+          "qsa": {
+            "hits": [
+              200,
+              280
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 520,
+                "peak_observed": 204,
+                "physical": null,
+                "retained": 10,
+                "steps": 10
+              },
+              {
+                "global_valid": null,
+                "local_valid": 624,
+                "peak_observed": 304,
+                "physical": null,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              200,
+              280
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "all_sites_read": true,
+      "boundary_reads": 0,
+      "changed": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          12,
+          24,
+          25
+        ],
+        "1": [
+          8,
+          20,
+          21
+        ]
+      },
+      "drain_no_forward": {
+        "0": [
+          4,
+          4,
+          4
+        ],
+        "1": [
+          6,
+          6,
+          6
+        ]
+      },
+      "entry": "dcat",
+      "full_replay": true,
+      "generation": 3,
+      "individual_effect_attribution": false,
+      "layer_coverage": [
+        {
+          "engine": 0,
+          "rank": 0,
+          "reads": {
+            "language_model.model.layers.11.self_attn.q_norm": 96,
+            "language_model.model.layers.15.self_attn.q_norm": 96,
+            "language_model.model.layers.19.self_attn.q_norm": 96,
+            "language_model.model.layers.23.self_attn.q_norm": 96,
+            "language_model.model.layers.27.self_attn.q_norm": 96,
+            "language_model.model.layers.3.self_attn.q_norm": 96,
+            "language_model.model.layers.31.self_attn.q_norm": 96,
+            "language_model.model.layers.35.self_attn.q_norm": 96,
+            "language_model.model.layers.39.self_attn.q_norm": 96,
+            "language_model.model.layers.7.self_attn.q_norm": 96
+          }
+        },
+        {
+          "engine": 1,
+          "rank": 1,
+          "reads": {
+            "language_model.model.layers.11.self_attn.q_norm": 111,
+            "language_model.model.layers.15.self_attn.q_norm": 111,
+            "language_model.model.layers.19.self_attn.q_norm": 111,
+            "language_model.model.layers.23.self_attn.q_norm": 111,
+            "language_model.model.layers.27.self_attn.q_norm": 111,
+            "language_model.model.layers.3.self_attn.q_norm": 111,
+            "language_model.model.layers.31.self_attn.q_norm": 111,
+            "language_model.model.layers.35.self_attn.q_norm": 111,
+            "language_model.model.layers.39.self_attn.q_norm": 111,
+            "language_model.model.layers.7.self_attn.q_norm": 111
+          }
+        }
+      ],
+      "missing_site_reads": [],
+      "name": "b3.row18.norm_output",
+      "operation": [
+        "779ef9d13307211a84b881fcb6f33417",
+        "2d1e031b7d2c35a055348346471800cf"
+      ],
+      "program": "dcat",
+      "public": "norm.output_gain",
+      "qualification_granted": false,
+      "requests": {
+        "request_sha256": [
+          [
+            "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8"
+          ],
+          [
+            "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+            "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-86cb397e9fa0c055",
+          "chatcmpl-a59f876f555bb2b1",
+          "chatcmpl-a7ea58aa7fd909a6",
+          "chatcmpl-92ffcd7167b86301",
+          "chatcmpl-9ac456d6089af1da",
+          "chatcmpl-b70c0d8714cb2d35",
+          "chatcmpl-8901db7ace2be29a",
+          "chatcmpl-b88709bbb76f6730",
+          "chatcmpl-90dff2054ec4adf7",
+          "chatcmpl-bc910479e65f6fb7",
+          "chatcmpl-bf8d3ed3a883fed2",
+          "chatcmpl-96097a319c19a26c",
+          "chatcmpl-a33a2bf9425f9bc9",
+          "chatcmpl-8d4b4ff7fa34ab72",
+          "chatcmpl-bf89b92a5d87dd09",
+          "chatcmpl-b894b0cdf10a6d96",
+          "chatcmpl-aad6a1c84278995c",
+          "chatcmpl-badc2befa22ac9e5"
+        ]
+      },
+      "restored_equal": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "schedule_complete": true,
+      "site": "language_model.model.layers.*.self_attn.q_norm",
+      "state_restored": true,
+      "states_restored": true,
+      "stats": {
+        "complete": 2,
+        "delta_nll": [
+          -0.03835177421569824,
+          -0.0004105567932128906
+        ],
+        "diverged": 16,
+        "effective": 8,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.06930351257324219,
+          0.030951738357543945,
+          0.0688929557800293
+        ],
+        "off_changed": 1,
+        "on_changed": 4,
+        "ppl": [
+          1.0717614528645314,
+          1.031435723903177,
+          1.0713215242333778
+        ],
+        "ppl_ratio": [
+          0.962374342859995,
+          0.9995895274736948
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "variant": "b3.row18.norm_output",
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 0,
+              "input_sha256": "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  18,
+                  11,
+                  220,
+                  21
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "completed_steps": 0,
+              "dummy": 6,
+              "empty": 0,
+              "engine": 0,
+              "full_replay": true,
+              "members": [
+                0
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "retained_steps": 0,
+              "schedule_omitted": 0,
+              "scheduled": [],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 0,
+              "wave_steps": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                390
+              ],
+              "completed_steps": 4,
+              "dummy": 2,
+              "empty": 2,
+              "engine": 1,
+              "full_replay": true,
+              "members": [
+                1
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39
+                ]
+              ],
+              "retained_steps": 4,
+              "schedule_omitted": 0,
+              "scheduled": [
+                39
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.01094961166381836,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+              "nll": [
+                0.009339332580566406,
+                0.020288944244384766,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.020496163923853,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                1.011009778060649,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  332,
+                  16,
+                  21,
+                  478
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                350
+              ],
+              "completed_steps": 4,
+              "dummy": 9,
+              "empty": 2,
+              "engine": 0,
+              "full_replay": true,
+              "members": [
+                0
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35
+                ]
+              ],
+              "retained_steps": 4,
+              "schedule_omitted": 0,
+              "scheduled": [
+                35
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                340
+              ],
+              "completed_steps": 8,
+              "dummy": 5,
+              "empty": 4,
+              "engine": 1,
+              "full_replay": true,
+              "members": [
+                1
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34
+                ]
+              ],
+              "retained_steps": 8,
+              "schedule_omitted": 0,
+              "scheduled": [
+                34
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 3,
+              "input_sha256": "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+              "off_first": 2,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ],
+                [
+                  332,
+                  38867,
+                  332,
+                  3905
+                ],
+                [
+                  38867,
+                  0,
+                  25677,
+                  232
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                -0.08765316009521484,
+                -0.0008211135864257812
+              ],
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "nll": [
+                0.12926769256591797,
+                0.041614532470703125,
+                0.1284465789794922
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1379947161209711,
+                1.0424925542621184,
+                1.1370606767269813
+              ],
+              "ppl_ratio": [
+                0.9160785542270472,
+                0.9991792234350845
+              ],
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                610
+              ],
+              "completed_steps": 8,
+              "dummy": 12,
+              "empty": 4,
+              "engine": 0,
+              "full_replay": true,
+              "members": [
+                0
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61
+                ]
+              ],
+              "retained_steps": 8,
+              "schedule_omitted": 0,
+              "scheduled": [
+                30,
+                31
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 2,
+              "wave_steps": 4
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                380
+              ],
+              "completed_steps": 12,
+              "dummy": 8,
+              "empty": 6,
+              "engine": 1,
+              "full_replay": true,
+              "members": [
+                1
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38
+                ]
+              ],
+              "retained_steps": 12,
+              "schedule_omitted": 0,
+              "scheduled": [
+                38
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "all_sites_read": true,
+      "boundary_reads": 0,
+      "changed": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          12,
+          24,
+          25
+        ],
+        "1": [
+          8,
+          20,
+          21
+        ]
+      },
+      "drain_no_forward": {
+        "0": [
+          4,
+          4,
+          4
+        ],
+        "1": [
+          6,
+          6,
+          6
+        ]
+      },
+      "entry": "dcatpfi-registry",
+      "full_replay": true,
+      "generation": 4,
+      "individual_effect_attribution": false,
+      "layer_coverage": [
+        {
+          "engine": 0,
+          "rank": 0,
+          "reads": {
+            "language_model.model.layers.11.self_attn.q_norm": 95,
+            "language_model.model.layers.15.self_attn.q_norm": 95,
+            "language_model.model.layers.19.self_attn.q_norm": 95,
+            "language_model.model.layers.23.self_attn.q_norm": 95,
+            "language_model.model.layers.27.self_attn.q_norm": 95,
+            "language_model.model.layers.3.self_attn.q_norm": 95,
+            "language_model.model.layers.31.self_attn.q_norm": 95,
+            "language_model.model.layers.35.self_attn.q_norm": 95,
+            "language_model.model.layers.39.self_attn.q_norm": 95,
+            "language_model.model.layers.7.self_attn.q_norm": 95
+          }
+        },
+        {
+          "engine": 1,
+          "rank": 1,
+          "reads": {
+            "language_model.model.layers.11.self_attn.q_norm": 112,
+            "language_model.model.layers.15.self_attn.q_norm": 112,
+            "language_model.model.layers.19.self_attn.q_norm": 112,
+            "language_model.model.layers.23.self_attn.q_norm": 112,
+            "language_model.model.layers.27.self_attn.q_norm": 112,
+            "language_model.model.layers.3.self_attn.q_norm": 112,
+            "language_model.model.layers.31.self_attn.q_norm": 112,
+            "language_model.model.layers.35.self_attn.q_norm": 112,
+            "language_model.model.layers.39.self_attn.q_norm": 112,
+            "language_model.model.layers.7.self_attn.q_norm": 112
+          }
+        }
+      ],
+      "missing_site_reads": [],
+      "name": "b3.row18.norm_output",
+      "operation": [
+        "7d4bdd698e1b96dc1852fc35b98fd38e",
+        "4dfe459bf0ca2e8b1978b2c2a65d3e48"
+      ],
+      "program": "dcatpfi-registry",
+      "public": "norm.output_gain",
+      "qualification_granted": false,
+      "requests": {
+        "request_sha256": [
+          [
+            "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8"
+          ],
+          [
+            "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+            "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-a83d97183fca587c",
+          "chatcmpl-a362f6250c38012d",
+          "chatcmpl-b4f7b094e26fc525",
+          "chatcmpl-822a21804a91e4b9",
+          "chatcmpl-8d5a1a2f70ba051e",
+          "chatcmpl-8a0dc7ec94703bf8",
+          "chatcmpl-b1dd3e8f6e6e6b9d",
+          "chatcmpl-9e6f3d63498a41f7",
+          "chatcmpl-ab6f4ef28375cd4c",
+          "chatcmpl-a85191f886183647",
+          "chatcmpl-98305b929c2ddcef",
+          "chatcmpl-87ebaadfe42e6428",
+          "chatcmpl-a538a9525240b4e4",
+          "chatcmpl-b86f0933e25f8a89",
+          "chatcmpl-a210adb6471319e8",
+          "chatcmpl-bc7a6a115b426bad",
+          "chatcmpl-8ee44115fa650df0",
+          "chatcmpl-9144bf5135963bfd"
+        ]
+      },
+      "restored_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "schedule_complete": true,
+      "site": "language_model.model.layers.*.self_attn.q_norm",
+      "state_restored": true,
+      "states_restored": true,
+      "stats": {
+        "complete": 2,
+        "delta_nll": [
+          -0.03794121742248535,
+          0.0004105567932128906
+        ],
+        "diverged": 16,
+        "effective": 8,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.0688929557800293,
+          0.030951738357543945,
+          0.06930351257324219
+        ],
+        "off_changed": 0,
+        "on_changed": 4,
+        "ppl": [
+          1.0713215242333778,
+          1.031435723903177,
+          1.0717614528645314
+        ],
+        "ppl_ratio": [
+          0.9627695333025794,
+          1.000410641083188
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "variant": "b3.row18.norm_output",
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 0,
+              "input_sha256": "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  18,
+                  11,
+                  220,
+                  21
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "completed_steps": 0,
+              "dummy": 6,
+              "empty": 0,
+              "engine": 0,
+              "full_replay": true,
+              "members": [
+                0
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "retained_steps": 0,
+              "schedule_omitted": 0,
+              "scheduled": [],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 0,
+              "wave_steps": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                390
+              ],
+              "completed_steps": 4,
+              "dummy": 2,
+              "empty": 2,
+              "engine": 1,
+              "full_replay": true,
+              "members": [
+                1
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39,
+                  39
+                ]
+              ],
+              "retained_steps": 4,
+              "schedule_omitted": 0,
+              "scheduled": [
+                39
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.01094961166381836,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+              "nll": [
+                0.009339332580566406,
+                0.020288944244384766,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.020496163923853,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                1.011009778060649,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  332,
+                  16,
+                  21,
+                  478
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                340
+              ],
+              "completed_steps": 4,
+              "dummy": 9,
+              "empty": 2,
+              "engine": 0,
+              "full_replay": true,
+              "members": [
+                0
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34,
+                  34
+                ]
+              ],
+              "retained_steps": 4,
+              "schedule_omitted": 0,
+              "scheduled": [
+                34
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                350
+              ],
+              "completed_steps": 8,
+              "dummy": 5,
+              "empty": 4,
+              "engine": 1,
+              "full_replay": true,
+              "members": [
+                1
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35,
+                  35
+                ]
+              ],
+              "retained_steps": 8,
+              "schedule_omitted": 0,
+              "scheduled": [
+                35
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 3,
+              "input_sha256": "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ],
+                [
+                  332,
+                  38867,
+                  332,
+                  3905
+                ],
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                -0.08683204650878906,
+                0.0008211135864257812
+              ],
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "nll": [
+                0.1284465789794922,
+                0.041614532470703125,
+                0.12926769256591797
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1370606767269813,
+                1.0424925542621184,
+                1.1379947161209711
+              ],
+              "ppl_ratio": [
+                0.9168310676813866,
+                1.000821450792475
+              ],
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                610
+              ],
+              "completed_steps": 8,
+              "dummy": 12,
+              "empty": 4,
+              "engine": 0,
+              "full_replay": true,
+              "members": [
+                0
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61,
+                  61
+                ]
+              ],
+              "retained_steps": 8,
+              "schedule_omitted": 0,
+              "scheduled": [
+                30,
+                31
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 2,
+              "wave_steps": 4
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                380
+              ],
+              "completed_steps": 12,
+              "dummy": 8,
+              "empty": 6,
+              "engine": 1,
+              "full_replay": true,
+              "members": [
+                1
+              ],
+              "omitted_total": 0,
+              "reads_by_shard_and_site": [
+                [
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38,
+                  38
+                ]
+              ],
+              "retained_steps": 12,
+              "schedule_omitted": 0,
+              "scheduled": [
+                38
+              ],
+              "sites": [
+                "language_model.model.layers.3.self_attn.q_norm",
+                "language_model.model.layers.7.self_attn.q_norm",
+                "language_model.model.layers.11.self_attn.q_norm",
+                "language_model.model.layers.15.self_attn.q_norm",
+                "language_model.model.layers.19.self_attn.q_norm",
+                "language_model.model.layers.23.self_attn.q_norm",
+                "language_model.model.layers.27.self_attn.q_norm",
+                "language_model.model.layers.31.self_attn.q_norm",
+                "language_model.model.layers.35.self_attn.q_norm",
+                "language_model.model.layers.39.self_attn.q_norm"
+              ],
+              "unique": 1,
+              "wave_steps": 4
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "both": true,
+      "change_on_all_paths": true,
+      "changed": [
+        true,
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            40,
+            40
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "qsa": [
+          [
+            20,
+            20
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "continued": true,
+      "continuity": {
+        "expert": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": 504,
+              "local_valid": 200,
+              "peak_observed": 101,
+              "physical": 642,
+              "retained": 21,
+              "steps": 21
+            },
+            {
+              "global_valid": 504,
+              "local_valid": 304,
+              "peak_observed": 101,
+              "physical": 642,
+              "retained": 21,
+              "steps": 21
+            }
+          ],
+          "previous": [
+            {
+              "borrowed_restored": 40,
+              "changed_restored": {
+                "w13": 601,
+                "w2": 575
+              },
+              "eligible_requests": 2,
+              "rank": 0,
+              "routed_adjacent": 601,
+              "w2_restored_bytes": 97632256
+            },
+            {
+              "borrowed_restored": 60,
+              "changed_restored": {
+                "w13": 688,
+                "w2": 664
+              },
+              "eligible_requests": 3,
+              "rank": 1,
+              "routed_adjacent": 688,
+              "w2_restored_bytes": 96804864
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            2,
+            1,
+            2
+          ]
+        },
+        "qsa": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": null,
+              "local_valid": 200,
+              "peak_observed": 101,
+              "physical": null,
+              "retained": 8,
+              "steps": 8
+            },
+            {
+              "global_valid": null,
+              "local_valid": 304,
+              "peak_observed": 101,
+              "physical": null,
+              "retained": 12,
+              "steps": 12
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            2,
+            1,
+            2
+          ],
+          "shared": [
+            80,
+            120
+          ]
+        }
+      },
+      "effective_rows": 504,
+      "generation": 5,
+      "missing": [],
+      "observed": [
+        {
+          "effective_rows": 200,
+          "expert": {
+            "admitted_roles": [
+              "w13",
+              "w2"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 241,
+                "w2": 231
+              },
+              {
+                "w13": 266,
+                "w2": 251
+              }
+            ],
+            "epoch": "76d840990afdff0860bad282271fcd90223965176ac8fd48b2bf2f3d4fba9ade",
+            "missing_changes": [],
+            "mode": "previous",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              320,
+              320
+            ],
+            "remote_to_idle": [
+              0,
+              0
+            ],
+            "steps": 5
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 20,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 20,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 20,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 20,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 1860
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        },
+        {
+          "effective_rows": 304,
+          "expert": {
+            "admitted_roles": [
+              "w13",
+              "w2"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 373,
+                "w2": 355
+              },
+              {
+                "w13": 420,
+                "w2": 399
+              }
+            ],
+            "epoch": "76d840990afdff0860bad282271fcd90223965176ac8fd48b2bf2f3d4fba9ade",
+            "missing_changes": [],
+            "mode": "previous",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              636,
+              640
+            ],
+            "remote_to_idle": [
+              16317,
+              0
+            ],
+            "steps": 15
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 20,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 20,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 40,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 40,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 3880
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 1
+        },
+        {
+          "effective_rows": 504,
+          "expert": {
+            "admitted_roles": [
+              "w13",
+              "w2"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 601,
+                "w2": 575
+              },
+              {
+                "w13": 688,
+                "w2": 664
+              }
+            ],
+            "epoch": "76d840990afdff0860bad282271fcd90223965176ac8fd48b2bf2f3d4fba9ade",
+            "missing_changes": [],
+            "mode": "previous",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              956,
+              960
+            ],
+            "remote_to_idle": [
+              16317,
+              0
+            ],
+            "steps": 21
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 40,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 40,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 3880
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 60,
+              "omitted": 0,
+              "readers": 240,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 180
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 5900
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        }
+      ],
+      "operation": [
+        "dcb0eb00554fae766d78bcdf7f4063ce",
+        "d3e67a27702540902d1f0bb02d9dbe16"
+      ],
+      "owner": {
+        "key": [
+          "96cc9f1e1ecef988f8dcc200c8836c08",
+          "dcat-77eefc78bd5145bb9177821556d22d81",
+          5,
+          "b3.row20.input_buffer_swap"
+        ],
+        "name": "b3.row20.input_buffer_swap",
+        "owner": "dcat-77eefc78bd5145bb9177821556d22d81",
+        "site": "q4.previous.combined.1"
+      },
+      "partial_scope": false,
+      "persistent": true,
+      "program": "dcat",
+      "public": "projection.input_buffer_swap",
+      "qualification_granted": false,
+      "requested": 5,
+      "restored_equal": [
+        true,
+        true
+      ],
+      "same_instance_combined": true,
+      "selection": {},
+      "states_restored": true,
+      "tail_dummy_steps": {
+        "expert": 12,
+        "qsa": [
+          {
+            "final": 25,
+            "no_forward": [
+              3,
+              4,
+              4
+            ],
+            "prepared": 24,
+            "query": 13
+          },
+          {
+            "final": 21,
+            "no_forward": [
+              5,
+              6,
+              6
+            ],
+            "prepared": 20,
+            "query": 9
+          }
+        ]
+      },
+      "usage_by_phase": {
+        "base": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 0,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 1,
+            "prompt_tokens": 93
+          }
+        ],
+        "restored": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 0,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 1,
+            "prompt_tokens": 93
+          }
+        ],
+        "wave-0": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 0,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 1,
+            "prompt_tokens": 93
+          }
+        ],
+        "wave-1": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 2,
+            "prompt_tokens": 101
+          }
+        ],
+        "wave-2": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 4,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 5,
+            "prompt_tokens": 93
+          }
+        ]
+      },
+      "variant": "b3.row20.input_buffer_swap",
+      "visible_paths_changed": true,
+      "waves": [
+        {
+          "expert": {
+            "hits": [
+              40,
+              40
+            ],
+            "progress": [
+              {
+                "global_valid": 200,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              },
+              {
+                "global_valid": 200,
+                "local_valid": 96,
+                "peak_observed": 93,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              }
+            ],
+            "readers": [
+              320,
+              320
+            ]
+          },
+          "qsa": {
+            "hits": [
+              20,
+              20
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 96,
+                "peak_observed": 93,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              80,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              80,
+              79
+            ],
+            "progress": [
+              {
+                "global_valid": 304,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 430,
+                "retained": 15,
+                "steps": 15
+              },
+              {
+                "global_valid": 304,
+                "local_valid": 200,
+                "peak_observed": 101,
+                "physical": 430,
+                "retained": 15,
+                "steps": 15
+              }
+            ],
+            "readers": [
+              636,
+              640
+            ]
+          },
+          "qsa": {
+            "hits": [
+              20,
+              40
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 200,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              }
+            ],
+            "readers": [
+              80,
+              160
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              120,
+              119
+            ],
+            "progress": [
+              {
+                "global_valid": 504,
+                "local_valid": 200,
+                "peak_observed": 101,
+                "physical": 642,
+                "retained": 21,
+                "steps": 21
+              },
+              {
+                "global_valid": 504,
+                "local_valid": 304,
+                "peak_observed": 101,
+                "physical": 642,
+                "retained": 21,
+                "steps": 21
+              }
+            ],
+            "readers": [
+              956,
+              960
+            ]
+          },
+          "qsa": {
+            "hits": [
+              40,
+              60
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 200,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              },
+              {
+                "global_valid": null,
+                "local_valid": 304,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 12,
+                "steps": 12
+              }
+            ],
+            "readers": [
+              160,
+              240
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "both": true,
+      "change_on_all_paths": true,
+      "changed": [
+        true,
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            40,
+            40
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "qsa": [
+          [
+            20,
+            20
+          ],
+          [
+            20,
+            0
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "continued": true,
+      "continuity": {
+        "expert": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": 504,
+              "local_valid": 296,
+              "peak_observed": 101,
+              "physical": 642,
+              "retained": 21,
+              "steps": 21
+            },
+            {
+              "global_valid": 504,
+              "local_valid": 208,
+              "peak_observed": 101,
+              "physical": 642,
+              "retained": 21,
+              "steps": 21
+            }
+          ],
+          "previous": [
+            {
+              "borrowed_restored": 60,
+              "changed_restored": {
+                "w13": 601,
+                "w2": 575
+              },
+              "eligible_requests": 3,
+              "rank": 0,
+              "routed_adjacent": 601,
+              "w2_restored_bytes": 97632256
+            },
+            {
+              "borrowed_restored": 40,
+              "changed_restored": {
+                "w13": 688,
+                "w2": 664
+              },
+              "eligible_requests": 2,
+              "rank": 1,
+              "routed_adjacent": 688,
+              "w2_restored_bytes": 96804864
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            2,
+            1,
+            2
+          ]
+        },
+        "qsa": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": null,
+              "local_valid": 296,
+              "peak_observed": 101,
+              "physical": null,
+              "retained": 12,
+              "steps": 12
+            },
+            {
+              "global_valid": null,
+              "local_valid": 208,
+              "peak_observed": 101,
+              "physical": null,
+              "retained": 8,
+              "steps": 8
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            2,
+            1,
+            2
+          ],
+          "shared": [
+            120,
+            80
+          ]
+        }
+      },
+      "effective_rows": 504,
+      "generation": 6,
+      "missing": [],
+      "observed": [
+        {
+          "effective_rows": 200,
+          "expert": {
+            "admitted_roles": [
+              "w13",
+              "w2"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 241,
+                "w2": 231
+              },
+              {
+                "w13": 266,
+                "w2": 251
+              }
+            ],
+            "epoch": "3e081291c396014a63d088dcc67157901f4762ba7be818da77cf3dbb591461ba",
+            "missing_changes": [],
+            "mode": "previous",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              320,
+              320
+            ],
+            "remote_to_idle": [
+              0,
+              0
+            ],
+            "steps": 5
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 20,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 20,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 1860
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 20,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 20,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        },
+        {
+          "effective_rows": 304,
+          "expert": {
+            "admitted_roles": [
+              "w13",
+              "w2"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 373,
+                "w2": 355
+              },
+              {
+                "w13": 420,
+                "w2": 399
+              }
+            ],
+            "epoch": "3e081291c396014a63d088dcc67157901f4762ba7be818da77cf3dbb591461ba",
+            "missing_changes": [],
+            "mode": "previous",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              636,
+              640
+            ],
+            "remote_to_idle": [
+              0,
+              16963
+            ],
+            "steps": 14
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 40,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 40,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 3880
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 20,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 20,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 1
+        },
+        {
+          "effective_rows": 504,
+          "expert": {
+            "admitted_roles": [
+              "w13",
+              "w2"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 601,
+                "w2": 575
+              },
+              {
+                "w13": 688,
+                "w2": 664
+              }
+            ],
+            "epoch": "3e081291c396014a63d088dcc67157901f4762ba7be818da77cf3dbb591461ba",
+            "missing_changes": [],
+            "mode": "previous",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              956,
+              960
+            ],
+            "remote_to_idle": [
+              0,
+              16963
+            ],
+            "steps": 21
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 60,
+              "omitted": 0,
+              "readers": 240,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 180
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 5740
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 40,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 0,
+                  "changed_rows": 0,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 40,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 4040
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        }
+      ],
+      "operation": [
+        "80e2e2b3465ffa03c392a6a2db250964",
+        "f24e27eb4a8eaff4cfc31a21d6562225"
+      ],
+      "owner": {
+        "key": [
+          "96cc9f1e1ecef988f8dcc200c8836c08",
+          "dcat-22e79e6779fc4c81976d013539c47fbd",
+          6,
+          "b3.row20.input_buffer_swap"
+        ],
+        "name": "b3.row20.input_buffer_swap",
+        "owner": "dcat-22e79e6779fc4c81976d013539c47fbd",
+        "site": "q4.previous.combined.1"
+      },
+      "partial_scope": false,
+      "persistent": true,
+      "program": "dcatpfi-registry",
+      "public": "projection.input_buffer_swap",
+      "qualification_granted": false,
+      "requested": 5,
+      "restored_equal": [
+        true,
+        true
+      ],
+      "same_instance_combined": true,
+      "selection": {},
+      "states_restored": true,
+      "tail_dummy_steps": {
+        "expert": 12,
+        "qsa": [
+          {
+            "final": 21,
+            "no_forward": [
+              5,
+              6,
+              6
+            ],
+            "prepared": 20,
+            "query": 9
+          },
+          {
+            "final": 25,
+            "no_forward": [
+              3,
+              4,
+              4
+            ],
+            "prepared": 24,
+            "query": 13
+          }
+        ]
+      },
+      "usage_by_phase": {
+        "base": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 0,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 1,
+            "prompt_tokens": 93
+          }
+        ],
+        "restored": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 0,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 1,
+            "prompt_tokens": 93
+          }
+        ],
+        "wave-0": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 0,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 1,
+            "prompt_tokens": 93
+          }
+        ],
+        "wave-1": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 2,
+            "prompt_tokens": 101
+          }
+        ],
+        "wave-2": [
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 4,
+            "prompt_tokens": 101
+          },
+          {
+            "cached_tokens": 0,
+            "completion_tokens": 4,
+            "index": 5,
+            "prompt_tokens": 93
+          }
+        ]
+      },
+      "variant": "b3.row20.input_buffer_swap",
+      "visible_paths_changed": true,
+      "waves": [
+        {
+          "expert": {
+            "hits": [
+              40,
+              40
+            ],
+            "progress": [
+              {
+                "global_valid": 200,
+                "local_valid": 96,
+                "peak_observed": 93,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              },
+              {
+                "global_valid": 200,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              }
+            ],
+            "readers": [
+              320,
+              320
+            ]
+          },
+          "qsa": {
+            "hits": [
+              20,
+              20
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 96,
+                "peak_observed": 93,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              80,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              80,
+              79
+            ],
+            "progress": [
+              {
+                "global_valid": 304,
+                "local_valid": 200,
+                "peak_observed": 101,
+                "physical": 428,
+                "retained": 14,
+                "steps": 14
+              },
+              {
+                "global_valid": 304,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 428,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              636,
+              640
+            ]
+          },
+          "qsa": {
+            "hits": [
+              40,
+              20
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 200,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              },
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              160,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              120,
+              119
+            ],
+            "progress": [
+              {
+                "global_valid": 504,
+                "local_valid": 296,
+                "peak_observed": 101,
+                "physical": 642,
+                "retained": 21,
+                "steps": 21
+              },
+              {
+                "global_valid": 504,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": 642,
+                "retained": 21,
+                "steps": 21
+              }
+            ],
+            "readers": [
+              956,
+              960
+            ]
+          },
+          "qsa": {
+            "hits": [
+              60,
+              40
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 296,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 12,
+                "steps": 12
+              },
+              {
+                "global_valid": null,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              }
+            ],
+            "readers": [
+              240,
+              160
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "both": true,
+      "change_on_all_paths": false,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "continuity": {
+        "expert": {
+          "changed": [
+            {
+              "w13": 181234,
+              "w2": 0
+            },
+            {
+              "w13": 184846,
+              "w2": 0
+            }
+          ],
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": 1144,
+              "local_valid": 624,
+              "peak_observed": 304,
+              "physical": 1468,
+              "retained": 23,
+              "steps": 23
+            },
+            {
+              "global_valid": 1144,
+              "local_valid": 520,
+              "peak_observed": 204,
+              "physical": 1468,
+              "retained": 23,
+              "steps": 23
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ]
+        },
+        "qsa": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": null,
+              "local_valid": 624,
+              "peak_observed": 304,
+              "physical": null,
+              "retained": 14,
+              "steps": 14
+            },
+            {
+              "global_valid": null,
+              "local_valid": 520,
+              "peak_observed": 204,
+              "physical": null,
+              "retained": 10,
+              "steps": 10
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ],
+          "shared": [
+            130,
+            100
+          ]
+        }
+      },
+      "effective_rows": 1144,
+      "generation": 7,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "observed": [
+        {
+          "effective_rows": 104,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 16395,
+                "w2": 0
+              },
+              {
+                "w13": 16885,
+                "w2": 0
+              }
+            ],
+            "epoch": "505ad3e4f6dad417de30a10774797563b9e5b97daca346ccefbb871eeb1e36fb",
+            "missing_changes": [],
+            "mode": "requant",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              320,
+              318
+            ],
+            "remote_to_idle": [
+              0,
+              16885
+            ],
+            "steps": 5
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 0,
+              "omitted": 0,
+              "readers": 0,
+              "routes": {},
+              "sampled_widths": []
+            }
+          ],
+          "requested": 1
+        },
+        {
+          "effective_rows": 312,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 49366,
+                "w2": 0
+              },
+              {
+                "w13": 50474,
+                "w2": 0
+              }
+            ],
+            "epoch": "505ad3e4f6dad417de30a10774797563b9e5b97daca346ccefbb871eeb1e36fb",
+            "missing_changes": [],
+            "mode": "requant",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              640,
+              638
+            ],
+            "remote_to_idle": [
+              0,
+              16885
+            ],
+            "steps": 14
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 160,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 120,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 4040,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 4040
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        },
+        {
+          "effective_rows": 1144,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 181234,
+                "w2": 0
+              },
+              {
+                "w13": 184846,
+                "w2": 0
+              }
+            ],
+            "epoch": "505ad3e4f6dad417de30a10774797563b9e5b97daca346ccefbb871eeb1e36fb",
+            "missing_changes": [],
+            "mode": "requant",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              1120,
+              1118
+            ],
+            "remote_to_idle": [
+              0,
+              16885
+            ],
+            "steps": 23
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 280,
+              "omitted": 0,
+              "readers": 280,
+              "routes": {
+                "local/258+": {
+                  "changed_paths": 20,
+                  "changed_rows": 6080,
+                  "multi_changes": 6080,
+                  "paths": 20,
+                  "physical_rows": 6080
+                },
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 140,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 140
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 6260,
+                  "multi_changes": 200,
+                  "paths": 20,
+                  "physical_rows": 6260
+                }
+              },
+              "sampled_widths": [
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 200,
+              "omitted": 0,
+              "readers": 200,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 10340,
+                  "multi_changes": 6300,
+                  "paths": 20,
+                  "physical_rows": 10340
+                }
+              },
+              "sampled_widths": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "requested": 8
+        }
+      ],
+      "operation": [
+        "490b75ccfcaa97fe86b8a110be9671e5",
+        "97db929da685eb7b2b6e1aac61b2f4e1"
+      ],
+      "owner": {
+        "key": [
+          "96cc9f1e1ecef988f8dcc200c8836c08",
+          "dcat-9d3d2ef225ab4bc292bac5126eee8a14",
+          7,
+          "b3.row11.activation_requant"
+        ],
+        "name": "b3.row11.activation_requant",
+        "owner": "dcat-9d3d2ef225ab4bc292bac5126eee8a14",
+        "site": "q4.requant.combined.1"
+      },
+      "partial_scope": true,
+      "persistent": true,
+      "program": "dcat",
+      "public": "quant.activation_requant",
+      "qualification_granted": false,
+      "requested": 11,
+      "restored_equal": [
+        true
+      ],
+      "same_instance_combined": true,
+      "selection": {},
+      "states_restored": true,
+      "tail_dummy_steps": {
+        "expert": 10,
+        "qsa": [
+          {
+            "final": 19,
+            "no_forward": [
+              5,
+              6,
+              6
+            ],
+            "prepared": 18,
+            "query": 9
+          },
+          {
+            "final": 23,
+            "no_forward": [
+              3,
+              4,
+              4
+            ],
+            "prepared": 22,
+            "query": 13
+          }
+        ]
+      },
+      "variant": "b3.row11.activation_requant",
+      "visible_paths_changed": true,
+      "waves": [
+        {
+          "expert": {
+            "hits": [
+              160,
+              159
+            ],
+            "progress": [
+              {
+                "global_valid": 104,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              },
+              {
+                "global_valid": 104,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              }
+            ],
+            "readers": [
+              320,
+              318
+            ]
+          },
+          "qsa": {
+            "hits": [
+              80,
+              0
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": null,
+                "retained": 0,
+                "steps": 0
+              }
+            ],
+            "readers": [
+              80,
+              0
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              320,
+              319
+            ],
+            "progress": [
+              {
+                "global_valid": 312,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": 428,
+                "retained": 14,
+                "steps": 14
+              },
+              {
+                "global_valid": 312,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 428,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              640,
+              638
+            ]
+          },
+          "qsa": {
+            "hits": [
+              160,
+              80
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              },
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              160,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              560,
+              559
+            ],
+            "progress": [
+              {
+                "global_valid": 1144,
+                "local_valid": 624,
+                "peak_observed": 304,
+                "physical": 1468,
+                "retained": 23,
+                "steps": 23
+              },
+              {
+                "global_valid": 1144,
+                "local_valid": 520,
+                "peak_observed": 204,
+                "physical": 1468,
+                "retained": 23,
+                "steps": 23
+              }
+            ],
+            "readers": [
+              1120,
+              1118
+            ]
+          },
+          "qsa": {
+            "hits": [
+              280,
+              200
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 624,
+                "peak_observed": 304,
+                "physical": null,
+                "retained": 14,
+                "steps": 14
+              },
+              {
+                "global_valid": null,
+                "local_valid": 520,
+                "peak_observed": 204,
+                "physical": null,
+                "retained": 10,
+                "steps": 10
+              }
+            ],
+            "readers": [
+              280,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "both": true,
+      "change_on_all_paths": false,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "continuity": {
+        "expert": {
+          "changed": [
+            {
+              "w13": 181238,
+              "w2": 0
+            },
+            {
+              "w13": 184842,
+              "w2": 0
+            }
+          ],
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": 1144,
+              "local_valid": 520,
+              "peak_observed": 204,
+              "physical": 1468,
+              "retained": 23,
+              "steps": 23
+            },
+            {
+              "global_valid": 1144,
+              "local_valid": 624,
+              "peak_observed": 304,
+              "physical": 1468,
+              "retained": 23,
+              "steps": 23
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ]
+        },
+        "qsa": {
+          "changed_waves": [
+            0,
+            1,
+            2
+          ],
+          "final": [
+            {
+              "global_valid": null,
+              "local_valid": 520,
+              "peak_observed": 204,
+              "physical": null,
+              "retained": 10,
+              "steps": 10
+            },
+            {
+              "global_valid": null,
+              "local_valid": 624,
+              "peak_observed": 304,
+              "physical": null,
+              "retained": 14,
+              "steps": 14
+            }
+          ],
+          "probe": "q4-bound-cycles-v1",
+          "qualification_granted": false,
+          "requested": [
+            1,
+            2,
+            8
+          ],
+          "shared": [
+            100,
+            130
+          ]
+        }
+      },
+      "effective_rows": 1144,
+      "generation": 8,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "observed": [
+        {
+          "effective_rows": 104,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 16395,
+                "w2": 0
+              },
+              {
+                "w13": 16885,
+                "w2": 0
+              }
+            ],
+            "epoch": "78c21cb14769cbee8e919c44dd6bf565410f0d696773c33bd6227310905751e7",
+            "missing_changes": [],
+            "mode": "requant",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              320,
+              318
+            ],
+            "remote_to_idle": [
+              16395,
+              0
+            ],
+            "steps": 5
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 0,
+              "omitted": 0,
+              "readers": 0,
+              "routes": {},
+              "sampled_widths": []
+            },
+            {
+              "engine": 1,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 1
+        },
+        {
+          "effective_rows": 312,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 49366,
+                "w2": 0
+              },
+              {
+                "w13": 50474,
+                "w2": 0
+              }
+            ],
+            "epoch": "78c21cb14769cbee8e919c44dd6bf565410f0d696773c33bd6227310905751e7",
+            "missing_changes": [],
+            "mode": "requant",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              640,
+              638
+            ],
+            "remote_to_idle": [
+              16395,
+              0
+            ],
+            "steps": 14
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 80,
+              "omitted": 0,
+              "readers": 80,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 2020,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 2020
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 160,
+              "omitted": 0,
+              "readers": 160,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 120,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 120
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 4040,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 4040
+                }
+              },
+              "sampled_widths": [
+                1
+              ]
+            }
+          ],
+          "requested": 2
+        },
+        {
+          "effective_rows": 1144,
+          "expert": {
+            "admitted_roles": [
+              "w13"
+            ],
+            "branch": "AllGather",
+            "change_on_all_paths": true,
+            "changed": [
+              {
+                "w13": 181238,
+                "w2": 0
+              },
+              {
+                "w13": 184842,
+                "w2": 0
+              }
+            ],
+            "epoch": "78c21cb14769cbee8e919c44dd6bf565410f0d696773c33bd6227310905751e7",
+            "missing_changes": [],
+            "mode": "requant",
+            "placement": "b8e8078f110db24df3a3b2502a4a6891257b978756c68f9f0f28a22a707cf5cc",
+            "reads": [
+              1120,
+              1118
+            ],
+            "remote_to_idle": [
+              16395,
+              0
+            ],
+            "steps": 23
+          },
+          "qsa": [
+            {
+              "engine": 0,
+              "hits": 200,
+              "omitted": 0,
+              "readers": 200,
+              "routes": {
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 60,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 60
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 10340,
+                  "multi_changes": 6300,
+                  "paths": 20,
+                  "physical_rows": 10340
+                }
+              },
+              "sampled_widths": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "engine": 1,
+              "hits": 280,
+              "omitted": 0,
+              "readers": 280,
+              "routes": {
+                "local/258+": {
+                  "changed_paths": 20,
+                  "changed_rows": 6080,
+                  "multi_changes": 6080,
+                  "paths": 20,
+                  "physical_rows": 6080
+                },
+                "shared/1": {
+                  "changed_paths": 20,
+                  "changed_rows": 140,
+                  "multi_changes": 0,
+                  "paths": 20,
+                  "physical_rows": 140
+                },
+                "shared/2-254": {
+                  "changed_paths": 20,
+                  "changed_rows": 6260,
+                  "multi_changes": 200,
+                  "paths": 20,
+                  "physical_rows": 6260
+                }
+              },
+              "sampled_widths": [
+                1,
+                3,
+                4
+              ]
+            }
+          ],
+          "requested": 8
+        }
+      ],
+      "operation": [
+        "206e6d2689e10051a6c508a1ec5fb740",
+        "1929c12f9b1f9b548d5a7f3d7b4a6c67"
+      ],
+      "owner": {
+        "key": [
+          "96cc9f1e1ecef988f8dcc200c8836c08",
+          "dcat-a7459c8e4e534002a03e7594b69e11a2",
+          8,
+          "b3.row11.activation_requant"
+        ],
+        "name": "b3.row11.activation_requant",
+        "owner": "dcat-a7459c8e4e534002a03e7594b69e11a2",
+        "site": "q4.requant.combined.1"
+      },
+      "partial_scope": true,
+      "persistent": true,
+      "program": "dcatpfi-registry",
+      "public": "quant.activation_requant",
+      "qualification_granted": false,
+      "requested": 11,
+      "restored_equal": [
+        true
+      ],
+      "same_instance_combined": true,
+      "selection": {},
+      "states_restored": true,
+      "tail_dummy_steps": {
+        "expert": 10,
+        "qsa": [
+          {
+            "final": 23,
+            "no_forward": [
+              3,
+              4,
+              4
+            ],
+            "prepared": 22,
+            "query": 13
+          },
+          {
+            "final": 19,
+            "no_forward": [
+              5,
+              6,
+              6
+            ],
+            "prepared": 18,
+            "query": 9
+          }
+        ]
+      },
+      "variant": "b3.row11.activation_requant",
+      "visible_paths_changed": true,
+      "waves": [
+        {
+          "expert": {
+            "hits": [
+              160,
+              159
+            ],
+            "progress": [
+              {
+                "global_valid": 104,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              },
+              {
+                "global_valid": 104,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 210,
+                "retained": 5,
+                "steps": 5
+              }
+            ],
+            "readers": [
+              320,
+              318
+            ]
+          },
+          "qsa": {
+            "hits": [
+              0,
+              80
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 0,
+                "peak_observed": 0,
+                "physical": null,
+                "retained": 0,
+                "steps": 0
+              },
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              }
+            ],
+            "readers": [
+              0,
+              80
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              320,
+              319
+            ],
+            "progress": [
+              {
+                "global_valid": 312,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": 428,
+                "retained": 14,
+                "steps": 14
+              },
+              {
+                "global_valid": 312,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": 428,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              640,
+              638
+            ]
+          },
+          "qsa": {
+            "hits": [
+              80,
+              160
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 104,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 4,
+                "steps": 4
+              },
+              {
+                "global_valid": null,
+                "local_valid": 208,
+                "peak_observed": 101,
+                "physical": null,
+                "retained": 8,
+                "steps": 8
+              }
+            ],
+            "readers": [
+              80,
+              160
+            ]
+          }
+        },
+        {
+          "expert": {
+            "hits": [
+              560,
+              559
+            ],
+            "progress": [
+              {
+                "global_valid": 1144,
+                "local_valid": 520,
+                "peak_observed": 204,
+                "physical": 1468,
+                "retained": 23,
+                "steps": 23
+              },
+              {
+                "global_valid": 1144,
+                "local_valid": 624,
+                "peak_observed": 304,
+                "physical": 1468,
+                "retained": 23,
+                "steps": 23
+              }
+            ],
+            "readers": [
+              1120,
+              1118
+            ]
+          },
+          "qsa": {
+            "hits": [
+              200,
+              280
+            ],
+            "progress": [
+              {
+                "global_valid": null,
+                "local_valid": 520,
+                "peak_observed": 204,
+                "physical": null,
+                "retained": 10,
+                "steps": 10
+              },
+              {
+                "global_valid": null,
+                "local_valid": 624,
+                "peak_observed": 304,
+                "physical": null,
+                "retained": 14,
+                "steps": 14
+              }
+            ],
+            "readers": [
+              200,
+              280
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "hardware": "A2",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "inputs": "ec126d833410313c0cc1e3e1ee5ae858540e065f6acedc79c3c2d8195ea2a7fd",
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "model_release": {
+    "api": 1,
+    "digest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+    "effective": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+    "executable": false,
+    "profile": "q4",
+    "revision": 1,
+    "source": "external"
+  },
+  "protocol": "model.1",
+  "qualification_granted": false,
+  "release": {
+    "completed": 8,
+    "elapsed": 1201.4318861220963,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": {
+    "tools.service_validation.combined_review": "d258f48c6ece2e0f1b1f2d2c2f7136262eda00b4ebbb58e1376682338f15da64",
+    "tools.service_validation.combined_trial": "999ef7b152b49d1bd029de133968dcb2888f085df11287bb9d791d3f614e412e",
+    "tools.service_validation.paired_text": "cea8f11fa54a6bd1ea7951fd33aa3c4b7bdf1afbe185bd43e93c5e516f6595f9"
+  },
+  "run": "96cc9f1e1ecef988f8dcc200c8836c08",
+  "runtime": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "asynchronous": true,
+    "capacity": 8,
+    "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+    "dbo": false,
+    "dcp": 1,
+    "dp": 2,
+    "eager": true,
+    "ep_enabled": true,
+    "external_kv": false,
+    "lora": false,
+    "max_batched_tokens": 8192,
+    "max_model_len": 8192,
+    "model_role": "qkv",
+    "outer_type": "qwen4_exp",
+    "pcp": 1,
+    "pp": 1,
+    "prefix": true,
+    "runner": "v2",
+    "speculative": false,
+    "text_type": "qwen4_exp_text",
+    "tp_size": 1
+  },
+  "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+  "software_commit": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "tp": [
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "yellow_elf": false
+}

@@ -1,0 +1,427 @@
+{
+  "archive": "d14fe108aa83213df350e8bb49268c5e505123fa1201e8cb54a6d481b23fb3f1",
+  "blue_done": [
+    "quant.previous_token_scale",
+    "comm.allreduce_quant.entry",
+    "quant.saturation",
+    "norm.output_gain",
+    "projection.input_buffer_swap",
+    "quant.activation_requant"
+  ],
+  "blue_pending": [
+    "quant.batch_scale_crowding",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "quant.rounding_bias",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "norm.variance_over",
+    "norm.variance_under",
+    "kv.key_quant.int4.token_post",
+    "attention.alias_write_loss",
+    "kv.misdirect.in_block",
+    "mlp.contribution_loss",
+    "moe.expert_overflow",
+    "moe.router_round",
+    "kv.tail_corruption",
+    "activation.swiglu_precision",
+    "lm_head.vocabulary_collapse",
+    "lm_head.accumulation_precision",
+    "projection.nonfinite",
+    "sampling.repeat_counter",
+    "matmul.accumulation_range",
+    "attention.destination_misdirect",
+    "attention.denominator_proxy",
+    "vision.compute_precision",
+    "vision.spatial_padding",
+    "vision.input_quant",
+    "vision.image_previous"
+  ],
+  "candidate": "demoncatpfi-0.5.0.dev2026122302-py3-none-any.whl",
+  "cycles": [
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            80,
+            100
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 1,
+      "program": "dcat",
+      "public": "quant.saturation",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 2,
+      "program": "dcatpfi-registry",
+      "public": "quant.saturation",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "all_sites_read": true,
+      "changed": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "changed_all_workers": true,
+      "continued": true,
+      "gaps": [],
+      "generation": 3,
+      "program": "dcat",
+      "public": "norm.output_gain",
+      "restored_equal": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "all_sites_read": true,
+      "changed": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "changed_all_workers": true,
+      "continued": true,
+      "gaps": [],
+      "generation": 4,
+      "program": "dcatpfi-registry",
+      "public": "norm.output_gain",
+      "restored_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            40,
+            40
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "qsa": [
+          [
+            20,
+            20
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [],
+      "generation": 5,
+      "program": "dcat",
+      "public": "projection.input_buffer_swap",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            40,
+            40
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "qsa": [
+          [
+            20,
+            20
+          ],
+          [
+            20,
+            0
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [],
+      "generation": 6,
+      "program": "dcatpfi-registry",
+      "public": "projection.input_buffer_swap",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 7,
+      "program": "dcat",
+      "public": "quant.activation_requant",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 8,
+      "program": "dcatpfi-registry",
+      "public": "quant.activation_requant",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    }
+  ],
+  "end": "2026-12-23T15:57:49+08:00",
+  "field_device": false,
+  "field_elf_verified": false,
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "model": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod228b/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "{\"time\": 1798012669.1895702, \"phase\": \"guard_ended\"}\nQUEUE_LOCK_AVAILABLE\n2026-12-23T07:58:36+00:00\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/openeuler-home  1.1T  959G   14G  99% /home\nCARDS_OK_NO_COMPUTE {'status': 'OK', 'checked': 3, 'vanished': 0, 'passive_shells': 1}\nFINISHED  ec126d833410313c0cc1e3e1ee5ae858540e065f6acedc79c3c2d8195ea2a7fd\n{\n  \"completed\": 8,\n  \"elapsed\": 1201.4318861220963,\n  \"exit\": 0,\n  \"removed\": true\n}\nd14fe108aa83213df350e8bb49268c5e505123fa1201e8cb54a6d481b23fb3f1  evidence.tar.gz\nadea576e5cd0151c800bcdd39d2337b0f8bf68c4ee8c1dbe432841f5316ea327  device/files.json\n95M\tevidence.tar.gz",
+  "published": false,
+  "qualification_granted": false,
+  "release": {
+    "completed": 8,
+    "elapsed": 1201.4318861220963,
+    "exit": 0,
+    "removed": true
+  },
+  "replay": "qprod228b-review.json",
+  "replay_sha256": "ed0ec6f02cb4304c47985fda3742f49897ed76e3e9dab3f0e06a3137f580669d",
+  "review_commit": "3232e84b32eb695b670dbc693c75797deed280c1",
+  "review_issue": "DECLARED_REPLAY_MEMBERS: corrected installed roster versus fixed four-operation grant. No change on device.",
+  "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+  "seal": "ec126d833410313c0cc1e3e1ee5ae858540e065f6acedc79c3c2d8195ea2a7fd",
+  "software_commit": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "start": "2026-12-23T15:36:09+08:00",
+  "version": "0.5.0.dev2026122302",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "window": "qprod228b"
+}
