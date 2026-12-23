@@ -7677,7 +7677,7 @@
     "active": null,
     "latest": "qprod225a",
     "next_action": "主线继续离线。旁路接管 124 卡 2、5 复采完整修复版 31-B 单引擎 TP2，主线不探卡、不启动服务。收到原件后独立复核两秩主投影、索引和 W13，不替换 qprod225a 或外推现场资格。",
-    "updated_at": "2026-12-23T12:44:37+08:00",
+    "updated_at": "2026-12-23T12:59:13+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9160,6 +9160,15 @@
         "collector_failures": 96,
         "log_sha256": "0adfe0c3324f2912a10b3afac3f0c4793d623904f105f9be994cf64bdb89b491",
         "triton_uint64": 96
+      },
+      "repaired_capture": {
+        "window": "qprod225bfix31",
+        "review": "qprod225bfix31-review.json",
+        "sha256": "0cebd1d594ced73edca5017ec5f256433a28364c462bd8001f73f06e62734d52",
+        "package_sha256": "11ef11f65de1ee76d52c23c453dd8be5abe336e97c00c3a2f2075ef72500fb58",
+        "build": "dev225",
+        "released": true,
+        "qualification_granted": false
       }
     },
     "offline_only_until_user_resumes_124": true,
@@ -10579,12 +10588,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-23T12:44:37+08:00",
+    "at": "2026-12-23T12:59:13+08:00",
     "head_at_check": "acd95d5cf262bd61e23b75d56efede77ae443c90",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "主线继续离线。旁路接管 124 卡 2、5 复采完整修复版 31-B 单引擎 TP2，主线不探卡、不启动服务。收到原件后独立复核两秩主投影、索引和 W13，不替换 qprod225a 或外推现场资格。",
-    "status": "§4.4 第 31 行新增 31-C 独立算子证据。隔离算子复现，无运行时命令与现场资格。72 项本地测试通过，R2、28 行 32 操作、设备授权和原始制品不变。",
+    "action": "主线继续离线，优先接入 31-B 的独立 QSA 读边与 model.1 双 TP 组取证。124 专项授权用毕，不探卡、不起服务。",
+    "status": "qprod225bfix31 历史 dev225 独立复采，414/430 尺度改值，跨步 68/70，索引未改，清理后输出复原。原始 qprod225a 保留。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -11307,7 +11316,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "84c9f5e4f058d74cca24524c95d0e02e74780c1eb7818e3866dcc041717dcd60",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "879e0eebfe42a4366e35dbbb56cc2dbe10d2078841f5eba944e696602422af03",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12794,7 +12803,8 @@
       "tests/product_tools/test_paired_warmup.py": "df34a8a661e1d8c839d8c7cdfc7178fc118f92a1d65b58284ec69ddc8a3dce46",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/declared-current.md": "e6b6e20a49bc3b89adfa9ac3c1faea18db808b49727e124e7066080819565f7c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-offline-dev226-r2.json": "633d439f764d8aa99030c5611925194ed87670ae699624b8ec426d5c4f45cc03",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/operator-cases.json": "5cc637ff7109a2f893fe94ff1300388f02e9f884a61ecc3d70e0cac3f445c187"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/operator-cases.json": "5cc637ff7109a2f893fe94ff1300388f02e9f884a61ecc3d70e0cac3f445c187",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod225bfix31-review.json": "0cebd1d594ced73edca5017ec5f256433a28364c462bd8001f73f06e62734d52"
     },
     "preflight_only": [
       "qkl12",

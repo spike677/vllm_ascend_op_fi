@@ -1,5 +1,13 @@
 # 跨会话接续
 
+## 2026-12-23 · §4.4 修复算子下的 31-B 独立复采
+
+[复核回执](qprod225bfix31-review.json) · [三组原件](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31B-TP2-repaired-msProbe-qprod225bfix31.zip) · [上一组原件索引](qprod225a-review.json)
+
+- qprod225bfix31 仍用 dev225 正式 dcat、DP1×TP2。修复算子摘要与 31-C 的完整回移对照一致。核过 27 件内清单和三组 statistics 的 144 文件。逐行张量结果来自独立采集回执。两秩各 10 层 × 43 有效位置，业务按一份计算。主投影 414 改值、6 等值、10 无供体，跨步 70 中 68 改值，索引原值。清除后 430 个位置的主投影输出与基线相同，三组文本均为 `3, 6, 8`。
+- W13 预填 240 次未见 −128。排除明确未消费的门控第三输出后，两秩首个 NPU 差异均在 L3 的主投影 `pertoken_scale`。保留全量首差与 96 次 Triton uint64 采集告警，原用户工具未复测。qprod225a 的早期差异仍未定因。两次均不计 dev226 或黄区资格。
+- 旁路已释放设备、容器、锁和端口，专项权限用毕。主线继续离线，先补 31-B 在 model.1 实例的独立读边、正式入口及双 TP 组验收。原 F36、31-A、31-C 分开，R2 与现象版不动。
+
 ## 2026-12-23 · §4.4 第 31 行独立原生算子案例
 
 [31-C 入库记录](operator-cases.json) · [实测说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31c-isolated-p0/README.md) · [原始数据包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-31C-W13-910B4-msProbe-review.zip) · [回移头文件](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/row31c-isolated-p0/msd-fixed.h.txt)
