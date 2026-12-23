@@ -200,13 +200,23 @@ def render(values,result):
         coverage=combined.get('scope',{})
         causes=', '.join(dict.fromkeys(str(x.get('reason')) for x in combined.get('missing',())))
         if coverage:
-            lines.append(f"启动绑定覆盖 {len(coverage['qsa'])} 对 QSA 读者和 {len(coverage['w13'])} 个专家层。")
+            targets = []
+            if coverage.get('qsa'):
+                targets.append(f"{len(coverage['qsa'])} 对 QSA 读者")
+            if coverage.get('w13'):
+                targets.append(f"{len(coverage['w13'])} 个专家层")
+            if targets:
+                lines.append('启动绑定覆盖'+'和'.join(targets)+'。')
         if combined.get('execution_scope') in ('joint_scales', 'joint_codes'):
             field='尺度' if combined['execution_scope']=='joint_scales' else '权重码'
             if combined.get('binding'):
                 lines.append(f"启动核对了 {combined['linear_fields']} 个普通{field}字段和 {combined['expert_layers']} 个专家层。")
             lines.append(f"整服恢复策略为 {combined['recovery']}。停写后须保持隔离，新实例通过验证后才能放流。")
             lines.append('当前未开放联合写入。'+(causes or combined['reason'])+'。')
+        elif combined.get('execution_scope')=='bound_shared_scale_edges':
+            lines.append('主投影按同一请求的连续位置借用前一词元的原始尺度，索引投影保留当前尺度。')
+            if causes:
+                lines.append(_coverage_gap(combined['missing']))
         elif combined.get('execution_scope')=='bound_borrowed_inputs':
             lines.append('同一请求的相邻有效输入按实际读者借用，用后原址归还。')
         elif combined.get('execution_scope')=='bound_visible_producers':
@@ -218,9 +228,15 @@ def render(values,result):
     report=result.get('combined') or (result.get('evidence') or {}).get('combined')
     if report and values.verb in ('query','clean'):
         lines.append(f"组合会话有效位置 {report['effective_tokens']}，TP 副本已去重。")
+        # Legacy summaries always included both branches.
+        roles = report.get('planned_roles', ('qsa', 'expert'))
         for member in report['members']:
-            lines.append(f"rank {member['rank']} 的 QSA 读取 {member['qsa_reads']} 次，"
-                         f"专家读取 {member['expert_reads']} 次，空载侧接收 {member['remote_to_idle']} 条路由。")
+            readings = []
+            if 'qsa' in roles:
+                readings.append(f"QSA 读取 {member['qsa_reads']} 次")
+            if 'expert' in roles:
+                readings.append(f"专家读取 {member['expert_reads']} 次，空载侧接收 {member['remote_to_idle']} 条路由")
+            lines.append(f"rank {member['rank']} 的 "+'，'.join(readings)+'。')
         if report['missing']:
             lines.append(_coverage_gap(report['missing']))
     if result.get('ledger_view') is not None:return lines
