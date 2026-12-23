@@ -103,6 +103,12 @@ def facts(report, scalar, host, *, source_manifest, range_review=None):
         range=request_range,range_source=origin,image_digest=host['image_digest'],
         runtime_reported_versions={k:observed[k] for k in ('vllm','vllm_ascend')},
         implementation_sha256=scalar['implementation_sha256'],deployment_sha256=scalar['deployment_sha256'])
+    # Keep historical observations without a content manifest unqualified.
+    # The distribution versions and image digest are not package identities.
+    content=host['software'].get('package_content',{})
+    if type(content) is not dict:
+        raise ValueError('PROFILE_PACKAGE_CONTENT')
+    result['package_content']=dict(content)
     environment_key(result)
     return result
 

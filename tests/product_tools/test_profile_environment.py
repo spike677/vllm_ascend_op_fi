@@ -16,7 +16,9 @@ class ProfileEnvironment(unittest.TestCase):
         scalar=dict(profile='text',mechanism='m.v',implementation_sha256='d'*64,deployment_sha256='f'*64,
             worker_identity=[dict(rank=r,vllm_version='v+build',vllm_ascend_version='a') for r in (0,1)])
         host=dict(cards={str(r):dict(driver='driver',firmware='firmware',product='board') for r in (2,5)},
-            software=dict(versions={'torch':'t','torch-npu':'n','vllm':'v+build','vllm-ascend':'a'},
+            software=dict(package_content={name:str(i)*64 for i,name in enumerate(
+                              ('torch','torch-npu','vllm','vllm-ascend'),1)},
+                          versions={'torch':'t','torch-npu':'n','vllm':'v+build','vllm-ascend':'a'},
                           cann={'metadata':'version=c\n'}),
             model_files={'config.json':'a'*64,'quant_model_description.json':'b'*64,'w.safetensors.index.json':'c'*64},
             image_digest='sha256:'+'0'*64)
@@ -25,6 +27,20 @@ class ProfileEnvironment(unittest.TestCase):
             sources=[dict(path='source.py',sha256='1'*64)],
             range=dict(max_context=1024,max_tokens=4,max_num_seqs=1,single_chunk=True,image_grid=None))
         return report,scalar,host,dict(source_manifest={'source.py':dict(sha256='1'*64)},range_review=review)
+
+    def test_content_cannot_be_inferred_from_versions_or_image(self):
+        r,s,h,kw=self.inputs()
+        contents=h['software'].pop('package_content')
+        with self.assertRaisesRegex(ValueError,'EQUIVALENCE_CONTENT_PENDING'):
+            facts(r,s,h,**kw)
+        h['software']['package_content']=dict(contents, vllm='invalid')
+        with self.assertRaisesRegex(ValueError,'EQUIVALENCE_CONTENT_PENDING:vllm'):
+            facts(r,s,h,**kw)
+        h['software']['package_content']=contents
+        result=facts(r,s,h,**kw)
+        self.assertEqual(result['package_content'],contents)
+        self.assertIsNot(result['package_content'],contents)
+        self.assertFalse(result['qualification_granted'])
 
     def test_source_inference_keeps_distinct_version_observations(self):
         r,s,h,kw=self.inputs();before=copy.deepcopy((r,s,h,kw))
