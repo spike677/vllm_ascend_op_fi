@@ -22,6 +22,17 @@ class BoundCycles(unittest.TestCase):
                                            DCAT_DEDICATED_DP='isolated-q4-2x1'))
         env.pop('DCAT_DEDICATED_TASK', None)
 
+    def test_original_grant_is_independent_of_discovery(self):
+        from tools.service_validation.paired_text_archive import _bound_cycle_grant
+        norm='b3.row18.norm_output'
+        names={k:k for k in (*cases.EXTENDED_NAMES,norm,*cases.CACHE_DELTA_NAMES)}
+        self.assertEqual(set(_bound_cycle_grant(names,cases.BOUND_NAMES,norm)),
+                         {*cases.BOUND_NAMES,norm})
+        for plans,text in ((cases.BOUND_NAMES[1:],norm),(cases.EXTENDED_NAMES,norm),
+                           (cases.BOUND_NAMES,cases.CACHE_DELTA_NAMES[0])):
+            with self.assertRaisesRegex(ValueError,'DECLARED_BOUND_PLANS'):
+                _bound_cycle_grant(names,plans,text)
+
     def test_joint_witness_needs_stable_common_prefix(self):
         from tools.service_validation import combined_review as review
         previous, opts = reports(1)

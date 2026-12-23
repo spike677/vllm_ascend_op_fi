@@ -75,6 +75,12 @@ class Window:
                     qualification_granted=False,yellow_elf=False)
 
 
+def _bound_cycle_grant(aliases, plans, text):
+    require(set(plans)==set(cases.BOUND_NAMES) and text=='b3.row18.norm_output',
+            'DECLARED_BOUND_PLANS')
+    return {n:aliases[n] for n in (*cases.BOUND_NAMES,text)}
+
+
 def declared_scope(read, profile, installation):
     """Use the independently pinned service release for this archived protocol."""
     from fault_injection.b3.service_model_manifest import service
@@ -160,6 +166,10 @@ def declared_scope(read, profile, installation):
         plans={}
     else:
         plans=combined_review.bound_plans(profile,json.loads(read('in/images.json')),record)
+    if profile['exercise']==cases.BOUND_CYCLES:
+        # Discovery validates the complete installed catalogue above. Only
+        # the three original producers and norm belong to the eight cycles.
+        aliases=_bound_cycle_grant(aliases,plans,text)
     if profile['exercise']==cases.EDGE_DELTA:
         require(names==cases.EXTENDED_NAMES,'DECLARED_REPLAY_EDGE')
         text=None
