@@ -112,6 +112,31 @@ class LinearCPU(unittest.TestCase):
                         self.assertNotIn('_verify',vars(r.rejection_sampler))
                         self.assertNotIn('apply_sampling_params',vars(r.sampler))
 
+    def test_greedy_drafts_require_no_probability_cache(self):
+        r=Linear('mtp',2,2,1)
+        r.speculator.draft_logits=None
+        h=activate(r)
+        r.sample(scores(4),r.batch)
+        self.assertIsNone(h.reason)
+        self.assertEqual(h.counts['accepted_drafts'],1)
+        self.assertIsNone(r.calls[0][0])
+        h.detach()
+
+    def test_unused_verifier_result_is_not_observed(self):
+        import functools
+        r=Linear('eagle',2,2,1)
+        original=r.rejection_sampler._verify
+        @functools.wraps(original)
+        def discard(logits,*args,**kw):
+            original(logits,*args,**kw)
+            return logits,None,None
+        r.rejection_sampler._verify=discard
+        h=activate(r)
+        r.sample(scores(4),r.batch)
+        self.assertEqual(h.reason,'EFFECT_VERIFY_RESULT')
+        self.assertEqual(h.counts['verify_requests'],0)
+        h.detach()
+
     def test_masked_suffix_never_becomes_history(self):
         r=Linear('mtp',4,4,1)
         r.mask=torch.tensor([3,4,-1,-1,-1])

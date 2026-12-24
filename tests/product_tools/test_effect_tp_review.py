@@ -14,6 +14,44 @@ def state(rank,n,sharded=False):
 
 
 class TPAccounting(TestCase):
+    def test_linear_prefix_counts_stop_trimming_and_bad_drafts(self):
+        from types import SimpleNamespace as NS
+        from test_effect_linear import Linear, activate, scores
+        hooks=[]
+        for rank in range(2):
+            hook=activate(Linear('mtp',1,1,1))
+            self.addCleanup(hook.detach)
+            for slot in (2,0):
+                hook.runner.sampler.add_request(slot,NS(stop_token_ids=[],temperature=0.))
+            hooks.append(hook)
+        def snapshot():
+            return {k:dict(state(k,0),sampling=h.sampling_report(),counters=dict(h.counts))
+                    for k,h in enumerate(hooks)}
+        base=snapshot()
+        for h in hooks:
+            h.runner.sample(scores(3),h.runner.batch)
+        end=snapshot()
+        spec=dict(method='mtp',num_speculative_tokens=1)
+        records=[dict(payload=dict(temperature=0.),active=dict(token_ids=[4])) for _ in range(2)]
+        def check(rows):
+            return axis_counts(base,rows,Counter(greedy=2),spec=spec,records=records)['linear']
+        out=check(end)
+        self.assertEqual((out['accepted'],out['returned'],out['api_tokens']),(1,3,2))
+        self.assertEqual(out['return_excess'],dict(greedy=1,random=0))
+        self.assertFalse(out['verified_committed_by_position'])
+        for change in (lambda x:x['counters'].update(accepted_drafts=0),
+                       lambda x:x['sampling'].update(verification='unverified'),
+                       lambda x:x['sampling'].update(draft_steps=5),
+                       lambda x:x['sampling']['positions'].update(replayed=1)):
+            bad=deepcopy(end)
+            for row in bad.values():
+                change(row)
+            with self.assertRaises(ValueError):
+                check(bad)
+        records[1]['active']['token_ids']=[1,2,3]
+        with self.assertRaisesRegex(ValueError,'TP_RETURN_BOUNDS'):
+            check(end)
+
     def test_replicated(self):
         base={k:state(k,1) for k in range(2)}
         end={k:state(k,7) for k in range(2)}

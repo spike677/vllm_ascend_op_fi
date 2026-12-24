@@ -18,8 +18,59 @@ ACTIONS=('inject','query','query','query','clean','query','query')
 GROUPS=((0,1),)
 
 
-def axis_counts(before,after,modes,*,tp=GROUPS[0]):
-    """Count ordinary MRv2 rows against the independently declared DP1 TP group.
+def _linear_axis(before, after, diff, logical, members, spec, records, modes):
+    """A sampling row can survive rejection and still be trimmed by the engine."""
+    from .effect_join import _events
+    cap=spec['num_speculative_tokens']
+    require(type(cap) is int and cap>0,'TP_DRAFT_CAP')
+    snapshots=[]
+    for group in (before,after):
+        for w in group.values():
+            sampling=w['sampling']
+            require(sampling['draft_steps']==cap and sampling['target']=='apply_sampling_params'
+                    and sampling['verification']==('observed' if w['counters'].get('verify_requests')
+                                                    else 'unverified'), 'TP_VERIFY_ROUTE')
+        events,owners,bad,_,_,issues,_=_events(dict(workers=list(group.values())),members)
+        require(not bad and not issues,'TP_DRAFT_DETAIL')
+        snapshots.append(events)
+    old,new=snapshots
+    require(all(new.get(req)==rows for req,rows in old.items()),'TP_RETURN_DRIFT')
+    extra=[rows for req,rows in new.items() if req not in old]
+    require(len(extra)==len(records) and all(len(rows)==max(rows)-min(rows)+1 for rows in extra),
+            'TP_DRAFT_REQUESTS')
+    flags=[f for rows in extra for f in rows.values()]
+    for c in diff.values():
+        require(c['verify_requests']==c['bonus']+c['correction']+c['placeholder_end']
+                and c['accepted_drafts']+c['rejected_suffix']==c['proposal_rows']
+                and c['verify_requests']<=c['proposal_rows']<=cap*c['verify_requests']
+                and c['eligible']==c['ordinary_requests']+c['verify_requests']+c['accepted_drafts']
+                and c['verified_prefix_changed']<=c['changed'], 'TP_DRAFT_COUNTS')
+    require(len(flags)==logical['eligible'] and sum(bool(f&1) for f in flags)==logical['changed']
+            and sum(f&9==9 for f in flags)==logical['verified_prefix_changed']
+            and sum(bool(f&16) for f in flags)==logical['accepted_drafts']
+            and sum(bool(f&32) for f in flags)==logical['bonus']
+            and sum(bool(f&64) for f in flags)==logical['correction'],'TP_DRAFT_RECONCILE')
+    # The public response lacks a per-attempt scheduler key. Compare aggregate
+    # counts and sorted lengths, never infer a per-prompt hit from these bounds.
+    delivered=sorted(len(r['active']['token_ids']) for r in records)
+    returned=sorted(map(len,extra))
+    require(all(0<=n-m<=cap for n,m in zip(returned,delivered,strict=True)),'TP_RETURN_BOUNDS')
+    trim={}
+    for mode in ('greedy','random'):
+        trim[mode]=logical[mode+'_rows']-modes[mode]
+        count=sum(bool(r['payload']['temperature'])==(mode=='random') for r in records)
+        require(0<=trim[mode]<=cap*count,'TP_LOGICAL_USAGE')
+    require(sum(delivered)==sum(modes.values()),'TP_DELIVERED')
+    return dict(configured_steps=cap,verified_calls=logical['verify_requests'],
+                valid_proposals=logical['proposal_rows'],accepted=logical['accepted_drafts'],
+                rejected=logical['rejected_suffix'],bonus=logical['bonus'],correction=logical['correction'],
+                changed_verified=logical['verified_prefix_changed'],unreturned_changed=logical['unreturned_changed'],
+                returned=len(flags),api_tokens=sum(delivered),return_excess=trim,
+                verified_committed_by_position=False)
+
+
+def axis_counts(before,after,modes,*,tp=GROUPS[0],spec=None,records=None):
+    """Count MRv2 rows against the independently declared DP1 TP group.
 
     The historical trial still calls this with its original TP2 roster.
     Neither score changes nor agreement across replicas establish token selection.
@@ -62,9 +113,13 @@ def axis_counts(before,after,modes,*,tp=GROUPS[0]):
                     after[first]['sampling']==after[k]['sampling'] and diff[first]==diff[k]
                     for k in group[1:]), 'TP_REPLICA_DRIFT')
         logical=diff[first]
-    require(logical['greedy_rows']==modes['greedy'] and logical['random_rows']==modes['random'],
-            'TP_LOGICAL_USAGE')
-    return dict(layout='sharded' if sharded else 'replicated',by_rank=diff,
+    detail={}
+    if spec is None:
+        require(logical['greedy_rows']==modes['greedy'] and logical['random_rows']==modes['random'],
+                'TP_LOGICAL_USAGE')
+    else:
+        detail['linear']=_linear_axis(before,after,diff,logical,group,spec,records,modes)
+    return dict(**detail,layout='sharded' if sharded else 'replicated',by_rank=diff,
                 logical_rows=logical['eligible'],changed=logical['changed'],
                 mixed_calls=logical['mixed_calls'],greedy_rows=logical['greedy_rows'],
                 random_rows=logical['random_rows'])
@@ -125,7 +180,7 @@ def _payloads(folder,mode,n,limits,ids,name):
     return records,modes
 
 
-def one(d,name,reg,lines,boots,ids,generations,flag):
+def one(d,name,reg,lines,boots,ids,generations,flag,spec=None):
     client='registry' if reg else 'dcat'
     folder=d/(client+'-'+name)
     controls=[]
@@ -168,9 +223,12 @@ def one(d,name,reg,lines,boots,ids,generations,flag):
     for idx,(mode,n) in enumerate(WAVES,1):
         windows=dict(baseline=(0,times[0]),active=(times[idx-1],times[idx]),after=(times[5],times[6]))
         records,modes=_payloads(folder,mode,n,windows,ids,name)
-        waves[mode]=axis_counts(rows[idx-1],rows[idx],modes)
+        waves[mode]=axis_counts(rows[idx-1],rows[idx],modes,spec=spec,records=records)
         pairs.extend(records)
-    require(all(w['changed']>0 for w in waves.values()),'NO_TP_CHANGE')
+    if spec is None:
+        require(all(w['changed']>0 for w in waves.values()),'NO_TP_CHANGE')
+    else:
+        require(any(w['linear']['changed_verified'] for w in waves.values()),'NO_VERIFIED_CHANGE')
     require(waves['mixed']['mixed_calls']>0 and all(waves[mode]['mixed_calls']==0
             for mode in ('one','pair')), 'TP_MIXED_CALL')
     if name==NAMES[2]:
@@ -268,6 +326,10 @@ def review(directory,meta,argv,identity,state):
                 '--tensor-parallel-size':'2','--api-server-count':'1','--host':'127.0.0.1',
                 '--port':'19749','--worker-extension-cls':'dcatpfi_tools.effect_worker.EffectWorker'
             }.items()),'TP_LAUNCH')
+    spec=meta.get('native_draft')
+    require(argv.count('--speculative-config')==int(spec is not None)
+            and (spec is None or json.loads(argv[argv.index('--speculative-config')+1])==spec),
+            'TP_DRAFT_CONFIG')
     lines=re.sub(r'\x1b\[[0-9;]*m','',(d/'server.log').read_text(encoding='utf8',errors='replace')).splitlines()
     require(sum('Injected' in line and meta['extension'] in line for line in lines)==2,'TP_EXTENSION')
     layout=re.findall(r'rank (\d+) in world size 2 is assigned as DP rank (\d+), PP rank 0, '
@@ -300,7 +362,7 @@ def review(directory,meta,argv,identity,state):
         from .effect_temperature_review import paired_review
         runs,text=paired_review(directory,meta,lines,boots,ids,generations,max(w['end'] for w in warmup))
     else:
-        runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'])
+        runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'],spec)
               for reg in (False,True) for name in scope]
         text=paired_text(runs)
     require(cold.isdisjoint(ids),'TP_WARMUP_REUSED')

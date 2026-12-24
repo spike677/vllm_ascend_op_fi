@@ -8,7 +8,7 @@ import test_effect_muse as fx
 from tools.service_validation.effect_join import merge
 
 
-def fixture(t,mode='replicated',*,retry=False,accepted=2):
+def fixture(t,mode='replicated',*,retry=False,accepted=2,linear=None):
     m=fx.Muse()
     t.addCleanup(m.doCleanups)
     c=m.controls()
@@ -18,14 +18,20 @@ def fixture(t,mode='replicated',*,retry=False,accepted=2):
     if mode=='overlap':
         local[3]=[2]
     for w in c.native.workers:
-        w.model_runner=fx.Run(accepted,None if mode=='replicated' else local.get(w.rank,[]))
+        slots=None if mode=='replicated' else local.get(w.rank,[])
+        if linear:
+            from test_effect_linear import Linear
+            w.model_runner=Linear('mtp',linear,accepted=accepted,local=slots)
+            w.vllm_config.speculative_config=w.model_runner.spec
+        else:
+            w.model_runner=fx.Run(accepted,slots)
     start=c.run_cli('inject '+name)
     for w in c.native.workers:
         run=w.model_runner
         fx.register(run)
         kv=run.kv_connector
         kv.pre_forward()
-        run.sample(fx.scores(7),run.batch)
+        run.sample(fx.scores((linear or 5)+2),run.batch)
         if mode=='replay':
             run.sample(fx.scores(7),run.batch)
         kv.post_forward(set())
@@ -55,8 +61,8 @@ def fixture(t,mode='replicated',*,retry=False,accepted=2):
         count=accepted+1 if main else 1
         engine=dict(request=rid,first=first,committed=committed,scheduled=count,source_ref='engine',
                     scope=deepcopy(scope),local_prefix=0,used_end=2,recomputed=[])
-        call=dict(sequence=2,first=first,drafts=5 if main else 0,returned=count,
-                  rejected=5-accepted if main else 0,replay=False,
+        call=dict(sequence=2,first=first,drafts=(linear or 5) if main else 0,returned=count,
+                  rejected=(linear or 5)-accepted if main else 0,replay=False,
                   members=ranks if mode=='replicated' else [slot])
         trace=dict(source_ref='mapping',receipt=active['receipt'],scope=deepcopy(scope),calls=[call])
         blocks=[dict(block=['D',1,'kv',layer,11],span=[0,2],expected_bytes=64) for layer in ('l0','l1')]
@@ -75,6 +81,17 @@ def fixture(t,mode='replicated',*,retry=False,accepted=2):
 
 
 class Joint(unittest.TestCase):
+    def test_independent_launch_axis_not_algorithm_name(self):
+        for limit in (1,8):
+            cycle,facts=fixture(self,linear=limit,accepted=0)
+            with self.assertRaisesRegex(ValueError,'DRAFT_ROUTE'):
+                merge(cycle,facts)
+            facts['verification']=dict(num_speculative_tokens=limit,source_ref='native-launch')
+            self.assertEqual(merge(cycle,facts)['joint_requests'],1)
+            facts['verification']['num_speculative_tokens']=limit+1
+            with self.assertRaisesRegex(ValueError,'DRAFT_ROUTE'):
+                merge(cycle,facts)
+
     def test_modes_and_same_generation_retry(self):
         for mode in ('replicated','owner','overlap','replay'):
             with self.subTest(mode=mode):

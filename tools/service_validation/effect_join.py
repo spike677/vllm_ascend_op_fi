@@ -129,7 +129,7 @@ def _scope(a,boots,key):
     return s
 
 
-def _calls(a,scope,events,owners,receipt):
+def _calls(a,scope,events,owners,receipt,steps):
     """Return the actual target verification sequence for each returned position."""
     trace=a.get('sampling')
     engine=a['engine']
@@ -144,7 +144,7 @@ def _calls(a,scope,events,owners,receipt):
         n,d,k=call['returned'],call['drafts'],call['rejected']
         if not (all(natural(v) for v in (n,d,k,call['sequence'],call['first']))
                 and call['sequence']>sequence and call['replay'] is False
-                and call['first']==cursor and 0<n<=d+1<=6 and n+k==d+1):
+                and call['first']==cursor and 0<n<=d+1<=steps+1 and n+k==d+1):
             return {},'CALL_AXIS'
         sequence=call['sequence']
         for i in range(n):
@@ -296,6 +296,15 @@ def _read(a,scope,cache,invalid,failures):
 
 
 def merge(receipts, facts):
+    # Historical records attest the five-step Muse deployment. Other limits
+    # need an independent launch reference, never a value inferred from a reply.
+    steps=5
+    if 'verification' in facts:
+        route=facts['verification']
+        check(type(route) is dict and label(route.get('source_ref'))
+              and natural(route.get('num_speculative_tokens')) and route['num_speculative_tokens']>0,
+              'VERIFICATION_SOURCE')
+        steps=route['num_speculative_tokens']
     tp=facts['ordered_tp']
     check(type(tp) is list and len(tp)==4 and len(set(tp))==4 and all(map(natural,tp)),'TP_ROSTER')
     boots={}
@@ -324,7 +333,11 @@ def merge(receipts, facts):
                   and all(w[n]==op[n] for n in ('generation','effect','level')),'IDENTITY')
             check(w['attached'] is (i<2) and w['pending']==0 and w['stopped'] is (i>=2),'IN_FLIGHT')
             sample=w['sampling']
-            check(sample['target']=='apply_sampling_params' and sample['draft_steps']==5,'DRAFT_ROUTE')
+            check(sample['target']=='apply_sampling_params' and natural(sample['draft_steps'])
+                  and sample['draft_steps']==steps,'DRAFT_ROUTE')
+            if 'verification' in facts:
+                check(sample.get('verification')==('observed' if w['counters'].get('verify_requests')
+                                                   else 'unverified'),'VERIFICATION_STATUS')
             check(sample['batch_sharder'] is shard_mode,'MIXED_SAMPLING')
             transfer=w['transfer']
             check(transfer['config']['connector']==facts['connector'] and
@@ -358,7 +371,7 @@ def merge(receipts, facts):
                   and type(remote['tokens']) is int and remote['tokens']>=0,'REMOTE_SOURCE')
         read=bool(remote and remote['completed'] is True and remote['tokens']>0)
         scope=_scope(attempt,ordered,key)
-        calls,missing=_calls(attempt,scope,events,owners,receipts[1]['receipt'])
+        calls,missing=_calls(attempt,scope,events,owners,receipts[1]['receipt'],steps)
         retained,reason=_read(attempt,scope,cache,invalid,failures)
         gaps=set(issues)
         if rid in bad:
