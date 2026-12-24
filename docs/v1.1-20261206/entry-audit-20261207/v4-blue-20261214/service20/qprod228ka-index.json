@@ -1,0 +1,214 @@
+{
+  "archive": "becd5bd21ee1577653ef05a021fb8f622f6106598194bb4c133ce60154aac3d3",
+  "blue_done": [
+    "quant.previous_token_scale",
+    "comm.allreduce_quant.entry",
+    "quant.saturation",
+    "norm.output_gain",
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "quant.rounding_bias",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "norm.variance_over",
+    "norm.variance_under",
+    "kv.key_quant.int4.token_post",
+    "attention.alias_write_loss",
+    "kv.misdirect.in_block",
+    "kv.tail_corruption",
+    "mlp.contribution_loss",
+    "activation.swiglu_precision",
+    "sampling.repeat_counter",
+    "moe.expert_overflow",
+    "moe.router_round",
+    "attention.destination_misdirect",
+    "attention.denominator_proxy",
+    "vision.compute_precision",
+    "vision.spatial_padding",
+    "vision.input_quant",
+    "vision.image_previous"
+  ],
+  "blue_pending": [
+    "lm_head.vocabulary_collapse",
+    "lm_head.accumulation_precision",
+    "projection.nonfinite",
+    "matmul.accumulation_range"
+  ],
+  "candidate": "demoncatpfi-0.5.0.dev2026122302-py3-none-any.whl",
+  "cycles": [
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 1,
+      "program": "dcat",
+      "public": "vision.compute_precision",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 2,
+      "program": "dcatpfi-registry",
+      "public": "vision.compute_precision",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 3,
+      "program": "dcat",
+      "public": "vision.spatial_padding",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 4,
+      "program": "dcatpfi-registry",
+      "public": "vision.spatial_padding",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 5,
+      "program": "dcat",
+      "public": "vision.input_quant",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        true,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 6,
+      "program": "dcatpfi-registry",
+      "public": "vision.input_quant",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        false,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 7,
+      "program": "dcat",
+      "public": "vision.image_previous",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "actual_image_reads": 7,
+      "both": true,
+      "changed": [
+        false,
+        true
+      ],
+      "continued": true,
+      "gaps": [],
+      "generation": 8,
+      "program": "dcatpfi-registry",
+      "public": "vision.image_previous",
+      "restored_equal": [
+        true,
+        true
+      ],
+      "states_restored": true
+    }
+  ],
+  "end": "2026-12-24T19:35:15+08:00",
+  "field_device": false,
+  "field_elf_verified": false,
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "model": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod228ka/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "{\"time\": 1798112115.7339451, \"phase\": \"guard_ended\"}\nQUEUE_LOCK_AVAILABLE\n2026-12-24T11:35:42+00:00\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/openeuler-home  1.1T  949G   24G  98% /home\nCARDS_OK_NO_COMPUTE {'status': 'OK', 'checked': 2, 'vanished': 0, 'passive_shells': 0}\nFINISHED  12dbafa8f580cf416812a8f6b56b57c0a3fdaf38904cdcadb911bf398d08e5fd\n{\n  \"completed\": 8,\n  \"elapsed\": 732.2574754460002,\n  \"exit\": 0,\n  \"removed\": true\n}\nbecd5bd21ee1577653ef05a021fb8f622f6106598194bb4c133ce60154aac3d3  evidence.tar.gz\n4304f3a8b5c5174accb3207a7dc0757852e32d9a1cc05e726c3739eb3d75bcfb  device/files.json\n2.7M\tevidence.tar.gz",
+  "published": false,
+  "qualification_granted": false,
+  "release": {
+    "completed": 8,
+    "elapsed": 732.2574754460002,
+    "exit": 0,
+    "removed": true
+  },
+  "replay": "qprod228ka-review.json",
+  "replay_sha256": "aa8905228da8ef9cf2629f60fda5974a5080f327cc54efec17628747dfe2e497",
+  "review_commit": "b9712fadfa6bc1a0f32ecd0eed70f6f4694d35c2",
+  "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+  "seal": "12dbafa8f580cf416812a8f6b56b57c0a3fdaf38904cdcadb911bf398d08e5fd",
+  "software_commit": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "start": "2026-12-24T19:21:59+08:00",
+  "version": "0.5.0.dev2026122302",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "window": "qprod228ka"
+}

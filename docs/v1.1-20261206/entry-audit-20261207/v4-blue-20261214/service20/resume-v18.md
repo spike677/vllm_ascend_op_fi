@@ -1,5 +1,23 @@
 # 跨会话接续
 
+## 2026-12-24 · R3 蓝区同版 29/33，双卡窗口全部释放
+
+[qprod228ka 索引](qprod228ka-index.json) 与 [原件复核](qprod228ka-review.json) 对应原件 SHA256 `becd5bd21ee1577653ef05a021fb8f622f6106598194bb4c133ce60154aac3d3`。16 卷积、17 空间补边、32 输入量化、20 图内前驱使用同一 R3 实例，每项分别走 dcat 与蓝区注册表。8 轮状态审计通过，三波各 2、2、3 幅，合计 56 次图像读取。首波对照开启不同 14/16、停注后相同 16/16。图内前驱两种入口各 7 对，逐波计数及读者已核，原件无逐对偏移样例。19:35:15 守卫结束，19:35:42 已核容器、锁、端口及 124 卡 2、5 释放。无续窗。
+
+[41 行进度](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/scope-41.csv) · [33 操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/operations-33.csv) · [本地增量包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-R3-blue-progress-bc7bd04bee2f.zip) SHA256 `bc7bd04bee2fbb993a460738176dd3d93f740bcbbd3cf9296a01053e896c2471`。11 个有效窗口，58 个周期。同版 29/33 个操作，按主归属为 24/41 行已完成声明范围的双入口实测。12、19、23、39 仅四成员 CPU，尚需两组真实 TP2。2、21 按原联合只读，11 行未开放，未取得真实黄区设备或 ELF 资格。未改变 R3 或另行发布。通用 dev237 已独立交付，等用户侧 Muse DFlash 复验。
+
+## 2026-12-24 · qprod228ja 已释放，视觉接续
+
+R3 原制品从 qprod228j 未注入的断点继续，输入清单不变。[qprod228ja 索引](qprod228ja-index.json) 与 [双入口复核](qprod228ja-review.json) 对应原件 SHA256 `15446d29fa65bf80a72f707519ab619690a25c20a13803182720db0cea26fdf3`。API1、DP2×TP1/EP2，各秩 10/10 目标有读者。26、28 均为代理，按 dcat、蓝区注册表顺序，开启差异 5/6、5/6 和 2/6、2/6，停注后相同 5/6、6/6 和 5/6、5/6。状态恢复 4/4，文本一致 21/24，未归因。19:19:08 守卫结束，复查确认两卡健康无计算、端口释放、队列锁可用。蓝区进度增至 25/33。
+
+视觉 qprod228ka 经单独复查后于 19:22:09 开始，沿用同版级别与原有顺序，运行中不计入完成。词表 12/19/23/39 的 R3 分片与采样输入补充核对使用两组四成员 CPU，8 轮共 576 个组步，2,304 次发送分片与采样入口逐字节比对通过，32 份单侧错列副本被独立核对器检出。仅作离线补充，仍需两个真实 TP2 组。
+
+## 2026-12-24 · dev237 独立交付与 R3 精准实测恢复
+
+已按用户授权创建独立根提交 [dc274eef0](https://github.com/spike677/vllm_ascend_op_fi/commit/dc274eef0f3c5ab8eefb16c8307c0729f61184c5)，分支 `codex/yellow-effects-dev237-han-tp2` 仅含原 ZIP、README.md、Muse-DFlash.md 和 SHA256SUMS。四件均经固定提交回下载，比对摘要一致。[安装包](https://raw.githubusercontent.com/spike677/vllm_ascend_op_fi/dc274eef0f3c5ab8eefb16c8307c0729f61184c5/Effects-Han-dev237-TP2-20261224-b612b4570f27.zip) SHA256 `b612b4570f27ae3420275c5c6568bf624c79421a1f5152d334afad9918c5ef0a`，共 35 个条目。dev236 仍为 5094a2fd152e26c31dd541b67935c70a084708fb。[交付记录](effects-han-dev237-delivery.json) 接续 18:48 本地封包记录，未改原件。[Muse 复验任务单](https://github.com/spike677/vllm_ascend_op_fi/blob/dc274eef0f3c5ab8eefb16c8307c0729f61184c5/Muse-DFlash.md) 交用户侧执行。等待反馈，暂缓调参，本机未操作黄区。
+
+解除精准 41 条暂停，R3 原验收范围和设备守卫保持。先接 qprod228j 未注入的 26、28，两入口完成后再核视觉，四项需两组 TP2 的不按双卡替代。联合持久写入仍只读，11 行未开放状态不变。独占与资源每窗重新确认，禁止自动续窗。
+
 ## 2026-12-24 · dev237 生僻字补试和 UTF-8 边界验证完成
 
 本地增量候选为外层工作树 `outputs/Effects-Han-dev237-TP2-20261224-b612b4570f27.zip`，SHA256 `b612b4570f27ae3420275c5c6568bf624c79421a1f5152d334afad9918c5ef0a`。索引见 `effects-han-dev237.json`。通用产品 297fe1c6b，wheel 0.5.0.dev2026122407 的 SHA256 为 `51da314af3ac885a8d6b675e460beb8b0cf62834281fb8b8de1ec80f70dc4d52`，上卡工具 3c8a7bbcb，离线核验 ae7bc8206。dev236 原包 05c0d8ee9fb4 复核未变，保留 GitHub 5094a2fd152e26c31dd541b67935c70a084708fb。未上传本次候选，未改现场。
