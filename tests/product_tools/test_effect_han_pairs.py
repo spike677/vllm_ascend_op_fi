@@ -155,3 +155,103 @@ class HanPairs(unittest.TestCase):
                 r.requests['a']=NS(sampling_params=NS(seed=44,max_tokens=12))
             self.assertEqual(r._sample(scores())[0].item() in (8,9),not reused)
             self.assertIsNone(h.reason)
+
+class Mixed(Pieces):
+    def __init__(self):
+        super().__init__()
+        self.tokens.update(zip(sorted(RARE)[2:5],[(1,),(2,),(3,)]))
+        self.model=NS(decode_single_token_bytes=self.piece)
+
+    def piece(self,t):
+        return {0:b'x',4:b'\xe5\x98',5:b'\xe8\x9b',8:b'\x8a',9:b'\xa0'}.get(t,b'y')
+
+class HanPriority(unittest.TestCase):
+    def test_single_first_licensed_supplement_and_no_fragment(self):
+        a=Distribution('MRv2',NAMES[2],'high',Mixed(),W,[7])
+        a.rare_rate=100
+        r=Row('one',3,11,(),remaining=3)
+        def changed(**kw):
+            x=scores(1)
+            return torch.where(a.apply(x,[replace(r,**kw)])[0]!=x)[1].tolist()
+        self.assertEqual(changed(),[1,2,3])
+        self.assertEqual(changed(tail=(1,)),[2,3])
+        self.assertEqual(changed(tail=(1,2)),[4])
+        self.assertEqual(changed(tail=(1,2),remaining=1),[3])
+        self.assertEqual(changed(tail=(1,2,4,8)),[3])
+        self.assertEqual(changed(tail=(1,2,4,8,5)),[])
+        self.assertEqual(changed(tail=(1,2,5),retry=True),[])
+        self.assertEqual(changed(tail=(5,8)),[1,2,3])
+        self.assertEqual(changed(tail=(4,)),[])
+        self.assertEqual(changed(tail=(4,),follow=4),[8,9])
+        self.assertEqual(changed(tail=(1,2),reserved=(8,9)),[])
+        self.assertEqual(changed(tail=(1,2),retry=True),[3])
+        self.assertEqual(changed(tail=(1,2),retry=True,remaining=0),[])
+        self.assertEqual(changed(tail=(1,2),retry=True,reserved=(3,)),[])
+        self.assertEqual(changed(tail=(1,2),retry=True,can_score=False),[])
+
+    def test_one_retry_after_miss_only_same_owner_and_actual_history(self):
+        for case in ('retry','new','stop','jump','fragment','changed','twice'):
+            r=V2()
+            h=Sampling(r,Mixed(),W,[7],42,NAMES[2],'high')
+            h.attach()
+            try:
+                h.algorithm.rare_rate=100
+                state=r.sampler.req_states
+                state.all_token_ids.gpu=torch.nn.functional.pad(state.all_token_ids.gpu,(0,16))
+                state.all_token_ids.gpu[2,2:5]=0
+                for slot in (2,0):
+                    r.sampler.add_request(slot,NS(max_tokens=15))
+                x=scores(2)
+                chosen={'fragment':5,'stop':7}.get(case,0)
+                x[0,chosen]=62.
+                self.assertEqual(r.sample(x,r.batch).tolist()[0],chosen)
+                self.assertEqual(2 in h.follow,case!='stop')
+                h.algorithm.rare_rate=0
+                if case=='new':
+                    r.sampler.add_request(2,NS(max_tokens=15))
+                state.all_token_ids.gpu[2,5]=9 if case=='changed' else chosen
+                state.total_len.gpu[2]=7 if case=='jump' else 6
+                r.batch.p[0]=int(state.total_len.gpu[2])-1
+                raw=scores(2)
+                if case=='twice':
+                    raw[0,0]=62.
+                y=r.sample(raw,r.batch).tolist()
+                self.assertIsNone(h.reason)
+                self.assertEqual(y[0]!=0,case=='retry')
+                self.assertFalse(2 in h.follow)
+                self.assertEqual(h.counts['han_retry_changed'],int(case in ('retry','twice')))
+                self.assertEqual(h.counts['han_retry_sampled'],int(case=='retry'))
+            finally:
+                h.detach()
+                self.assertFalse(h.follow)
+
+    def test_mtp_and_dflash_retained_rows_only(self):
+        for method,capacity in [('mtp',1),('dflash',5)]:
+            for accept in (0,1):
+                r=Linear(method,capacity,1,accept)
+                h=Sampling(r,Mixed(),W,[7],42,NAMES[2],'high',spec=r.spec)
+                h.attach()
+                try:
+                    h.algorithm.rare_rate=100
+                    state=r.sampler.req_states
+                    state.all_token_ids.gpu=torch.nn.functional.pad(state.all_token_ids.gpu,(0,20))
+                    for slot in (2,0):
+                        r.sampler.add_request(slot,NS(max_tokens=15))
+                    # Offer a pair after retained singles. The fixture's actual
+                    # return is [2] or [4,2], never the proposed suffix.
+                    x=scores(3)
+                    raw_drafts=r.raw_drafts.clone()
+                    r.sample(x,r.batch)
+                    self.assertIsNone(h.reason)
+                    self.assertEqual(h.counts['unreturned_changed'],1-accept)
+                    self.assertEqual(h.counts['han_prefix_sampled'],accept)
+                    self.assertEqual(h.counts['han_suffix_sampled'],0)
+                    self.assertTrue(torch.equal(raw_drafts,r.raw_drafts))
+                    self.assertNotIn(2,h.follow)
+                    # No start on an unowned split byte inside the draft.
+                    if not accept:
+                        r.drafts[1]=5
+                        r.sample(scores(3),r.batch)
+                        self.assertEqual(h.counts['unreturned_changed'],1)
+                finally:
+                    h.detach()

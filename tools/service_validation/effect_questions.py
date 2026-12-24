@@ -35,7 +35,8 @@ PASSAGES=('春日的早晨，我推开窗户，看见山坡上',
 
 
 def glyph_payload(model,mode,i):
-    j=i//2 if mode=='mixed' else i
-    return dict(model=model,prompt=PASSAGES[j],max_tokens=48,temperature=(
-        0 if mode=='one' or mode=='mixed' and i%2==0 else 0.85),seed=42+j,
+    paired=mode in ('mixed','long')
+    j=i//2 if paired else i
+    return dict(model=model,prompt=PASSAGES[j],max_tokens=256 if mode=='long' else 48,temperature=(
+        0 if mode=='one' or paired and i%2==0 else 0.85),seed=42+j,
         top_p=1.,return_token_ids=True)

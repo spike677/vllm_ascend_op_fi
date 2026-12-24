@@ -104,7 +104,7 @@ def wave(folder, label, mode):
 
 def tp_wave(folder,label,mode):
     # A client wave does not imply an actual mixed sampler call.
-    count={'one':1,'pair':2,'mixed':8}[mode]
+    count={'one':1,'pair':2,'mixed':8,'long':4}[mode]
     nan=folder.name.endswith('effect.nan')
     def send(i):
         text=QUESTIONS[i][1] if folder.name.endswith('output_degrade') else PROMPTS[i%4]
@@ -124,6 +124,12 @@ def tp_wave(folder,label,mode):
     with ThreadPoolExecutor(max_workers=count) as pool:
         list(pool.map(send,range(count)))
     print(folder.name,label,mode,'OK',flush=True)
+    # A separate batch under the same receipts. Keep 15 requests within
+    # the independent retained-position review bound (16 requests).
+    if (mode=='mixed' and meta.get('glyph_trial')=='paired-zh-v2' and
+            folder.name.endswith('-effect.rare_char')):
+        check_window()
+        tp_wave(folder,label,'long')
 
 
 def cycle(controls, lines, groups, model):
@@ -210,7 +216,24 @@ def glyph_table():
         entries=sorted([list(key) if isinstance(key,tuple) else [key],ch] for key,ch in algo.rare.items())
         pools[name]=dict(summary=algo.pool,entries=entries)
         print('Pool',name,algo.pool,flush=True)
+    if meta['glyph_trial']=='paired-zh-v2':
+        require(algo.channels.piece is not None,'GLYPH_BYTE_READER')
     save('glyph-table.json',dict(tokenizer=sources,pools=pools))
+
+
+def delivered_bytes():
+    """Only public completion IDs, offline after the service has stopped."""
+    from vllm.tokenizers.registry import get_tokenizer
+    from dcatpfi_tools.effect_channels import Channels
+    t=get_tokenizer('/model',trust_remote_code=True)
+    piece=Channels(t,False).piece
+    ids=set()
+    for stage in ('baseline','active','after'):
+        for path in OUT.glob('*-effect.*/'+stage+'-*.json'):
+            choice,=json.loads(path.read_bytes())['response']['choices']
+            ids.update(choice['token_ids'])
+    require(ids and piece is not None,'GLYPH_BYTE_READER')
+    save('response-bytes.json',dict(table={str(i):piece(i).hex() for i in sorted(ids)}))
 
 
 def precheck():
@@ -238,7 +261,7 @@ def precheck():
                             top_p=1.0,return_token_ids=True)
     require(probe.return_token_ids, 'TOKEN_IDS')
     if meta.get('glyph_trial'):
-        for mode,n in (('one',1),('pair',2),('mixed',8)):
+        for mode,n in (('one',1),('pair',2),('mixed',8),('long',4)):
             for i in range(n):
                 require(CompletionRequest(**glyph_payload(MODEL,mode,i)).return_token_ids,'GLYPH_PAYLOAD')
         glyph_table()
@@ -309,13 +332,15 @@ def live():
             rc=proc.wait(timeout=125)
             save('shutdown.json',dict(pid=proc.pid,exit=rc,at=time.time()))
             require(rc in (0,-signal.SIGTERM),'SHUTDOWN')
+        if meta.get('glyph_trial')=='paired-zh-v2':
+            delivered_bytes()
 
 
 if __name__=='__main__':
     meta=json.loads(Path('/trial/manifest.json').read_bytes())
     if meta.get('lab_layout')=='tp2':
         require(meta['scope'] in (list(GLYPHS),list(NAMES),['effect.nan']),'TP_SCOPE')
-        require((meta['scope']==list(GLYPHS))==(meta.get('glyph_trial')=='paired-zh-v1') and
+        require((meta['scope']==list(GLYPHS))==(meta.get('glyph_trial') in ('paired-zh-v1','paired-zh-v2')) and
                 (not meta.get('glyph_trial') or meta.get('native_draft')),'GLYPH_SCOPE')
         GROUPS=((0,1),)
         start=COMMAND.index('--tensor-parallel-size')

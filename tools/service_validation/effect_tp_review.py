@@ -258,7 +258,14 @@ def one(d,name,reg,lines,boots,ids,generations,flag,spec=None,table=None):
     for idx,(mode,n) in enumerate(WAVES,1):
         windows=dict(baseline=(0,times[0]),active=(times[idx-1],times[idx]),after=(times[5],times[6]))
         records,modes=_payloads(folder,mode,n,windows,ids,name,table is not None)
+        extra=[]
+        if mode=='mixed' and table is not None and table.get('extra_long') and name==NAMES[2]:
+            extra,extra_modes=_payloads(folder,'long',4,windows,ids,name,True)
+            modes.update(extra_modes)
+            records.extend(extra)
         waves[mode]=axis_counts(rows[idx-1],rows[idx],modes,spec=spec,records=records)
+        if extra:
+            waves[mode]['batch_sizes']=[n,len(extra)]
         pairs.extend(records)
     if spec is None:
         require(all(w['changed']>0 for w in waves.values()),'NO_TP_CHANGE')
@@ -396,8 +403,9 @@ def review(directory,meta,argv,identity,state):
     scope=tuple(meta['scope'])
     table=None
     if scope==GLYPHS:
-        require(meta.get('glyph_trial')=='paired-zh-v1' and spec,'TP_GLYPH_SPEC')
-        table=read(directory/'captured/check/glyph-table.json')
+        require(meta.get('glyph_trial') in ('paired-zh-v1','paired-zh-v2') and spec,'TP_GLYPH_SPEC')
+        table=dict(read(directory/'captured/check/glyph-table.json'),
+                   extra_long=meta['glyph_trial']=='paired-zh-v2')
     require(scope in (GLYPHS,NAMES,(NAN,)) and list(scope)==read(d/'launch.json')['scope'],'TP_SCOPE')
     if scope==(NAN,):
         require(identity['native_nan']==str(int(meta['native_nan'])),'TP_NAN_MODE')
