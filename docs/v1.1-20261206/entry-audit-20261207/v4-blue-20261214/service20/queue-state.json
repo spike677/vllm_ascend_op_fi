@@ -7662,7 +7662,7 @@
     "active": null,
     "latest": "qprod228c",
     "next_action": "124 继续暂停，不查卡、不预检、不排队、不上卡、不自动恢复。仅本地离线工作。保持精准 R3 第 6、22、30 行断点。普通现象用同题独立新请求，Mooncake 读回另作专项。用户明确恢复前不安排任何设备动作。",
-    "updated_at": "2026-12-24T11:21:35+08:00",
+    "updated_at": "2026-12-24T12:00:42+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9385,6 +9385,27 @@
       "qualified": false,
       "hardware": false,
       "published": false
+    },
+    "offline_232_delta": {
+      "index": "offline-dev232-r3-20261224.json",
+      "sha256": "68e5f4fd4cf9ed97d5b746e45d84edeb910b8e7f3fd94e2b1a6a1487167c6893",
+      "package": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dev232-R3-offline-delta-20261224-c7d22615ac47.zip",
+      "archive_sha256": "c7d22615ac47740813608d9a21ff6569e6663f32b8538c295716c12b98a0a700",
+      "tools": {
+        "precision": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
+        "public": "68b6f65e44b82a1b00bb78d4ca3b1c585a5d421c"
+      },
+      "tests_by_environment": {
+        "dev230": 11,
+        "fx": 5,
+        "r3": 19
+      },
+      "cycles_cpu": 8,
+      "same_release_hardware": 10,
+      "remaining": 23,
+      "published": false,
+      "hardware_added": false,
+      "qualified": false
     }
   },
   "checks_only": {
@@ -10739,12 +10760,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-24T11:21:35+08:00",
-    "head_at_check": "7ffb9b9ab7e4fbb8993d6702de398546b9f25b8c",
+    "at": "2026-12-24T12:00:42+08:00",
+    "head_at_check": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
     "action": "124 继续暂停，不查卡、不预检、不排队、不上卡、不自动恢复。仅本地离线工作。保持精准 R3 第 6、22、30 行断点。普通现象用同题独立新请求，Mooncake 读回另作专项。用户明确恢复前不安排任何设备动作。",
-    "status": "124 USER_PAUSED，qprod228d 已退窗。精准 R3 10/33 不变。dev232 已完成标点复读、可选正文、独立停注和离线回答对照，110 项 CPU 测试通过。真实正文与远端实读留待现场。",
+    "status": "124 USER_PAUSED，qprod228d 此前退窗，无排队。dev232 正文双对照与 R3 逻辑调度、旋转位置边界已补本地回归。8 个四成员模拟周期，未增加现场资格，精准 R3 仍 10/33。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -11459,7 +11480,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "fc405fd21e7b703c461f251b5e3abc0db81580872d0befa6954cc0d74647548a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "a9c353ff5cf6c1bd231ccb41abb06dc432f4d024c524e7991e7b2a081d404fb1",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -11467,7 +11488,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "e82c0e1ea8b317e0630a75b6db3696d334b1b12fd3bbd1cba2a550ac2503b7f7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "26ce9e1789a8c2d66e0361cf55b1654659a2897214a8a5dc4ad9dd931d05e444",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -13008,7 +13029,8 @@
       "tools/service_validation/effect_body_review.py": "5131b18f9fbbf0a074ba271b7d4126eafa13bc13f53e8d3e05cfd2922da7b7f9",
       "tools/service_validation/effect_store_review.py": "6b5f108d9110ef6982eae55f9d683f818ca7d9e258b61ddbf09d723ddd9d2e23",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev231.json": "c1356d3f940e637cbf8397069fee7126ce5abf8058362463bef18f3965289f7f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev232.json": "01efb351a99d60190ae4eb1fad6463b93fd01c0353215cdaf2747954c26085f6"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev232.json": "01efb351a99d60190ae4eb1fad6463b93fd01c0353215cdaf2747954c26085f6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/offline-dev232-r3-20261224.json": "68e5f4fd4cf9ed97d5b746e45d84edeb910b8e7f3fd94e2b1a6a1487167c6893"
     },
     "preflight_only": [
       "qkl12",
@@ -25966,6 +25988,27 @@
       "qualified": false,
       "hardware": false,
       "published": false
+    },
+    "offline_232_delta": {
+      "index": "offline-dev232-r3-20261224.json",
+      "sha256": "68e5f4fd4cf9ed97d5b746e45d84edeb910b8e7f3fd94e2b1a6a1487167c6893",
+      "package": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dev232-R3-offline-delta-20261224-c7d22615ac47.zip",
+      "archive_sha256": "c7d22615ac47740813608d9a21ff6569e6663f32b8538c295716c12b98a0a700",
+      "tools": {
+        "precision": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
+        "public": "68b6f65e44b82a1b00bb78d4ca3b1c585a5d421c"
+      },
+      "tests_by_environment": {
+        "dev230": 11,
+        "fx": 5,
+        "r3": 19
+      },
+      "cycles_cpu": 8,
+      "same_release_hardware": 10,
+      "remaining": 23,
+      "published": false,
+      "hardware_added": false,
+      "qualified": false
     }
   },
   "device_hold": {

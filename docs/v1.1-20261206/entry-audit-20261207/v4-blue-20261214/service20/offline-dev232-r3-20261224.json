@@ -1,0 +1,176 @@
+{
+  "archive": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dev232-R3-offline-delta-20261224-c7d22615ac47.zip",
+  "checked_sources": {
+    "tests/product_tools/test_effect_body_review.py": "f2818ac70dfe61726b72fa4aaaf64a4ad38aa69fa82e7eba2895da932b73028e",
+    "tests/product_tools/test_paired_long_entry.py": "111df135708fb05cce207af5d1a9f8b6e32bdc5e27f682ecd4c4987458b7560a",
+    "tests/product_tools/test_paired_samples.py": "1fc02e4ef9f3b2898c1016ef40238880826b73061d53921073146d8a25a95318",
+    "tests/product_tools/test_paired_text.py": "dc4f20cfc862a04ca9f461e02e967266bf166d06e27634cc166adb6a68a87203",
+    "tests/product_tools/test_tp_execution.py": "2d18df0c6d1a9827210e5586c8f982f56c11e61ae4d4875dfe6578679fcdec6c",
+    "tools/service_validation/effect_body_review.py": "deecb613d398c56b768ee08d8659c5a368d884f1a689a206c4f8248c29e7b9bf",
+    "tools/service_validation/paired_attention.py": "5925a953d31ad7998de11059b1806bd1c0660fe95055ffff65c2cdad65b4d027",
+    "tools/service_validation/paired_cache.py": "ff05dd9900a1671d99e7495cf66271abc1ccbe17552565b976ca5bb55cb3405f",
+    "tools/service_validation/paired_head.py": "6726a4bb42dad29bd4127dcf1322e84c1bb9e44ca1d38d639bc1f2d1f71edd4c",
+    "tools/service_validation/paired_roles.py": "6fd9ea8e7f42e3255c0696c3e196726b865386934d4c68261bfb2ee2a32ed72c",
+    "tools/service_validation/paired_samples.py": "f3299cfe66fa9c68d881a500898dd61fbca7c40c7843e47727c93de28ca79053",
+    "tools/service_validation/paired_text.py": "615243a82458c9aeb5fdc12840cb712e2590b0c856d398a0fda14cb451cce62a",
+    "tools/service_validation/paired_tp.py": "cc836da22323a08d697320145ef2d03f45741eafae6dd276c8f8f19ef716ab4d"
+  },
+  "checks": {
+    "dev230": {
+      "passed": 11,
+      "tests": [
+        "test_paired_long_entry.LongEntry.test_text",
+        "test_paired_long_entry.LongEntry.test_late_clip_needs_boundary_proof",
+        "test_paired_long_entry.LongEntry.test_late_per_site_witness",
+        "test_paired_long_entry.LongEntry.test_clip_failed_reader",
+        "test_paired_samples.Limits.test_logical_budget_is_per_step_not_per_service",
+        "test_paired_samples.Limits.test_budget_checked_before_layer_or_consumer_selection",
+        "test_paired_samples.Limits.test_mixed_after_a_gap",
+        "test_paired_samples.Limits.test_reject_impossible_or_missing",
+        "test_paired_samples.Limits.test_false_omission_and_rewrite",
+        "test_paired_text.Replay.test_wrong_donor_missing_worker_and_slot",
+        "test_paired_text.Replay.test_schedule_budget_across_requests_excludes_padding"
+      ]
+    },
+    "fx": {
+      "passed": 5,
+      "tests": [
+        "test_effect_body_review.CPUReview.test_public_answer_pair_denominators",
+        "test_effect_body_review.CPUReview.test_public_only_without_trace",
+        "test_effect_body_review.CPUReview.test_prefix_committed_visible_and_empty",
+        "test_effect_body_review.CPUReview.test_not_cross_channel_or_generation",
+        "test_effect_body_review.CPUReview.test_language_and_loops"
+      ]
+    },
+    "r3": {
+      "passed": 19,
+      "tests": [
+        "test_paired_text.Replay.test_clip_changed_only_on_eligible_rows",
+        "test_paired_text.Replay.test_previous_position_per_request_and_all_tables",
+        "test_paired_text.Replay.test_schedule_budget_across_requests_excludes_padding",
+        "test_paired_text.Replay.test_legitimate_replication_and_checkpoint",
+        "test_paired_text.Replay.test_wrong_donor_missing_worker_and_slot",
+        "test_paired_text.Replay.test_idle_side_and_real_readers",
+        "test_paired_text.Replay.test_joint_exclusions_do_not_hide_later_reads",
+        "test_paired_samples.Limits.test_logical_budget_is_per_step_not_per_service",
+        "test_paired_samples.Limits.test_budget_checked_before_layer_or_consumer_selection",
+        "test_paired_samples.Limits.test_mixed_after_a_gap",
+        "test_paired_samples.Limits.test_reject_impossible_or_missing",
+        "test_paired_samples.Limits.test_false_omission_and_rewrite",
+        "test_cache_execution.LayeredEntry.test_active_and_empty_engines_both_programs",
+        "test_roles_execution.Entry.test_entries",
+        "test_head_execution.TestHeadExecution.test_entries",
+        "test_head_execution.TestHeadExecution.test_tampered_owner_recovery",
+        "test_attention_execution.AllLayers.test_all_points_both_entries_and_undo",
+        "test_tp_execution.Entry.test_corrupt_query",
+        "test_tp_execution.FullScope.test_after_sampling"
+      ]
+    }
+  },
+  "device": false,
+  "device_hold": "USER_PAUSED",
+  "frozen": {
+    "R3": {
+      "verifier": "297eeeb92f6c35573ab1e34b96196ec55b43c6a33b82e3badcb4be345a5a8337",
+      "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+      "zip": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826"
+    },
+    "dev230": {
+      "product": "497a8e66db070f2746b4accabd04d0304305c7ca",
+      "wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8",
+      "zip": "4b8894f8306b4fa4acb16186255d1d6b6a1bde8dbbc20f2170d93124fda13fc3"
+    },
+    "dev232": {
+      "product": "0fd68f576540ac6938a3c516753a27c5fa7b82cf",
+      "wheel": "29d69b55c43babedb0113d321d3a20f6df553710d8b7d9eb79b843ce2b58edc6",
+      "zip": "f9d7e9114507707219cf4db05201a8e8727b1963bdb96a15cb74cacb97c111a4"
+    }
+  },
+  "precision": {
+    "cycles": 8,
+    "eligible_synthetic": 4,
+    "entry": "in-process simulated Workers, source validator, R3 wheel",
+    "frozen_verifier_accepted": 28,
+    "matched_rebuilds": 2,
+    "offline_verifier": "6b08c9aade0f93073adc3ef380bb3f302e1dec1f0e14ae7e0dfe8e50d288b5f4",
+    "rejected_synthetic": 24,
+    "roles": 4,
+    "simulated_tp": [
+      [
+        15,
+        7
+      ],
+      [
+        19,
+        11
+      ]
+    ]
+  },
+  "product_changed": false,
+  "progress": {
+    "completed": [
+      "quant.previous_token_scale",
+      "comm.allreduce_quant.entry",
+      "quant.saturation",
+      "norm.output_gain",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias"
+    ],
+    "ledger": "precision-dev228-progress.json",
+    "new_hardware_tests": 0,
+    "prior_attempt": "qprod228d",
+    "prior_status": "released_without_injection",
+    "read_only": [
+      2,
+      21
+    ],
+    "remaining": [
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "norm.variance_over",
+      "norm.variance_under",
+      "kv.key_quant.int4.token_post",
+      "attention.alias_write_loss",
+      "kv.misdirect.in_block",
+      "mlp.contribution_loss",
+      "moe.expert_overflow",
+      "moe.router_round",
+      "kv.tail_corruption",
+      "activation.swiglu_precision",
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "sampling.repeat_counter",
+      "matmul.accumulation_range",
+      "attention.destination_misdirect",
+      "attention.denominator_proxy",
+      "vision.compute_precision",
+      "vision.spatial_padding",
+      "vision.input_quant",
+      "vision.image_previous"
+    ],
+    "sha256": "94eec0f5b850b157200ce4d129caa75a367892b63ad72532acde433333e6aefb"
+  },
+  "public": {
+    "added_candidates": 2,
+    "added_comparable": 3,
+    "after_comparable": 4,
+    "after_equal": 3,
+    "isolated_replay": true,
+    "original_candidates": 4,
+    "original_comparable": 6
+  },
+  "published": false,
+  "qualified": false,
+  "readme": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/dev232-R3-offline-delta-20261224/README.md",
+  "sha256": "c7d22615ac47740813608d9a21ff6569e6663f32b8538c295716c12b98a0a700",
+  "tools_commits": {
+    "precision": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
+    "public": "68b6f65e44b82a1b00bb78d4ca3b1c585a5d421c"
+  },
+  "version": "offline-acceptance-20261224"
+}
