@@ -209,7 +209,9 @@ def _payloads(folder,mode,n,limits,ids,name,glyph=False):
             require(words and len(words)==b['usage']['completion_tokens']<=p['max_tokens'] and
                     all(type(v) is int and v>=0 for v in words),'TP_OUTPUT')
             if stage=='active':
-                modes['random' if temperature else 'greedy']+=len(words)
+                # Both mixed and long glyph waves alternate temperatures.
+                # Count the actual lengths under the verified request settings.
+                modes['random' if p['temperature'] else 'greedy']+=len(words)
             row[stage]=dict(text=choice['text'],token_ids=words,finish=choice['finish_reason'])
         records.append(dict(payload=expected,**row))
     return records,modes

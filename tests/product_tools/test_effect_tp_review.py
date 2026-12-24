@@ -14,6 +14,32 @@ def state(rank,n,sharded=False):
 
 
 class TPAccounting(TestCase):
+    def test_long_glyph_delivery_uses_checked_sampling_parameters(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from tools.service_validation import effect_tp_review as tp
+
+        def read(path):
+            i=int(path.stem.split('-')[-1])
+            size=(5,11,7,13)[i]
+            request=tp.glyph_payload('acceptance','long',i)
+            if path.stem==drift:
+                request['temperature']=.85
+            return dict(payload=request,start=1,end=2,response=dict(
+                id=path.stem,usage=dict(completion_tokens=size),
+                choices=[dict(token_ids=[7]*size,text='x',finish_reason='stop')]))
+
+        def replay():
+            with patch.object(tp,'read',read):
+                return tp._payloads(Path('.'),'long',4,{s:(0,3) for s in tp.STAGES},
+                                    set(),'effect.rare_char',True)[1]
+
+        drift=None
+        self.assertEqual(replay(),Counter(greedy=12,random=24))
+        drift='active-long-0'
+        with self.assertRaisesRegex(ValueError,'TP_REQUEST'):
+            replay()
+
     def test_linear_prefix_counts_stop_trimming_and_bad_drafts(self):
         from types import SimpleNamespace as NS
         from test_effect_linear import Linear, activate, scores
