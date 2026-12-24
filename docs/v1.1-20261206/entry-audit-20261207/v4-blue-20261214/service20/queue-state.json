@@ -22,29 +22,7 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
-    "name": "qprod228f",
-    "pid": 145130,
-    "since": "2026-12-24T13:19:27+08:00",
-    "inputs": "85f246fc6581705526ce853113cc379aff7503c8f02660d01bd593f3f1f06327",
-    "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
-    "preflight": "6c8e45e5728efcc9d03a0be85f8c4ca01b9b79eb593d6a699b7d3126048dcf5e",
-    "phase": "NATIVE_START",
-    "profile": {
-      "api_count": 1,
-      "exercise": "q4-bound-cache-v1",
-      "model": "q4",
-      "operation": "dedicated-visual",
-      "protocol": "q4-combined"
-    },
-    "deadline_seconds": 3600,
-    "auto_renew": false,
-    "scope": [
-      "b3.row14.key_integer_quant.token_post",
-      "b3.row15.alias_write_loss",
-      "b3.row40.kv_misdirect.in_block"
-    ]
-  },
+  "current_window": null,
   "last_window": {
     "instance": "Qwen4-dedicated",
     "model": "Qwen4 W4A8",
@@ -71,26 +49,25 @@
       "dcat",
       "dcatpfi-registry"
     ],
-    "name": "qprod228e",
-    "at": "2026-12-24T12:55:58+08:00",
-    "inputs": "d6a0cc373b64a26523d001763d167e8915d12fbfe6c6872eae370f64c8ab74ab",
+    "name": "qprod228f",
+    "at": "2026-12-24T13:19:27+08:00",
+    "inputs": "85f246fc6581705526ce853113cc379aff7503c8f02660d01bd593f3f1f06327",
     "scope": [
-      "b3.row6.position_clip",
-      "b3.row22.position_row_swap",
-      "b3.row30.norm_variance_over",
-      "b3.row30.norm_variance_under"
+      "b3.row14.key_integer_quant.token_post",
+      "b3.row15.alias_write_loss",
+      "b3.row40.kv_misdirect.in_block"
     ],
-    "probe": "q4-bound-text-v1",
+    "probe": "q4-bound-cache-v1",
     "preflight": "a178abb61f65be1625904e9153c4da445a1419c75ec82b30318f18867ccafbf0",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228e",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228f",
     "phase": "FINISHED_RELEASED",
-    "pid": 56223,
+    "pid": 145130,
     "armed": false,
     "released": true,
-    "index": "qprod228e-index.json",
-    "completed": 8,
-    "end": "2026-12-24T13:13:36+08:00",
-    "archive": "18834efafbb12fc4c1f81d3e2dc5cbd73785e8182f7e15dbc1e6a6dfc5f670b2",
+    "index": "qprod228f-index.json",
+    "completed": 6,
+    "end": "2026-12-24T13:33:01+08:00",
+    "archive": "50c5c33ceb4888d3e181ad75d4d016a276ea4cdc078511a43bf0955781683b82",
     "exit": 0,
     "injection_started": true,
     "service_clean": true
@@ -7681,10 +7658,10 @@
     ],
     "stage": "P2_4_4_Q4_BLUE_DEV228_MANUAL",
     "scheduled": false,
-    "active": "qprod228f",
-    "latest": "qprod228e",
-    "next_action": "缓存 14/15/40 先核无写入预热、GDN 读者刷新和双端实测，同步完成现象停注回归。仅此一窗，核原件及释放，不自动续窗。",
-    "updated_at": "2026-12-24T13:28:37+08:00",
+    "active": null,
+    "latest": "qprod228f",
+    "next_action": "核 qprod228g2 补齐已审路由波次后的离卡预检，单独复查开窗条件。",
+    "updated_at": "2026-12-24T13:36:13+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -10782,12 +10759,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-24T13:28:37+08:00",
+    "at": "2026-12-24T13:36:13+08:00",
     "head_at_check": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "缓存 14/15/40 先核无写入预热、GDN 读者刷新和双端实测，同步完成现象停注回归。仅此一窗，核原件及释放，不自动续窗。",
-    "status": "R3 14/33 已通过双入口，qprod228f 独占 124 卡 2、5；dev234 本地 CPU 已核。",
+    "action": "核 qprod228g2 补齐已审路由波次后的离卡预检，单独复查开窗条件。",
+    "status": "qprod228f 已释放。qprod228g 缺少 route_waves，离卡预检拒绝，原件已存。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -25833,7 +25810,10 @@
         "rope.position_clip",
         "rope.position_row_swap",
         "norm.variance_over",
-        "norm.variance_under"
+        "norm.variance_under",
+        "kv.key_quant.int4.token_post",
+        "attention.alias_write_loss",
+        "kv.misdirect.in_block"
       ],
       "additional_review": {
         "index": "precision-model-check-dev228.json",
@@ -25907,12 +25887,28 @@
           "index": "qprod228e-index.json",
           "sha256": "a4bdc08190f3d8c6661b76ee9d38dc35737537bfc069d42d138e8d68acccd400",
           "archive": "18834efafbb12fc4c1f81d3e2dc5cbd73785e8182f7e15dbc1e6a6dfc5f670b2"
+        },
+        "qprod228f": {
+          "preflight": "6c8e45e5728efcc9d03a0be85f8c4ca01b9b79eb593d6a699b7d3126048dcf5e",
+          "scope": [
+            "b3.row14.key_integer_quant.token_post",
+            "b3.row15.alias_write_loss",
+            "b3.row40.kv_misdirect.in_block"
+          ],
+          "stage": "FINISHED_RELEASED",
+          "device_result": "6/6",
+          "index": "qprod228f-index.json",
+          "sha256": "8417c9b0f125552312bcdc87c290ee26c0e5d6061dd7750b8125f6be8d547ce9",
+          "archive": "50c5c33ceb4888d3e181ad75d4d016a276ea4cdc078511a43bf0955781683b82"
+        },
+        "qprod228g": {
+          "stage": "PRECHECK_REJECTED_NO_DEVICE",
+          "index": "qprod228g-index.json",
+          "sha256": "0427ad93fcab3c58f227bf974b0eb9cfcc1afbcaaa8daecfee7a314a119c4ae6",
+          "error": "IMAGE_ROUTE_DELTA_WAVES"
         }
       },
       "remaining": [
-        "kv.key_quant.int4.token_post",
-        "attention.alias_write_loss",
-        "kv.misdirect.in_block",
         "mlp.contribution_loss",
         "moe.expert_overflow",
         "moe.router_round",
@@ -25982,9 +25978,11 @@
       },
       "live_progress": {
         "index": "precision-dev228-progress.json",
-        "sha256": "55d55b22fe8be1006ea6106ff67f5be516d9c867a0ec8c32b423f93b4ccd9103",
-        "status": "14/33",
-        "visual_test": "0860248d2"
+        "sha256": "cfd58efe782826579e6535e0bbbc302a7072e921a72ae110182945479a9fac03",
+        "status": "17/33",
+        "visual_test": "0860248d2",
+        "bundle": "Qwen4-R3-blue-progress-1dd53d51a2fd.zip",
+        "bundle_sha256": "1dd53d51a2fd41379b7989d192ecd7fe38077978107c41fe059f8fa6e012ef02"
       }
     },
     "muse_dev229": {
@@ -26095,10 +26093,10 @@
       2,
       5
     ],
-    "controller": true,
-    "guard": true,
+    "controller": false,
+    "guard": false,
     "automatic_continuation": false,
-    "current": "qprod228f",
+    "current": null,
     "authorized": "124已经恢复可上卡",
     "previous": {
       "state": "USER_PAUSED",
