@@ -41,14 +41,16 @@ def loops(text):
     return dict(times=longest,width=period,punctuation=punctuation)
 
 
-def body(stage):
+def body(stage,pool=None):
     content=stage['content']
     check(content is None or type(content) is str and len(content)<=65536,'BODY_FORMAT')
     finish=stage['finish_reason']
     check(joint.label(finish),'FINISH_REASON')
     s=content or ''
     tallies=Counter(script_of(c) for c in s)
-    return dict(length=len(s),empty=not s.strip(),truncated=finish=='length',finish=finish,
+    population=COMPLEX_HAN if pool is None else pool
+    return dict(candidate_han=sum(c in population for c in s),
+                length=len(s),empty=not s.strip(),truncated=finish=='length',finish=finish,
                 loops=loops(s),replacement=s.count('\ufffd'),
                 complex_han=sum(c in COMPLEX_HAN for c in s),distinct_complex=len(set(s)&COMPLEX_HAN),
                 tier3=sum(c in THIRD for c in s),distinct_tier3=len(set(s)&THIRD),
@@ -56,7 +58,7 @@ def body(stage):
                 scripts={name:tallies[name] for name in SCRIPTS.values()})
 
 
-def _answer(name,trial,used):
+def _answer(name,trial,used,pool=None):
     check(trial['category'] in CATEGORIES,'CATEGORY')
     refs=[trial[n] for n in STAGES]
     for item in refs:
@@ -67,13 +69,14 @@ def _answer(name,trial,used):
         used.add(key)
     for k in ('input_sha256','params_sha256'):
         check(re.fullmatch('[a-f0-9]{64}',refs[0][k]) and len({v[k] for v in refs})==1,'PAIR_MISMATCH')
-    view={n:body(trial[n]) for n in STAGES}
+    view={n:body(trial[n],pool) for n in STAGES}
     failures=[n for n in STAGES if view[n]['finish'] in FAILED]
     available={n for n in STAGES if n not in failures and not view[n]['empty']}
     active=view['active']
     before=view['baseline']
     comparable=trial['category']=='neutral_zh' and {'baseline','active'}<=available
-    delta=dict(complex_han=active['complex_han']-before['complex_han'],
+    delta=dict(candidate_han=active['candidate_han']-before['candidate_han'],
+               complex_han=active['complex_han']-before['complex_han'],
                tier3=active['tier3']-before['tier3'],
                punctuation=active['loops']['punctuation']-before['loops']['punctuation'],
                repeats=active['loops']['times']-before['loops']['times'],
@@ -85,7 +88,7 @@ def _answer(name,trial,used):
             candidate=((active['loops']['times']>=3 and delta['repeats']>0) or
                        (active['loops']['punctuation']>=3 and delta['punctuation']>0))
         elif name=='effect.rare_char':
-            candidate=delta['complex_han']>0
+            candidate=delta['candidate_han']>0
         elif name in SCRIPTS:
             target=SCRIPTS[name]
             candidate=(sum(before['scripts'].values())==0 and delta['scripts'][target]>0
@@ -116,16 +119,17 @@ def _totals(rows):
                 after_equal=sum(r['same_after'] is True for r in rows))
 
 
-def answers(facts):
+def answers(facts,pool=None):
     """Standalone public-answer comparison. No Worker, connector or engine trace required."""
     used=set()
-    rows=[_answer(facts['effect'],item,used) for item in facts['trials']]
+    rows=[_answer(facts['effect'],item,used,pool) for item in facts['trials']]
     groups=defaultdict(list)
     for item,row in zip(facts['trials'],rows,strict=True):
         groups[row['category'],item['baseline']['params_sha256']].append(row)
     breakdown=[dict(category=category,params_sha256=params,**_totals(group))
                for (category,params),group in sorted(groups.items())]
     return dict(effect=facts['effect'],**_totals(rows),by_category_params=breakdown,
+                candidate_basis='unicode_screen' if pool is None else 'worker_pool',
                 trials=rows,qualified=False)
 
 
@@ -177,8 +181,19 @@ def visible(receipts,facts):
 
 
 if __name__=='__main__':
-    if len(sys.argv)==3 and sys.argv[1]=='--answers':
-        result=answers(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8-sig')))
+    if len(sys.argv) in (3,5) and sys.argv[1]=='--answers':
+        subset=None
+        if len(sys.argv)==5:
+            check(sys.argv[3]=='--han-pool','POOL_ARGUMENTS')
+            if __package__:
+                from .effect_glyph_review import load_pool
+            else:
+                spec=importlib.util.spec_from_file_location('glyph',Path(__file__).with_name('effect_glyph_review.py'))
+                glyph=importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(glyph)
+                load_pool=glyph.load_pool
+            subset=set(load_pool(sys.argv[4]).values())
+        result=answers(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8-sig')),subset)
         print(json.dumps(result,ensure_ascii=False,indent=2))
         sys.exit(0)
     if len(sys.argv)!=6:
