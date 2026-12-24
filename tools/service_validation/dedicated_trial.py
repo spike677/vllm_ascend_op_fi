@@ -637,6 +637,11 @@ def check():
                           devices_used=False,control=False,plugin=False,qualification_granted=False))
 
 
+def check_window():
+    # The host guard latches this marker. Keep cleanup and evidence collection reachable.
+    require(not (OUT/'window-hold').exists(),'WINDOW_HOLD')
+
+
 def command(label,argv):
     result=sp.run(argv,capture_output=True,text=True,timeout=235)
     save(label+'-command',dict(argv=argv,exit=result.returncode))
@@ -661,6 +666,7 @@ def idle(label):
 
 
 def infer(label,indices,*,previous=False,variant=None):
+    check_window()
     images=cases.images()
     # The first image compiles the QSA kernels before any binding is armed.
     # Reuse the cold image protocol only here. Never retry a timed out call.
@@ -682,6 +688,7 @@ def infer(label,indices,*,previous=False,variant=None):
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
                 headers={'Content-Type':'application/json','X-Dcat-Test':os.environ['DCAT_TESTER_KEY']})
         try:
+            check_window()
             with urllib.request.urlopen(req,timeout=timeout) as res:
                 data=json.load(res)
         except urllib.error.HTTPError as exc:
@@ -849,6 +856,7 @@ def authorize():
                boots={str(k):v for k,v in census['boots'].items()},targets=targets)
     raw=json.dumps(grant,sort_keys=True).encode()
     file=ROOT/'permit.json'
+    check_window()
     with file.open('xb') as f:
         f.write(raw)
     file.chmod(0o400)
@@ -857,6 +865,7 @@ def authorize():
 
 
 def exercise(n,registry):
+    check_window()
     from functools import partial
     request=partial(infer,variant=n)
     text_case=DP_TEXT or n in DECLARED_TEXT
@@ -913,13 +922,13 @@ def exercise(n,registry):
     if DP_PERSISTENT and n in WEIGHTS:
         criteria=weight_filter(WEIGHT_LAYERS)
         options.extend(['--layers',criteria['layers']])
-    require(not (OUT/'window-hold').exists(),'WINDOW_HOLD')
+    check_window()
     opened=command(label+'-open',[prog,switch,selector,*options])
     try:
         waves=[]
         prior_tp=None
         for i,inputs in enumerate(samples):
-            require(not (OUT/'window-hold').exists(),'WINDOW_HOLD')
+            check_window()
             responses=request(label+'-wave-'+str(i),inputs,previous=paired)
             if BOUND and projection:
                 require([x['input_sha256'] for x in responses]==expected_hashes[i],'BOUND_INPUT_DRIFT')
@@ -1178,11 +1187,14 @@ def control_wave(index):
 
 def run():
     start=time.monotonic()
+    check_window()
     save('starting',dict(argv=COMMAND,**EXIT_PROOF,tp_profile=TRACE,numeric_sample=NUMERIC,run=RUN,plugin=False,qualification_granted=False))
+    check_window()
     proc=sp.Popen(COMMAND)
     done=[]
     try:
         while time.monotonic()-start<1560:
+            check_window()
             require(proc.poll() is None,'SERVICE_EXIT')
             if SOCKET.exists() and (ROOT/'open').exists():
                 try:
@@ -1194,6 +1206,7 @@ def run():
             time.sleep(1)
         else:
             raise TimeoutError('STARTUP')
+        check_window()
         idle('initial')
         if GROUP_REFERENCE or SHARED_REFERENCE:
             snapshots=startup_views()
@@ -1257,6 +1270,7 @@ def run():
                 require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                 done.append(control_wave(i))
         else:
+            check_window()
             selected=authorize()
             command('catalogue',['dcat','list'])
             if not (READ_EDGES or DP_CACHE or CACHE_DELTA):

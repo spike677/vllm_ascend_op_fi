@@ -1,12 +1,14 @@
 """CPU acceptance-tool checks, without a Worker, service, permission or NPU."""
 from copy import deepcopy
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
 import runpy
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from tempfile import TemporaryDirectory
 
 import test_combined_scope as fixture
 from test_saturation_expert_review import reports
@@ -39,6 +41,42 @@ class CombinedTrial(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, DCAT_SERVICE_PROFILE='q4',
                                      DCAT_DEDICATED_DP='isolated-q4-2x1', DCAT_DEDICATED_TASK='q4-combined'))
+
+    def test_guard_latches_before_launch_and_during_health(self):
+        for phase in ('before', 'starting', 'waiting', 'ready'):
+            with self.subTest(phase=phase), TemporaryDirectory() as tmp:
+                state=read_trial(PROFILE)['run'].__globals__
+                root=Path(tmp)
+                hold=root/'window-hold'
+                child=Mock(returncode=0)
+                child.poll.return_value=None
+                spawn=Mock(return_value=child)
+                def pause(when):
+                    if phase==when:
+                        hold.touch()
+                def health(*args, **kwargs):
+                    pause('ready')
+                    response=Mock(status=200)
+                    return nullcontext(response)
+                pause('before')
+                if phase=='ready':
+                    (root/'socket').touch()
+                    (root/'open').write_text('{}')
+                with patch.dict(state, OUT=root, ROOT=root, SOCKET=root/'socket',
+                                sp=Mock(Popen=spawn), idle=Mock(), authorize=Mock(),
+                                time=Mock(monotonic=lambda:0,sleep=lambda _:pause('waiting')),
+                                save=lambda label,obj:pause(label)), patch('urllib.request.urlopen',health):
+                    with self.assertRaisesRegex(Exception,'WINDOW_HOLD'):
+                        state['run']()
+                    state['idle'].assert_not_called()
+                    state['authorize'].assert_not_called()
+                    launched=int(phase in ('waiting','ready'))
+                    self.assertEqual(spawn.call_count,launched)
+                    self.assertEqual(child.terminate.call_count,launched)
+                    with self.assertRaisesRegex(Exception,'WINDOW_HOLD'):
+                        state['infer']('warmup',[6])
+                    with self.assertRaisesRegex(Exception,'WINDOW_HOLD'):
+                        state['exercise'](NAME,False)
 
     def test_profile_and_argv(self):
         entry = read_trial(PROFILE)
