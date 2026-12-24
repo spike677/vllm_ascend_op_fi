@@ -425,6 +425,8 @@ class Muse(unittest.TestCase):
         self.assertEqual(case['trials'][0]['committed'],2)
         self.assertEqual(case['trials'][0]['returned'],3)
         self.assertEqual(case['trials'][0]['corrected'],0)
+        self.assertEqual(case['trials'][0]['counts_at'],'returned_prefix_only')
+        self.assertIsNone(case['trials'][0]['stages'])
         facts['attempts'][0]['remote']['tokens']=0
         self.assertEqual(merge(cycle,facts)['joint_requests'],0)
         facts['attempts'][0]['remote']=facts['attempts'][1]['remote']

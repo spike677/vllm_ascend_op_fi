@@ -177,9 +177,9 @@ class TestDistribution(unittest.TestCase):
             self.assertTrue(bool((y[0,8:10]>x[0,8:10]).all()))
 
     def test_rare_cooldown_frequency_and_diversity(self):
-        from dcatpfi_tools.effect_distribution import RARE
+        from dcatpfi_tools.effect_han_data import THIRD
         tok=Tokenizer()
-        tok.glyphs='0123456789xy'+RARE
+        tok.glyphs='0123456789xy'+''.join(sorted(THIRD)[:137])
         n=len(tok.glyphs)
         d=Distribution('MRv2',NAMES[2],'high',tok,n,())
         history=tuple(range(12,24))

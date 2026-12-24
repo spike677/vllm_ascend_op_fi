@@ -21,7 +21,55 @@ def label(v):
     return type(v) is str and bool(v.strip())
 
 
+_CHANNELS=('unknown','reasoning','body','tool')
+
+
+def _prefix(detail,data,policy):
+    meta=bytes.fromhex(detail['channel_bits'])
+    check(len(meta)==len(data) and all(bool(v)==bool(b) for v,b in zip(meta,data)),
+          'PREFIX_LENGTH')
+    check(detail['channels']=={name:sum((v&7)==i for v in meta)
+                               for i,name in enumerate(_CHANNELS,1)}
+          and detail['already_leading']==sum(bool(v&16) for v in meta)
+          and detail['original_tie']==sum(bool(v&32) for v in meta),'PREFIX_COUNTERS')
+    for v,flag in zip(meta,data):
+        if flag:
+            check(1<=v&7<=4 and not v&192 and v&48!=48 and
+                  (not v&48 or flag&1) and (not flag&1 or v&8)
+                  and (not v&8 or (v&7==3 if policy=='confirmed_body' else v&7==1)),
+                  'PREFIX_POLICY')
+    return meta
+
+
+def _counts(events,indices,meta):
+    out=dict(rows=len(indices))
+    for k,bit in (('changed',1),('overtook',2),('selected',4),('verified',8)):
+        out[k]=sum(bool(events[n]&bit) for n in indices)
+    if meta:
+        out.update(already_leading=sum(bool(meta[n]&16) for n in indices),
+                   original_tie=sum(bool(meta[n]&32) for n in indices),
+                   allowed=sum(bool(meta[n]&8) for n in indices))
+    return out
+
+
+def _stages(events,meta,first,count):
+    order=sorted(events)
+    kept=list(range(first,first+count))
+    def describe(indices):
+        out=_counts(events,indices,meta)
+        if meta:
+            out['prefix']={s:_counts(events,[n for n in indices if meta[n]&7==i],meta)
+                           for i,s in enumerate(_CHANNELS,1)}
+        return out
+    return dict(runner=describe(order),committed=describe(kept),
+                trimmed=len(order)-len(kept),prefix_confirmed=bool(meta))
+
+
 def _events(receipt,tp):
+    meta={}
+    policy=receipt['workers'][0]['sampling'].get('channel_policy')
+    if policy is not None:
+        check(policy['policy'] in ('unclassified_native','confirmed_body'),'CHANNEL_POLICY')
     owners={}
     requests={}
     issues=set()
@@ -31,6 +79,10 @@ def _events(receipt,tp):
         sampling=w['sampling']
         check(sampling['counts_at']=='runner_return','SAMPLING_MODE')
         pos=sampling['positions']
+        check(sampling.get('channel_policy')==policy and
+              pos.get('channel_format')==('prefix-v1' if policy else None),'CHANNEL_VERSION')
+        if pos.get('reused'):
+            issues.add('ATTEMPT_REPLAY')
         check(pos['format']=='returned-v1' and all(natural(pos[k]) for k in
               ('omitted','conflicts','replayed')) and pos['conflicts']<=pos['replayed'],'PARTIAL_DETAIL')
         counters[w['rank']]={k:pos[k] for k in ('omitted','conflicts','replayed')}
@@ -50,6 +102,11 @@ def _events(receipt,tp):
                         verified=sum(bool(x&8) for x in data))
             check(0<len(data)<=512 and data[0] and all(natural(detail[k]) and detail[k]==v
                   for k,v in counts.items()),'POSITION_ROWS')
+            if policy:
+                dst=meta.setdefault(req,{})
+                for n,v in enumerate(_prefix(detail,data,policy['policy']),detail['first']):
+                    if v:
+                        check(dst.setdefault(n,v)==v,'PREFIX_TP_CONFLICT')
             totals+=counts['rows']
             for n,flag in enumerate(data,detail['first']):
                 if not flag:
@@ -60,7 +117,7 @@ def _events(receipt,tp):
         check(totals+pos['replayed']+pos['omitted']==w['counters'].get('eligible',0),'COUNTS')
     bad={req for (req,n),team in owners.items()
          if not (len(team)==1 if sharded else team==set(tp))}
-    return requests,owners,bad,sharded,counters,issues
+    return requests,owners,bad,sharded,counters,issues,meta
 
 
 def _scope(a,boots,key):
@@ -277,7 +334,7 @@ def merge(receipts, facts):
             if i:
                 check(transfer['lifecycle']=='observed','TRANSFER_UNOBSERVED')
                 check(axis.setdefault(k,(sample,w['counters']))==(sample,w['counters']),'LATE_ACTIVITY')
-    requests,owners,bad,sharded,counters,issues=_events(receipts[1],tp)
+    requests,owners,bad,sharded,counters,issues,meta=_events(receipts[1],tp)
     check(requests and set(requests)=={f['request'] for f in facts['attempts']}
           and len(requests)==len(facts['attempts']),'TRIAL_ROSTER')
     ordered=[boots[k] for k in tp]
@@ -310,9 +367,12 @@ def merge(receipts, facts):
             gaps.add(missing)
         if reason:
             gaps.add(reason)
-        # Contested or truncated records cannot establish per-request measurements.
+        # Preserve the original numeric view of a legacy returned prefix.
+        # Never promote an uncorrelated prefix into committed/visible counts.
+        legacy='schema' not in facts and not any(k in attempt for k in ('scope','sampling'))
+        counted=not issues and rid not in bad and (not missing or legacy)
         def count_bit(bit):
-            if issues or rid in bad:
+            if not counted:
                 return None
             return sum(bool(x&bit) for x in kept)
         candidates=[n for n in range(first,first+count) if events[n]&9==9]
@@ -322,6 +382,9 @@ def merge(receipts, facts):
         if not joined and not gaps:
             gaps.add('TRANSFER_ORDER')
         summary.append(dict(request=rid,returned=len(events),committed=count,
+             counts_at=('unconfirmed' if not counted else
+                        'returned_prefix_only' if missing else 'committed'),
+             stages=None if not counted or missing else _stages(events,meta.get(rid),first,count),
              remote_completion_supplied=read,verified=count_bit(8),
              changed=count_bit(1),overtook=count_bit(2),selected=count_bit(4),
              accepted=count_bit(16),bonus=count_bit(32),corrected=count_bit(64),
