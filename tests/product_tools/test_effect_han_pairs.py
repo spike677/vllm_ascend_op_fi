@@ -255,3 +255,35 @@ class HanPriority(unittest.TestCase):
                         self.assertEqual(h.counts['unreturned_changed'],1)
                 finally:
                     h.detach()
+
+    def test_retry_is_from_retained_prefix_only_across_draft_lengths(self):
+        for method,steps in [('mtp',1),('dflash',5)]:
+            for accepted in range(steps+1):
+                r=Linear(method,steps,steps,accepted)
+                tok=Mixed()
+                tok.tokens={k:v for k,v in tok.tokens.items() if v not in ((2,),(3,))}
+                h=Sampling(r,tok,W,[7],42,NAMES[2],'high',spec=r.spec)
+                h.attach()
+                try:
+                    h.algorithm.rare_rate=100
+                    state=r.sampler.req_states
+                    state.all_token_ids.gpu=torch.nn.functional.pad(state.all_token_ids.gpu,(0,30))
+                    for slot in (2,0):
+                        r.sampler.add_request(slot,NS(max_tokens=20))
+                    # The only eligible single ID is 1. The native test fixture
+                    # returns zero or more natural 4s, then a correction/bonus 2.
+                    r.sample(scores(steps+2),r.batch)
+                    self.assertIsNone(h.reason)
+                    self.assertEqual(h.counts['accepted_drafts'],accepted)
+                    self.assertEqual(h.counts['han_prefix_sampled'],0)
+                    self.assertEqual(h.counts['han_suffix_sampled'],0)
+                    # 4 is a natural unclaimed start. A draft that was
+                    # rejected must not cancel or advance a real miss.
+                    self.assertEqual(2 in h.follow,not accepted)
+                    row=Row('a',5+accepted,42,(3,2,3)+(4,)*accepted+(2,),remaining=5)
+                    state_row=h.resume_pair(2,h.stop_slots[2],row)
+                    self.assertEqual(state_row.retry,not accepted)
+                    self.assertIsNone(state_row.follow)
+                finally:
+                    h.detach()
+                    self.assertFalse(h.follow)

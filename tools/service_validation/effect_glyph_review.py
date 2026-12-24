@@ -74,6 +74,35 @@ def decode_evidence(table,text,ids=None):
                 token_text_disagree=visible!=(single+double))
 
 
+def byte_evidence(table,pieces,text,ids):
+    """Review delivered IDs only. A pending byte can be a natural prefix.
+
+    Report every fragment, including ones outside the candidate lexicon.
+    The API may omit an unfinished trailing codepoint. No causal claim is
+    made from membership in a character pool.
+    """
+    import codecs
+    require(type(text) is str and type(ids) is list and
+            all(type(i) is int and i>=0 and type(pieces.get(i)) is bytes and pieces[i]
+                for i in ids),'DELIVERED_BYTES')
+    decoder=codecs.getincrementaldecoder('utf-8')('replace')
+    pending=unsafe=broken=starts=0
+    emitted=[]
+    for i,token in enumerate(ids):
+        before=bool(decoder.getstate()[0])
+        pending+=before
+        if (token,) in table or tuple(ids[i:i+2]) in table:
+            starts+=1
+            unsafe+=before
+        chunk=decoder.decode(pieces[token],final=False)
+        broken+=int(before and '\ufffd' in chunk)
+        emitted.append(chunk)
+    return dict(decode_equal=''.join(emitted)==text, pending_at_end=bool(decoder.getstate()[0]),
+                positions=len(ids), pending_before=pending, interrupted=broken,
+                api_replacement=text.count('\ufffd'),decoded_replacement=sum(s.count('\ufffd') for s in emitted),
+                candidate_starts=starts,open_before_start=unsafe)
+
+
 def export_local(path,width,eos,trust=False):
     from vllm.tokenizers.registry import get_tokenizer
     require(path.is_dir(),'LOCAL_MODEL_DIRECTORY')

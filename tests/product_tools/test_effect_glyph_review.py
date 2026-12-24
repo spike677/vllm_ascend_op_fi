@@ -28,6 +28,25 @@ class GlyphReview(unittest.TestCase):
         self.assertFalse(public_only['api_token_evidence'])
         self.assertNotIn('double_and_text',public_only)
 
+    def test_untargeted_utf8_fragment_and_cutoff(self):
+        a,b,_=self.letters
+        other='文'.encode()
+        pieces={1:other[:2],2:other[2:],3:a.encode(),5:b.encode()[:1],7:b.encode()[1:]}
+        def read(ids,s):
+            return glyph.byte_evidence(self.table,pieces,s,ids)
+        ok=read([1,2,5,7,3],'文'+b+a)
+        self.assertTrue(ok['decode_equal'])
+        self.assertEqual([ok[k] for k in ('candidate_starts','open_before_start','pending_before')],[2,0,2])
+        for ids in ([1,3],[1,5,7]):
+            x=read(ids,'\ufffd'+(a if len(ids)==2 else b))
+            self.assertEqual((x['interrupted'],x['open_before_start'],x['api_replacement']),(1,1,1))
+        for ids in ([1],[5]):
+            cutoff=read(ids,'')
+            self.assertTrue(cutoff['pending_at_end'] and cutoff['decode_equal'])
+            self.assertEqual(cutoff['api_replacement'],0)
+        with self.assertRaisesRegex(ValueError,'DELIVERED_BYTES'):
+            read([3,9],a)
+
     def test_pool_identity(self):
         for entries in (self.entries[1:],self.entries*2,self.entries+[[[5],'一']],
                         self.entries+[[[-1],self.letters[1]]]):
