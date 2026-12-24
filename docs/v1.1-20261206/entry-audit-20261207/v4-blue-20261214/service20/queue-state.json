@@ -7661,8 +7661,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod228c",
-    "next_action": "124 按用户要求保持 USER_PAUSED，禁查卡、预检、排队和上卡，不自动恢复。仅保留本地 CPU 和原件核对。用户明确恢复后才可重新核实资源，R3 另用新编号核第 6、22、30 行。Muse 真实正文和无注入 Store 冷热读写待现场条件。",
-    "updated_at": "2026-12-24T10:43:59+08:00",
+    "next_action": "124 继续暂停，不查卡、不预检、不排队、不上卡、不自动恢复。仅本地离线工作。保持精准 R3 第 6、22、30 行断点。普通现象用同题独立新请求，Mooncake 读回另作专项。用户明确恢复前不安排任何设备动作。",
+    "updated_at": "2026-12-24T11:21:35+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9373,6 +9373,18 @@
       "qualified": false,
       "hardware": false,
       "published": false
+    },
+    "muse_dev232_cpu": {
+      "index": "effects-muse-dev232.json",
+      "product": "0fd68f576540ac6938a3c516753a27c5fa7b82cf",
+      "acceptance": "7ffb9b9ab7e4fbb8993d6702de398546b9f25b8c",
+      "package": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-dev232-CPU-20261224-f9d7e9114507.zip",
+      "archive_sha256": "f9d7e9114507707219cf4db05201a8e8727b1963bdb96a15cb74cacb97c111a4",
+      "wheel_sha256": "29d69b55c43babedb0113d321d3a20f6df553710d8b7d9eb79b843ce2b58edc6",
+      "tests": 110,
+      "qualified": false,
+      "hardware": false,
+      "published": false
     }
   },
   "checks_only": {
@@ -10727,12 +10739,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-24T10:43:59+08:00",
-    "head_at_check": "cf61df2b600a431abcaf0927269c50953b28dcb6",
+    "at": "2026-12-24T11:21:35+08:00",
+    "head_at_check": "7ffb9b9ab7e4fbb8993d6702de398546b9f25b8c",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "124 按用户要求保持 USER_PAUSED，禁查卡、预检、排队和上卡，不自动恢复。仅保留本地 CPU 和原件核对。用户明确恢复后才可重新核实资源，R3 另用新编号核第 6、22、30 行。Muse 真实正文和无注入 Store 冷热读写待现场条件。",
-    "status": "qprod228d 在注入前遇 CARD_CONFLICT 和模型检查失败，0 周期，已释放。R3 仍 10/33。dev231 离库安装后 102 项 CPU 测试通过，外部实读与可见正文待证。",
+    "action": "124 继续暂停，不查卡、不预检、不排队、不上卡、不自动恢复。仅本地离线工作。保持精准 R3 第 6、22、30 行断点。普通现象用同题独立新请求，Mooncake 读回另作专项。用户明确恢复前不安排任何设备动作。",
+    "status": "124 USER_PAUSED，qprod228d 已退窗。精准 R3 10/33 不变。dev232 已完成标点复读、可选正文、独立停注和离线回答对照，110 项 CPU 测试通过。真实正文与远端实读留待现场。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -11447,7 +11459,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "562ccdf00c9e1f788e6cc13a132e2aa0feee420fed6ae75c9aced09a3e27b36d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "fc405fd21e7b703c461f251b5e3abc0db81580872d0befa6954cc0d74647548a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -11455,7 +11467,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "d1c2f78b9d08c23848103d756d88a47578cb79ab6eaa9edf5efb67ca142fb3c2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "e82c0e1ea8b317e0630a75b6db3696d334b1b12fd3bbd1cba2a550ac2503b7f7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -12990,12 +13002,13 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228d-index.json": "a321140c372aed271a5ee6a8706a078460c540c38e24e0e7fe3b79b142d43bfa",
       "tests/product_tools/test_effect_muse.py": "2eb8f44282fc3cf4fe1adea3a768c251979d6b4b9d71a0325e11175fdce622a8",
       "tests/product_tools/test_effect_sampling.py": "e580c97dcf70301bb0ba5248bc0d5979a8e691e7a96df6497283c209793eb9fb",
-      "tests/product_tools/test_effect_channels.py": "fcabd22f6971b24b9df0b93532ce39f6f58c3acd7435b789eff68b1917e9c796",
-      "tests/product_tools/test_effect_body_review.py": "d57f4426a44787a6f54a13841eba50ce98be8a1c06c55238d79509fb938b4901",
+      "tests/product_tools/test_effect_channels.py": "b01aa2d8e28206250cef3678fba69b0338f6014f844577e9ac558fe1c0765cfa",
+      "tests/product_tools/test_effect_body_review.py": "459b2b8bc870cb6667d7a8575ce4bf248dc85568978844679087c1b4706f92d1",
       "tools/service_validation/effect_join.py": "2b5ce075a16b962cf768588c01e90a83a1ee0acf1174594ff1990df4bcc4d231",
-      "tools/service_validation/effect_body_review.py": "209b833f4c681fc9f7889db50ed70c28269a4c61077159edfdbc23797b4f7719",
-      "tools/service_validation/effect_store_review.py": "c53926f76eeb9ba2c29c8e530cd62e5d453172315de40a61e7c2e7b3c999a6b1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev231.json": "c1356d3f940e637cbf8397069fee7126ce5abf8058362463bef18f3965289f7f"
+      "tools/service_validation/effect_body_review.py": "5131b18f9fbbf0a074ba271b7d4126eafa13bc13f53e8d3e05cfd2922da7b7f9",
+      "tools/service_validation/effect_store_review.py": "6b5f108d9110ef6982eae55f9d683f818ca7d9e258b61ddbf09d723ddd9d2e23",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev231.json": "c1356d3f940e637cbf8397069fee7126ce5abf8058362463bef18f3965289f7f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev232.json": "01efb351a99d60190ae4eb1fad6463b93fd01c0353215cdaf2747954c26085f6"
     },
     "preflight_only": [
       "qkl12",
@@ -25938,6 +25951,18 @@
       "archive_sha256": "e09f0c3d8e3fad2cf214b96071a592a17c286e379f7f3ae4f65ea9504b1d616b",
       "wheel_sha256": "6ee82d645d00bb364421296e5fc29db57f545926058bb680b7cc488d72a692ed",
       "tests": 102,
+      "qualified": false,
+      "hardware": false,
+      "published": false
+    },
+    "dev232": {
+      "index": "effects-muse-dev232.json",
+      "product": "0fd68f576540ac6938a3c516753a27c5fa7b82cf",
+      "acceptance": "7ffb9b9ab7e4fbb8993d6702de398546b9f25b8c",
+      "package": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-dev232-CPU-20261224-f9d7e9114507.zip",
+      "archive_sha256": "f9d7e9114507707219cf4db05201a8e8727b1963bdb96a15cb74cacb97c111a4",
+      "wheel_sha256": "29d69b55c43babedb0113d321d3a20f6df553710d8b7d9eb79b843ce2b58edc6",
+      "tests": 110,
       "qualified": false,
       "hardware": false,
       "published": false

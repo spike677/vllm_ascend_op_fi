@@ -1,0 +1,487 @@
+{
+  "archive_path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Muse-dev232-CPU-20261224-f9d7e9114507.zip",
+  "archive_sha256": "f9d7e9114507707219cf4db05201a8e8727b1963bdb96a15cb74cacb97c111a4",
+  "archived_cpu": [
+    {
+      "cases": 92,
+      "outside": 0,
+      "paths_equal": true,
+      "soc": "ascend910b1",
+      "version": "0.32.0rc1"
+    },
+    {
+      "cases": 92,
+      "outside": 0,
+      "paths_equal": true,
+      "soc": "ascend910_9391",
+      "version": "0.32.0rc1"
+    },
+    {
+      "cases": 88,
+      "outside": 0,
+      "paths_equal": true,
+      "soc": "ascend910b1",
+      "version": "0.35.0rc1"
+    },
+    {
+      "cases": 88,
+      "outside": 0,
+      "paths_equal": true,
+      "soc": "ascend910_9391",
+      "version": "0.35.0rc1"
+    }
+  ],
+  "changes": [
+    "generation default, body opt-in bound to original operation",
+    "ordinary punctuation supported, incomplete one-token decode excluded",
+    "script continuation pool only when standalone empty",
+    "public answers without telemetry",
+    "all_stopped only with complete inactive receipts",
+    "separate Store writes, retries and reads"
+  ],
+  "date": "2026-12-24",
+  "deferred": [
+    "87 original tokenizer, native parser and real output",
+    "long and short neutral prompts in real sampling",
+    "independent Mooncake remote use and DFlash",
+    "physical all-worker stop",
+    "post-restart new instance verification if required"
+  ],
+  "device_hold": "USER_PAUSED",
+  "hardware": false,
+  "inputs": {
+    "public_comparison": "45cb9b4dcbbfc2d0e980dee454b97108ec7975e63448e5c7a8a5e4832a30d3e2",
+    "review": "e146290f47713dd2f83e4a6b15af9e76b28a9bbe5acf009a986b2107db3483a6",
+    "summaries": {
+      "channel/dev-results.json": "dd1dbca6af1824bf5bc4c5e1709ac720cf68e5499c823e01ee4b648e043e82a0",
+      "channel/piece-results.json": "8dd5b54764760eff4b79278c9d21a3e90afa308a4fbadd8d3043032a19a99d5e",
+      "channel/replay.py": "a60a8a84e701e833d53792cc0d2d70cc836f03b825e4632cd92a9fafb7eb73ca",
+      "language/results.json": "ddb6f8f39f7dba8dba821abe40aa706171e6dcd3d25653c5107b125a20987c21",
+      "mooncake/results.json": "98b1f773763be41c1c7bedb796f02318a96e2285c39773ea6bbec4113fe6a9fc",
+      "native/native-results.json": "4f435c44a804f6ac72cd14a942baba0d1deaa9e8efa646fb79eb196f558db05b"
+    }
+  },
+  "installed_files": 569,
+  "installed_tests": 110,
+  "isolated": {
+    "archive_sha256": "f9d7e9114507707219cf4db05201a8e8727b1963bdb96a15cb74cacb97c111a4",
+    "exit_codes": {
+      "answers": 0,
+      "store-failed": 3,
+      "store-retried": 3,
+      "store-saved": 0
+    },
+    "expected_reports_match": true,
+    "isolated_install": true,
+    "path": "Muse-dev232-CPU-20261224-f9d7e9114507.zip",
+    "uninstalled": true
+  },
+  "package_files": 25,
+  "preserved": {
+    "Muse-dev231-CPU-20261224-e09f0c3d8e3f.zip": "e09f0c3d8e3fad2cf214b96071a592a17c286e379f7f3ae4f65ea9504b1d616b",
+    "Muse-effects-dev229-20261223.zip": "50161bf0a5a197fc57bdd3dd7722fa1d5971d5d34e3b6bc1ac7c7c4c3f8503ec",
+    "Qwen4-effects-dev226-TP2-88ed1cb9e075.zip": "88ed1cb9e075c7f84737cb5bc3a83ebdb59b5e0701466bd658719dfbeec53a8f",
+    "Qwen4-precision-dev228-model1-r3-dd69d956fed6.zip": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826"
+  },
+  "public_cpu": {
+    "correctness_claim": false,
+    "empty": 1,
+    "flags": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      null
+    ],
+    "samples": 7
+  },
+  "published": false,
+  "qualification_granted": false,
+  "schema": "muse-dev232-offline-1",
+  "scope": "effects only, no change to precision controls or recovery",
+  "store_cpu": {
+    "failed": {
+      "control_only": true,
+      "put_trace": [
+        {
+          "all_put_end": false,
+          "all_saved": false,
+          "attempt": 1,
+          "keys": [
+            {
+              "key": "k0",
+              "put_end": true,
+              "reissued": false,
+              "status": 0,
+              "success": true
+            },
+            {
+              "key": "k1",
+              "put_end": false,
+              "reissued": false,
+              "status": -800,
+              "success": false
+            }
+          ],
+          "offset_advanced": false,
+          "reissued": 0,
+          "saved_offset": 0,
+          "state": "partial",
+          "task_finished": true,
+          "unresolved_after": 1
+        }
+      ],
+      "qualified": false,
+      "read_trace": [
+        {
+          "request": "warm",
+          "retained_external_tokens": 0,
+          "unconfirmed": [
+            "READ_WITHOUT_MATCHING_PUT",
+            "UNCONFIRMED_WRITE"
+          ]
+        }
+      ],
+      "retry": {
+        "confirmed_rewrites": 0,
+        "reissued_keys": 0,
+        "unresolved_keys": 1
+      },
+      "verified_reads": 0,
+      "write_issues": [
+        "UNCONFIRMED_WRITE"
+      ]
+    },
+    "retried": {
+      "control_only": true,
+      "put_trace": [
+        {
+          "all_put_end": false,
+          "all_saved": false,
+          "attempt": 1,
+          "keys": [
+            {
+              "key": "k0",
+              "put_end": true,
+              "reissued": false,
+              "status": 0,
+              "success": true
+            },
+            {
+              "key": "k1",
+              "put_end": false,
+              "reissued": false,
+              "status": -800,
+              "success": false
+            }
+          ],
+          "offset_advanced": false,
+          "reissued": 0,
+          "saved_offset": 0,
+          "state": "partial",
+          "task_finished": true,
+          "unresolved_after": 1
+        },
+        {
+          "all_put_end": false,
+          "all_saved": false,
+          "attempt": 2,
+          "keys": [
+            {
+              "key": "k0",
+              "put_end": true,
+              "reissued": false,
+              "status": 0,
+              "success": true
+            },
+            {
+              "key": "k1",
+              "put_end": false,
+              "reissued": true,
+              "status": -800,
+              "success": false
+            }
+          ],
+          "offset_advanced": false,
+          "reissued": 1,
+          "saved_offset": 0,
+          "state": "partial",
+          "task_finished": true,
+          "unresolved_after": 1
+        }
+      ],
+      "qualified": false,
+      "read_trace": [
+        {
+          "request": "warm",
+          "retained_external_tokens": 0,
+          "unconfirmed": [
+            "READ_WITHOUT_MATCHING_PUT",
+            "UNCONFIRMED_WRITE"
+          ]
+        }
+      ],
+      "retry": {
+        "confirmed_rewrites": 0,
+        "reissued_keys": 1,
+        "unresolved_keys": 1
+      },
+      "verified_reads": 0,
+      "write_issues": [
+        "UNCONFIRMED_WRITE"
+      ]
+    },
+    "saved": {
+      "control_only": true,
+      "put_trace": [
+        {
+          "all_put_end": false,
+          "all_saved": false,
+          "attempt": 1,
+          "keys": [
+            {
+              "key": "k0",
+              "put_end": true,
+              "reissued": false,
+              "status": 0,
+              "success": true
+            },
+            {
+              "key": "k1",
+              "put_end": false,
+              "reissued": false,
+              "status": -800,
+              "success": false
+            }
+          ],
+          "offset_advanced": false,
+          "reissued": 0,
+          "saved_offset": 0,
+          "state": "partial",
+          "task_finished": true,
+          "unresolved_after": 1
+        },
+        {
+          "all_put_end": true,
+          "all_saved": true,
+          "attempt": 2,
+          "keys": [
+            {
+              "key": "k0",
+              "put_end": true,
+              "reissued": false,
+              "status": 0,
+              "success": true
+            },
+            {
+              "key": "k1",
+              "put_end": true,
+              "reissued": true,
+              "status": 0,
+              "success": true
+            }
+          ],
+          "offset_advanced": true,
+          "reissued": 1,
+          "saved_offset": 128,
+          "state": "complete",
+          "task_finished": true,
+          "unresolved_after": 0
+        }
+      ],
+      "qualified": false,
+      "read_trace": [
+        {
+          "request": "warm",
+          "retained_external_tokens": 128,
+          "unconfirmed": []
+        }
+      ],
+      "retry": {
+        "confirmed_rewrites": 1,
+        "reissued_keys": 1,
+        "unresolved_keys": 0
+      },
+      "verified_reads": 1,
+      "write_issues": []
+    }
+  },
+  "tokenizers": [
+    {
+      "declared_framing_test": {
+        "accepted_if_final_suffix": "body",
+        "long_history": {
+          "body": {
+            "history": 32,
+            "new_slot": "unknown",
+            "replay": "body",
+            "sequential": "body"
+          },
+          "self": {
+            "history": 0,
+            "new_slot": "unknown",
+            "replay": "reasoning",
+            "sequential": "reasoning"
+          },
+          "tool": {
+            "history": 0,
+            "new_slot": "unknown",
+            "replay": "tool",
+            "sequential": "tool"
+          }
+        },
+        "partial_char": [
+          {
+            "can_score": true,
+            "candidate_decodes": "",
+            "channel": "body",
+            "last_token_retained": true,
+            "picks_last_fragment": false,
+            "position": 11
+          },
+          {
+            "can_score": true,
+            "candidate_decodes": "",
+            "channel": "body",
+            "last_token_retained": true,
+            "picks_last_fragment": false,
+            "position": 13
+          }
+        ],
+        "replaced": "unknown"
+      },
+      "name": "V4.1",
+      "native_profile": "unclassified_native",
+      "punctuation": {
+        "after": "、",
+        "append_only": false,
+        "before": "天",
+        "candidate": "、",
+        "han_prefix_reversible": 145,
+        "tail": "、"
+      },
+      "selected_han": 11,
+      "usable_kana": 145
+    },
+    {
+      "declared_framing_test": {
+        "accepted_if_final_suffix": "body",
+        "long_history": {
+          "body": {
+            "history": 32,
+            "new_slot": "unknown",
+            "replay": "body",
+            "sequential": "body"
+          },
+          "self": {
+            "history": 0,
+            "new_slot": "unknown",
+            "replay": "reasoning",
+            "sequential": "reasoning"
+          },
+          "tool": {
+            "history": 0,
+            "new_slot": "unknown",
+            "replay": "tool",
+            "sequential": "tool"
+          }
+        },
+        "partial_char": [
+          {
+            "can_score": true,
+            "candidate_decodes": "",
+            "channel": "body",
+            "last_token_retained": true,
+            "picks_last_fragment": false,
+            "position": 10
+          },
+          {
+            "can_score": true,
+            "candidate_decodes": "",
+            "channel": "body",
+            "last_token_retained": true,
+            "picks_last_fragment": false,
+            "position": 12
+          }
+        ],
+        "replaced": "unknown"
+      },
+      "name": "Qwen3-VL",
+      "native_profile": "unclassified_native",
+      "punctuation": {
+        "after": "、",
+        "append_only": false,
+        "before": "天",
+        "candidate": "、",
+        "han_prefix_reversible": 178,
+        "tail": "、"
+      },
+      "selected_han": 1602,
+      "usable_kana": 178
+    },
+    {
+      "declared_framing_test": {
+        "accepted_if_final_suffix": "body",
+        "long_history": {
+          "body": {
+            "history": 32,
+            "new_slot": "unknown",
+            "replay": "body",
+            "sequential": "body"
+          },
+          "self": {
+            "history": 0,
+            "new_slot": "unknown",
+            "replay": "reasoning",
+            "sequential": "reasoning"
+          },
+          "tool": {
+            "history": 0,
+            "new_slot": "unknown",
+            "replay": "tool",
+            "sequential": "tool"
+          }
+        },
+        "partial_char": [],
+        "replaced": "unknown"
+      },
+      "name": "MiniCPM",
+      "native_profile": "unclassified_native",
+      "punctuation": {
+        "after": "、",
+        "append_only": true,
+        "before": "天",
+        "candidate": "、",
+        "han_prefix_reversible": 92,
+        "tail": "、"
+      },
+      "selected_han": 1,
+      "usable_kana": 92
+    }
+  ],
+  "versions": {
+    "acceptance_commit": "7ffb9b9ab7e4fbb8993d6702de398546b9f25b8c",
+    "acceptance_sha256": {
+      "tests/product_tools/test_effect_body_review.py": "459b2b8bc870cb6667d7a8575ce4bf248dc85568978844679087c1b4706f92d1",
+      "tests/product_tools/test_effect_channels.py": "b01aa2d8e28206250cef3678fba69b0338f6014f844577e9ac558fe1c0765cfa",
+      "tools/service_validation/effect_body_review.py": "5131b18f9fbbf0a074ba271b7d4126eafa13bc13f53e8d3e05cfd2922da7b7f9",
+      "tools/service_validation/effect_join.py": "2b5ce075a16b962cf768588c01e90a83a1ee0acf1174594ff1990df4bcc4d231",
+      "tools/service_validation/effect_store_review.py": "6b5f108d9110ef6982eae55f9d683f818ca7d9e258b61ddbf09d723ddd9d2e23"
+    },
+    "archive": "089156aec428260d125ee4b383a90c6f5af23c4bab58206133e39ee6f0494a89",
+    "build_environment": {
+      "pip": "26.2.2",
+      "python": "3.12.14",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    },
+    "clean_builds": 2,
+    "commit": "0fd68f576540ac6938a3c516753a27c5fa7b82cf",
+    "qualification_granted": false,
+    "sha256": "29d69b55c43babedb0113d321d3a20f6df553710d8b7d9eb79b843ce2b58edc6",
+    "tools_commit": "b7f84ad710bf31ef8e70c8c758b84ee2b785658c",
+    "wheel": "demoncatpfi-0.5.0.dev2026122402-py3-none-any.whl"
+  }
+}
