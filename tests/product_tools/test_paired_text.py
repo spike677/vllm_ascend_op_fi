@@ -111,12 +111,96 @@ class Replay(unittest.TestCase):
                                  ('counts',[2],'DONOR'),('changed_rows',4,'PADDING')):
             rows=deepcopy(reports)
             rows[rank]['replica_axis']['steps'][0][field]=bad
+            if field=='slots' and reason=='TP_REPLICA':
+                # Keep the local boundary record valid to exercise the TP
+                # disagreement even for newer workers that retain first_clip.
+                for point in rows[rank]['points']:
+                    if 'first_clip' in point:
+                        point['first_clip']['slot']=bad[0]
             with self.assertRaisesRegex(ValueError,reason):
                 self.check(rows)
         with self.assertRaisesRegex(ValueError,'MEMBER_ORDER'):
             self.check(dict(reversed(list(reports.items()))))
         reports.pop(rank)
         with self.assertRaisesRegex(ValueError,'MEMBER_ORDER'):
+            self.check(reports)
+
+    def test_clip_changed_only_on_eligible_rows(self):
+        c=self.case
+        reports=self.reports()
+        sites={str(x['rank']):x for x in self.sites}
+        def verify(rows):
+            return review.summarize(c.owners,c.ids,self.name,rows,sites=sites)
+        for g in verify(reports):
+            self.assertEqual((g['clip_eligible'],g['changed_by_shard']),(2,[2,2]))
+        # Keep both shards and all site totals consistent. Position 4095
+        # cannot have changed although the step scheduled three rows.
+        wrong=deepcopy(reports)
+        for rank in c.owners.tp[0]:
+            wrong[rank]['replica_axis']['steps'][0]['changed_rows']=3
+            wrong[rank]['points'][0]['changed_rows']=3
+        with self.assertRaisesRegex(ValueError,'TEXT_CHANGED_DOMAIN'):
+            verify(wrong)
+        for x in c.ids:
+            x['runtime']['max_model_len']=4097
+        with self.assertRaisesRegex(ValueError,'TEXT_POSITION_RANGE'):
+            verify(reports)
+
+    def test_previous_position_per_request_and_all_tables(self):
+        c=self.case
+        fixture.bind_many(c)
+        self.name='b3.row22.position_row_swap'
+        reports=self.reports()
+        sites={str(x['rank']):x for x in self.sites}
+        def verify(rows):
+            return review.summarize(c.owners,c.ids,self.name,rows,sites=sites)
+        for rank in c.owners.tp[0]:
+            r=reports[rank]
+            s=r['replica_axis']['steps'][0]
+            # Three scheduled rows in two spans, followed by one padding row.
+            s.update(counts=[1,2],slots=[31,0],requests=s['requests']+['a'*64],
+                     mapped=[[[0,0]],[[4096,4095],[4097,4096]]])
+            r['readers']*=2
+        with self.assertRaisesRegex(ValueError,'TEXT_CHANGED_DOMAIN'):
+            verify(reports)
+        for rank in c.owners.tp[0]:
+            r=reports[rank]
+            s=r['replica_axis']['steps'][0]
+            for edge,p in zip(s['edges'],r['points'],strict=True):
+                edge[1:]=[128,2]
+                p['changed_rows']=2
+            s.update(changed=128*len(s['edges']),changed_rows=2*len(s['edges']))
+        a,b=verify(reports)
+        self.assertEqual((a['unique'],b['unique']),(2,1))
+        # Only the final physical reader lacks row 4097.
+        for site in sites.values():
+            site['replica']['by_site'][-1]['shape'][0]=4097
+        with self.assertRaisesRegex(ValueError,'TEXT_POSITION_RANGE'):
+            verify(reports)
+
+    def test_schedule_budget_across_requests_excludes_padding(self):
+        c=self.case
+        self.name='b3.row30.norm_variance_under'
+        reports=self.reports()
+        for limit in (4096,8192):
+            for x in c.ids:
+                x['runtime']['max_batched_tokens']=limit
+            for valid in (limit-1,limit,limit+1):
+                rows=deepcopy(reports)
+                for rank in c.owners.tp[0]:
+                    r=rows[rank]
+                    s=r['replica_axis']['steps'][0]
+                    s.update(counts=[valid-2,2],slots=[31,0],requests=s['requests']+['a'*64],
+                             physical=valid+valid%2)
+                    r.update(readers=2,padding=valid%2)
+                if valid>limit:
+                    with self.assertRaisesRegex(ValueError,'SAMPLE_STEP_BUDGET'):
+                        self.check(rows)
+                else:
+                    a,b=self.check(rows)
+                    self.assertEqual((a['scheduled'],b['scheduled']),([2,valid-2],[3]))
+        c.ids[-1]['runtime']['max_batched_tokens']=4096
+        with self.assertRaisesRegex(ValueError,'SAMPLE_BUDGET_DRIFT'):
             self.check(reports)
 
     def test_idle_side_and_real_readers(self):

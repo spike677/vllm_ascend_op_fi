@@ -3,7 +3,7 @@ from collections import Counter
 
 from .dedicated_review import require
 from .paired_text import natural,digest
-from .paired_samples import Samples, growth, difference
+from .paired_samples import Samples, growth, difference, schedule_budget
 
 
 def _edges(spec,pool,step,history,seen,gap=False,older_gap=False):
@@ -241,6 +241,7 @@ def summarize(owners,identities,name,reports,previous,sites):
     spec=CONTRACTS[name]
     require(tuple(reports)==owners.members and (previous is None or tuple(previous)==owners.members),
             'STATE_MEMBERS')
+    schedule_budget(identities,reports)
     capacity=identities[0]['runtime']['capacity']
     require(natural(capacity) and capacity>0,'STATE_CAPACITY')
     seen=set()

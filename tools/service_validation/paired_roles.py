@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from fault_injection.b3.service_catalogue import CONTRACTS,GATE_NAME,MLP_NAME,SAMPLING_NAME
 from .dedicated_review import require
 from .paired_text import digest,natural
-from .paired_samples import Samples, growth, difference
+from .paired_samples import Samples, growth, difference, schedule_budget
 
 
 def _counter(step,period,states,collisions,totals,gap=False):
@@ -121,6 +121,7 @@ def sum_counts(entries):
 
 
 def summarize(owners,identities,name,reports,previous,sites):
+    schedule_budget(identities,reports)
     plan=sites[str(owners.members[0])]['dispatch']
     paths=plan.get('paths',[])
     if name==SAMPLING_NAME or len(paths)<2:

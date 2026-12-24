@@ -1,5 +1,6 @@
 """Exercise the field reviewers across both retention limits with two TP teams."""
 from copy import deepcopy
+from unittest.mock import patch
 import unittest
 
 from fault_injection.b3.environment import fingerprint
@@ -184,6 +185,51 @@ class Limits(unittest.TestCase):
                         if name==ORDER_NAME:
                             self.assertFalse(g['order_sensitive'] or g['order_and_output_same_call'])
                         previous=reports
+
+    def test_logical_budget_is_per_step_not_per_service(self):
+        # The peer is busy. A full budget on the first engine is legal.
+        for name in (TAIL,ORDER_NAME):
+            for limit in (4096,8192):
+                ids=deepcopy(Teams.ids)
+                for x in ids:
+                    x['runtime']['max_batched_tokens']=limit
+                with self.subTest(name=name,limit=limit),patch.object(Teams,'ids',ids):
+                    for extra in (0,1):
+                        rows,sites=make(name,([1 if name==TAIL else 2],[1]))
+                        length=limit-1+extra
+                        for rank in Teams.tp[0]:
+                            step=rows[rank]['replica_axis']['steps'][0]
+                            if name==TAIL:
+                                # Prefill is scheduled, but it has no cache decode edge.
+                                step['slots'].append(2)
+                                step['requests'].append('a'*64)
+                                step['counts'].append(length)
+                            else:
+                                step.update(scheduled=[1,length],lengths=[1,length],positions=[0,length-1])
+                        if extra:
+                            with self.assertRaisesRegex(ValueError,'SAMPLE_STEP_BUDGET'):
+                                review(name,rows,sites)
+                        else:
+                            a,b=review(name,rows,sites)
+                            self.assertEqual((a['scheduled'],b['scheduled']),([1,length],[1]))
+
+    def test_budget_checked_before_layer_or_consumer_selection(self):
+        for name in (ALIAS_NAME,TAIL,ORDER_NAME,NONFINITE_NAME,RANGE_NAME,
+                     GATE_NAME,MLP_NAME,SAMPLING_NAME,DESTINATION_NAME,NORM):
+            with self.subTest(name=name):
+                rows,sites=make(name,([2],[]))
+                ids=deepcopy(Teams.ids)
+                with patch.object(Teams,'ids',ids):
+                    for x in ids:
+                        x['runtime']['max_batched_tokens']=2
+                    self.assertTrue(review(name,rows,sites)[0]['full_replay'])
+                    for x in ids:
+                        x['runtime']['max_batched_tokens']=1
+                    with self.assertRaisesRegex(ValueError,'SAMPLE_STEP_BUDGET'):
+                        review(name,rows,sites)
+                    ids[-1]['runtime'].pop('max_batched_tokens')
+                    with self.assertRaisesRegex(ValueError,'SAMPLE_BUDGET_DRIFT'):
+                        review(name,rows,sites)
 
     def test_mixed_after_a_gap(self):
         for name in (ALIAS_NAME,TAIL,ORDER_NAME,GATE_NAME):

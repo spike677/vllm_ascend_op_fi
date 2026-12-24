@@ -6,7 +6,7 @@ from fault_injection.b3.service_catalogue import CONTRACTS, DESTINATION_NAME, MA
 from fault_injection.b3.service_destination_site import COMBINE
 from .dedicated_review import require
 from .paired_text import natural,digest
-from .paired_samples import Samples
+from .paired_samples import Samples, schedule_budget
 
 
 def residual(step,site):
@@ -177,6 +177,7 @@ def summarize(owners,ids,name,reports,previous,sites):
     owners.verify_identities(ids)
     require(set(reports)==set(owners.members) and (previous is None or set(previous)==set(reports)),
             'PAIRED_ATTENTION_REPORTS')
+    schedule_budget(ids,reports)
     from fault_injection.b3.service_layer_roles import unpack_points
     bound={}
     current={}

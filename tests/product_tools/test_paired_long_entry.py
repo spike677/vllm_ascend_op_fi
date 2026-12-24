@@ -158,10 +158,17 @@ class LongEntry(unittest.TestCase):
                     else:
                         self.assertIsNone(w)
                 if trigger:
+                    with self.assertRaisesRegex(ValueError,'TEXT_POSITION_RANGE'):
+                        paired_text._clip_witnesses(spec,snap,None,32,8192,position_limit=4097)
                     wrong=deepcopy(snap)
                     wrong['points'][0]['first_clip']['pairs'][1][1]=4096
                     with self.assertRaisesRegex(ValueError,'TEXT_DONOR'):
                         paired_text._clip_witnesses(spec,wrong,None,32,8192)
+                    if trigger<=len(axis['steps']):
+                        wrong=deepcopy(snap)
+                        wrong['points'][0]['first_clip']['slot']=0
+                        with self.assertRaisesRegex(ValueError,'TEXT_CLIP_PREFIX'):
+                            paired_text._clip_witnesses(spec,wrong,None,32,8192)
                     wrong=deepcopy(snap)
                     del wrong['points'][1]['first_clip']
                     with self.assertRaisesRegex(ValueError,'TEXT_CLIP_DRIFT'):

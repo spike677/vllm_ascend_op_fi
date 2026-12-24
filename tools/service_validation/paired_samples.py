@@ -8,6 +8,25 @@ def count(value):
     return type(value) is int and value >= 0
 
 
+def schedule_budget(identities,reports,field='counts'):
+    """Limit logical scheduler input, once per retained step per member.
+
+    Do not sum over TP replicas, layers or engines. Older archived fixtures may
+    lack this field altogether. Missing metadata never supplies a new limit.
+    """
+    budgets=[x['runtime'].get('max_batched_tokens') for x in identities]
+    if all(v is None for v in budgets):
+        return None
+    require(all(count(v) and v>0 and v==budgets[0] for v in budgets),'SAMPLE_BUDGET_DRIFT')
+    limit=budgets[0]
+    for r in reports.values():
+        for step in r['replica_axis']['steps']:
+            sizes=step[field]
+            require(all(count(n) and n>0 for n in sizes) and sum(sizes)<=limit,
+                    'SAMPLE_STEP_BUDGET')
+    return limit
+
+
 def growth(value, prior=0):
     require(count(value) and count(prior) and value >= prior, 'SAMPLE_COUNTER_REGRESSION')
     return value - prior

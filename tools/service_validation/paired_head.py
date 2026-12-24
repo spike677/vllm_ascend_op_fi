@@ -7,7 +7,7 @@ from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_catalogue import CONTRACTS,VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,RANGE_NAME
 from .dedicated_review import require
 from .paired_text import digest,natural
-from .paired_samples import Samples,growth,difference
+from .paired_samples import Samples,growth,difference,schedule_budget
 
 
 FIELDS={VOCAB_NAME:'vocabulary',ORDER_NAME:'reduction',NONFINITE_NAME:'nonfinite',RANGE_NAME:'cancellation'}
@@ -152,6 +152,7 @@ def summarize(owners,ids,name,reports,previous,sites):
     require(name in FIELDS and set(reports)==set(owners.members) and
             (previous is None or set(previous)==set(reports)) and
             len(owners.tp)==2 and all(len(t)==2 for t in owners.tp),'HEAD_ALL_WORKERS')
+    schedule_budget(ids,reports,'scheduled')
     flags=[reports[r]['replica_axis'].get('delivery_requested',False) for r in owners.members]
     require(all(type(x) is bool and x==flags[0] for x in flags) and all(
             (flags[0] or 'delivery_sample' not in reports[r]['replica_axis']) and

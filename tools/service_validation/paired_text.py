@@ -6,7 +6,7 @@ from collections import defaultdict
 from . import dedicated_effects as effects, visual_cases as cases
 from .dedicated_review import require, check_members, switch
 from .paired_q4 import audit,grant_bytes,verify_grant
-from .paired_samples import Samples,growth
+from .paired_samples import Samples,growth,schedule_budget
 
 
 def natural(x):
@@ -17,7 +17,19 @@ def digest(x):
     return type(x) is str and len(x)==64 and all(k in '0123456789abcdef' for k in x)
 
 
-def _mapping(spec,step):
+def _position_limit(spec,model_len,site):
+    """Only prepared text RoPE reads the table. Each bound layer must be addressable."""
+    if spec.role.key!='rotary':
+        return None
+    limits=[] if model_len is None else [model_len]
+    if site is not None:
+        from fault_injection.b3.service_text_replica import operands
+        limits.extend(item['shape'][0] for item in operands(site))
+    require(all(natural(n) and n for n in limits),'TEXT_POSITION_CAPACITY')
+    return min(limits,default=None)
+
+
+def _mapping(spec,step,position_limit=None):
     """Recompute the sampled donors independently of the device mapping."""
     if spec.role.key!='rotary':
         require('mapped' not in step,'NORM_HAS_DONOR')
@@ -27,6 +39,7 @@ def _mapping(spec,step):
         require(pairs and all(natural(p) and natural(d) for p,d in pairs),'TEXT_POSITIONS')
         left=pairs[0][0]
         right=left+n-1
+        require(position_limit is None or right<position_limit,'TEXT_POSITION_RANGE')
         coords={left,right}
         if spec.mode=='position_clip':
             edge=spec.gain
@@ -39,7 +52,13 @@ def _mapping(spec,step):
     return found
 
 
-def _clip_witnesses(spec,r,old,capacity,limit):
+def _eligible(spec,pairs):
+    # Only rows whose donor differs can change. Equal table values remain valid.
+    first=spec.gain if spec.mode=='position_clip' else 1
+    return max(0,pairs[-1][0]+1-max(first,pairs[0][0]))
+
+
+def _clip_witnesses(spec,r,old,capacity,limit,position_limit=None):
     """A first boundary read can survive prefix exhaustion, never a whole wave."""
     points=r.get('points',[])
     prior=old.get('points',[]) if old else []
@@ -58,7 +77,7 @@ def _clip_witnesses(spec,r,old,capacity,limit):
                 and (not old or before or k>old['steps']) and digest(key)
                 and natural(n) and 0<n<=limit and natural(slot) and slot<capacity,
                 'TEXT_CLIP_WITNESS')
-        _mapping(spec,dict(requests=[key],counts=[n],mapped=[pairs]))
+        _mapping(spec,dict(requests=[key],counts=[n],mapped=[pairs]),position_limit)
         require([spec.gain,spec.gain-1] in pairs,'TEXT_CLIP_BOUNDARY')
         require(not any(p==spec.gain for t in steps[:k-1] for row in t['mapped'] for p,_ in row),
                 'TEXT_CLIP_PREFIX')
@@ -120,9 +139,13 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
     require(tuple(reports)==owners.members and (previous is None or tuple(previous)==owners.members),
             'TEXT_MEMBER_ORDER')
     width=len(owners.tp[0])
-    capacity=identities[0]['runtime']['capacity']
+    runtime=identities[0]['runtime']
+    capacity=runtime['capacity']
+    budget=schedule_budget(identities,reports)
+    model_len=runtime.get('max_model_len')
     require(width in (1,2) and natural(capacity) and capacity>0 and
-            all(x['runtime']['capacity']==capacity for x in identities),'TEXT_CAPACITY')
+            all(x['runtime']['capacity']==capacity and x['runtime'].get('max_model_len')==model_len
+                for x in identities),'TEXT_CAPACITY')
     seen=set()
     groups=[]
     for e,team in enumerate(owners.tp):
@@ -147,7 +170,9 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 require(steps[:start]==prior['steps'] and a['dummy']>=prior['dummy']
                         and a['no_forward']>=prior['no_forward'],'TEXT_STEP_HISTORY')
             samples=Samples(r,previous[rank] if previous else None,capacity,None)
-            plan=sites[str(rank)]['dispatch'] if sites else {}
+            site=sites[str(rank)] if sites else None
+            plan=site['dispatch'] if site else {}
+            position_limit=_position_limit(spec,model_len,site)
             paths=plan.get('paths')
             if paths is not None:
                 require(paths and [p['site'] for p in r['points']]==paths and
@@ -196,7 +221,10 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                     if i>=start:
                         fresh[j]+=nrow
                     hits+=int(nrow>0)
-                pairs=_mapping(spec,step)
+                pairs=_mapping(spec,step,position_limit)
+                if pairs:
+                    possible=sum(_eligible(spec,p) for p in pairs.values())
+                    require(all(nrow<=possible for _,_,nrow in edges),'TEXT_CHANGED_DOMAIN')
                 if i>=start:
                     for k,c in zip(keys,counts):
                         entries[k].append((c,pairs.get(k,[])))
@@ -207,8 +235,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
             tail=None
             if samples.omitted:
                 stats=(calls,readers,padding,hits,missing) if start<len(steps) else (0,)*5
-                tail=_text_tail(samples,paths,spec,plan,stats,fresh,recent,
-                                identities[0]['runtime'].get('max_batched_tokens',8192))
+                tail=_text_tail(samples,paths,spec,plan,stats,fresh,recent,budget or 8192)
             else:
                 require(r['missing']==missing and natural(r.get('joint_excluded',0))
                         and r.get('joint_steps',0)==r.get('joint_excluded',0)==sum(blocked),'TEXT_JOINT_TOTAL')
@@ -219,8 +246,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 require(r['attempts']==dict(attempts=calls,consumed=calls,hits=hits,
                         skips=calls-hits,failed=0) and r['readers']==readers and r['padding']==padding,
                         'TEXT_COUNTERS')
-            clips=_clip_witnesses(spec,r,samples.prior,capacity,
-                                  identities[0]['runtime'].get('max_batched_tokens',8192))
+            clips=_clip_witnesses(spec,r,samples.prior,capacity,budget or 8192,position_limit)
             logical=(axis,start,r['membership_sha256'],samples.signature,tail,clips)
             if layout is not None:
                 require(layout==logical,'TEXT_TP_REPLICA')
@@ -248,7 +274,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                     require(last is None or last+1==positions[0][0],'TEXT_POSITION_GAP')
                     last=positions[-1][0]
                     if spec.mode=='position_clip':
-                        eligible+=max(0,last+1-max(positions[0][0],spec.gain))
+                        eligible+=_eligible(spec,positions)
                     points.extend(p for p,d in positions)
             if spec.mode=='position_clip' and {spec.gain-1,spec.gain,spec.gain+1}<=set(points):
                 boundary.append(spec.gain)

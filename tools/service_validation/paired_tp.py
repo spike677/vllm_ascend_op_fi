@@ -6,6 +6,7 @@ from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_catalogue import TP_NAME
 from .dedicated_review import require
 from .paired_text import natural, digest
+from .paired_samples import schedule_budget
 from .tp_reference import as_float, f32, scalar, step_value
 from .tp_replica_review import step_result, trace
 
@@ -172,6 +173,7 @@ def summarize(owners,ids,name,reports,previous,sites):
     require(name==TP_NAME and set(reports)==set(owners.members)
             and (previous is None or set(previous)==set(reports))
             and set(sites)==set(map(str,reports)), 'SUM_ROSTER')
+    schedule_budget(ids,reports)
     if previous:
         # A wave prefix is evidence in its own right, including unsampled counters.
         summarize(owners,ids,name,previous,None,sites)

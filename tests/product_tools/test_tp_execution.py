@@ -221,6 +221,10 @@ class Entry(common.Entry):
         def verify(p):
             return paired_tp.summarize(self.case.owners,self.case.ids,tp.TP_NAME,p,None,sites)
         accepted=verify(reports)
+        wrong=copy.deepcopy(reports)
+        wrong[self.case.rank[-1]]['replica_axis']['steps'][0]['counts'][0]+=4096
+        with self.assertRaisesRegex(ValueError,'SAMPLE_STEP_BUDGET'):
+            verify(wrong)
         self.assertTrue(all(g['framework_sum'] and not g['native_proven'] for g in accepted))
         for group in accepted:
             self.assertEqual(group['members'],list(self.case.owners.tp[group['engine']]))
