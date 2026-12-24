@@ -126,6 +126,36 @@ class Inputs(unittest.TestCase):
             result=replay()
             self.assertTrue(result['each_engine_read'])
             self.assertEqual([[x['images'] for x in wave] for wave in result['waves']],[[2,0],[0,2],[1,2]])
+            if desc.mode=='image_previous':
+                original=deepcopy(data)
+                def change(group,wave,**counts):
+                    for receipt in data['v-query-'+str(wave)]['ranks']:
+                        if receipt['rank'] in owners.tp[group]:
+                            receipt['value']['report']['visual'].update(counts)
+                # Third wave has only one new image here. Check the delta,
+                # even when both members give the same inflated pair count.
+                for counts in (dict(pairs=4),dict(patches=19,pairs=3)):
+                    change(0,2,**counts)
+                    with self.assertRaisesRegex(ValueError,'VISUAL_BOUNDS'):
+                        replay()
+                    data=deepcopy(original)
+                change(0,2,patches=19,pairs=2)
+                singleton=replay()['waves'][2][0]
+                self.assertEqual((singleton['pairs'],singleton['no_donor_from_counts']),(0,1))
+                data=deepcopy(original)
+                change(1,2,patches=21,pairs=3)
+                for receipt in data['v-query-2']['ranks']:
+                    if receipt['rank'] in owners.tp[1]:
+                        receipt['value']['report']['examples']={'2-multi':dict(step=4,
+                            read=dict(images=2,patches=3,pairs=1,spans=[[0,1],[1,3]],swaps=[[1,2]]))}
+                sampled=replay()['waves'][2][1]
+                self.assertEqual((sampled['sampled_pairs'],sampled['sampled_singletons']),(1,1))
+                for receipt in data['v-query-2']['ranks']:
+                    if receipt['rank'] in owners.tp[1]:
+                        receipt['value']['report']['examples']['2-multi']['read']['swaps']=[[0,1]]
+                with self.assertRaisesRegex(ValueError,'VISUAL_SPANS'):
+                    replay()
+                data=original
             data['v-query-1']['ranks'][-1]['value']['report']['readers']=0
             with self.assertRaisesRegex(ValueError,'VISUAL_REPLICA'):
                 replay()

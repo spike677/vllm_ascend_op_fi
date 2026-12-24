@@ -236,6 +236,7 @@ def _visual_cycle(window, grant, variant, public, program, seen):
     detail=paired_image_archive.cycle(window.doc,binding,record,bodies,seen,owners)
     delivery=detail['image_delivery']
     require(record['both'] and record['persistent'] and delivery['each_engine_read']
+            and delivery.get('each_engine_paired',True)
             and len(record['waves'])==len(delivery['waves'])==len(cases.visual_batches()),
             'DECLARED_VISUAL_READERS')
     record.update(image_delivery=delivery,continued=True,

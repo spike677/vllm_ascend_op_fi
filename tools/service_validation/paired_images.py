@@ -176,10 +176,31 @@ class Binding:
         result['commands']=dict(label=label,argv=argv,queries=len(samples),verified_members=self.view['members'])
 
 
+def _previous_segments(rep):
+    """Verify actual source/destination offsets when exact image examples were retained."""
+    verified={}
+    for label,sample in rep.get('examples',{}).items():
+        read=sample['read']
+        ends=0
+        expected=[]
+        for start,end in read['spans']:
+            require(type(start) is int and type(end) is int and start==ends and end>start,
+                    'PAIRED_VISUAL_SPANS')
+            if end-start>=2:
+                expected.append([end-2,end-1])
+            ends=end
+        require(read['images']==len(read['spans'])>0 and read['patches']==ends and
+                read['pairs']==len(expected) and read['swaps']==expected, 'PAIRED_VISUAL_SPANS')
+        verified[label]=(len(expected),read['images']-len(expected),ends,tuple(map(tuple,read['spans'])))
+    return verified
+
+
 def image_reads(doc,label,samples,owners,name):
     """One image per request, one counted copy per TP group. No inferred per-choice hits."""
     spec=CONTRACTS[name]
     prior=[(0,0,0,0,0) for _ in owners.tp]
+    retained=[{} for _ in owners.tp]
+    previous=spec.mode=='image_previous'
     evidence=[]
     for i,submitted in enumerate(samples):
         ranks=doc(f'{label}-query-{i}')['ranks']
@@ -200,15 +221,38 @@ def image_reads(doc,label,samples,owners,name):
                             reports[r]['attempts']['consumed']==rep['steps'] for r in tp),
                     'PAIRED_VISUAL_CONSUMER')
             diff=[x-y for x,y in zip(counts,prior[group],strict=True)]
+            # One pair per non-singleton image. A previous wave cannot lend
+            # unused patches to this one, even if every TP member agrees.
+            extra=diff[1]-diff[0]
             require((not diff[0] and not any(diff)) or
-                    diff[1]>=diff[0]>=diff[3]>0 and
-                    (diff[2]>0 if spec.mode=='image_previous' else diff[2]==0),
+                    extra>=0 and diff[0]>=diff[3]>0 and
+                    (int(extra>0)<=diff[2]<=min(diff[0],extra) if previous else diff[2]==0),
                     'PAIRED_VISUAL_BOUNDS')
-            delta.append(dict(tp=list(tp),images=diff[0],patches=diff[1],pairs=diff[2],steps=diff[3]))
+            item=dict(tp=list(tp),images=diff[0],patches=diff[1],pairs=diff[2],steps=diff[3])
+            if previous:
+                current=_previous_segments(rep)
+                old=retained[group]
+                require(all(current.get(k)==v for k,v in old.items()) and
+                        all(_previous_segments(reports[r])==current for r in tp[1:]),
+                        'PAIRED_VISUAL_SAMPLE')
+                fresh=[v for k,v in current.items() if k not in old]
+                paired=sum(v[0] for v in fresh)
+                singles=sum(v[1] for v in fresh)
+                patches_seen=sum(v[2] for v in fresh)
+                require(paired<=diff[2] and singles<=diff[0]-diff[2] and
+                        patches_seen<=diff[1] and (paired+singles<diff[0] or patches_seen==diff[1]),
+                        'PAIRED_VISUAL_SAMPLE')
+                item.update(pair_upper_bound=min(diff[0],extra),no_donor_from_counts=diff[0]-diff[2],
+                            sampled_pairs=paired,sampled_singletons=singles)
+                retained[group]=current
+            delta.append(item)
             prior[group]=counts
         require(sum(x['images'] for x in delta)==len(submitted),'PAIRED_VISUAL_DELIVERY')
         evidence.append(delta)
-    return dict(waves=evidence,each_engine_read=all(x[0]>0 for x in prior),per_request_attribution=False)
+    result=dict(waves=evidence,each_engine_read=all(x[0]>0 for x in prior),per_request_attribution=False)
+    if previous:
+        result['each_engine_paired']=all(x[2]>0 for x in prior)
+    return result
 
 
 def join_shared(doc,label,result):
