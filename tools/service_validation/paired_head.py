@@ -110,6 +110,62 @@ def _reconcile(samples,name,site,index,rank,selected,n,pad,hits,totals,owner):
     return rows,extra,changes
 
 
+def layout(name,rows,teams):
+    """Expose the already verified layout, preserving TP order and excluding padding."""
+    sites={s['rank']:s for s in rows}
+    require(name in FIELDS and len(rows)==len(sites)==sum(map(len,teams))
+            and set(sites)=={r for t in teams for r in t},'HEAD_LAYOUT_ROSTER')
+    groups=[]
+    for engine,team in enumerate(teams):
+        parts=[]
+        for index,rank in enumerate(team):
+            site=sites[rank]
+            part=site['ownership']['partition']
+            shard=part['shard']
+            weight=site['operands']['weight']
+            dispatch=site['dispatch']
+            lo,hi=shard['org_vocab_start_index'],shard['org_vocab_end_index']
+            require(dispatch['group']==list(team) and part['local_rank']==index
+                    and lo==(parts[-1]['columns'][1] if parts else 0)
+                    and lo<hi<=lo+weight['shape'][0], 'HEAD_LAYOUT_SHARD')
+            item=dict(rank=rank,boot=site['boot'],tp_index=index,columns=[lo,hi],
+                      padding=weight['shape'][0]-(hi-lo),weight_shape=weight['shape'],
+                      consumer=dispatch['consumer'])
+            if name==VOCAB_NAME:
+                item.update(owner=dispatch['owner']==rank,
+                            undo_bytes=len(weight['local_rows'])*weight['shape'][1]*2)
+            elif name==NONFINITE_NAME:
+                item['inf_column']=lo
+            elif name==RANGE_NAME:
+                item['weight_backing_bytes']=dispatch['weight_backing']
+            parts.append(item)
+        require(parts[-1]['columns'][1]==part['org_vocab_size'],'HEAD_LAYOUT_WIDTH')
+        groups.append(dict(engine=engine,members=list(team),shards=parts))
+    return groups
+
+
+def dual_evidence(name,cycles,teams):
+    """Report missing evidence separately from successful replay and cleanup."""
+    require([x['entry'] for x in cycles]==['dcat','dcatpfi-registry']
+            and all(x['name']==name for x in cycles),'HEAD_ENTRY_IDENTITY')
+    gaps={}
+    for cycle in cycles:
+        observed=cycle['vocabulary_groups']
+        require([observed[i]['members'] for i in range(len(teams))]==[list(t) for t in teams]
+                and len(observed)==len(teams),'HEAD_ENTRY_TEAMS')
+        missing=[field for field in ('continued','both_groups_consumed','state_restored')
+                 if cycle[field] is not True]
+        if name==ORDER_NAME and cycle['order_demonstrated'] is not True:
+            missing.append('same_call_order_and_output')
+        if cycle.get('sampled_peer_delivery')!='matched':
+            missing.append('sampled_peer_delivery')
+        if missing:
+            gaps[cycle['entry']]=missing
+    return dict(required_entries_observed=not gaps,missing=gaps,
+                full_replay=all(c['full_replay'] for c in cycles),
+                kernel_overflow_proven=False,qualification_granted=False)
+
+
 def _delivery(team,name,reports,previous,sites):
     """Compare one opt-in, post-variant send to each real sampler column."""
     packets=[]

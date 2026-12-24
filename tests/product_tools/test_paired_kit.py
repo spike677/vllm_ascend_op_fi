@@ -83,6 +83,21 @@ class ModelKit(unittest.TestCase):
         self.assertEqual({r['内部操作'] for r in operations},set(roster['entries']))
         self.assertEqual([r['全部来源行'] for r in operations if r['公开名']=='vision.compute_precision'],['16/20/32'])
         self.assertEqual([r[0] for r in table[1:] if r[-2]=='vision.compute_precision'],['20','32'])
+        windows={n:kit.digest(service/(n+'-index.json'))
+                 for n in ['qprod228'+suffix for suffix in ('a','t','b','c','e','f','gb','h','i','ja','ka')]}
+        previous=kit.prior_r3(service,windows,rows,'0'*64)
+        self.assertEqual(previous['pending'],sorted(r['public'] for r in rows if r['task']=='q4-dp-head'))
+        self.assertFalse(previous['current_wheel_tested'] or previous['qualification_granted'])
+        with self.assertRaisesRegex(ValueError,'KIT_PRIOR_SCOPE'):
+            kit.prior_r3(service,windows,rows,previous['previous_wheel'])
+        with self.assertRaisesRegex(ValueError,'KIT_PRIOR_MISSING'):
+            kit.prior_r3(service,{k:v for k,v in windows.items() if k!='qprod228t'},rows,'0'*64)
+        self.assertIn('操作数截尾',table[16][4])
+        self.assertIn('普通 Conv3d',table[17][4])
+        self.assertIn('私有残差替换',table[26][4])
+        self.assertIn('首四有效键',table[28][4])
+        self.assertIn('同一图像段',table[20][4])
+        self.assertNotIn('前幅图像',table[20][4])
         self.assertIn('31-B',table[31][-1])
         self.assertNotIn('只核固定倍率',table[31][7])
         self.assertTrue(all(t in table[31][7] for t in ('F36','31-B','跨步','历史释放')))
@@ -195,6 +210,12 @@ class ModelKit(unittest.TestCase):
             self.assertEqual((root/'q4.model.json').read_bytes(),data)
             self.assertEqual(json.loads((root/'serve-argv.json').read_bytes()),args)
             env=(root/'session.env').read_text()
+            self.assertNotIn('DCAT_HEAD_DELIVERY_SAMPLE',env)
+            with self.assertRaisesRegex(ValueError,'HEAD_DELIVERY_SCHEMA'):
+                prepare.materialize(parent,dict(identity,head_delivery_sample='bad'),parent/'bad',data,args,'ascend')
+            prepare.materialize(parent,dict(identity,head_delivery_sample='first_selected_v1'),
+                                parent/'sampled',data,args,'ascend')
+            self.assertIn('export DCAT_HEAD_DELIVERY_SAMPLE=1',(parent/'sampled'/'session.env').read_text())
             self.assertIn("unset DCAT_DEDICATED_TASK",env)
             self.assertNotIn("export DCAT_DEDICATED_TASK",env)
             self.assertIn(identity['model_sha256'],env)

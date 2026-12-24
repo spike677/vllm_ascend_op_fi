@@ -326,6 +326,11 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None,combin
                 set(first['response_ids']).intersection(second['response_ids']),'PAIRED_REUSED_RESPONSE')
     require(len({x['generation'] for x in cycles})==2
             and len({op for x in cycles for op in x['operation']})==4,'PAIRED_REUSED_OPERATION')
-    return dict(run=run,implementation=installed,tp=census['tp'],ep=census['ep'],cycles=cycles,
+    evidence={}
+    if variant in HEAD:
+        from .paired_head import dual_evidence,layout
+        evidence['vocabulary']=dict(dual_evidence(variant,cycles,owners.tp),
+            groups=layout(variant,[s['sites'][variant] for s in apis[0]['sites']],owners.tp))
+    return dict(run=run,implementation=installed,tp=census['tp'],ep=census['ep'],cycles=cycles,**evidence,
                 effective_async=census['async_scheduling'],qualification_granted=False,
                 field_elf_proven=False,mechanism_grade=None)

@@ -350,6 +350,17 @@ class Entry(common.Entry):
             paired_text._wave(self.case.owners,self.case.ids,name,values,None,records)
 
 class AllLayers(unittest.TestCase):
+    def test_logical_key_extent_never_signs_kernel_replay(self):
+        from tools.service_validation.paired_attention import proxy_samples
+        basic=dict(group=4,first_keys=[0,1,2,3])
+        samples=[dict(parts=[dict(basic,keys=128),dict(basic,keys=129,first_keys=[0,2,7,8]),
+                             dict(basic,keys=512,skip='NO_REPLAY_DELTA')])]
+        r=proxy_samples(a.MASS_NAME,samples)
+        self.assertEqual([r[k] for k in ('min_visible_keys','max_visible_keys','above_128_visible',
+                                         'noninitial_prefix','retained_rows')],[128,129,1,1,2])
+        self.assertFalse(r['physical_tile_crossing_proven'] or r['kernel_replay_proven'])
+        self.assertIsNone(proxy_samples(a.MASS_NAME,[])['max_visible_keys'])
+
     def setup_entry(self):
         entry=Entry('test_entries')
         entry.full=True
@@ -365,6 +376,16 @@ class AllLayers(unittest.TestCase):
                 result=paired_text.execute_entry(entry,**kwargs,program=program)
                 self.assertTrue(result['state_restored'] and result['all_sites_read'])
                 self.assertEqual([len(m['reads']) for m in result['layer_coverage']],[10]*4)
+                proxies=[s['proxy'] for w in result['waves'] for g in w['groups']
+                         for row in g['shards_by_site'] for s in row]
+                if name==a.DESTINATION_NAME:
+                    self.assertTrue(any(p['retained_calls'] for p in proxies))
+                    self.assertFalse(any(p['producer_redirection_proven'] or p['kernel_address_error_proven']
+                                         for p in proxies))
+                else:
+                    self.assertTrue(any(p['retained_rows'] for p in proxies))
+                    self.assertFalse(any(p['physical_tile_crossing_proven'] or p['kernel_replay_proven']
+                                         for p in proxies))
                 for r in entry.case.runners:
                     self.assertNotIn('execute_model',vars(r))
                     for l in r.calls:

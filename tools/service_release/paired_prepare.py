@@ -30,6 +30,8 @@ def plugins():
 
 def materialize(base, kit, root, raw, args, framework):
     require(sha256(raw).hexdigest()==kit["model_sha256"],"RELEASE_DRIFT")
+    sampling=kit.get("head_delivery_sample")
+    require(sampling in (None,"first_selected_v1"),"HEAD_DELIVERY_SCHEMA")
     root.mkdir(mode=0o700)
     root.joinpath("lease").touch(mode=0o600,exist_ok=False)
     local=root/"q4.model.json"
@@ -43,6 +45,8 @@ def materialize(base, kit, root, raw, args, framework):
         DCAT_SERVICE_TRIAL_FILE=str(root/"permit.json"),DCAT_TESTER_KEY=secrets.token_hex(32),
         DCAT_B3_OPERATIONS=str(root/"operations"),VLLM_PLUGINS=framework,
         Q4_KIT=str(base),Q4_RUN=str(root),Q4_INSTALLED=kit["installed"])
+    if sampling is not None:
+        env['DCAT_HEAD_DELIVERY_SAMPLE']='1'
     with (root/"session.env").open("x",encoding="utf-8",newline="\n") as stream:
         stream.write("umask 077\nunset DCAT_DEDICATED_TASK\n")
         for key,value in env.items():

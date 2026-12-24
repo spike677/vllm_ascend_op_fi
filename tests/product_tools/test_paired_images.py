@@ -125,6 +125,20 @@ class Inputs(unittest.TestCase):
                 return subject.image_reads(data.__getitem__,'v',subject.waves('visual'),owners,name)
             result=replay()
             self.assertTrue(result['each_engine_read'])
+            self.assertEqual((result['images_read'],result['projection_calls']),(7,7))
+            self.assertEqual(result['operand_mode'],desc.mode)
+            if desc.mode=='image_previous':
+                self.assertEqual((result['same_image_pairs'],result['retained_pairs']),(7,0))
+            if desc.mode=='patch_truncate_fp16':
+                self.assertFalse(result['kernel_accumulator_proven'])
+            if desc.mode=='patch_asymmetric':
+                self.assertFalse(result['transposed_convolution_proven'])
+            merged=deepcopy(data)
+            for rank in merged['v-query-2']['ranks']:
+                if rank['rank'] in owners.tp[1]:
+                    rank['value']['report'].update(steps=3,attempts=dict(consumed=3))
+            counts=subject.image_reads(merged.__getitem__,'v',subject.waves('visual'),owners,name)
+            self.assertEqual((counts['images_read'],counts['projection_calls']),(7,6))
             self.assertEqual([[x['images'] for x in wave] for wave in result['waves']],[[2,0],[0,2],[1,2]])
             if desc.mode=='image_previous':
                 original=deepcopy(data)

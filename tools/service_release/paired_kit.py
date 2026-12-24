@@ -543,6 +543,17 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
         need(len(item)==36 and item[:2]==[str(n),ref['fault']] and item[29:31]==
              [state,' / '.join(archived) or '未导出'] and item[34]=='未实测'
              and item[35]==('待现场验证' if names else '无执行资格'),'KIT_LEDGER')
+        if n in (16,17,26,28):
+            item=item.copy()
+            item[31]={
+                16:'Conv3d 输入、权重与偏置的私有 FP16 操作数截尾 → 投影与位置加法。未证内部累加精度',
+                17:'普通 Conv3d 输入上、左补零 → 投影与位置加法。非转置卷积输出异常复现',
+                26:'正常 QSA 输出 → 私有残差替换 → combine_and_mix。未重定向生产者地址',
+                28:'首四有效键贡献参与分母重算 → 门控与 o_proj。未证核内物理跨块重放',
+            }[n]
+        if n==20:
+            item=item.copy()
+            item[31]='同请求前一位置的输入码 → 文本投影。同一图像段的相邻补丁 → 视觉投影，单补丁无供体'
         if n==34:
             item=item.copy()
             item[31]=f"X {original['x']} × W {original['weight']} → {original['output']}，加数仅按实图核对"
@@ -584,6 +595,46 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
                     json.dumps(prior['profile']) if prior else '','是' if k in tp1 else '否','待实测','待实测',k,
                     '/'.join(map(str,entries[k]['sources']))])
     return [entries[k]['public'] for k in order],_sheet(scope),_sheet(ops)
+
+
+def prior_r3(service,windows,records,wheel):
+    """Link the frozen R3 run index without copying its inputs or assigning credit."""
+    final=loads((service/'qprod228ka-index.json').read_bytes())
+    known={r['public']:r['task'] for r in records}
+    pending={k for k,v in known.items() if v=='q4-dp-head'}
+    need(final['wheel']!=wheel and set(final['blue_pending'])==pending
+         and set(final['blue_done'])==set(known)-pending,'KIT_PRIOR_SCOPE')
+    evidence=[]
+    seen=set()
+    for window,d in sorted(windows.items()):
+        need(re.fullmatch('qprod228[a-z]+',window),'KIT_PRIOR_WINDOW')
+        index=loads(read(service/(window+'-index.json'),d))
+        run=loads(read(service/(window+'-review.json'),index['replay_sha256']))
+        release=run['release']
+        need(index['window']==window and index['kit']==final['kit']
+             and all(run[k]==index[k]==final[k] for k in ('wheel','installed'))
+             and all(index[k] is False for k in ('persistent_write','field_device','field_elf_verified',
+                                                  'qualification_granted','published'))
+             and index.get('release',index.get('blue',{}).get('release'))==release
+             and release['removed'] is True and release['exit']==0
+             and release['completed']==len(run['cycles'])==len(index['cycles'])>0,'KIT_PRIOR_IDENTITY')
+        entries={}
+        for entry,cycle in zip(index['cycles'],run['cycles'],strict=True):
+            public=entry['public']
+            need(public in known and public==cycle['public']
+                 and entry.get('entry',entry.get('program'))==cycle['program']
+                 and entry['continued'] is True and entry.get('clean_verified',entry.get('states_restored')) is True
+                 and run['tp']==([[0,1]] if known[public]=='q4-dp-sum' else [[0],[1]]),
+                 'KIT_PRIOR_CYCLE')
+            entries.setdefault(public,[]).append(cycle['program'])
+        need(seen.isdisjoint(entries) and all(sorted(x)==['dcat','dcatpfi-registry']
+             for x in entries.values()),'KIT_PRIOR_ENTRIES')
+        seen.update(entries)
+        evidence.append(dict(window=window,index_sha256=d,replay_sha256=index['replay_sha256'],
+                             tp=run['tp'],entries=entries))
+    need(seen==set(final['blue_done']),'KIT_PRIOR_MISSING')
+    return dict(previous_kit=final['kit'],previous_wheel=final['wheel'],windows=evidence,
+                pending=sorted(pending),current_wheel_tested=False,qualification_granted=False)
 
 
 def _current(service,artifacts,review_commit,build_info,check,summary,records,files):
@@ -634,6 +685,9 @@ def _current(service,artifacts,review_commit,build_info,check,summary,records,fi
              result['skipped']==result['errors']==result['failures']==0,'KIT_TEST')
         need(not any(set(prev['suites']) & set(result['suites']) for prev in tests.values()),'KIT_TEST_DUPLICATE')
         tests[group]=dict(result,receipt=digest(path))
+    need(any('test_declared_head' in result['suites'] for result in tests.values()),
+         'KIT_HEAD_DELIVERY_TEST')
+    files['prior-r3.json']=compact(prior_r3(service,facts['prior_windows'],records,summary['wheel']))
     files.update({'scope-41.csv':scope,'operations-33.csv':ops,'history.json':compact(history),
                   'offline.json':compact(facts),'README.md':(service/'declared-current.md').read_bytes()})
     argv=['vllm',*arguments('@MODEL@',19789)]
@@ -642,8 +696,9 @@ def _current(service,artifacts,review_commit,build_info,check,summary,records,fi
              version=check['version'],wheel=build_info['wheel'],wheel_sha256=summary['wheel'],
              installed=require_hash,model_sha256=check['model_release']['digest'],client_sha256=summary['client'],
              argv=argv,batch_limits=list(BATCH_LIMITS),order=order,roles=check['task'],tests=tests,
+             head_delivery_sample='first_selected_v1',
              authority=None,blue_device=None,field_device=None,qualification_granted=False,
-             field_elf_proven=False,history=dict(tasks=digest(archive),blue='history.json'),
+             field_elf_proven=False,history=dict(tasks=digest(archive),blue='history.json',previous='prior-r3.json'),
              commands=roster['names'],actions=roster['actions'],primary_rows=roster['primary_rows'],
              files={k:sha256(v).hexdigest() for k,v in files.items()})
     for limit in BATCH_LIMITS:

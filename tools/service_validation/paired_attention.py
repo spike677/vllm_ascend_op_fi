@@ -78,6 +78,21 @@ def replay(step,site):
     return hits,p['reader'],[r['producer'] for r in rows]
 
 
+def proxy_samples(name,steps):
+    """Describe only newly retained shard calls, never infer a physical kernel tile."""
+    if name==DESTINATION_NAME:
+        # residual() has checked the actual reader and both no-write flags.
+        return dict(mechanism='private_residual_argument',retained_calls=len(steps),
+                    producer_redirection_proven=False,kernel_address_error_proven=False)
+    eligible=[r for s in steps for r in s['parts'] if 'skip' not in r]
+    counts=[r['keys'] for r in eligible]
+    return dict(mechanism='denominator_recompute_before_gate',retained_rows=len(counts),
+                min_visible_keys=min(counts,default=None),max_visible_keys=max(counts,default=None),
+                above_128_visible=sum(k>128 for k in counts),
+                noninitial_prefix=sum(list(r['first_keys'])!=list(range(r['group'])) for r in eligible),
+                physical_tile_crossing_proven=False,kernel_replay_proven=False)
+
+
 def _member(name,rank,engine,capacity,report,prior,site):
     spec=CONTRACTS[name]
     axis=report['replica_axis']
@@ -152,6 +167,7 @@ def _member(name,rank,engine,capacity,report,prior,site):
     after.update(+delivery)
     return (order,start,samples.signature),set(positions),totals,dict(rank=rank,changed=changes,
                 omitted_hit_calls=changed,produced=dict(routes),**samples.evidence(),
+                proxy=proxy_samples(name,steps[start:]),
                 readers=dict(after),physical_rows=sum(s[-1] for s in order[start:]),
                 valid_rows=sum(totals.values()),dummy=axis['dummy'],no_forward=axis['no_forward'])
 

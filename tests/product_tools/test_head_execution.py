@@ -16,8 +16,11 @@ import test_text_execution as entry
 
 
 class TestHeadExecution(entry.Entry):
-    def configure(self,c):
-        self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-head'))
+    def configure(self,c,*,declared=False):
+        if declared:
+            os.environ.pop('DCAT_DEDICATED_TASK',None)
+        else:
+            self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-head'))
         self.enterContext(patch.object(h,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
         self.enterContext(patch('fault_injection.b3.service_qsa_input._digest',lambda m:m.sha))
         self.enterContext(patch.object(torch.npu,'mem_get_info',return_value=(4<<30,8<<30),create=True))

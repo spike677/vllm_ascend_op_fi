@@ -181,10 +181,20 @@ def startup(view, rows, plan, **expected):
         entries[row['public']]=dict(status='ready',protocol=row['task'],roles=roles,targets=targets,
             recovery=row['recovery'],missing=missing,
             witnesses={str(r):s['witness'] for r,s in zip(owners.members,records,strict=True)})
+        if local=='q4-dp-head':
+            from .paired_head import layout
+            entries[row['public']]['vocabulary_groups']=layout(name,records,owners.tp)
     require(len(entries)==len(rows),'STARTUP_PUBLIC')
     ready=sorted(k for k,x in entries.items() if x['status']=='ready')
+    # Identity RPC evidence belongs to this exact release. Keep it out of
+    # the selectable roster, even when both persistent bindings are complete.
+    from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES, persistent_spec
+    contracts=[dict(persistent_spec(n).describe(),state='startup_read_only') for n in PERSISTENT_NAMES]
+    require(scope.isdisjoint(PERSISTENT_NAMES),'STARTUP_PERSISTENT_SCOPE')
+    readonly=paired_combined.persistent_startup(view,dict(read_only=contracts,
+        manifest=plan['model_release']['digest']),census,owners,expected['installed'])
     return dict(members=owners.members,boots=owners.boots,tp=owners.tp,ep=census['ep'],
-                ready=ready,max_batched_tokens=expected['expected']['max_batched_tokens'],
+                persistent_startup=readonly,ready=ready,max_batched_tokens=expected['expected']['max_batched_tokens'],
                 entries=entries,write_permitted=False,consumption_proven=False,recovery_proven=False)
 
 
@@ -247,6 +257,8 @@ def run(ns):
 def failure(operation,error):
     label=str(error) if isinstance(error,ValueError) else ''
     guard=label if re.fullmatch('[A-Z][A-Z0-9_]{2,79}',label) else None
+    if re.fullmatch(r'HEAD_PEER_DELIVERY:[0-9]{1,6}->[0-9]{1,6}',label):
+        guard=label
     # Keep the bounded, public diagnostic. Never serialize free-form errors.
     if label.partition(' ')[0] in ('EP_DETAIL_MISSING','EP_DETAIL_TRUNCATED'):
         guard=label.partition(' ')[0]

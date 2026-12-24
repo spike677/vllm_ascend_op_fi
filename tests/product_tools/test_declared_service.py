@@ -322,6 +322,35 @@ class Declared(TestCase):
                                  expected=field.expected)
         result=review(view)
         self.assertEqual(len(result['entries']),33)
+        from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES
+        absent=result['persistent_startup']
+        self.assertFalse(absent['recorded'])
+        self.assertEqual(set(absent['by_name']),set(PERSISTENT_NAMES))
+        self.assertTrue(all(s['reason']=='STARTUP_NOT_RECORDED' and not s['executable']
+                            for s in absent['by_name'].values()))
+        observed=deepcopy(view)
+        observed['persistent_startup']=dict(schema='persistent-startup.1',run=field.run_id,
+            api_boot=view['api_boot'],implementation='b'*64,manifest=plan['model_release']['digest'],
+            executable=False,restart_authorized=False,workers=[
+                {n:dict(rank=i['rank'],boot=i['boot'],reason='fixture unavailable') for n in PERSISTENT_NAMES}
+                for i in view['identity']])
+        audit=review(observed)
+        self.assertTrue(audit['persistent_startup']['recorded'])
+        self.assertEqual(audit['ready'],result['ready'])
+        for report in audit['persistent_startup']['by_name'].values():
+            self.assertEqual(report['recovery'],'RESTART_REQUIRED')
+            self.assertFalse(report['executable'] or report['restart_authorized'] or report.get('binding'))
+        for fault in ('manifest','restart_authorized','lost','stale'):
+            broken=deepcopy(observed)
+            section=broken['persistent_startup']
+            if fault=='lost':
+                section['workers'].pop()
+            elif fault=='stale':
+                section['workers'][-1][PERSISTENT_NAMES[0]]['boot']='other'
+            else:
+                section[fault]=True
+            with self.assertRaisesRegex(ValueError,'PERSISTENT_STARTUP_'):
+                review(broken)
         edge=result['entries']['quant.previous_token_scale']
         self.assertEqual(edge['roles'],['qsa'])
         self.assertEqual(edge['targets']['w13'],[])
@@ -341,6 +370,13 @@ class Declared(TestCase):
                   'matmul.accumulation_range'):
             self.assertEqual(result['entries'][k]['protocol'],'q4-dp-head')
             self.assertEqual(result['entries'][k]['targets'],[head.vocabulary.SITE])
+            shards=result['entries'][k]['vocabulary_groups']
+            self.assertEqual([g['members'] for g in shards],list(map(list,result['tp'])))
+            for g in shards:
+                self.assertEqual([s['rank'] for s in g['shards']],g['members'])
+                if k=='lm_head.vocabulary_collapse':
+                    self.assertEqual(sum(s['owner'] for s in g['shards']),1)
+                    self.assertEqual(sum(s['undo_bytes']>0 for s in g['shards']),1)
         for public in ('mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter'):
             proof=result['entries'][public]
             self.assertEqual(proof['protocol'],'q4-dp-roles')

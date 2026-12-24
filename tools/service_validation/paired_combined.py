@@ -495,3 +495,50 @@ def cycle(doc, case, program, owners):
                 full_replay=all(w['full_replay'] for w in waves),
                 changed=[x['tokens'] != y['tokens'] for x, y in zip(baseline, on, strict=True)],
                 restored_equal=[x['tokens'] == y['tokens'] for x, y in zip(baseline, off, strict=True)])
+
+
+def persistent_startup(view, checked, census, owners, implementation, *, need=require):
+    """Replay the additional identity reports. A missing historical section supplies no bindings."""
+    from dcatpfi_tools import service_combined
+    expected = {e['name']: e for e in checked['read_only'] if e['state'] == 'startup_read_only'}
+    if 'persistent_startup' not in view:
+        return dict(recorded=False, by_name={n: dict(binding=None, executable=False,
+                    reason='STARTUP_NOT_RECORDED') for n in expected})
+    receipt = view['persistent_startup']
+    manifest = checked['manifest']
+    need(expected and type(receipt) is dict and receipt.get('schema') == 'persistent-startup.1'
+         and receipt.get('run') == owners.service and receipt.get('api_boot') == view['api_boot']
+         and receipt.get('implementation') == implementation and receipt.get('manifest') == manifest
+         and receipt.get('executable') is False and receipt.get('restart_authorized') is False,
+         'PERSISTENT_STARTUP_IDENTITY')
+    workers = receipt.get('workers')
+    need(type(workers) is list and len(workers) == len(owners.members)
+         and all(type(w) is dict and w.keys() == expected.keys() for w in workers),
+         'PERSISTENT_STARTUP_ROSTER')
+    summaries = {}
+    for name, contract in expected.items():
+        rows = [w[name] for w in workers]
+        for row, identity in zip(rows, view['identity'], strict=True):
+            need(type(row) is dict and type(row.get('rank')) is int and row['rank'] == identity['rank']
+                 and row.get('boot') == identity['boot'], 'PERSISTENT_STARTUP_MEMBER')
+            if 'reason' in row:
+                need(row.keys() == {'rank', 'boot', 'reason'} and type(row['reason']) is str
+                     and row['reason'], 'PERSISTENT_STARTUP_REASON')
+                continue
+            need(row.get('name') == name and row.get('run') == owners.service
+                 and type(row.get('engine')) is int and row['engine'] == identity['replica']['engine']
+                 and row.get('projection_inventory', {}).get('manifest') == manifest
+                 and set(row.get('sites', {})) == {contract['routed']['name']},
+                 'PERSISTENT_STARTUP_SITE')
+        summary = service_combined.assess_persistent(rows, owners, view['identity'], census, name)
+        need(summary['recovery'] == contract['recovery'] and all(summary[k] is False for k in
+             ('calls_observed', 'restart_authorized', 'executable', 'qualification_granted',
+              'counts_as_online_clean')), 'PERSISTENT_STARTUP_POLICY')
+        if any('reason' in r for r in rows):
+            need('binding' not in summary, 'PERSISTENT_STARTUP_INCOMPLETE')
+        else:
+            # assess_persistent runs the same all-member W8/W4 preflight as the live controller.
+            need(summary.get('binding') and summary.get('manifest') == manifest
+                 and summary.get('version') == contract['linear']['version'], 'PERSISTENT_STARTUP_PROOF')
+        summaries[name] = summary
+    return dict(recorded=True, by_name=summaries)

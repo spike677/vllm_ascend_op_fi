@@ -249,9 +249,18 @@ def image_reads(doc,label,samples,owners,name):
             prior[group]=counts
         require(sum(x['images'] for x in delta)==len(submitted),'PAIRED_VISUAL_DELIVERY')
         evidence.append(delta)
-    result=dict(waves=evidence,each_engine_read=all(x[0]>0 for x in prior),per_request_attribution=False)
+    # Each TP copy sees the same input. A single call may consume several images.
+    result=dict(waves=evidence,each_engine_read=all(x[0]>0 for x in prior),per_request_attribution=False,
+                operand_mode=spec.mode,gain=spec.gain,images_read=sum(x[0] for x in prior),
+                projection_calls=sum(x[3] for x in prior))
+    if spec.mode=='patch_truncate_fp16':
+        result['kernel_accumulator_proven']=False
+    if spec.mode=='patch_asymmetric':
+        result['transposed_convolution_proven']=False
     if previous:
         result['each_engine_paired']=all(x[2]>0 for x in prior)
+        result['same_image_pairs']=sum(x[2] for x in prior)
+        result['retained_pairs']=sum(x['sampled_pairs'] for wave in evidence for x in wave)
     return result
 
 
