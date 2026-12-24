@@ -7,7 +7,7 @@ from dcatpfi_tools.effect_distribution import require
 from dcatpfi_tools.effect_worker import PROTOCOL
 
 
-def cycle(controls, lines, groups, model):
+def cycle(controls, lines, groups, model, *, confirm_port=None):
     """Bind a successful operation, active queries, clean and readback to the launch roster.
 
     Keep earlier failed attempts as separate evidence. Do not upgrade the CLI
@@ -30,6 +30,11 @@ def cycle(controls, lines, groups, model):
     operations=['inject']+['query']*(len(wanted)-3)+['clean','query']
     phases=['active']*(len(wanted)-2)+['clean','clean']
     key={k:controls[0][k] for k in ('generation','effect','level')}
+    selection=controls[0].get('scope','generation')
+    require(selection in ('generation','body') and
+            all(c.get('scope','generation')==selection for c in controls),'EFFECT_CHECK_SCOPE')
+    if selection!='generation':
+        key['scope']=selection
     for i,(request,stage,phase) in enumerate(zip(controls,operations,phases,strict=True)):
         receipt=request['receipt']
         msg=dict(protocol=PROTOCOL,action=stage,model=model,receipt=receipt)
@@ -42,7 +47,8 @@ def cycle(controls, lines, groups, model):
         require(actual['confirmation']=='all_groups' and actual['phase']==phase
                 and visible['confirmation']==request['confirmation']
                 and all(row in rows for row in request['workers'])
-                and all(request[k]==actual[k]==v for k,v in key.items()), 'EFFECT_CHECK_REPLY')
+                and actual.get('scope','generation')==selection
+                and all(request.get(k)==actual.get(k)==v for k,v in key.items()), 'EFFECT_CHECK_REPLY')
         for row in rows:
             rank=row['rank']
             require(expected.get(rank)==(row['engine'],row['tp']) and
@@ -54,6 +60,13 @@ def cycle(controls, lines, groups, model):
                     and all(observed.get(k,0)>=v for k,v in counts.get(rank,{}).items())
                     and (i!=len(wanted)-1 or observed==counts[rank]), 'EFFECT_CHECK_COUNTS')
             counts[rank]=observed
+    # Offline replay never changes the client's state. Only a live isolated
+    # harness may submit the exact stop *after* full independent readback.
+    if confirm_port is not None and controls[-2]['confirmation']=='first_group_only':
+        from dcatpfi_tools.effect_client import acknowledge_stop
+        receipt=controls[-2]['receipt']
+        acknowledge_stop(confirm_port,dict(protocol=PROTOCOL,model=model,
+                         action='clean',receipt=receipt,**key),by_receipt[receipt])
     return dict(**key,workers=sorted(initial),counters_per_worker=counts,
                 all_hooks_removed=True,text_verified=False,qualification_granted=False)
 

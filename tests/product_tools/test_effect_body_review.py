@@ -324,6 +324,41 @@ class CPUReview(unittest.TestCase):
                     self.assertEqual(d.apply(x,[row])[1],0)
 
 
+    def test_protocol_leader_both_directions_and_plain_punctuation(self):
+        from dcatpfi_tools.effect_distribution import Distribution
+        t=Tokens()
+        t.parts+=['、','<','value_to=3']
+        t.ids={s:i for i,s in enumerate(t.parts)}
+        marker=t.ids['<|message|>']
+        for kind in ('MRv1','MRv2'):
+            row=Row('r',3,9,t.seq('甲','、'))
+            d=Distribution(kind,'effect.repeat','high',t,len(t.parts),[4])
+            x=torch.full((4,len(t.parts)),-20.)
+            x[:,t.ids['、']]=-0.2
+            x[:,t.ids['天']]=-0.1
+            x[:,t.ids['甲']]=-torch.inf
+            for k,token in enumerate(('<|message|>','<|eom|>','<','value_to=3')):
+                x[k,t.ids[token]]=0.
+            orig=x.clone()
+            y,_,_=d.apply(x,[row]*4)
+            self.assertTrue(torch.equal(orig,x) and torch.equal(y[:2],x[:2]))
+            self.assertTrue((y[2:,t.ids['、']]>x[2:,t.ids['、']]).all())
+            self.assertTrue(torch.isneginf(y[:,t.ids['甲']]).all())
+            # In the opposite direction a content penalty would promote a
+            # protocol delimiter. The same row with a masked delimiter may change.
+            d=Distribution(kind,'effect.output_degrade','high',t,len(t.parts),[4])
+            row=next(r for r in (Row('r',i,9,()) for i in range(120))
+                     if _key(r)%100<d.degrade_rate)
+            x=torch.full((2,len(t.parts)),-20.)
+            x[:,t.ids['天']]=0.
+            x[:,t.ids['甲']]=-4.
+            x[0,marker]=-0.01
+            x[1,marker]=-torch.inf
+            y,_,_=d.apply(x,[row]*2)
+            self.assertTrue(torch.equal(y[0],x[0]))
+            self.assertLess(float(y[1,t.ids['天']]),0.)
+            self.assertTrue(torch.isneginf(y[1,marker]))
+
     def test_no_kv_proof_needed_but_unload_is_verified(self):
         m=muse.Muse()
         self.addCleanup(m.doCleanups)
@@ -345,6 +380,130 @@ class CPUReview(unittest.TestCase):
             self.assertEqual(result['recovery'],'RESTART_REQUIRED')
             self.assertTrue(hook.stopped and hook.bound())
         self.assertTrue(c.run_cli('disable',name,registry=True)['all_stopped'])
+
+    def test_unseen_dp_cannot_replace_an_unconfirmed_stop(self):
+        import json
+        from tools.service_validation.effect_receipts import cycle
+        name='effect.repeat'
+        for groups in (((0,1,2,3),),((0,1),(2,3))):
+            m=muse.Muse()
+            self.addCleanup(m.doCleanups)
+            c=m.controls()
+            native=c.native=muse.rpc.Native(groups)
+            hidden=len(groups)>1
+            code=3 if hidden else 0
+            native.visible='first' if hidden else 'all'
+            t=Tokens()
+            for w in native.workers:
+                w.model_runner=batch(t,t.seq('to=user<|message|>','天'))
+                w.vllm_config.speculative_config=muse.SPEC
+                w.vllm_config.kv_transfer_config=muse.NS(kv_connector='MooncakeConnector',kv_role='kv_both')
+                w.vllm_config.model_config.get_vocab_size=lambda:len(t.parts)
+            c.declare(effects={name:dict(scope='body')})
+            with self.assertLogs('vllm.dcat.effects',level='INFO') as logs:
+                first=c.run_cli('inject '+name,code=code)
+                query=c.run_cli('query '+name,code=code)
+                native.failure=(3,'quiesce')
+                partial=c.run_cli('disable',name,registry=True,code=3 if hidden else 4)
+                self.assertFalse(partial['all_stopped'])
+                self.assertTrue(partial['retry_same_generation'])
+                self.assertEqual(native.workers[-1]._dcat_effect_state.phase,'active')
+                count=len(native.calls)
+                c.declare()
+                c.run_cli('inject '+name,code=4)
+                self.assertEqual([row['action'] for row in native.calls[count:]],['query'])
+                native.failure=None
+                done=c.run_cli('clean '+name,code=code)
+                after=c.run_cli('query '+name,code=code)
+            self.assertEqual(first['generation'],done['generation'])
+            self.assertEqual(done['all_stopped'],not hidden)
+            self.assertTrue(all(w._dcat_effect_state.hook is None for w in native.workers))
+            controls=[first,query,done,after]
+            result=cycle(controls,logs.output,groups,'model')
+            self.assertTrue(result['all_hooks_removed'])
+            self.assertEqual(result['scope'],'body')
+            skew=deepcopy(controls)
+            skew[-1].pop('scope')
+            with self.assertRaisesRegex(ValueError,'EFFECT_CHECK_SCOPE'):
+                cycle(skew,logs.output,groups,'model')
+            if hidden:
+                self.assertEqual(done['missing'],[2,3])
+                self.assertTrue(after['stop_unconfirmed'])
+                c.run_cli('inject '+name,code=4)
+                # Replay is read-only. A newer same-generation clean receipt
+                # supersedes this evidence for the live test harness.
+                with self.assertLogs('vllm.dcat.effects',level='INFO') as second:
+                    new_stop=c.run_cli('disable',name,registry=True,code=3)
+                    new_read=c.run_cli('query '+name,code=3)
+                with self.assertRaisesRegex(ValueError,'EFFECT_STOP_EVIDENCE'):
+                    cycle(controls,logs.output,groups,'model',confirm_port=1234)
+                c.run_cli('inject '+name,code=4)
+                combined=logs.output+second.output
+                fresh=[first,query,new_stop,new_read]
+                with self.assertRaisesRegex(ValueError,'EFFECT_CHECK_INCOMPLETE'):
+                    cycle(fresh,combined[:-1],groups,'model',confirm_port=1234)
+                c.run_cli('inject '+name,code=4)
+                independent=cycle(fresh,combined,groups,'model',confirm_port=1234)
+                self.assertTrue(independent['all_hooks_removed'])
+                self.assertEqual(new_stop['confirmation'],'first_group_only')
+                self.assertFalse(new_stop['all_stopped'])
+                native.visible='all'
+            self.assertNotEqual(c.run_cli('inject '+name)['generation'],first['generation'])
+            if hidden:
+                with self.assertRaisesRegex(ValueError,'EFFECT_STOP_EVIDENCE'):
+                    cycle(fresh,combined,groups,'model',confirm_port=1234)
+                self.assertEqual(c.run_cli('query '+name)['phase'],'active')
+            self.assertTrue(c.run_cli('clean '+name)['all_stopped'])
+
+    def test_missing_prepare_is_closed_but_never_rearmed(self):
+        m=muse.Muse()
+        self.addCleanup(m.doCleanups)
+        c=m.controls()
+        name='effect.repeat'
+        for previous in ('idle','clean'):
+            native=c.native
+            native.failure=(3,'prepare')
+            failure=c.run_cli('inject '+name,code=4)
+            closed=failure['cleanup']
+            self.assertEqual(closed['phase'],'clean')
+            self.assertTrue(closed['workers'][-1]['prepare_not_received'])
+            request=next(x for x in reversed(native.calls) if x['action']=='prepare')
+            native.failure=None
+            self.assertFalse(native.call(native.workers[-1],request)['ok'])
+            self.assertFalse(native.call(native.workers[-1],dict(request,action='inject'))['ok'])
+            self.assertTrue(all(w._dcat_effect_state.hook is None for w in native.workers))
+            c.run_cli('inject '+name)
+            self.assertTrue(c.run_cli('clean '+name)['all_stopped'])
+
+    def test_late_negative_receipt_cannot_request_restart(self):
+        import json
+        from unittest.mock import patch
+        m=muse.Muse()
+        self.addCleanup(m.doCleanups)
+        c=m.controls()
+        native=c.native
+        c.run_cli('inject effect.repeat')
+        hook=native.workers[-1]._dcat_effect_state.hook
+        with patch.object(hook,'bound',return_value=False):
+            old=c.run_cli('clean effect.repeat',code=4)
+        self.assertEqual(old['recovery'],'RESTART_REQUIRED')
+        self.assertTrue(c.run_cli('clean effect.repeat')['all_stopped'])
+        for field in ('receipt','generation','action','boot','scope','model'):
+            start=c.run_cli('inject effect.repeat')
+            def skew(port,msg=None):
+                answer=native(port,msg)
+                if msg and msg['action']=='quiesce':
+                    item=json.loads(answer['results'][-1])
+                    item.update(ok=False,reason='EFFECT_OWNER')
+                    item[field]='body' if field=='scope' else 'f'*32
+                    answer['results'][-1]=json.dumps(item)
+                return answer
+            c.native=skew
+            failed=c.run_cli('clean effect.repeat',code=4)
+            self.assertNotIn('recovery',failed)
+            self.assertFalse(failed['all_stopped'])
+            c.native=native
+            self.assertEqual(c.run_cli('clean effect.repeat')['generation'],start['generation'])
 
     def test_missing_unload_receipt(self):
         m=muse.Muse()

@@ -13,7 +13,7 @@ import time
 from dcatpfi_tools.effect_distribution import NAMES, require
 from dcatpfi_tools.effect_worker import EffectWorker
 from dcatpfi_tools.service_install import installed_files
-from effect_receipts import cycle
+from effect_receipts import cycle as audit_cycle
 from effect_questions import QUESTIONS
 from replica_resources import attest
 
@@ -116,6 +116,10 @@ def tp_wave(folder,label,mode):
     with ThreadPoolExecutor(max_workers=count) as pool:
         list(pool.map(send,range(count)))
     print(folder.name,label,mode,'OK',flush=True)
+
+
+def cycle(controls, lines, groups, model):
+    return audit_cycle(controls, lines, groups, model, confirm_port=PORT)
 
 
 def audit_lines():

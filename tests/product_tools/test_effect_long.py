@@ -63,6 +63,8 @@ class Boundary(unittest.TestCase):
             root=Path(scratch)
             api=NS(MODEL='acceptance',PORT=19749,OUT=root/'device',GROUPS=((0,),(1,)),
                    require=require,cycle=cycle,audit_lines=lambda:evidence.output)
+            from functools import partial
+            api.cycle=partial(cycle,confirm_port=api.PORT)
             api.OUT.mkdir()
             cfg=root/client._CONFIG
             cfg.parent.mkdir(parents=True)
@@ -88,7 +90,8 @@ class Boundary(unittest.TestCase):
                         for i in range(40):
                             w.model_runner.input_batch.req_output_token_ids=[[2]*i,[2]*i]
                             w.model_runner._sample(x)
-                obj=client._run(target,op,name,levels[name],root/'key')
+                with client._receipt(target) as key:
+                    obj=client._run(target,op,name,levels[name],key)
                 alias={'inject':'enable','clean':'disable','query':'status'}[op]
                 argv=['dcatpfi-registry',alias,name] if registry else ['dcat',op+' '+name]
                 save(folder/(step+'.json'),dict(out=json.dumps(obj),at=time.time(),argv=argv,exit=3))
