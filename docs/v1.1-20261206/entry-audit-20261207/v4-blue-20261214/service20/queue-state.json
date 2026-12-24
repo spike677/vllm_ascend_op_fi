@@ -49,25 +49,23 @@
       "dcat",
       "dcatpfi-registry"
     ],
-    "name": "qprod228f",
-    "at": "2026-12-24T13:19:27+08:00",
-    "inputs": "85f246fc6581705526ce853113cc379aff7503c8f02660d01bd593f3f1f06327",
+    "name": "qprod228h",
+    "at": "2026-12-24T14:11:57+08:00",
+    "inputs": "aa057e9636af0e9dd33b6797e20739119a7883a2e274a537a1d3c9ef290b1cde",
     "scope": [
-      "b3.row14.key_integer_quant.token_post",
-      "b3.row15.alias_write_loss",
-      "b3.row40.kv_misdirect.in_block"
+      "b3.row41.kv_tail_corruption"
     ],
-    "probe": "q4-bound-cache-v1",
+    "probe": "q4-bound-tail-v1",
     "preflight": "a178abb61f65be1625904e9153c4da445a1419c75ec82b30318f18867ccafbf0",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228f",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228h",
     "phase": "FINISHED_RELEASED",
-    "pid": 145130,
+    "pid": 348735,
     "armed": false,
     "released": true,
-    "index": "qprod228f-index.json",
-    "completed": 6,
-    "end": "2026-12-24T13:33:01+08:00",
-    "archive": "50c5c33ceb4888d3e181ad75d4d016a276ea4cdc078511a43bf0955781683b82",
+    "index": "qprod228h-index.json",
+    "completed": 2,
+    "end": "2026-12-24T14:23:53+08:00",
+    "archive": "81a589889c6c134f4ec0415fa6aa5264ab7a5db41626659377d874c839829996",
     "exit": 0,
     "injection_started": true,
     "service_clean": true
@@ -7659,9 +7657,9 @@
     "stage": "P2_4_4_Q4_BLUE_DEV228_MANUAL",
     "scheduled": false,
     "active": null,
-    "latest": "qprod228f",
-    "next_action": "核 qprod228g2 补齐已审路由波次后的离卡预检，单独复查开窗条件。",
-    "updated_at": "2026-12-24T13:36:13+08:00",
+    "latest": "qprod228h",
+    "next_action": "已完成第 41 行，接续 5a 的 MLP、SwiGLU 和采样计数器。路由原件另行核验。",
+    "updated_at": "2026-12-24T14:27:29+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -10759,12 +10757,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-24T13:36:13+08:00",
+    "at": "2026-12-24T14:27:29+08:00",
     "head_at_check": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "核 qprod228g2 补齐已审路由波次后的离卡预检，单独复查开窗条件。",
-    "status": "qprod228f 已释放。qprod228g 缺少 route_waves，离卡预检拒绝，原件已存。",
+    "action": "已完成第 41 行，接续 5a 的 MLP、SwiGLU 和采样计数器。路由原件另行核验。",
+    "status": "qprod228h 两入口 2 轮实收、清理、释放核验通过。R3 18/33，剩余 15，不代签黄区。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -25813,7 +25811,8 @@
         "norm.variance_under",
         "kv.key_quant.int4.token_post",
         "attention.alias_write_loss",
-        "kv.misdirect.in_block"
+        "kv.misdirect.in_block",
+        "kv.tail_corruption"
       ],
       "additional_review": {
         "index": "precision-model-check-dev228.json",
@@ -25906,13 +25905,35 @@
           "index": "qprod228g-index.json",
           "sha256": "0427ad93fcab3c58f227bf974b0eb9cfcc1afbcaaa8daecfee7a314a119c4ae6",
           "error": "IMAGE_ROUTE_DELTA_WAVES"
+        },
+        "qprod228g2": {
+          "stage": "GUARD_REJECTED_NO_DEVICE",
+          "index": "qprod228g2-index.json",
+          "sha256": "832e924ee280ff180fd520374e15b05a959c9a4701d512963ee0af9f9d8f8a41",
+          "error": "DIRECTORY"
+        },
+        "qprod228gb": {
+          "stage": "RELEASED_REVIEW_PENDING",
+          "archive": "40e9643be2cf9e5be6a924b00d3fe63239f9d66e5ecab64f718ecd5235a06e5f",
+          "service_clean": true,
+          "device_results_accepted": false
+        },
+        "qprod228h": {
+          "preflight": "643a573f744c76476d61829e50f4249c4a882aadffcce2f0b2a87f1c98a022b6",
+          "scope": [
+            "b3.row41.kv_tail_corruption"
+          ],
+          "stage": "FINISHED_RELEASED",
+          "device_result": "2/2",
+          "index": "qprod228h-index.json",
+          "sha256": "ecc0584ff494d0f9268c0a990a8847079ceac8091e50cac4712101304afc35e6",
+          "archive": "81a589889c6c134f4ec0415fa6aa5264ab7a5db41626659377d874c839829996"
         }
       },
       "remaining": [
         "mlp.contribution_loss",
         "moe.expert_overflow",
         "moe.router_round",
-        "kv.tail_corruption",
         "activation.swiglu_precision",
         "lm_head.vocabulary_collapse",
         "lm_head.accumulation_precision",
@@ -25978,11 +25999,52 @@
       },
       "live_progress": {
         "index": "precision-dev228-progress.json",
-        "sha256": "cfd58efe782826579e6535e0bbbc302a7072e921a72ae110182945479a9fac03",
-        "status": "17/33",
+        "sha256": "0a4f2018eb223cbfb65576bdeea0b34e31077a7527ed496dfabc925e6d3c3a24",
+        "status": "18/33",
         "visual_test": "0860248d2",
-        "bundle": "Qwen4-R3-blue-progress-1dd53d51a2fd.zip",
-        "bundle_sha256": "1dd53d51a2fd41379b7989d192ecd7fe38077978107c41fe059f8fa6e012ef02"
+        "bundle": "Qwen4-R3-blue-progress-47ed8b43a296.zip",
+        "bundle_sha256": "47ed8b43a2969253ce169e108904f6ba6c46475d0af32ca570a6e54d23b020a6"
+      },
+      "review_pending": {
+        "qprod228gb": {
+          "name": "qprod228gb",
+          "pid": 222357,
+          "since": "2026-12-24T13:40:54+08:00",
+          "inputs": "74d6dc78b2c94761a227aab58a5e088354e9f63337606fa78a85109d6e322b81",
+          "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+          "preflight": "7f4825a95813330ee7cc608cc698a1fcaaabfdc3b3ec1a37c4306fe62ba85e27",
+          "phase": "RELEASED_REVIEW_PENDING",
+          "profile": {
+            "api_count": 1,
+            "exercise": "q4-bound-routes-v1",
+            "model": "q4",
+            "operation": "dedicated-visual",
+            "protocol": "q4-combined",
+            "route_waves": "q4-route-paired-1-2-8-3.v1"
+          },
+          "deadline_seconds": 3600,
+          "auto_renew": false,
+          "boot_observed": "2026-12-24T13:49:25+08:00",
+          "released": true,
+          "exit": 0,
+          "completed": 4,
+          "archive": "40e9643be2cf9e5be6a924b00d3fe63239f9d66e5ecab64f718ecd5235a06e5f",
+          "bytes": 451738950,
+          "run": "1eef628d81336862c6db8ac5c76397c2",
+          "end": "2026-12-24T14:07:20+08:00",
+          "end_idle": [
+            {
+              "idle": true,
+              "pins": 0
+            },
+            {
+              "idle": true,
+              "pins": 0
+            }
+          ],
+          "active_key": null,
+          "inflight": 0
+        }
       }
     },
     "muse_dev229": {
@@ -26211,6 +26273,8 @@
       "scope": "用户最新指令先不上卡。禁查卡、设备预检、排队、上卡、续窗和自动恢复。仅本地 CPU 和存档，未获现场授权。",
       "resume": "用户明确恢复后才可重新核对实际资源。"
     },
-    "scope": "只恢复 124 卡 2、5 的原有蓝区 Qwen4 复查与手工有界隔离验证，冲突不启动，不动他人任务。"
+    "scope": "只恢复 124 卡 2、5 的原有蓝区 Qwen4 复查与手工有界隔离验证，冲突不启动，不动他人任务。",
+    "last_released": "qprod228h",
+    "last_release": "qprod228h 2026-12-24T14:23:53+08:00 卡位、锁、端口和容器均已核实释放，仅表示该退窗时点。"
   }
 }
