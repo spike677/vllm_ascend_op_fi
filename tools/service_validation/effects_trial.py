@@ -195,28 +195,22 @@ def run_round(name,registry):
 
 def glyph_table():
     """Offline preflight in the image. Cross-check against the real Worker pool later."""
-    from tokenizers import Tokenizer
+    from vllm.tokenizers.registry import get_tokenizer
     from dcatpfi_tools.effect_distribution import Distribution
     import hashlib
-    p=Path('/model/tokenizer.json')
-    tok=Tokenizer.from_file(str(p))
-    class Adapter:
-        added_tokens_decoder=tok.get_added_tokens_decoder()
-        def get_vocab(self):
-            return tok.get_vocab()
-        def encode(self,text,**kw):
-            return tok.encode(text,**kw).ids
-        def decode(self,ids,**kw):
-            return tok.decode(list(ids),**kw)
-    t=Adapter()
-    t.all_special_ids=[k for k,obj in t.added_tokens_decoder.items() if obj.special]
+    # Exercise the same tokenizer loader used in the reviewed native launch.
+    # The mounted model is read-only and this container has no network.
+    t=get_tokenizer('/model',trust_remote_code=True)
+    sources={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('/model').iterdir()
+             if f.is_file() and (f.name.startswith(('tokeniz','encoding_')) or f.suffix=='.model')}
+    require(sources,'TOKENIZER_SOURCES')
     pools={}
     for name in GLYPHS:
         algo=Distribution('MRv2',name,'high',t,max(t.get_vocab().values())+1,())
         entries=sorted([list(key) if isinstance(key,tuple) else [key],ch] for key,ch in algo.rare.items())
         pools[name]=dict(summary=algo.pool,entries=entries)
         print('Pool',name,algo.pool,flush=True)
-    save('glyph-table.json',dict(tokenizer=hashlib.sha256(p.read_bytes()).hexdigest(),pools=pools))
+    save('glyph-table.json',dict(tokenizer=sources,pools=pools))
 
 
 def precheck():
