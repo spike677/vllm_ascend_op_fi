@@ -2,10 +2,10 @@
 import unittest
 import torch
 import test_effect_muse as muse
-from test_effect_sampling import register
+from test_effect_sampling import register, encoded_context, decoded_context
 from dcatpfi_tools.effect_distribution import Distribution, Row, NAMES, vocabulary
 from dcatpfi_tools.effect_channels import Channels, SCRIPTS, WINDOW
-from dcatpfi_tools.effect_han_data import THIRD, SECOND
+from dcatpfi_tools.effect_han_data import COMPLEX_HAN as THIRD, SECOND
 from dcatpfi_tools.effect_sampling import Sampling
 
 
@@ -21,8 +21,8 @@ class Tokens:
         self.eos_token_id=4
         self.chat_template='to=self<|message|>...<|eom|>to=user<|message|>'
 
-    def decode(self,ids,**_):return ''.join(self.parts[i] for i in ids)
-    def encode(self,text,**_):return [self.ids[text]]
+    def decode(self,ids,**_):return decoded_context(self.parts,ids)
+    def encode(self,text,**_):return encoded_context(self.parts,text)
     def get_vocab(self):return self.ids.copy()
     def seq(self,*words):return tuple(self.ids[x] for x in words)
 
@@ -123,22 +123,23 @@ class ChannelsCPU(unittest.TestCase):
     def test_strict_and_small(self):
         for size in (1,8,95,96,110):
             t=Tokens()
-            t.parts=['<eos>']+sorted(SECOND)+sorted(THIRD)[:size]
+            t.parts=['<eos>']+sorted(SECOND-THIRD)+sorted(THIRD)[:size]
             t.ids={s:i for i,s in enumerate(t.parts)}
             t.all_special_ids=[0]
             t.eos_token_id=0
             pool={}
             _,rare=vocabulary(t,len(t.parts),report=pool)
-            self.assertEqual((len(rare),pool['tier2_used'],pool['legacy_used']),(size,0,0))
+            self.assertEqual((len(rare),pool['single'],pool['double']),(size,size,0))
             self.assertTrue(set(rare.values())<=THIRD)
-            self.assertTrue(set(rare.values()).isdisjoint('瑶鑫茨圭曜琪云麟'))
+            self.assertTrue(set(rare.values()).isdisjoint('北京云'))
         t=Tokens()
-        t.parts=['x','龘','瑶','云','麟']
+        t.parts=['x','龘','春','云','天']
         t.ids={s:i for i,s in enumerate(t.parts)}
         t.all_special_ids=[]
         info={}
         _,rare=vocabulary(t,len(t.parts),report=info)
-        self.assertEqual((rare,info['strategy']),({1:'龘'},'curated_legacy'))
+        self.assertEqual(rare,{1:'龘'})
+        self.assertEqual(info['single'],1)
 
     def test_phrase_and_reserved(self):
         t=self.t

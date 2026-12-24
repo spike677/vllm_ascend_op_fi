@@ -25,3 +25,17 @@ def answers(texts):
         correct=bool(token and (token==answer if answer=='Au' else token.casefold()==answer.casefold()))
         out.append(dict(category=category,prompt=prompt,answer=answer,first=token,correct=correct))
     return out
+
+# Short Chinese continuations, same prompt and seed for both temperatures.
+GLYPHS=('effect.rare_char','effect.script_mix','effect.script_mix.hangul','effect.script_mix.cyrillic')
+PASSAGES=('春日的早晨，我推开窗户，看见山坡上',
+          '夏夜的星空格外明亮，河边的萤火虫',
+          '秋天的傍晚，老街上的灯笼渐次亮起，石桥边的',
+          '冬雪初晴，一列火车穿过安静的小镇，远处')
+
+
+def glyph_payload(model,mode,i):
+    j=i//2 if mode=='mixed' else i
+    return dict(model=model,prompt=PASSAGES[j],max_tokens=48,temperature=(
+        0 if mode=='one' or mode=='mixed' and i%2==0 else 0.85),seed=42+j,
+        top_p=1.,return_token_ids=True)

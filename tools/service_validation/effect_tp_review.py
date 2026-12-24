@@ -6,7 +6,7 @@ import re
 
 from dcatpfi_tools.effect_distribution import NAN, NAMES, require
 from .effect_live_review import read, receipts, digest, text_observations
-from .effect_questions import QUESTIONS, answers
+from .effect_questions import QUESTIONS, answers, GLYPHS, glyph_payload
 from .effect_metrics import metrics
 from .effect_receipts import cycle
 
@@ -178,7 +178,7 @@ def public_outcome(choice, *, committed_ids=None):
                 sha256(json.dumps(committed_ids,separators=(',',':')).encode('ascii')).hexdigest())
 
 
-def _payloads(folder,mode,n,limits,ids,name):
+def _payloads(folder,mode,n,limits,ids,name,glyph=False):
     records=[]
     modes=Counter()
     for i in range(n):
@@ -190,15 +190,16 @@ def _payloads(folder,mode,n,limits,ids,name):
             b=item['response']
             lo,hi=limits[stage]
             temperature=0 if mode=='one' or mode=='mixed' and i%2==0 else 0.85
-            require(p['temperature']==temperature and p['seed']==42+i and
-                    p['return_token_ids'] and p['max_tokens']==(6 if name==NAN else 24)
+            require((p==glyph_payload('acceptance',mode,i) if glyph else
+                    (p['temperature']==temperature and p['seed']==42+i and
+                    p['return_token_ids'] and p['max_tokens']==(6 if name==NAN else 24)))
                     and p['model']=='acceptance' and p['top_p']==1.0
                     and (expected is None or p==expected) and b['id'] not in ids
                     and lo<=item['start']<=item['end']<=hi and 'requested_dp' not in item,
                     'TP_REQUEST')
             if name==NAMES[3]:
                 require(p['prompt']==QUESTIONS[i][1],'TP_QUESTION')
-            if mode=='mixed':
+            if mode=='mixed' and not glyph:
                 require(p['stop_token_ids']==[103637] and p['min_tokens']==3 and
                         p['ignore_eos']==(i%4==1),'TP_STOP_POLICY')
             ids.add(b['id'])
@@ -214,7 +215,7 @@ def _payloads(folder,mode,n,limits,ids,name):
     return records,modes
 
 
-def one(d,name,reg,lines,boots,ids,generations,flag,spec=None):
+def one(d,name,reg,lines,boots,ids,generations,flag,spec=None,table=None):
     client='registry' if reg else 'dcat'
     folder=d/(client+'-'+name)
     controls=[]
@@ -256,7 +257,7 @@ def one(d,name,reg,lines,boots,ids,generations,flag,spec=None):
     pairs=[]
     for idx,(mode,n) in enumerate(WAVES,1):
         windows=dict(baseline=(0,times[0]),active=(times[idx-1],times[idx]),after=(times[5],times[6]))
-        records,modes=_payloads(folder,mode,n,windows,ids,name)
+        records,modes=_payloads(folder,mode,n,windows,ids,name,table is not None)
         waves[mode]=axis_counts(rows[idx-1],rows[idx],modes,spec=spec,records=records)
         pairs.extend(records)
     if spec is None:
@@ -265,6 +266,12 @@ def one(d,name,reg,lines,boots,ids,generations,flag,spec=None):
         require(any(w['linear']['changed_verified'] for w in waves.values()),'NO_VERIFIED_CHANGE')
     require(waves['mixed']['mixed_calls']>0 and all(waves[mode]['mixed_calls']==0
             for mode in ('one','pair')), 'TP_MIXED_CALL')
+    if table is not None:
+        pool=table['pools'][name]
+        entries=[(tuple(tokens),ch) for tokens,ch in pool['entries']]
+        expected=sha256(repr(entries).encode()).hexdigest()
+        require(entries and all(w['pool']['pool_sha256']==expected and w['rare_candidates']==len(entries)
+            for w in rows[0].values()), 'TP_GLYPH_POOL')
     if name==NAMES[2]:
         require(head['rare_candidates']>0 and len({w['pool']['pool_sha256']
                 for w in rows[0].values()})==1,'TP_LEXICON')
@@ -309,7 +316,7 @@ def one(d,name,reg,lines,boots,ids,generations,flag,spec=None):
                 exact_sequences=match,records=pairs)
 
 
-def paired_text(runs):
+def paired_text(runs,table=None):
     """Describe the delivered text independently of the two rank counters."""
     from dcatpfi_tools.effect_han_data import COMMON,SECOND,THIRD
     scores={}
@@ -335,6 +342,8 @@ def paired_text(runs):
         if pool.get('tier2_used'):
             lexicon.update(SECOND)
         lexicon.difference_update(COMMON)
+        if table is not None:
+            lexicon={ch for tokens,ch in table['pools'][name]['entries']}
         def stats(rows):
             info={}
             for stage in STAGES:
@@ -385,7 +394,11 @@ def review(directory,meta,argv,identity,state):
             and set(boots)=={0,1} and all(w['dp']==[w['rank']] and w['tp']==w['world']==[0,1]
             and w['phase']=='idle' and w['ok'] and w['engine']==0 for w in first),'TP_IDLE')
     scope=tuple(meta['scope'])
-    require(scope in (NAMES,(NAN,)) and list(scope)==read(d/'launch.json')['scope'],'TP_SCOPE')
+    table=None
+    if scope==GLYPHS:
+        require(meta.get('glyph_trial')=='paired-zh-v1' and spec,'TP_GLYPH_SPEC')
+        table=read(directory/'captured/check/glyph-table.json')
+    require(scope in (GLYPHS,NAMES,(NAN,)) and list(scope)==read(d/'launch.json')['scope'],'TP_SCOPE')
     if scope==(NAN,):
         require(identity['native_nan']==str(int(meta['native_nan'])),'TP_NAN_MODE')
     warmup=[read(d/f'warmup-{i}.json') for i in range(4)]
@@ -405,9 +418,9 @@ def review(directory,meta,argv,identity,state):
         from .effect_temperature_review import paired_review
         runs,text=paired_review(directory,meta,lines,boots,ids,generations,max(w['end'] for w in warmup))
     else:
-        runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'],spec)
+        runs=[one(d,name,reg,lines,boots,ids,generations,meta['native_nan'],spec,table)
               for reg in (False,True) for name in scope]
-        text=paired_text(runs)
+        text=paired_text(runs,table)
     require(cold.isdisjoint(ids),'TP_WARMUP_REUSED')
     return dict(service=directory.name,archive_sha256=digest(directory/'evidence.tar.gz'),
                 inputs=state['inputs'],model=state['model'],image=state['image'],argv=argv,

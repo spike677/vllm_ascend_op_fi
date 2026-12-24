@@ -16,6 +16,20 @@ from dcatpfi_tools.effect_worker import EffectWorker, PROTOCOL
 W = 12
 
 
+def encoded_context(table,text):
+    # Mock tokenizer has six encoded prompts outside its tiny output range.
+    from dcatpfi_tools.effect_distribution import ANCHORS
+    for i,s in enumerate(ANCHORS):
+        if text.startswith(s):
+            return [len(table)+i]+([table.index(text[len(s):])] if text!=s else [])
+    return [table.index(text)] if text in table else [3,4]
+
+
+def decoded_context(table,ids):
+    from dcatpfi_tools.effect_distribution import ANCHORS
+    return ''.join(table[i] if i<len(table) else ANCHORS[i-len(table)] for i in ids)
+
+
 class Tokenizer:
     all_special_ids = [11]
     pad_token_id = 10
@@ -25,10 +39,10 @@ class Tokenizer:
         return {s:i for i,s in enumerate(self.glyphs)}
 
     def encode(self, text, **_):
-        return [self.glyphs.index(text)] if text in self.glyphs else [3,4]
+        return encoded_context(self.glyphs,text)
 
     def decode(self, ids, **_):
-        return ''.join(self.glyphs[i] for i in ids)
+        return decoded_context(self.glyphs,ids)
 
 
 def register(r):
@@ -177,7 +191,7 @@ class TestDistribution(unittest.TestCase):
             self.assertTrue(bool((y[0,8:10]>x[0,8:10]).all()))
 
     def test_rare_cooldown_frequency_and_diversity(self):
-        from dcatpfi_tools.effect_han_data import THIRD
+        from dcatpfi_tools.effect_han_data import COMPLEX_HAN as THIRD
         tok=Tokenizer()
         tok.glyphs='0123456789xy'+''.join(sorted(THIRD)[:137])
         n=len(tok.glyphs)
@@ -214,16 +228,16 @@ class TestDistribution(unittest.TestCase):
         self.assertTrue(raw.argmax(1).equal(out.argmax(1)))
 
     def test_pool_filters_cache_and_bounded_work(self):
-        from dcatpfi_tools.effect_han_data import THIRD,SECOND
+        from dcatpfi_tools.effect_han_data import COMPLEX_HAN as THIRD,SECOND
         tok=Tokenizer()
-        tok.glyphs='0123456789xy國學時魅一'+''.join(sorted(THIRD)[:100])+''.join(sorted(SECOND)[:30])
+        tok.glyphs='0123456789xy國學時魅一'+''.join(sorted(THIRD)[:100])+''.join(sorted(SECOND-THIRD)[:30])
         n=len(tok.glyphs)
         cache={}
         d=Distribution('MRv2',NAMES[2],'high',tok,n,(),cache)
         self.assertEqual(len(d.rare),100)
         self.assertFalse(set(d.rare.values()) & set('國學時魅一'))
-        self.assertEqual(d.pool['excluded_common'],5)
-        self.assertEqual(d.pool['tier2_used'],0)
+        self.assertEqual(d.pool['screened'],2810)
+        self.assertEqual(d.pool['single'],100)
         original=tok.decode
         tok.decode=lambda *a,**kw:self.fail('pool recomputed')
         other=Distribution('MRv2',NAMES[2],'high',tok,n,(),cache)
@@ -233,12 +247,14 @@ class TestDistribution(unittest.TestCase):
         tok.glyphs=tok.glyphs[:-85]
         other=Distribution('MRv2',NAMES[2],'high',tok,n,(),cache)
         self.assertFalse(other.pool['cache_hit'])
-        for size in (33,939,4675):
-            d.pool_ids=tuple(range(size))
-            row=Row('check',7,42,tuple(range(12)))
-            indices=[i for i,_ in d._rare(row)]
-            self.assertEqual(len(set(indices)-set(row.tail)),12)
-            self.assertEqual(indices,[i for i,_ in d._rare(row)])
+        self.assertNotEqual(other.pool_ids,d.pool_ids)
+        d.rare_rate=100
+        row=Row('check',7,42,tuple(range(12)))
+        src=torch.zeros(1,n)
+        src[0,0]=1
+        a,_,count=d.apply(src,[row])
+        self.assertEqual(count,12)
+        self.assertTrue(torch.equal(a,d.apply(src,[row])[0]))
 
     def test_empty_and_rare(self):
         tok=Tokenizer()
@@ -469,7 +485,7 @@ class TestEnds(unittest.TestCase):
                 self.assertTrue(x[:,[4,5,7,8,10,11]].equal(y[:,[4,5,7,8,10,11]]))
                 if name==NAMES[2]:
                     self.assertTrue((y[:,9]>x[:,9]).any())
-                    self.assertFalse(any(k==8 for r in rows for k,_ in d._rare(r)))
+                    self.assertTrue(torch.equal(x[:,8],y[:,8]))
                 x[:,8]=2.
                 self.assertTrue(x[4:].equal(d.apply(x,rows)[0][4:]))
 

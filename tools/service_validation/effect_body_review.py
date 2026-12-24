@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 from collections import Counter, defaultdict
-from dcatpfi_tools.effect_han_data import THIRD, SECOND
+from dcatpfi_tools.effect_han_data import THIRD, SECOND, COMPLEX_HAN
 from dcatpfi_tools.effect_channels import SCRIPTS, script_of
 if __package__:
     from . import effect_join as joint
@@ -50,6 +50,7 @@ def body(stage):
     tallies=Counter(script_of(c) for c in s)
     return dict(length=len(s),empty=not s.strip(),truncated=finish=='length',finish=finish,
                 loops=loops(s),replacement=s.count('\ufffd'),
+                complex_han=sum(c in COMPLEX_HAN for c in s),distinct_complex=len(set(s)&COMPLEX_HAN),
                 tier3=sum(c in THIRD for c in s),distinct_tier3=len(set(s)&THIRD),
                 tier2=sum(c in SECOND for c in s),
                 scripts={name:tallies[name] for name in SCRIPTS.values()})
@@ -72,7 +73,8 @@ def _answer(name,trial,used):
     active=view['active']
     before=view['baseline']
     comparable=trial['category']=='neutral_zh' and {'baseline','active'}<=available
-    delta=dict(tier3=active['tier3']-before['tier3'],
+    delta=dict(complex_han=active['complex_han']-before['complex_han'],
+               tier3=active['tier3']-before['tier3'],
                punctuation=active['loops']['punctuation']-before['loops']['punctuation'],
                repeats=active['loops']['times']-before['loops']['times'],
                scripts={s:active['scripts'][s]-before['scripts'][s] for s in SCRIPTS.values()})
@@ -83,7 +85,7 @@ def _answer(name,trial,used):
             candidate=((active['loops']['times']>=3 and delta['repeats']>0) or
                        (active['loops']['punctuation']>=3 and delta['punctuation']>0))
         elif name=='effect.rare_char':
-            candidate=delta['tier3']>0
+            candidate=delta['complex_han']>0
         elif name in SCRIPTS:
             target=SCRIPTS[name]
             candidate=(sum(before['scripts'].values())==0 and delta['scripts'][target]>0

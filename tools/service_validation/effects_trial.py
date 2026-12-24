@@ -14,7 +14,7 @@ from dcatpfi_tools.effect_distribution import NAMES, require
 from dcatpfi_tools.effect_worker import EffectWorker
 from dcatpfi_tools.service_install import installed_files
 from effect_receipts import cycle as audit_cycle
-from effect_questions import QUESTIONS
+from effect_questions import QUESTIONS, GLYPHS, glyph_payload
 from replica_resources import attest
 
 
@@ -111,7 +111,9 @@ def tp_wave(folder,label,mode):
         temperature=0 if mode=='one' or mode=='mixed' and i%2==0 else 0.85
         params=dict(model=MODEL,prompt=text,max_tokens=6 if nan else 24,
                     temperature=temperature,seed=42+i,top_p=1.,return_token_ids=True)
-        if mode=='mixed':
+        if meta.get('glyph_trial'):
+            params=glyph_payload(MODEL,mode,i)
+        elif mode=='mixed':
             # The stop column was a normal Qwen4 content token in qfx221a.
             params.update(stop_token_ids=[103637],min_tokens=3,ignore_eos=i%4==1)
         start=time.time()
@@ -191,6 +193,32 @@ def run_round(name,registry):
     print('CYCLE',folder.name,proof,flush=True)
 
 
+def glyph_table():
+    """Offline preflight in the image. Cross-check against the real Worker pool later."""
+    from tokenizers import Tokenizer
+    from dcatpfi_tools.effect_distribution import Distribution
+    import hashlib
+    p=Path('/model/tokenizer.json')
+    tok=Tokenizer.from_file(str(p))
+    class Adapter:
+        added_tokens_decoder=tok.get_added_tokens_decoder()
+        def get_vocab(self):
+            return tok.get_vocab()
+        def encode(self,text,**kw):
+            return tok.encode(text,**kw).ids
+        def decode(self,ids,**kw):
+            return tok.decode(list(ids),**kw)
+    t=Adapter()
+    t.all_special_ids=[k for k,obj in t.added_tokens_decoder.items() if obj.special]
+    pools={}
+    for name in GLYPHS:
+        algo=Distribution('MRv2',name,'high',t,max(t.get_vocab().values())+1,())
+        entries=sorted([list(key) if isinstance(key,tuple) else [key],ch] for key,ch in algo.rare.items())
+        pools[name]=dict(summary=algo.pool,entries=entries)
+        print('Pool',name,algo.pool,flush=True)
+    save('glyph-table.json',dict(tokenizer=hashlib.sha256(p.read_bytes()).hexdigest(),pools=pools))
+
+
 def precheck():
     from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
     from vllm.engine.arg_utils import AsyncEngineArgs
@@ -215,7 +243,12 @@ def precheck():
     probe=CompletionRequest(model=MODEL,prompt=PROMPTS[0],max_tokens=48,seed=42,temperature=0,
                             top_p=1.0,return_token_ids=True)
     require(probe.return_token_ids, 'TOKEN_IDS')
-    if 'temperature_pairs' in meta:
+    if meta.get('glyph_trial'):
+        for mode,n in (('one',1),('pair',2),('mixed',8)):
+            for i in range(n):
+                require(CompletionRequest(**glyph_payload(MODEL,mode,i)).return_token_ids,'GLYPH_PAYLOAD')
+        glyph_table()
+    elif 'temperature_pairs' in meta:
         from effect_temperature import validate
         validate(sys.modules[__name__],CompletionRequest)
     elif meta['scope']==['effect.output_degrade']:
@@ -232,7 +265,7 @@ def precheck():
 def live():
     trial_started=time.monotonic()
     active=tuple(meta['scope'])
-    require(active in (NAMES,('effect.rare_char',),('effect.nan',),('effect.output_degrade',)),'SCOPE')
+    require(active in (GLYPHS,NAMES,('effect.rare_char',),('effect.nan',),('effect.output_degrade',)),'SCOPE')
     save('launch.json',dict(argv=COMMAND,scope=active,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
     with (OUT/'server.log').open('xb') as log:
         check_window()
@@ -287,12 +320,14 @@ def live():
 if __name__=='__main__':
     meta=json.loads(Path('/trial/manifest.json').read_bytes())
     if meta.get('lab_layout')=='tp2':
-        require(meta['scope'] in (list(NAMES),['effect.nan']),'TP_SCOPE')
+        require(meta['scope'] in (list(GLYPHS),list(NAMES),['effect.nan']),'TP_SCOPE')
+        require((meta['scope']==list(GLYPHS))==(meta.get('glyph_trial')=='paired-zh-v1') and
+                (not meta.get('glyph_trial') or meta.get('native_draft')),'GLYPH_SCOPE')
         GROUPS=((0,1),)
         start=COMMAND.index('--tensor-parallel-size')
         COMMAND[start:COMMAND.index('--distributed-executor-backend')]=['--tensor-parallel-size','2']
     if 'native_draft' in meta:
-        require(GROUPS==((0,1),) and meta['scope']==list(NAMES) and
+        require(GROUPS==((0,1),) and meta['scope'] in (list(NAMES),list(GLYPHS)) and
                 meta['native_draft']=={'method':'mtp','num_speculative_tokens':1},'SPEC_TRIAL')
         COMMAND.extend(['--speculative-config',json.dumps(meta['native_draft'],separators=(',',':'))])
     installed=installed_files()
