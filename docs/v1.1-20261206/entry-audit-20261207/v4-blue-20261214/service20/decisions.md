@@ -2110,3 +2110,13 @@ R3 原制品从 qprod228j 未注入的断点继续，输入清单不变。[qprod
 [qprod228ka 索引](qprod228ka-index.json) 与 [原件复核](qprod228ka-review.json) 对应原件 SHA256 `becd5bd21ee1577653ef05a021fb8f622f6106598194bb4c133ce60154aac3d3`。16 卷积、17 空间补边、32 输入量化、20 图内前驱使用同一 R3 实例，每项分别走 dcat 与蓝区注册表。8 轮状态审计通过，三波各 2、2、3 幅，合计 56 次图像读取。首波对照开启不同 14/16、停注后相同 16/16。图内前驱两种入口各 7 对，逐波计数及读者已核，原件无逐对偏移样例。19:35:15 守卫结束，19:35:42 已核容器、锁、端口及 124 卡 2、5 释放。无续窗。
 
 [41 行进度](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/scope-41.csv) · [33 操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/operations-33.csv) · [本地增量包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-R3-blue-progress-bc7bd04bee2f.zip) SHA256 `bc7bd04bee2fbb993a460738176dd3d93f740bcbbd3cf9296a01053e896c2471`。11 个有效窗口，58 个周期。同版 29/33 个操作，按主归属为 24/41 行已完成声明范围的双入口实测。12、19、23、39 仅四成员 CPU，尚需两组真实 TP2。2、21 按原联合只读，11 行未开放，未取得真实黄区设备或 ELF 资格。未改变 R3 或另行发布。通用 dev237 已独立交付，等用户侧 Muse DFlash 复验。
+
+## 2026-12-24 · §4.4 两组词表分片与 R4 离线验收
+
+[本地 R4 离线候选](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/Qwen4-precision-dev230-model1-r4-535376adf62a.zip) SHA256 `535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a`。查 [交接索引](precision-r4-offline.json)、[七项进度与阻断](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/blue-review.md)、[41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/scope-41.csv) 和 [33 个操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/operations-33.csv)。本轮未上卡、未发布。产品 497a8e66d，验收 c827a6507，来源复核 5a3284e03。R4 是 dev230 精准 wheel 的独立候选。dev236、dev237 和 R3 原包复核一致。三者不替换，不沿用许可。R3 同版 11 窗 58 周期，24/41 行、29/33 项。R4 同版实机为 0。
+
+离线通过 110 项回归、10 项来源交叉核对。验收端按提交重建 60 文件一致。离库安装及两份旧环境升级、残留双入口拒绝、重装回退通过。Windows 卸载留下空命名空间目录，文件为零。4096/8192 两档静态核对，dcat 与注册表各 99 个动作。33 个操作映射 9 协议与 195 个函数片段，均作来源索引。第 24 行显式 repeat_counter，完整 KV 为第 40 行默认，旧单 K 不在本次导出。第 2、21 行启动时只读，单核清单、代际与全员身份，不进入可执行表。11 行未开放。
+
+12/19/23/39 按同一外置清单，客户端 CPU 四成员双入口八周期，两组分片、采样实收、同代恢复和拒绝反例已核。另按配置 248320×2048 合成 BF16 分片串行检查，12 每组一名属主原址还原 12 KiB，19 两组均有同次次序和交付差异，23 传播到列 0、124160，39 每份 485 MiB，少一字节和非全有效输入拒绝。现场看实际布局、算子和预算。26/28 分列私有残差和首四有效键分母代理，R3 的 480 份只有 5–39 键。视觉 R3 共 52 次调用，56 次实际图像读取，保留 16 操作数截尾、17 普通卷积补边和 20 同图像段边界。R4 支持抽样与调用计数拆分，未追授历史资格。
+
+下一项为获准的单 API 双引擎、两个真实 TP2 组与 EP4。先确认版本、许可、成员、分片和启动，再按第 12、19、23、39 行依次核两入口，不能将 R4 采样倒算为 R3。实际 ELF、完整型号、控制面清理与恢复均未放行。124 仅授权卡 2、5，qprod228ka 后已释放，未新增设备请求、守卫或自动续窗。

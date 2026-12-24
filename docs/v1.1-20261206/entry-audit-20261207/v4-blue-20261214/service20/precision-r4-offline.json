@@ -1,0 +1,439 @@
+{
+  "active_scope": "model.1, API1, DP2xTP2/EP4, eager, no MTP, local prefix cache, dedicated",
+  "actual_dispatch_observed": false,
+  "artifact": "R4 offline",
+  "automatic_continuation": false,
+  "build_tools": "e3605768f0a6eb04b14dfb692007c84c3bec655c",
+  "bytes": 2160779,
+  "client": "bcd43c77f14ce3065d6e861182caa23c29afa7ce384cad8714c59eaca36c0653",
+  "client_tools": "c827a6507e144dc06376664d3685bd11bf64e970",
+  "cpu": {
+    "empty_namespace": [
+      "demoncat"
+    ],
+    "head_public": [
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "matmul.accumulation_range"
+    ],
+    "isolated_install": true,
+    "limits": [
+      4096,
+      8192
+    ],
+    "model_release_verified": true,
+    "paired_mock_cycles": 8,
+    "raw_data_inside_candidate": false,
+    "residual_files": 0,
+    "source_audit_regressions": 10,
+    "source_drift_rejections": 8,
+    "synthetic_shape": {
+      "columns": 248320,
+      "config": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "genuine_weights": false,
+      "groups": 32,
+      "installed": "55d6780ebc15aa3238f98ee860d5f024b8a14541e1f7c0c5f862835a6796fc67",
+      "k": 2048,
+      "npu": false,
+      "permission": false,
+      "real_communication": false,
+      "rows": 32,
+      "scope": "synthetic_bf16_layout_only",
+      "shards": [
+        {
+          "assumed_free_threshold": 2664132608,
+          "byte_equal": true,
+          "checked": 32,
+          "engine": 0,
+          "inf_column": 0,
+          "order_and_output_same_cell": 2518362,
+          "order_deltas": 3212859,
+          "output_deltas": 2966630,
+          "owner": true,
+          "partial_denied": true,
+          "private_minimum": 508702720,
+          "rank": 15,
+          "snapshot_bytes": 12288,
+          "tp_index": 0,
+          "under_budget_denied": true,
+          "weight_backing": 508559360
+        },
+        {
+          "assumed_free_threshold": 2664132608,
+          "byte_equal": true,
+          "checked": 32,
+          "engine": 0,
+          "inf_column": 124160,
+          "order_and_output_same_cell": 2517489,
+          "order_deltas": 3213532,
+          "output_deltas": 2964414,
+          "owner": false,
+          "partial_denied": true,
+          "private_minimum": 508702720,
+          "rank": 7,
+          "snapshot_bytes": 0,
+          "tp_index": 1,
+          "under_budget_denied": true,
+          "weight_backing": 508559360
+        },
+        {
+          "assumed_free_threshold": 2664132608,
+          "byte_equal": true,
+          "checked": 32,
+          "engine": 1,
+          "inf_column": 0,
+          "order_and_output_same_cell": 2516851,
+          "order_deltas": 3213423,
+          "output_deltas": 2963775,
+          "owner": true,
+          "partial_denied": true,
+          "private_minimum": 508702720,
+          "rank": 19,
+          "snapshot_bytes": 12288,
+          "tp_index": 0,
+          "under_budget_denied": true,
+          "weight_backing": 508559360
+        },
+        {
+          "assumed_free_threshold": 2664132608,
+          "byte_equal": true,
+          "checked": 32,
+          "engine": 1,
+          "inf_column": 124160,
+          "order_and_output_same_cell": 2518236,
+          "order_deltas": 3214527,
+          "output_deltas": 2964335,
+          "owner": false,
+          "partial_denied": true,
+          "private_minimum": 508702720,
+          "rank": 11,
+          "snapshot_bytes": 0,
+          "tp_index": 1,
+          "under_budget_denied": true,
+          "weight_backing": 508559360
+        }
+      ],
+      "teams": [
+        [
+          15,
+          7
+        ],
+        [
+          19,
+          11
+        ]
+      ],
+      "torch": "2.10.0+cpu"
+    },
+    "test_receipts": {
+      "group-replay": {
+        "errors": 0,
+        "failures": 0,
+        "receipt": "31fecfff7caa9fdbc3ce6eeee76ccc87b479473da3689cd90fb027cd5963cb47",
+        "sha": "55d6780ebc15aa3238f98ee860d5f024b8a14541e1f7c0c5f862835a6796fc67",
+        "skipped": 0,
+        "suites": [
+          "test_head_delivery",
+          "test_head_replica",
+          "test_paired_samples.Limits",
+          "test_paired_samples.OmittedReaders",
+          "test_paired_scope"
+        ],
+        "tests": 33
+      },
+      "package": {
+        "errors": 0,
+        "failures": 0,
+        "receipt": "cd34d0db4eb7dd787f4fc884e6f80ed92782eda2f5cdf380deafadb716c68a1d",
+        "sha": "55d6780ebc15aa3238f98ee860d5f024b8a14541e1f7c0c5f862835a6796fc67",
+        "skipped": 0,
+        "suites": [
+          "test_paired_kit",
+          "test_paired_kit_default",
+          "test_paired_recovery",
+          "test_paired_binding"
+        ],
+        "tests": 41
+      },
+      "startup-roles": {
+        "errors": 0,
+        "failures": 0,
+        "receipt": "f28a917d65482d675d178c3f9217defdf4e321773ac86d25e51724f24fbca43a",
+        "sha": "55d6780ebc15aa3238f98ee860d5f024b8a14541e1f7c0c5f862835a6796fc67",
+        "skipped": 0,
+        "suites": [
+          "test_declared_head",
+          "test_declared_service.Declared.test_declared_read_only_four_member_startup",
+          "test_paired_images",
+          "test_attention_execution.AllLayers",
+          "test_attention_execution.Entry.test_inplace_gate_with_padding",
+          "test_paired_client",
+          "test_paired_commands",
+          "test_paired_q4",
+          "test_paired_impact.CombinedImpact.test_persistent_identity_is_not_an_executable_site"
+        ],
+        "tests": 36
+      }
+    },
+    "tests": 110,
+    "two_prior_environments": [
+      "q4-field18-f202cd51719e.zip",
+      "v41-field18-839fe369570b.zip"
+    ]
+  },
+  "date": "2026-12-24",
+  "deployment_references": 195,
+  "device_names": [],
+  "evidence_root": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4",
+  "evidence_tools": "5a3284e03b8e76a1ffd97a46d649f6c86d40f720",
+  "field_tested": false,
+  "files": {
+    "Qwen4-precision-dev230-model1-r4-535376adf62a.zip": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+    "README.md": "ed02f793e28b058676595cf3cb89b0f626aebed5260ec59a79758f84f6fb1ed3",
+    "blue-review.md": "1e6be788626f79ed52ba80eec1fe9bd48513ae44e340e4cd4d9e47bd6213bbfe",
+    "both-upgrades.json": "0c58b2363b2d2a09fd3575e8ebbe59d37e9cbdc0d272a379dedf56ce86ea8b28",
+    "check-head-shape.py": "f5d09ab21c934833234dfdd11faaf9417257823f41124770fe812fe0905e2301",
+    "declared-sources.json": "ac730ab1d92559abea73257e783c333b9f39ad34aba734c604e18c8d769bc00b",
+    "head-shape.json": "2eb617e1818f4a04547e76e91bde9fda1c94eb0e2b525307d05745cf0170b34c",
+    "installed-rollback.json": "b1a16a7c36a5431d234b11b5da14bd98d0c661f2d2cc491cc310cf38b2f79f13",
+    "matmul-shape34.json": "89d3c9b40a55b9add43b79a47efe0d21cad8478ce104d3c5c14afa6ed1a7d708",
+    "operations-33.csv": "46456d95b374d8faa7e863d69c8dee07ba0d95881f8db86773d90ffe0b5607aa",
+    "operator-cases.json": "5cc637ff7109a2f893fe94ff1300388f02e9f884a61ecc3d70e0cac3f445c187",
+    "prior-r3.json": "f78a3bd09221a7d9a9f1c844ea1309b71f8b5e384f8fdef9fb49c82d6e4ab351",
+    "pyz-head.json": "c6d0a0d01e5372aa20bdfb4233ccaef3d0ea4ceabdd14fe18068896306d44ba3",
+    "reinstall.json": "d2e3ef21db9b9282ef5185e761c3100b12e5807a97b2807b3d5e335d8e01d322",
+    "scope-41.csv": "7f7930184600a678bdb3b80394e3b98410abc705b70314de95bc2c0a26c601ef",
+    "tool-rebuild.json": "18a747deb6228056ebee24f0639a296f73d1c542e7ff7ab8241189a929f0c418"
+  },
+  "frozen": {
+    "dev236": "05c0d8ee9fb45284adcfeee86295046d9d849e73eb729b69a69130926cc32949",
+    "dev237": "b612b4570f27ae3420275c5c6568bf624c79421a1f5152d334afad9918c5ef0a",
+    "r3": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826"
+  },
+  "gates": [
+    "同一安装实现。四词表操作双入口八轮 CPU，逐组核验采样及恢复 本候选全部实际操作的写入、消费和恢复",
+    "两次构建，安装 583 文件，两份历史环境升级、残留双入口拒绝、重装和回退。[升级记录](both-upgrades.json) 与 [独立安装](reinstall.json) 目标 Linux 镜像与栈依赖。Windows 卸载后 demoncat 留空命名空间目录，文件为零",
+    "错组、缺员、错代、错读者、读回失败和采样缺失分别处理。2/21 独立只读区不进入 ready 真实部署部分失败隔离与业务恢复",
+    "33 项对应 9 个协议，195 处已安装函数片段。第 24 行只选择 repeat_counter，第 40 行默认完整 KV。单 K 不在此次命令集 运行时实际路径、真实融合和物理别名",
+    "dcat、注册表各 99 个动作的字面命令核对。清单、版本、参数、算法与恢复策略按同一导出绑定 同一候选设备端双入口及黄区 ELF 命令、返回码和身份",
+    "两份 41 行历史台账的摘要在本地交接索引。Qwen4 静态 28 行，2/21 联合只读，11 行未开放 现场适用性和变体证据。第 33、35 行仍需实际分区/归约路径，34 行缺原输入和融合精度证据",
+    "原生启动参数按 4096、8192 两档离线生成，验证未授予许可。客户端可从提交重建，见 [重建记录](tool-rebuild.json) 实际原生启动、中间件及用户业务，关闭额外测量后的持续执行、恢复和回退"
+  ],
+  "host_check": "Windows CPU only. In-process transport and synthetic tensors. No live vLLM, HCCL or NPU.",
+  "installed": "55d6780ebc15aa3238f98ee860d5f024b8a14541e1f7c0c5f862835a6796fc67",
+  "mechanisms": "d84f8502ecb33e23b22c3c8e20c21182fb097615c72883169aa4d8ed7d72fa62",
+  "model": "q4",
+  "model_file": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+  "not_exported": [
+    "b3.row2.weight_requant",
+    "b3.row21.weight_scale_corruption",
+    "b3.row40.kv_misdirect.previous_seed"
+  ],
+  "package_commands": {
+    "cfe_sha256": "1e3f2accaf71b36f8b543c9687b6af7eddbaf428f022f3015d4a0e1584745c98",
+    "dcat": 99,
+    "inventory_sha256": "b4facd915f4c1e46da5521b17b3134642e2cb8040308c190b876de744c5ebdb9",
+    "registry": 99
+  },
+  "phase": "P2.4.4",
+  "plan": "1.8",
+  "previous": {
+    "additional_review": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-26-28-side-review/checks.json",
+    "completed": [
+      "quant.previous_token_scale",
+      "comm.allreduce_quant.entry",
+      "quant.saturation",
+      "norm.output_gain",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "norm.variance_over",
+      "norm.variance_under",
+      "kv.key_quant.int4.token_post",
+      "attention.alias_write_loss",
+      "kv.misdirect.in_block",
+      "moe.expert_overflow",
+      "moe.router_round",
+      "kv.tail_corruption",
+      "mlp.contribution_loss",
+      "activation.swiglu_precision",
+      "sampling.repeat_counter",
+      "attention.destination_misdirect",
+      "attention.denominator_proxy",
+      "vision.compute_precision",
+      "vision.spatial_padding",
+      "vision.input_quant",
+      "vision.image_previous"
+    ],
+    "cycles": 58,
+    "device_rows": 24,
+    "inherited_by_candidate": false,
+    "last_window": "qprod228ka",
+    "ledger": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev228-blue-progress/progress.json",
+    "ledger_sha256": "cead1e2d3983bc066fe03f7607e0823171e267f32239043d4dca0f4e7f87afe6",
+    "pending": [
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "matmul.accumulation_range"
+    ],
+    "report_fields": {
+      "attention": {
+        "denominator_proxy": true,
+        "keys": [
+          5,
+          39
+        ],
+        "physical_tile_crossing_proven": false,
+        "private_residual_only": true,
+        "producer_pointer_changed": false,
+        "samples": 480
+      },
+      "first_wave": {
+        "changed": 14,
+        "compared": 16,
+        "same_after": 16
+      },
+      "images": 56,
+      "visual_calls": 52
+    },
+    "review_sha256": "0fdfa8625b8eaf3f50700bb777968873d9de8cd06099f91dc30afef5d0a55706",
+    "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+    "windows": 11
+  },
+  "product": "497a8e66db070f2746b4accabd04d0304305c7ca",
+  "published": false,
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "reproducible_builds": 2,
+  "roster": {
+    "未开放": [
+      1,
+      4,
+      5,
+      8,
+      25,
+      27,
+      29,
+      33,
+      34,
+      35,
+      36
+    ],
+    "联合只读": [
+      2,
+      21
+    ],
+    "静态可导出": [
+      3,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      23,
+      24,
+      26,
+      28,
+      30,
+      31,
+      32,
+      37,
+      38,
+      39,
+      40,
+      41
+    ]
+  },
+  "same_build_blue_windows": 0,
+  "schema": "precision.handoff.1",
+  "secondary_scope": {
+    "names": 28,
+    "only_on_tp2": [
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "projection.nonfinite",
+      "matmul.accumulation_range",
+      "comm.allreduce_quant.entry"
+    ],
+    "profile": "DP2xTP1/EP2"
+  },
+  "sha256": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+  "source_ledgers": {
+    "q4-41.json": {
+      "historical_reference": true,
+      "human": "q4-41.md",
+      "human_sha256": "b57cc4a0b681f2c44d5cb3080adc0ab299b6714618cbdac25c0bb413334ff02d",
+      "rows": 41,
+      "sha256": "c6ba753a337247d98424b9847f7faa783eee464010e59af0dda228a53320fa69",
+      "tag": "yellow-kit-q4-r1"
+    },
+    "v41-41.json": {
+      "historical_reference": true,
+      "human": "v41-41.md",
+      "human_sha256": "8d6271d880d5c6f7d4bbe953690a798e985165a005bb2951b2c5486d1f36ee3a",
+      "rows": 41,
+      "sha256": "da8ba53570b5118a8f2b4f2a26edad1f15af203aa8e5795cfedf9ecc6e201ac1",
+      "tag": "yellow-kit-v41-r4"
+    }
+  },
+  "static_operations": 33,
+  "static_rows": 28,
+  "untested": [
+    "quant.saturation",
+    "norm.output_gain",
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "quant.previous_token_scale",
+    "quant.rounding_bias",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "norm.variance_over",
+    "norm.variance_under",
+    "kv.key_quant.int4.token_post",
+    "attention.alias_write_loss",
+    "kv.misdirect.in_block",
+    "mlp.contribution_loss",
+    "moe.expert_overflow",
+    "moe.router_round",
+    "kv.tail_corruption",
+    "activation.swiglu_precision",
+    "lm_head.vocabulary_collapse",
+    "lm_head.accumulation_precision",
+    "projection.nonfinite",
+    "sampling.repeat_counter",
+    "matmul.accumulation_range",
+    "attention.destination_misdirect",
+    "attention.denominator_proxy",
+    "vision.compute_precision",
+    "vision.spatial_padding",
+    "vision.input_quant",
+    "vision.image_previous",
+    "comm.allreduce_quant.entry"
+  ],
+  "verified_build_sources": 563,
+  "version": "0.5.0.dev2026122305",
+  "wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8",
+  "write_authorized": false,
+  "zip": "Qwen4-precision-dev230-model1-r4-535376adf62a.zip"
+}
