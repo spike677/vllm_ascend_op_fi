@@ -41,6 +41,9 @@ def report(raw):
     writes={}
     latest={}
     trace=[]
+    unresolved=set()
+    reissued=set()
+    repaired=set()
     cursor=0
     attempt=-1
     end=-1
@@ -79,11 +82,19 @@ def report(raw):
             value=raw_results[i] if returned else None
             ok=returned and contract and value==cache['put_success_status']
             ended=len(p['put_end'])==len(keys) and p['put_end'][i] is True
-            results.append(dict(key=key,status=value,success=ok,put_end=ended))
+            saved=ok and p['task_finished'] is True and ended
+            retried=key in unresolved
+            if retried:
+                reissued.add(key)
+                if saved:
+                    repaired.add(key)
+            results.append(dict(key=key,status=value,success=ok,put_end=ended,reissued=retried))
             latest[key]=ok
-            if ok and p['task_finished'] is True and ended:
+            if saved:
+                unresolved.discard(key)
                 writes[key]=end
             else:
+                unresolved.add(key)
                 writes.pop(key,None)
         done=all(k in writes for k in keys)
         if not done and p['after']!=cursor:
@@ -95,7 +106,14 @@ def report(raw):
         if done and p['after']!=p['target']:
             problems.add('MISSING_SAVE_PROGRESS')
         cursor=p['after']
+        n=sum(key in writes for key in keys)
+        state=('unknown' if not returned or not contract or p['task_finished'] is not True
+               or len(p['put_end'])!=len(keys) else 'complete' if done else
+               'partial' if n else 'failed')
         trace.append(dict(attempt=attempt,task_finished=p['task_finished'],keys=results,
+                          state=state,offset_advanced=p['after']>p['before'],
+                          reissued=sum(r['reissued'] for r in results),
+                          unresolved_after=len(unresolved),
                           all_put_end=all(x['put_end'] for x in results),all_saved=done,saved_offset=cursor))
     if not writes or set(latest)!=set(writes) or not cursor:
         problems.add('UNCONFIRMED_WRITE')
@@ -130,6 +148,8 @@ def report(raw):
         results.append(dict(request=a['request'],retained_external_tokens=kept,
                             unconfirmed=sorted(problems|({err} if err else set()))))
     return dict(put_trace=trace,write_issues=sorted(problems),read_trace=results,
+                retry=dict(reissued_keys=len(reissued),confirmed_rewrites=len(repaired),
+                           unresolved_keys=len(unresolved)),
                 verified_reads=sum(r['retained_external_tokens']>0 for r in results),
                 control_only=True,qualified=False)
 

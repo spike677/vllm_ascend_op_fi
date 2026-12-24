@@ -29,6 +29,8 @@ def loops(text):
             if span<width or span%width:
                 continue
             repeats=1+span//width
+            if '\ufffd' in text[i-width+1:i+1]:
+                continue
             if any(c.isalnum() for c in text[i-width+1:i+1]):
                 if repeats>longest or (repeats==longest and width<period):
                     longest,period=repeats,width
@@ -51,6 +53,57 @@ def body(stage):
                 scripts={name:tallies[name] for name in SCRIPTS.values()})
 
 
+def _answer(name,trial,used):
+    names=('baseline','active','after')
+    check(trial['category'] in CATEGORIES,'CATEGORY')
+    refs=[trial[n] for n in names]
+    for item in refs:
+        key=item['request']
+        check(set(item)=={'content','finish_reason','input_sha256','params_sha256','request','source_ref'}
+              and re.fullmatch('[a-f0-9]{24}',key) and key not in used and joint.label(item['source_ref']),
+              'API_IDENTITY')
+        used.add(key)
+    for k in ('input_sha256','params_sha256'):
+        check(re.fullmatch('[a-f0-9]{64}',refs[0][k]) and len({v[k] for v in refs})==1,'PAIR_MISMATCH')
+    failures=[n for n in names if trial[n]['finish_reason'] in ('error','failed','cancelled','abort')]
+    view={n:body(trial[n]) for n in names}
+    active=view['active']
+    before=view['baseline']
+    comparable=trial['category']=='neutral_zh' and not before['empty'] and not active['empty']
+    delta=dict(tier3=active['tier3']-before['tier3'],
+               punctuation=active['loops']['punctuation']-before['loops']['punctuation'],
+               repeats=active['loops']['times']-before['loops']['times'],
+               scripts={s:active['scripts'][s]-before['scripts'][s] for s in SCRIPTS.values()})
+    # A description of the text, not a proof of impact or correctness.
+    candidate=None
+    if comparable and not failures:
+        if name=='effect.repeat':
+            candidate=((active['loops']['times']>=3 and delta['repeats']>0) or
+                       (active['loops']['punctuation']>=3 and delta['punctuation']>0))
+        elif name=='effect.rare_char':
+            candidate=delta['tier3']>0
+        elif name in SCRIPTS:
+            target=SCRIPTS[name]
+            candidate=(sum(before['scripts'].values())==0 and delta['scripts'][target]>0
+                       and active['replacement']==0)
+    return dict(request=refs[1]['request'],category=trial['category'],public=view,delta=delta,
+                text_candidate=candidate,failed=failures,
+                same_after=None if failures else refs[0]['content']==refs[2]['content'])
+
+
+def answers(facts):
+    """Standalone public-answer comparison. No Worker, connector or engine trace required."""
+    used=set()
+    rows=[_answer(facts['effect'],item,used) for item in facts['trials']]
+    valid=[r for r in rows if not r['failed']]
+    return dict(effect=facts['effect'],attempts=len(rows),failed=len(rows)-len(valid),
+                empty=sum(r['public']['active']['empty'] for r in valid),
+                truncated=sum(r['public']['active']['truncated'] for r in valid),
+                comparable=sum(r['text_candidate'] is not None for r in valid),
+                text_candidates=sum(r['text_candidate'] is True for r in valid),
+                trials=rows,qualified=False)
+
+
 def visible(receipts,facts):
     """The same generation and independent engine/API records are required.
 
@@ -58,7 +111,6 @@ def visible(receipts,facts):
     """
     report=joint.merge(receipts,facts)
     events,_,_,_,_,_,meta=joint._events(receipts[1],facts['ordered_tp'])
-    names=('baseline','active','after')
     trials=[]
     used=set()
     for attempt,row in zip(facts['attempts'],report['trials'],strict=True):
@@ -66,36 +118,10 @@ def visible(receipts,facts):
         trial=attempt['api']
         check(trial['category'] in CATEGORIES and trial['scope']==attempt['scope']
               and trial['receipt']==receipts[1]['receipt'],'API_SCOPE')
-        refs=[trial[n] for n in names]
-        for item in refs:
-            key=item['request']
-            check(set(item)=={'content','finish_reason','input_sha256','params_sha256','request','source_ref'}
-                  and re.fullmatch('[a-f0-9]{24}',key) and key not in used and joint.label(item['source_ref']),
-                  'API_IDENTITY')
-            used.add(key)
-        for k in ('input_sha256','params_sha256'):
-            check(re.fullmatch('[a-f0-9]{64}',refs[0][k]) and len({v[k] for v in refs})==1,'PAIR_MISMATCH')
-        check(refs[1]['request']==rid and refs[1]['finish_reason']==row['finish_reason'],'API_REQUEST')
-        view={n:body(trial[n]) for n in names}
-        active=view['active']
+        summary=_answer(facts['effect'],trial,used)
+        active=summary['public']['active']
+        check(summary['request']==rid and active['finish']==row['finish_reason'],'API_REQUEST')
         check(row['body_length']==active['length'],'API_BODY_LENGTH')
-        before=view['baseline']
-        comparable=trial['category']=='neutral_zh' and not before['empty'] and not active['empty']
-        delta=dict(tier3=active['tier3']-before['tier3'],
-                   repeats=active['loops']['times']-before['loops']['times'],
-                   scripts={s:active['scripts'][s]-before['scripts'][s] for s in SCRIPTS.values()})
-        # A description of the text, not a proof of impact or correctness.
-        candidate=None
-        name=facts['effect']
-        if comparable:
-            if name=='effect.repeat':
-                candidate=active['loops']['times']>=3 and delta['repeats']>0
-            elif name=='effect.rare_char':
-                candidate=delta['tier3']>0
-            elif name in SCRIPTS:
-                target=SCRIPTS[name]
-                candidate=(sum(before['scripts'].values())==0 and delta['scripts'][target]>0
-                           and active['replacement']==0)
         # An authoritative parser map links committed positions to visible text.
         # With no such map the text observations remain available independently.
         observed=None
@@ -112,10 +138,8 @@ def visible(receipts,facts):
                 if rid in meta:
                     observed['predicted_body']=sum(meta[rid][p]&7==3 for p in visible)
                     observed['changed_outside_body']=row['changed']-observed['changed']
-        trials.append(dict(request=rid,category=trial['category'],public=view,delta=delta,
-                           runner_and_engine=row['stages'],visible_positions=observed,
-                           text_candidate=candidate,unconfirmed=row['unconfirmed'],
-                           same_after=refs[0]['content']==refs[2]['content']))
+        trials.append(dict(**summary,runner_and_engine=row['stages'],visible_positions=observed,
+                           unconfirmed=row['unconfirmed']))
     n=len(trials)
     matched=sum(t['text_candidate'] is True for t in trials)
     empty=sum(t['public']['active']['empty'] for t in trials)
@@ -128,6 +152,10 @@ def visible(receipts,facts):
 
 
 if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--answers':
+        result=answers(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8-sig')))
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+        sys.exit(0)
     if len(sys.argv)!=6:
         sys.exit('expected inject.json active.json clean.json after.json facts.json')
     rows=[json.loads(Path(arg).read_text(encoding='utf-8-sig')) for arg in sys.argv[1:]]

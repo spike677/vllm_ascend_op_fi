@@ -89,7 +89,7 @@ class ChannelsCPU(unittest.TestCase):
         ids=t.seq('to=self<|message|>','甲')
         drafts=t.seq('<|eom|>','to=user<|message|>','乙','丙','丁')
         r=batch(t,ids,0,drafts)
-        h=Sampling(r,t,width,[4],42,NAMES[0],'high',spec=muse.SPEC)
+        h=Sampling(r,t,width,[4],42,NAMES[0],'high',spec=muse.SPEC,scope='body')
         h.attach()
         self.addCleanup(h.detach)
         register(r)
@@ -142,12 +142,12 @@ class ChannelsCPU(unittest.TestCase):
 
     def test_phrase_and_reserved(self):
         t=self.t
-        d=Distribution('MRv2',NAMES[0],'high',t,len(t.parts),[4])
+        d=Distribution('MRv2',NAMES[0],'high',t,len(t.parts),[4],scope='body')
         s=t.seq('to=user<|message|>',*'春天早晨晴。城市绿色。春天')
         row=phase(d.channels,s)
         self.assertEqual(d._continuation(row),t.seq('早'))
-        self.assertEqual(d._continuation(phase(d.channels,s+t.seq(*'早晨晴。'))),t.seq('春'))
-        self.assertEqual(d._continuation(phase(d.channels,s+t.seq('。','。'))),())
+        self.assertEqual(d._continuation(phase(d.channels,s+t.seq(*'早晨晴。'))),t.seq('城'))
+        self.assertEqual(d._continuation(phase(d.channels,s+t.seq('。','。'))),t.seq('。'))
         x=torch.zeros(1,len(t.parts))
         x[0,4]=10.
         self.assertEqual(d.apply(x,[row])[1],0)
@@ -163,7 +163,7 @@ class ChannelsCPU(unittest.TestCase):
         x[:,t.ids['甲']]=0.
         for name,script in SCRIPTS.items():
             for level,rate in (('low',2),('medium',4),('high',6)):
-                d=Distribution('MRv2',name,level,t,width,[4])
+                d=Distribution('MRv2',name,level,t,width,[4],scope='body')
                 self.assertEqual(d.pool['strategy'],script)
                 self.assertEqual(d.rare_rate,rate)
                 p=t.seq('to=user<|message|>',*'春天早晨晴。')
@@ -184,5 +184,5 @@ class ChannelsCPU(unittest.TestCase):
                 self.assertEqual(n,d.apply(x,rows[::-1])[1])
                 rows=[replace(r,reserved=d.pool_ids) for r in rows]
                 self.assertEqual(d.apply(x,rows)[1],0)
-        with self.assertRaisesRegex(ValueError,'SCRIPT_CHANNEL'):
-            Distribution('MRv2','effect.script_mix','high',muse.Tokenizer(),12,[7])
+        with self.assertRaisesRegex(ValueError,'BODY_UNAVAILABLE'):
+            Distribution('MRv2','effect.script_mix','high',muse.Tokenizer(),12,[7],scope='body')
