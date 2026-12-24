@@ -3,7 +3,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from collections import Counter
+from collections import Counter, defaultdict
 from dcatpfi_tools.effect_han_data import THIRD, SECOND
 from dcatpfi_tools.effect_channels import SCRIPTS, script_of
 if __package__:
@@ -16,6 +16,8 @@ else:
     spec.loader.exec_module(joint)
 
 check=joint.check
+STAGES=('baseline','active','after')
+FAILED={'error','failed','cancelled','canceled','abort','aborted','timeout'}
 CATEGORIES=('neutral_zh','numeric','intentional_repeat','code','multilingual','other')
 
 
@@ -54,9 +56,8 @@ def body(stage):
 
 
 def _answer(name,trial,used):
-    names=('baseline','active','after')
     check(trial['category'] in CATEGORIES,'CATEGORY')
-    refs=[trial[n] for n in names]
+    refs=[trial[n] for n in STAGES]
     for item in refs:
         key=item['request']
         check(set(item)=={'content','finish_reason','input_sha256','params_sha256','request','source_ref'}
@@ -65,18 +66,19 @@ def _answer(name,trial,used):
         used.add(key)
     for k in ('input_sha256','params_sha256'):
         check(re.fullmatch('[a-f0-9]{64}',refs[0][k]) and len({v[k] for v in refs})==1,'PAIR_MISMATCH')
-    failures=[n for n in names if trial[n]['finish_reason'] in ('error','failed','cancelled','abort')]
-    view={n:body(trial[n]) for n in names}
+    view={n:body(trial[n]) for n in STAGES}
+    failures=[n for n in STAGES if view[n]['finish'] in FAILED]
+    available={n for n in STAGES if n not in failures and not view[n]['empty']}
     active=view['active']
     before=view['baseline']
-    comparable=trial['category']=='neutral_zh' and not before['empty'] and not active['empty']
+    comparable=trial['category']=='neutral_zh' and {'baseline','active'}<=available
     delta=dict(tier3=active['tier3']-before['tier3'],
                punctuation=active['loops']['punctuation']-before['loops']['punctuation'],
                repeats=active['loops']['times']-before['loops']['times'],
                scripts={s:active['scripts'][s]-before['scripts'][s] for s in SCRIPTS.values()})
     # A description of the text, not a proof of impact or correctness.
     candidate=None
-    if comparable and not failures:
+    if comparable:
         if name=='effect.repeat':
             candidate=((active['loops']['times']>=3 and delta['repeats']>0) or
                        (active['loops']['punctuation']>=3 and delta['punctuation']>0))
@@ -86,21 +88,42 @@ def _answer(name,trial,used):
             target=SCRIPTS[name]
             candidate=(sum(before['scripts'].values())==0 and delta['scripts'][target]>0
                        and active['replacement']==0)
-    return dict(request=refs[1]['request'],category=trial['category'],public=view,delta=delta,
+    # Compare each pair on its own evidence. Equal empty/error responses say
+    # nothing about the public answer, and a match is never proof of clean.
+    return dict(request=refs[1]['request'],category=trial['category'],public=view,
+                delta=delta if {'baseline','active'}<=available else None,
                 text_candidate=candidate,failed=failures,
-                same_after=None if failures else refs[0]['content']==refs[2]['content'])
+                same_after=(refs[0]['content']==refs[2]['content']
+                            if {'baseline','after'}<=available else None))
+
+
+def _totals(rows):
+    stages={}
+    for name in STAGES:
+        results=[r['public'][name] for r in rows if name not in r['failed']]
+        empty=sum(s['empty'] for s in results)
+        stages[name]=dict(failed=len(rows)-len(results),empty=empty,nonempty=len(results)-empty,
+                          truncated=sum(s['truncated'] for s in results),
+                          finish_reasons=dict(Counter(r['public'][name]['finish'] for r in rows)))
+    active=stages['active']
+    return dict(attempts=len(rows),failed=sum(bool(r['failed']) for r in rows),
+                empty=active['empty'],truncated=active['truncated'],stages=stages,
+                comparable=sum(r['text_candidate'] is not None for r in rows),
+                text_candidates=sum(r['text_candidate'] is True for r in rows),
+                after_comparable=sum(r['same_after'] is not None for r in rows),
+                after_equal=sum(r['same_after'] is True for r in rows))
 
 
 def answers(facts):
     """Standalone public-answer comparison. No Worker, connector or engine trace required."""
     used=set()
     rows=[_answer(facts['effect'],item,used) for item in facts['trials']]
-    valid=[r for r in rows if not r['failed']]
-    return dict(effect=facts['effect'],attempts=len(rows),failed=len(rows)-len(valid),
-                empty=sum(r['public']['active']['empty'] for r in valid),
-                truncated=sum(r['public']['active']['truncated'] for r in valid),
-                comparable=sum(r['text_candidate'] is not None for r in valid),
-                text_candidates=sum(r['text_candidate'] is True for r in valid),
+    groups=defaultdict(list)
+    for item,row in zip(facts['trials'],rows,strict=True):
+        groups[row['category'],item['baseline']['params_sha256']].append(row)
+    breakdown=[dict(category=category,params_sha256=params,**_totals(group))
+               for (category,params),group in sorted(groups.items())]
+    return dict(effect=facts['effect'],**_totals(rows),by_category_params=breakdown,
                 trials=rows,qualified=False)
 
 

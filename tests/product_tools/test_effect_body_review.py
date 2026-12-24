@@ -214,6 +214,42 @@ class CPUReview(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'API_IDENTITY'):
             body.answers(facts)
 
+    def test_public_answer_pair_denominators(self):
+        cases=[('after','cancelled',None),('active','error','北京、、、、'),
+               ('baseline','timeout',None),('active','length','北京、、、、'),
+               ('after','stop',''),('both','stop',''),('active','length','')]
+        trials=[]
+        for i,(stage,finish,value) in enumerate(cases):
+            t=dict(category='neutral_zh' if i<6 else 'numeric')
+            for k in body.STAGES:
+                altered=k==stage or (stage=='both' and k!='active')
+                t[k]=dict(content=value if altered else ('北京、、、、' if k=='active' else '北京'),
+                          finish_reason=finish if altered else 'stop',input_sha256=str(i)*64,
+                          params_sha256=('e' if i<3 else 'a')*64,
+                          request=hashlib.sha256((k+str(i)).encode()).hexdigest()[:24],
+                          source_ref='client-'+k)
+            trials.append(t)
+        facts=dict(effect='effect.repeat',trials=trials)
+        result=body.answers(facts)
+        self.assertEqual((result['attempts'],result['failed'],result['empty'],result['truncated']),
+                         (7,3,1,2))
+        self.assertEqual([t['text_candidate'] for t in result['trials']],
+                         [True,None,None,True,True,None,None])
+        self.assertEqual([t['same_after'] for t in result['trials']],
+                         [None,True,None,True,None,None,True])
+        self.assertIsNone(result['trials'][1]['delta'])
+        self.assertEqual((result['comparable'],result['after_comparable'],result['after_equal']),(3,3,3))
+        for k,v in result['stages'].items():
+            self.assertEqual((v['failed'],v['nonempty']+v['empty'],sum(v['finish_reasons'].values())),
+                             (1,6,7))
+        self.assertEqual([(g['attempts'],g['comparable'],g['after_comparable'])
+                          for g in result['by_category_params']],[(3,2,1),(3,1,1),(1,0,1)])
+        self.assertFalse(result['qualified'])
+        self.assertNotIn('北京',str(result))
+        trials[0]['after']['params_sha256']='f'*64
+        with self.assertRaisesRegex(ValueError,'PAIR_MISMATCH'):
+            body.answers(facts)
+
     def test_optional_body_mixed_policy_and_recorded_cleanup(self):
         t=Tokens()
         m=muse.Muse()
