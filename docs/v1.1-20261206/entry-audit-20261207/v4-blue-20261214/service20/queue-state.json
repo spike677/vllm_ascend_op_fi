@@ -24,52 +24,40 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "instance": "Qwen4-dedicated",
-    "model": "Qwen4 W4A8",
-    "dp": 2,
-    "tp": 1,
-    "ep": 2,
-    "api": 1,
+    "name": "qfx235m",
+    "server": "124",
     "cards": [
       2,
       5
     ],
-    "port": 19729,
-    "network": "127.0.0.1",
-    "server": "124",
+    "tp": 2,
+    "dp": 1,
+    "api": 1,
+    "port": 19749,
+    "instance": "Qwen4 isolated effect-only MRv2 MTP1",
+    "began": "2026-12-24T15:54:26+08:00",
+    "inputs": "f95fdfa452d9039c03e0467a5472e8ef3b9d0600392fd9c1a36caadbf1869970",
+    "wheel": "7db89d9dc6925acc9f344cc4a2ed1febde84bfcd37bf6dbe05cf9a1f6f6dff2a",
     "max_seconds": 3600,
-    "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
-    "manual": true,
-    "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
-    "bounded_guard": "257eb71520a5d787998bba68e095e6a50c8eb557506c4667c7cc93346b9c225d",
-    "qualification_granted": false,
-    "protocol": "q4-combined",
-    "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
-    "entry": [
-      "dcat",
-      "dcatpfi-registry"
-    ],
-    "name": "qprod228j",
-    "at": "2026-12-24T14:46:47+08:00",
-    "inputs": "3624dd0c4039566dfafcd7ffe7cd6f469243c22aa294cd77009ae122bedc0ab2",
-    "scope": [
-      "b3.row26.attention_destination",
-      "b3.row28.attention_denominator_proxy"
-    ],
-    "probe": "q4-bound-attention-v1",
-    "preflight": "e4787e0dc98e38a40cd2c2f14841ff2ce64bafb4c7d30d797d5880c36cf2c6a7",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod228j",
-    "phase": "RELEASED_NO_INJECTION",
-    "pid": 495550,
-    "armed": false,
+    "status": "RELEASED",
+    "phase": "FINISHED",
     "released": true,
-    "index": "qprod228j-index.json",
-    "completed": 0,
-    "end": "2026-12-24T14:48:23+08:00",
-    "archive": "d59dc3b3172d529dadc56fbf6f018b4ece0a7be74dee466da0f1d9b032ee251a",
-    "exit": 1,
-    "injection_started": false,
-    "service_clean": null
+    "release": {
+      "fuser_clear": true,
+      "healthy": true,
+      "idle": true,
+      "removed": true
+    },
+    "finished": 1798100018.5713735,
+    "archive_sha256": "d4178013d180c4024692f07572a76804042e2f26c97cc8840b5270749a1c0a32",
+    "exit": 0,
+    "automatic": false,
+    "qualification_granted": false,
+    "archive": ".codex-tmp\\dcat-blue-1215-service-qfx235m\\evidence.tar.gz",
+    "index": "effects-linear-dev235.json",
+    "completed": 8,
+    "injection_started": true,
+    "service_clean": true
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7625,42 +7613,13 @@
   },
   "next_manual_review": {
     "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
-    "rows": [
-      3,
-      6,
-      7,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20,
-      22,
-      23,
-      24,
-      26,
-      28,
-      30,
-      31,
-      32,
-      37,
-      38,
-      39,
-      40,
-      41
-    ],
-    "stage": "P2_4_4_Q4_BLUE_DEV228_MANUAL",
+    "rows": [],
+    "stage": "EFFECTS_LINEAR_LOCAL_VERIFIED",
     "scheduled": false,
     "active": null,
-    "latest": "qprod228j",
-    "next_action": "优先通用 effect.*，以主模型实际验证接口适配线性投机解码，保留 MRv1、普通生成、DFlash 与 NaN 独立边界。",
-    "updated_at": "2026-12-24T14:58:21+08:00",
+    "latest": "qfx235m",
+    "next_action": "保留本地候选。实际 EAGLE/EAGLE3、DFlash 联合及黄区需相符的部署证据。无在途、无排队和自动续窗，暂停新增精准验证（含 26/28）。",
+    "updated_at": "2026-12-24T16:26:01+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7678,7 +7637,7 @@
       ],
       "scheduled": false
     },
-    "device_hold": "RESUMED",
+    "device_hold": "PRECISION_PAUSED",
     "primitive_architecture": {
       "state": "dev202_model_preflight",
       "after": [
@@ -7927,7 +7886,7 @@
       "model_len": 1048576,
       "max_num_batched_tokens": 4096
     },
-    "last_device_wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+    "last_device_wheel": "7db89d9dc6925acc9f344cc4a2ed1febde84bfcd37bf6dbe05cf9a1f6f6dff2a",
     "development_wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
     "q4_84_migration": {
       "profile": "8181-derived private API1 DP2 TP2 EP4",
@@ -9404,7 +9363,18 @@
       "published": false,
       "hardware_added": false,
       "qualified": false
-    }
+    },
+    "effects_linear": {
+      "index": "effects-linear-dev235.json",
+      "sha256": "35b1dd64168fd9fcd989fd3c10e38392aee1aad4cd63cbf1b0f7926187eba6c9",
+      "product": "874509a4ee4dc914a55ebf29b9bff43d16002083",
+      "acceptance": "089508d11286b8d372483bba22e9bfca07f3beb5",
+      "package": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Effects-linear-dev235-TP2-20261224-819177eeb864.zip",
+      "archive_sha256": "819177eeb8649ed46f208a6369b73264fc73f19f1ab18d94d69e1b4563cdb80f",
+      "installed_cpu": 127,
+      "field": false
+    },
+    "precision_wheel_at_pause": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1"
   },
   "checks_only": {
     "vt8": {
@@ -10758,12 +10728,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-24T14:58:21+08:00",
+    "at": "2026-12-24T16:26:01+08:00",
     "head_at_check": "227afc6f908b4b0be78c6e16a7034ab8bc5c3ae8",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "优先通用 effect.*，以主模型实际验证接口适配线性投机解码，保留 MRv1、普通生成、DFlash 与 NaN 独立边界。",
-    "status": "精准 R3 23/33 两入口实机已核，qprod228j 在授权和注入前按守卫退出，归档完整，未重试。",
+    "action": "保留本地候选。实际 EAGLE/EAGLE3、DFlash 联合及黄区需相符的部署证据。无在途、无排队和自动续窗，暂停新增精准验证（含 26/28）。",
+    "status": "通用 dev235 线性验证已完成蓝区 Qwen4 MTP1 实测和离库复验。八轮全组停注，qfx235m 已释放。精准 R3 暂停 23/33。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -11478,7 +11448,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "c63b7248af73ee02bee749837176b8b3d7949779c692c8227ff5165c390e749d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "dec8a81001c691037af6e40a2ef30c64bedfe372485ecec7df73890c59dd51da",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -11486,7 +11456,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "7a4562aafa3f206a8e67f28f7bb46fc086ad1f0ad5d1764ca9a9162e3d755c76",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "97f8a52dc01b25263fdba8cbf85344e17e7ecc360a6e5f97964096924a3b14fb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -13033,7 +13003,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228e-index.json": "a4bdc08190f3d8c6661b76ee9d38dc35737537bfc069d42d138e8d68acccd400",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228e-review.json": "0f8f2f09c35c603f86e7f3fab36917cc369356dc4187914795bbb904166af4e2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-muse-dev234.json": "afcd74a541efdb3c9753ca57df179e38845bef743bb94248a2671d33af1977f1",
-      "tests/product_tools/test_effect_long.py": "d42a7f12b4f10742a20cbe3d06739e534059013ff5cc098e7f42d3fc393d54e8"
+      "tests/product_tools/test_effect_long.py": "d42a7f12b4f10742a20cbe3d06739e534059013ff5cc098e7f42d3fc393d54e8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/effects-linear-dev235.json": "35b1dd64168fd9fcd989fd3c10e38392aee1aad4cd63cbf1b0f7926187eba6c9"
     },
     "preflight_only": [
       "qkl12",
@@ -26153,6 +26124,60 @@
         "四成员双 TP2"
       ],
       "retry": false
+    },
+    "effects_linear": {
+      "phase": "LOCAL_CANDIDATE_REVIEWED",
+      "windows": {
+        "qfx235m": {
+          "state": "RELEASED",
+          "issued": true,
+          "id": "qfx235m",
+          "name": "dcat-blue-1215-service-qfx235m",
+          "identity": "f95fdfa452d9039c03e0467a5472e8ef3b9d0600392fd9c1a36caadbf1869970",
+          "sha": "1171766894fb168de2656f9b2a17e366f58ddbc6dcdbb4a10fbd16d73194a269",
+          "guard": "a03e01256599fe0cd864fa153cb1b2be6db29a844d8f598aba8285f2357e11c3",
+          "tool": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "wheel": "7db89d9dc6925acc9f344cc4a2ed1febde84bfcd37bf6dbe05cf9a1f6f6dff2a",
+          "rev": "70f3315aeeeb813390e5f57a912439b604bb786c",
+          "precheck": "FINISHED",
+          "at": "2026-12-24T15:54:26+08:00",
+          "release": {
+            "fuser_clear": true,
+            "healthy": true,
+            "idle": true,
+            "removed": true
+          },
+          "archive_sha256": "d4178013d180c4024692f07572a76804042e2f26c97cc8840b5270749a1c0a32",
+          "release_review": "387920ec2089ef47b17c9b51a5f1732d12444e915903b3c256f65939c0a06a1b",
+          "finished": 1798100018.5713735,
+          "review_first": "TP_RETURN_BOUNDS",
+          "offline": "VERIFIED",
+          "verified_sha256": "8e68845b3c197732b408a305c17a677e782390df12adc9e15078591be7f3d2f5",
+          "all_stopped": true,
+          "controls": 56,
+          "cycles": 8,
+          "responses": 264
+        }
+      },
+      "scope": "通用 effect.* 线性验收，精准链保持暂停。",
+      "device": "124 A2 原镜像 Qwen4 W4A8 API1 TP2 DP1 MTP1，独占本机 19749",
+      "frozen": [
+        "dev234",
+        "R3"
+      ],
+      "index": "effects-linear-dev235.json",
+      "last_device": "qfx235m",
+      "next_window": false
+    },
+    "dev235": {
+      "index": "effects-linear-dev235.json",
+      "sha256": "35b1dd64168fd9fcd989fd3c10e38392aee1aad4cd63cbf1b0f7926187eba6c9",
+      "product": "874509a4ee4dc914a55ebf29b9bff43d16002083",
+      "acceptance": "089508d11286b8d372483bba22e9bfca07f3beb5",
+      "package": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Effects-linear-dev235-TP2-20261224-819177eeb864.zip",
+      "archive_sha256": "819177eeb8649ed46f208a6369b73264fc73f19f1ab18d94d69e1b4563cdb80f",
+      "installed_cpu": 127,
+      "field": false
     }
   },
   "device_hold": {
@@ -26282,7 +26307,7 @@
       "resume": "用户明确恢复后才可重新核对实际资源。"
     },
     "scope": "用户暂停 41 条新增工作，含 26/28 重试。通用验证遵从原权限，不自动开窗、续窗。",
-    "last_released": "qprod228j",
-    "last_release": "qprod228j 14:48:23 退出，14:52:40 复核两卡健康、未占用，端口、容器及锁均已释放。"
+    "last_released": "qfx235m",
+    "last_release": "2026-12-24 16:13:39 守卫结束，16:15:00 核对 2、5 两卡健康且无计算占用，容器已退出，19749 和两把锁可用。"
   }
 }
