@@ -338,9 +338,17 @@ def review_declared(window):
         cycles.append(row)
     clip_pair(cycles,owners)
     require(len({op for r in cycles for op in r['operation']})==2*len(cycles),'DECLARED_REPLAY_GENERATION')
-    return dict(window.evidence(),model_release=release,cycles=cycles,
+    modules=(pt,combined_trial,combined_review)
+    extra={}
+    if routes:
+        from . import ep_route_contrast, ep_route_review, ep_wave_review
+        modules+=(ep_route_contrast,ep_route_review,ep_wave_review)
+        extra['selector_contrast']=[ep_route_contrast.first_layer_pair(
+            doc,[c for c in cycles if c['program']==program],owners.members)
+            for program in ('dcat','dcatpfi-registry')]
+    return dict(window.evidence(),model_release=release,cycles=cycles,**extra,
                 protocol='model.1',reviewer={m.__name__:sha256(Path(m.__file__).read_bytes()).hexdigest()
-                                            for m in (pt,combined_trial,combined_review)})
+                                            for m in modules})
 
 
 def _cache_discovery(window,selected=None):

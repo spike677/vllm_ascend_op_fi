@@ -63,3 +63,54 @@ class ContrastTest(unittest.TestCase):
         sample['response']['usage']['prompt_tokens']+=1
         with self.assertRaisesRegex(ValueError,'PROMPT_SPAN'):
             prefill(sample,members)
+
+
+class DeclaredPairTest(unittest.TestCase):
+    def setUp(self):
+        from fault_injection.b3.service_catalogue import OVERFLOW_NAME, ROUTING_NAME
+        self.docs = {}
+        self.cycles = []
+        for i, (name, suffix) in enumerate(((OVERFLOW_NAME, 'expert_overflow'),
+                                            (ROUTING_NAME, 'router_round'))):
+            label = 'dcat-' + suffix
+            self.cycles.append(dict(variant=name, public='moe.' + suffix, program='dcat',
+                                    paths=['layer0', 'layer1'], generation=1 + i * 2))
+            sample, records = case(label)
+            self.docs[label + '-wave-0'] = [sample]
+            for rec in records:
+                rec['name'] = name
+                if i:
+                    rec['selector_input'] = 'rounded'
+                    rec['ids'][4] = [1,2]
+            self.docs[label + '-query-0'] = dict(ranks=[
+                dict(rank=r['rank'], value=dict(report=dict(records=[r]))) for r in records])
+
+    def compare(self):
+        from unittest.mock import patch
+        from tools.service_validation.ep_route_contrast import first_layer_pair
+        # This fixture uses decoded layers. The packet decoder has its own tests.
+        def decoded(reports, paths):
+            yield paths[0], reports
+            raise AssertionError('later layers already have a different upstream context')
+        with patch('tools.service_validation.ep_route_review.layer_records', decoded):
+            return first_layer_pair(self.docs.__getitem__, self.cycles, (0,1))
+
+    def test_first_layer_only(self):
+        result = self.compare()
+        self.assertEqual((result['membership'], result['unchanged']), (1,2))
+        self.assertFalse(result['off_control'] or result['output_attribution'])
+        self.docs['dcat-router_round-wave-0'][0]['response']['usage']['prompt_tokens_details']['cached_tokens']=1
+        self.assertEqual(self.compare()['reason'], 'PROMPT_CACHE')
+
+    def test_cross_entry_and_drift(self):
+        self.cycles[1]['program']='dcatpfi-registry'
+        with self.assertRaisesRegex(ValueError,'SELECTOR_PAIR'):
+            self.compare()
+        self.cycles[1]['program']='dcat'
+        replies=self.docs['dcat-router_round-query-0']['ranks']
+        replies[1]['value']['report']['records'][0]['ids'][4]=[2,1]
+        with self.assertRaisesRegex(ValueError,'SELECTOR_PEERS'):
+            self.compare()
+        replies.reverse()
+        with self.assertRaisesRegex(ValueError,'SELECTOR_MEMBERS'):
+            self.compare()

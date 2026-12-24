@@ -109,3 +109,47 @@ def replay(folder):
                 control='unmodified selector upstream of the overflow intervention',
                 off_control=False, output_attribution=False, qualification_granted=False,
                 comparisons=comparisons)
+
+
+def first_layer_pair(doc, cycles, members):
+    """After full route replay, contrast only the first single-request wave.
+
+    Overflow leaves the selector untouched at layer 0. It is already a fault
+    downstream, so later layers, decoded answers and OFF are not controls.
+    """
+    from .ep_route_review import layer_records
+    from fault_injection.b3.service_catalogue import OVERFLOW_NAME, ROUTING_NAME
+    require([c['variant'] for c in cycles] == [OVERFLOW_NAME, ROUTING_NAME]
+            and cycles[0]['paths'] == cycles[1]['paths'] and cycles[0]['paths']
+            and cycles[0]['program'] == cycles[1]['program']
+            and cycles[0]['generation'] < cycles[1]['generation'], 'SELECTOR_PAIR')
+    program = cycles[0]['program']
+    require(program in ('dcat', 'dcatpfi-registry'), 'SELECTOR_PROGRAM')
+    row = dict(program=program, wave=0, layer=0,
+               generations=[c['generation'] for c in cycles],
+               off_control=False, output_attribution=False)
+    pair = []
+    for c in cycles:
+        label = ('dcat-' if program == 'dcat' else 'cfe-') + c['public'].split('.')[-1]
+        sample, = doc(label + '-wave-0')
+        replies = doc(label + '-query-0')['ranks']
+        require(tuple(r['rank'] for r in replies) == tuple(members), 'SELECTOR_MEMBERS')
+        reports = {r['rank']: r['value']['report'] for r in replies}
+        _, visits = next(layer_records(reports, c['paths']))
+        steps = zip(*(visits[r]['records'] for r in members), strict=True)
+        group = next((g for g in steps if g[0]['valid_rows']), None)
+        require(group and all(rec['rank'] == rank and rec['name'] == c['variant']
+                              and all(rec[key] == group[0][key] for key in (
+                                  'step', 'layer', 'branch', 'valid_rows', 'valid_by_engine',
+                                  'extent', 'score_rows', 'before_scores', 'selector_input',
+                                  'ids', 'selected_weights'))
+                              for rank, rec in zip(members, group, strict=True)), 'SELECTOR_PEERS')
+        try:
+            pair.append(prefill(sample, group))
+        except ValueError as exc:
+            if str(exc) not in ('PROMPT_SPAN', 'PROMPT_POSITIONS', 'PROMPT_CACHE'):
+                raise
+            return dict(row, comparable=False, reason=str(exc), excluded=label)
+    return dict(row, **contrast(*pair), engines=[x['engine'] for x in pair],
+                positions=[x['n'] for x in pair], prompts=[x['prompt'] for x in pair],
+                original=[x['before'] for x in pair], operands=[x['operand'] for x in pair])
