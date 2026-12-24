@@ -18,6 +18,39 @@ ACTIONS=('inject','query','query','query','clean','query','query')
 GROUPS=((0,1),)
 
 
+def _return_bounds(extra, delivered, cap, depth):
+    """Check that a matching exists without assigning private Worker keys to API ids.
+
+    Flag 16 continues one verification call. Its final correction/bonus is
+    returned even if the engine trims that call at stop. PP1 async scheduling
+    can also have one complete successor already in flight at depth two.
+    """
+    require(type(depth) is int and depth in (1,2),'TP_ASYNC_DEPTH')
+    bounds=[]
+    for rows in extra:
+        run=0
+        ends=[0]
+        for i,k in enumerate(sorted(rows),1):
+            flag=rows[k]
+            if flag&16:
+                run+=1
+                require(run<=cap and flag&8,'TP_DRAFT_SEQUENCE')
+            else:
+                require((not run or flag&8) and (not flag&32 or run)
+                        and (not flag&64 or run<cap),'TP_DRAFT_SEQUENCE')
+                ends.append(i)
+                run=0
+        require(not run and len(ends)>1,'TP_DRAFT_SEQUENCE')
+        bounds.append((ends[max(0,len(ends)-depth-1)]+1,ends[-1]))
+    # Earliest ending compatible interval first. Lengths alone are insufficient
+    # to prove the delivered token values or the assignment of an attempt.
+    for length in sorted(delivered):
+        choices=[(hi,i) for i,(lo,hi) in enumerate(bounds) if lo<=length<=hi]
+        require(choices,'TP_RETURN_BOUNDS')
+        bounds.pop(min(choices)[1])
+    require(not bounds,'TP_RETURN_BOUNDS')
+
+
 def _linear_axis(before, after, diff, logical, members, spec, records, modes):
     """A sampling row can survive rejection and still be trimmed by the engine."""
     from .effect_join import _events
@@ -53,15 +86,16 @@ def _linear_axis(before, after, diff, logical, members, spec, records, modes):
     # The public response lacks a per-attempt scheduler key. Compare aggregate
     # counts and sorted lengths, never infer a per-prompt hit from these bounds.
     delivered=sorted(len(r['active']['token_ids']) for r in records)
-    returned=sorted(map(len,extra))
-    require(all(0<=n-m<=cap for n,m in zip(returned,delivered,strict=True)),'TP_RETURN_BOUNDS')
+    depth=spec.get('async_depth',1)
+    _return_bounds(extra,delivered,cap,depth)
     trim={}
     for mode in ('greedy','random'):
         trim[mode]=logical[mode+'_rows']-modes[mode]
         count=sum(bool(r['payload']['temperature'])==(mode=='random') for r in records)
-        require(0<=trim[mode]<=cap*count,'TP_LOGICAL_USAGE')
+        require(0<=trim[mode]<=(depth*(cap+1)-1)*count,'TP_LOGICAL_USAGE')
     require(sum(delivered)==sum(modes.values()),'TP_DELIVERED')
-    return dict(configured_steps=cap,verified_calls=logical['verify_requests'],
+    return dict(configured_steps=cap,async_depth=depth,returned_lengths=sorted(map(len,extra)),
+                api_lengths=delivered,verified_calls=logical['verify_requests'],
                 valid_proposals=logical['proposal_rows'],accepted=logical['accepted_drafts'],
                 rejected=logical['rejected_suffix'],bonus=logical['bonus'],correction=logical['correction'],
                 changed_verified=logical['verified_prefix_changed'],unreturned_changed=logical['unreturned_changed'],
@@ -171,7 +205,7 @@ def _payloads(folder,mode,n,limits,ids,name):
             expected=p
             choice,=b['choices']
             words=choice['token_ids']
-            require(words and len(words)==b['usage']['completion_tokens'] and
+            require(words and len(words)==b['usage']['completion_tokens']<=p['max_tokens'] and
                     all(type(v) is int and v>=0 for v in words),'TP_OUTPUT')
             if stage=='active':
                 modes['random' if temperature else 'greedy']+=len(words)
@@ -330,6 +364,15 @@ def review(directory,meta,argv,identity,state):
     require(argv.count('--speculative-config')==int(spec is not None)
             and (spec is None or json.loads(argv[argv.index('--speculative-config')+1])==spec),
             'TP_DRAFT_CONFIG')
+    if spec is not None:
+        # Offline evidence for this particular launch. Do not infer depth from
+        # the draft method or apply this allowance to unknown scheduler builds.
+        options={arg.split('=',1)[0] for arg in argv}
+        if '--async-scheduling' in options:
+            require(state['image']=='sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7'
+                    and not options & {'--async-scheduling-depth','--scheduler-cls','--no-async-scheduling',
+                                       '--pipeline-parallel-size','-pp','--config','-c'},'TP_ASYNC_PROFILE')
+            spec=dict(spec,async_depth=2)
     lines=re.sub(r'\x1b\[[0-9;]*m','',(d/'server.log').read_text(encoding='utf8',errors='replace')).splitlines()
     require(sum('Injected' in line and meta['extension'] in line for line in lines)==2,'TP_EXTENSION')
     layout=re.findall(r'rank (\d+) in world size 2 is assigned as DP rank (\d+), PP rank 0, '

@@ -52,6 +52,26 @@ class TPAccounting(TestCase):
         with self.assertRaisesRegex(ValueError,'TP_RETURN_BOUNDS'):
             check(end)
 
+    def test_stop_and_one_in_flight_call(self):
+        from tools.service_validation.effect_tp_review import _return_bounds
+        def events(*tail):
+            return dict(enumerate([128]+[x|128 for x in tail]))
+        a,b,c=24,40,72  # accepted draft, bonus, correction
+        prefix=events(a,b)
+        successor=events(a,b,a,b)
+        _return_bounds([prefix,successor],[3,2],1,2)
+        _return_bounds([prefix],[2],1,1)
+        for rows,used,depth,code in (
+                ([successor],[3],1,'BOUNDS'), ([events(c,c,c)],[2],2,'BOUNDS'),
+                ([events(c,c)],[1],2,'BOUNDS'), ([prefix],[4],2,'BOUNDS'),
+                ([prefix,successor],[1,1],2,'BOUNDS'),
+                ([events(a)],[1],2,'SEQUENCE'), ([events(a,a,b)],[3],2,'SEQUENCE'),
+                ([events(b)],[1],2,'SEQUENCE')):
+            with self.assertRaisesRegex(ValueError,'TP_(RETURN|DRAFT)_'+code):
+                _return_bounds(rows,used,1,depth)
+        with self.assertRaisesRegex(ValueError,'TP_ASYNC_DEPTH'):
+            _return_bounds([prefix],[2],1,3)
+
     def test_replicated(self):
         base={k:state(k,1) for k in range(2)}
         end={k:state(k,7) for k in range(2)}
