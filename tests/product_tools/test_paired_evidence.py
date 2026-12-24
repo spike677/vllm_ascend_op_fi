@@ -8,6 +8,37 @@ import unittest
 from tools.service_release import paired_evidence as audit
 
 
+class DeclaredSources(unittest.TestCase):
+    def test_name_cannot_silently_change_sampling_algorithm_or_reader(self):
+        v=dict(name='internal',public='sampling.noise_bias',mode='repeat_counter',
+               primitive_id='repeat_counter',semantic_version='3.0.0',
+               entry=dict(explicit_command='sampling.repeat_counter',parameter=dict(value=1)),
+               consumer_role='choose_random_token',declared_reader='categorical_sample')
+        op=dict(mode='repeat_counter',primitive_id='repeat_counter',semantic_version='3.0.0',gain=1)
+        command=dict(internal='internal',public='sampling.repeat_counter',operation=op)
+        readers=dict(choose_random_token='categorical_sample')
+        audit._join_variant(command,v,readers)
+        for wrong in (dict(public='sampling.noise_bias'),dict(operation=dict(op,gain=1.0)),
+                      dict(operation=dict(op,semantic_version='3.1.0',primitive_id='exponential_noise'))):
+            with self.assertRaisesRegex(ValueError,'DEPLOYMENT_VARIANT'):
+                audit._join_variant({**command,**wrong},v,readers)
+        with self.assertRaisesRegex(ValueError,'DEPLOYMENT_READER'):
+            audit._join_variant(command,v,dict(choose_random_token='other'))
+
+    def test_independent_scale_and_reader_paths(self):
+        edge=audit._binding_points('q4-combined','previous_scale')
+        scale=audit._binding_points('q4-combined','transfer')
+        self.assertIn('PredecessorStep._deliver',edge)
+        self.assertNotIn('PacketSession.consume',edge)
+        self.assertIn('PacketSession.consume',scale)
+        self.assertNotIn('History.commit',scale)
+        self.assertIn('_Delivery.receive',audit._binding_points('q4-dp-head','output_inf'))
+        self.assertIn('ReplicaAlias.run',audit._binding_points('q4-dp-cache','alias_lost_update'))
+        self.assertNotIn('ReplicaAlias.run',audit._binding_points('q4-dp-cache','misdirect_kv'))
+        with self.assertRaisesRegex(ValueError,'DEPLOYMENT_UNREVIEWED'):
+            audit._binding_points('unknown','misdirect_kv')
+
+
 class CrossCheck(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

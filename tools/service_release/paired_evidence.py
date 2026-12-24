@@ -28,6 +28,121 @@ def _equal(a,b):
     return json.dumps(a,sort_keys=True,allow_nan=False)==json.dumps(b,sort_keys=True,allow_nan=False)
 
 
+def _binding_points(task,mode):
+    """Reviewed deployment dispatch points. These references never select a live operation."""
+    if task=='q4-combined':
+        chain=('~combined:Pair.inventories ~combined:Pair.session combined_scope:preflight '
+               'combined_session:temporary_plan combined_session:CombinedSession.worker_step '
+               'qsa_replicas:ProducerBinding.step qsa_replicas:Session.execute qsa_replicas:Session.qmm')
+        if mode=='previous_scale':
+            return chain+' projection_readers:PredecessorStep._deliver scale_history:History.commit'
+        return chain+' ~ep_temporary:PacketSession.consume ~ep_temporary:PacketSession.finish'
+    if task=='q4-ep-routes':
+        return ('~dedicated_worker:selected_route ~dedicated_worker:route_inventory expert_binding:route_plan '
+                '~ep_route_call:RouteSession.selector ~ep_route_call:RouteSession.finish '
+                '~ep_route:GatherRoute.combined text_plan:TextSession.worker_step')
+    local='~dedicated_worker:selected_local ~dedicated_worker:local_adapter text_plan:TextSession.worker_step '
+    if task=='q4-dp-head':
+        return local+('head_replica:Inventory.target head_replica:verify_sites head_replica:_Delivery.normal '
+                      'head_replica:_Delivery.gather head_replica:_Delivery.receive head_replica:_Delivery.sample')
+    if task=='q4-dp-cache':
+        branch=('cache_replica:AliasSession.prepare cache_replica:ReplicaAlias.run cache_replica:ReplicaAlias.retire'
+                if mode=='alias_lost_update' else
+                'cache_replica:CacheSession._route cache_replica:ReplicaCache.stage cache_replica:ReplicaCache.finish_step')
+        return local+'cache_replica:Inventory.target cache_replica:verify_sites '+branch
+    if task=='q4-dp-attention':
+        branch={'attention_residual':'DestinationLayers._combine','first_key_mass':'ReplayLayers._projection'}
+        return local+'attention_replica:Inventory.target attention_replica:verify_sites attention_replica:'+branch[mode]
+    if task=='q4-dp-roles':
+        branch={'gate_precision':'ReplicaGate._activation','mlp_rows':'ReplicaMLP._read','repeat_counter':'ReplicaSampling.consume'}
+        return local+'local_roles:Inventory.target local_roles:verify_sites local_roles:'+branch[mode]
+    if task=='q4-dp-sum':
+        return local+'tp_replica:verify_sites tp_replica:SumLayers._collective tp_replica:SumLayers._read'
+    if task=='q4-dp-text':
+        return local+('text_replica:Inventory.target text_replica:verify_sites '
+                      'text_replica:ReplicaText._project text_replica:ReplicaText._reader')
+    check(task=='visual','DEPLOYMENT_UNREVIEWED')
+    return local+('visual_site:Inventory.target '
+            'visual_read:PatchCall.project visual_read:PatchCall.read visual_read:PatchCall.finish')
+
+
+def _join_variant(command,variant,readers):
+    entry=variant['entry']
+    operation=dict(primitive_id=variant['primitive_id'],semantic_version=variant['semantic_version'],
+                   mode=variant['mode'],gain=entry['parameter']['value'])
+    check(command['internal']==variant['name']
+          and command['public']==entry.get('explicit_command',variant['public'])
+          and _equal(command['operation'],operation),'DEPLOYMENT_VARIANT')
+    check(readers.get(variant['consumer_role'])==variant['declared_reader']
+          and variant['declared_reader'],'DEPLOYMENT_READER')
+
+
+def declared_sources(root,kit,*,expected,build,mechanisms,records):
+    """Connect a pinned model.1 export to the build index and the installed code.
+
+    Supply freshly exported records from the installed product in a separate process.
+    This augments the historical index without executing any files in the archive.
+    """
+    from io import BytesIO
+    from zipfile import ZipFile
+    from ..service_validation.implementation_map import Index
+    raw=Path(kit).read_bytes()
+    check(sha(raw)==expected,'DEPLOYMENT_KIT')
+    with ZipFile(BytesIO(raw)) as release:
+        info=json.loads(release.read('kit.json'))
+        export=json.loads(release.read('field/commands.json'))
+        model=release.read('q4.model.json')
+        payload=release.read(info['wheel'])
+        check(len(set(release.namelist()))==len(release.namelist())
+              and all(sha(release.read(k))==v for k,v in info['files'].items()),'DEPLOYMENT_FILES')
+    check(info['product']==build['commit'] and sha(payload)==build['sha256']==info['wheel_sha256']
+          and sha(mechanisms)==build['dependencies']['mechanisms']['sha256'],'DEPLOYMENT_BUILD')
+    trace=json.loads(mechanisms)
+    check(export['task']=='model.1' and info['installed']==export['implementation']
+          and len(records)==info['commands'] and info['actions']==len(records)*3
+          and export['model_release']['source']=='external' and not export['model_release']['executable']
+          and not any(export[k] for k in ('control_enabled','field_elf_proven','qualification_granted'))
+          and trace['wheel']==build['sha256'] and trace['scope']=='build_sources_only'
+          and not trace['qualification_granted'] and not info['qualification_granted']
+          and sha(model)==export['model_release']['digest']==info['model_sha256']
+          and _equal(export['commands'],records),'DEPLOYMENT_RELEASE')
+    config=json.loads(model)
+    source=trace['models'][config['profile']]
+    check([r['row'] for r in source]==list(range(1,42)),'DEPLOYMENT_ROWS')
+    variants={v['name']:(r['row'],v) for r in source for v in r['variants']}
+    check(len(variants)==sum(len(r['variants']) for r in source),'DEPLOYMENT_DUPLICATE')
+    result={}
+    with ZipFile(BytesIO(payload)) as wheel:
+        index=Index(root,wheel)
+        control=index.references('~dedicated:PairedControl.command ~dedicated:PairedControl.switch '
+            '~dedicated_worker:DedicatedWorker.dcat_service ~dedicated_worker:DedicatedWorker.dcat_visual_step '
+            '~dedicated:check_recovery_group ~dedicated:release_decision')
+        for item in records:
+            name=item['internal']
+            check(name in variants and name not in result,'DEPLOYMENT_NAME')
+            row,v=variants[name]
+            check(item['rows'][0]==row and all(type(n) is int for n in item['rows']),'DEPLOYMENT_OWNER')
+            _join_variant(item,v,config['readers'])
+            refs={k:v[k] for k in ('calculation','shared_adapter','model_adapter')}
+            # The descriptor may name a different adapter on a reference
+            # stack. Keep its source provenance separate from this dispatch.
+            for symbols in refs.values():
+                for symbol in symbols:
+                    record=trace['functions'][symbol]
+                    _,lines=index.module(record['file'])
+                    part=b''.join(lines[record['first']-1:record['last']])
+                    check(sha(part)==record['sha256'],'DEPLOYMENT_SOURCE')
+                    check(index.functions.setdefault(symbol,record)==record,'DEPLOYMENT_DRIFT')
+            physical=index.references(_binding_points(item['task'],v['mode']))
+            result[name]=dict(command=item,role=v['consumer_role'],declared_reader=v['declared_reader'],
+                              timing=v['entry']['timing'],restoration=v['entry']['restore'],
+                              build_references=refs,dispatch=physical,observed_reader=None)
+    return dict(archive=expected,product=info['product'],wheel=trace['wheel'],model=info['model_sha256'],
+                client=info['client_sha256'],scope='installed_sources_only',control=control,
+                operations=result,functions=index.functions,not_exported=sorted(variants.keys()-result.keys()),
+                device_tested=False,field_elf_proven=False,qualification_granted=False)
+
+
 def _native(native):
     # These checks belong only to the declared Q4 field reference. The
     # topology of any prior device receipt is independent of these CLI values.
