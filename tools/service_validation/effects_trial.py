@@ -42,7 +42,13 @@ def save(path, obj):
         json.dump(obj,file,ensure_ascii=False,sort_keys=True,indent=2)
 
 
+def check_window():
+    require(not (OUT/'window-hold').exists(),'EFFECT_WINDOW_HOLD')
+
+
 def request(path, payload=None, rank=None, *, timeout=300):
+    if payload is not None:
+        check_window()
     conn=http.client.HTTPConnection('127.0.0.1', PORT, timeout=timeout if payload else 6)
     try:
         if payload:
@@ -153,6 +159,7 @@ def run_round(name,registry):
     for mode in modes:
         generate(folder,'baseline',mode)
     controls=[]
+    check_window()
     try:
         activation=control(folder,'01-on','inject',name,registry)
         controls.append(activation)
@@ -173,6 +180,13 @@ def run_round(name,registry):
     proof=cycle([*controls,after],audit_lines(),GROUPS,MODEL)
     changes=[c.get('changed',0) for c in proof['counters_per_worker'].values()]
     require(any(changes) if len(GROUPS)==1 else all(changes),'NO_EFFECT_CHANGE')
+    if meta.get('native_draft'):
+        counters=proof['counters_per_worker']
+        observed=[r for r in controls[-2]['workers'] if r['counters'].get('verify_requests')]
+        require(observed and all(r['sampling']['draft_steps']==meta['native_draft']['num_speculative_tokens']
+                and r['sampling']['target']=='apply_sampling_params'
+                and r['sampling']['verification']=='observed' for r in observed),'NO_TARGET_VERIFY')
+        require(any(v.get('verified_prefix_changed') for v in counters.values()),'NO_VERIFIED_CHANGE')
     save(folder/'cycle.json',proof)
     print('CYCLE',folder.name,proof,flush=True)
 
@@ -196,6 +210,8 @@ def precheck():
                  (len(GROUPS)==1 and cfg.data_parallel_size_local is None))
             and cfg.worker_extension_cls==EXT and not args.middleware and cfg.model=='/model'
             and args.host=='127.0.0.1' and args.port==PORT,'CONFIG')
+    if meta.get('native_draft'):
+        require(cfg.speculative_config==meta['native_draft'],'SPEC_CONFIG')
     probe=CompletionRequest(model=MODEL,prompt=PROMPTS[0],max_tokens=48,seed=42,temperature=0,
                             top_p=1.0,return_token_ids=True)
     require(probe.return_token_ids, 'TOKEN_IDS')
@@ -219,11 +235,13 @@ def live():
     require(active in (NAMES,('effect.rare_char',),('effect.nan',),('effect.output_degrade',)),'SCOPE')
     save('launch.json',dict(argv=COMMAND,scope=active,shm=attest(os.statvfs('/dev/shm')),started=time.time()))
     with (OUT/'server.log').open('xb') as log:
+        check_window()
         proc=sp.Popen(COMMAND,stdout=log,stderr=sp.STDOUT,start_new_session=True)
         try:
             print('SERVER_PID',proc.pid,flush=True)
             deadline=time.monotonic()+1050
             while time.monotonic()<deadline:
+                check_window()
                 require(proc.poll() is None,'SERVICE_EXIT')
                 try:
                     if request('/health'):
@@ -233,10 +251,12 @@ def live():
                 time.sleep(3)
             else:
                 raise TimeoutError('STARTUP')
+            check_window()
             save('models.json',request('/v1/models'))
             idle=control(OUT,'00-idle','query',active[0])
             require(idle['phase']=='idle','NOT_IDLE')
             print('READY',flush=True)
+            check_window()
             warmup()
             if 'temperature_pairs' in meta:
                 from effect_temperature import paired, VERSION
@@ -271,6 +291,10 @@ if __name__=='__main__':
         GROUPS=((0,1),)
         start=COMMAND.index('--tensor-parallel-size')
         COMMAND[start:COMMAND.index('--distributed-executor-backend')]=['--tensor-parallel-size','2']
+    if 'native_draft' in meta:
+        require(GROUPS==((0,1),) and meta['scope']==list(NAMES) and
+                meta['native_draft']=={'method':'mtp','num_speculative_tokens':1},'SPEC_TRIAL')
+        COMMAND.extend(['--speculative-config',json.dumps(meta['native_draft'],separators=(',',':'))])
     installed=installed_files()
     require(installed['sha256']==meta['install_content_sha256']
             and callable(EffectWorker.dcat_effect),'INSTALL')

@@ -14,12 +14,17 @@ SPEC=NS(method='dflash',num_speculative_tokens=5)
 class Verifier:
     num_speculative_steps=5
 
-    def _verify(self, logits, draft_sampled, expanded_local_pos, idx_mapping_np, pos):
-        idx=torch.tensor(idx_mapping_np)
-        return self.sampler.apply_sampling_params(logits,idx.expand(len(pos)),idx,
+    def _verify(self, logits, draft_logits, draft_sampled, pos, cu_num_logits,
+                idx_mapping, idx_mapping_np, expanded_idx_mapping, expanded_local_pos,
+                verify_draft_sampled=None):
+        processed=self.sampler.apply_sampling_params(logits,expanded_idx_mapping,idx_mapping,
                 idx_mapping_np,pos,draft_sampled,expanded_local_pos,None)
+        return processed,None,None
 
-    __call__=_verify
+    def __call__(self, logits, draft_sampled, expanded_local_pos, idx_mapping_np, pos):
+        idx=torch.tensor(idx_mapping_np)
+        return self._verify(logits,self.cache,draft_sampled,pos,torch.tensor([0,len(pos)]),
+                            idx,idx_mapping_np,idx.expand(len(pos)),expanded_local_pos)
 
 
 class Shard:
@@ -59,6 +64,7 @@ class Run:
         self.sampler=V2Sampler()
         self.rejection_sampler=Verifier()
         self.rejection_sampler.sampler=self.sampler
+        self.rejection_sampler.cache=self.speculator.draft_logits
         self.batch_sharder=None if local is None else Shard(local)
         self.kv_connector=Bridge()
         self.draft=[3]+[4]*5

@@ -17,7 +17,7 @@ def require(ok, message):
 
 
 def ready(root, digest, cutoff, now):
-    require(re.fullmatch('dcat-blue-1215-service-qprod[0-9]+[a-z]+',root.name)
+    require(re.fullmatch('dcat-blue-1215-service-(?:qprod|qfx)[0-9]+[a-z]+',root.name)
             and root.parent == Path('/home/dcat-q38-full-20261201'), 'DIRECTORY')
     require(type(cutoff) is int and cutoff - now >= 3900, 'CLEANUP_MARGIN')
     check = json.loads((root/'check/state.json').read_bytes())
@@ -63,7 +63,8 @@ def main(identity,cutoff):
             health(smi)
             require(all('No running processes found in NPU %s'%i in smi for i in (2,5)), 'BUSY')
             require(preflight(root)['status']=='OK' and next(candidates(),None) is None,'BUSY')
-            child=subprocess.Popen(['python3','-B',str(root/'in/service_window20.py'),'device',identity])
+            driver='effects_window.py' if root.name.startswith('dcat-blue-1215-service-qfx') else 'service_window20.py'
+            child=subprocess.Popen(['python3','-B',str(root/'in'/driver),'device',identity])
             failure=None
             while child.poll() is None and time.monotonic()<deadline:
                 try:

@@ -52,6 +52,7 @@ def run(device, inputs):
             model=model_files(MODEL)
             state['model']=artifacts(MODEL)
             require(state['model']==BLUE_MODEL, 'WEIGHT_IDENTITY')
+            require(not (out/'window-hold').exists(),'EFFECT_WINDOW_HOLD')
             wait_for_cards(out,state)
             require(model_files(MODEL)==model, 'MODEL_CHANGED')
             require(all(health(out,'before').values()),'HEALTH_OR_BUSY')
@@ -60,6 +61,7 @@ def run(device, inputs):
                 sock.bind(('127.0.0.1',19749))
         state['free']=shutil.disk_usage('/home').free
         require(state['free']>=10*1024**3, 'SPACE')
+        require(not (out/'window-hold').exists(),'EFFECT_WINDOW_HOLD')
         state['phase']='RUNNING'
         write(out/'begin.json',state)
         print('RUNNING',flush=True)

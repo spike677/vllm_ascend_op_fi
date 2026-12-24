@@ -17,6 +17,8 @@ class Guard(unittest.TestCase):
                 guard.ready(root,'0'*64,4000,101)
             with self.assertRaisesRegex(RuntimeError,'DIRECTORY'):
                 guard.ready(root/'in','0'*64,4000,10)
+            with self.assertRaisesRegex(RuntimeError,'CLEANUP_MARGIN'):
+                guard.ready(root.with_name('dcat-blue-1215-service-qfx235m'),'0'*64,4000,101)
 
     def test_slot(self):
         root = Path('my-window')
