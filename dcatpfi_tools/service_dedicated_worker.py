@@ -280,6 +280,10 @@ def producers():
     return dp_queries() or grouped() or v41_queries() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','qsa-snapshots')
 
 
+def single_head():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-tp-head'
+
+
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
@@ -364,6 +368,12 @@ def scope():
         from fault_injection.b3.service_catalogue import ADDRESS_NAME
         require(single_engine(), 'KV_ADDRESS_TP2_ONLY')
         return (ADDRESS_NAME,)
+    if single_head():
+        from .service_dedicated_single import q4_tp
+        from fault_injection.b3.service_head_replica import NAMES
+        require(q4_tp() and os.environ.get('DCAT_SERVICE_PROFILE')=='q4-tp2'
+                and selected is None, 'HEAD_TP2_ONLY')
+        return NAMES
     if task == 'tp-sum':
         require(single_engine(), 'TP_SUM_REQUIRES_TP2')
         return (TP_NAME,)
@@ -506,6 +516,28 @@ def trial(runner, identity, name, data, members):
     return facts, module, adapter
 
 
+def head_sites(inventory,names,boots):
+    """Single-engine startup and enable use the same pinned shard and sampler."""
+    x=inventory.identity
+    require(inventory.single and names and set(names)<=set(scope()) and
+            set(boots)==set(map(str,x['tp'])) and boots[str(x['rank'])]==x['boot'],'HEAD_TP2_REQUEST')
+    sites={}
+    for name in names:
+        item={}
+        try:
+            rec,obj,adapter=inventory.target(name)
+            item.update(rec,upstream=inventory.runner_evidence)
+            # These are distinct TP shards. Keep the per-rank operands in the
+            # ticket, never present them as a replicated-weight equality claim.
+            item.pop('replica')
+            sw.trial_checks(inventory.runner,sw.PROFILES[x['profile']],name,obj,adapter,x,item)
+            item['permit']=sw.permit(name,item['witness'],x['rank'],x['tp'],boots)
+        except (ValueError,RuntimeError,LookupError,TypeError,AttributeError) as exc:
+            item['reason']=type(exc).__name__+' '+str(exc)[:220]
+        sites[name]=item
+    return sites
+
+
 def transition(previous,stage,operation,journal):
     """Snapshot enables add two read-only measurements around the copy."""
     stages=('budget','drained','reserved') if journal else ('drained',)
@@ -537,13 +569,19 @@ class DedicatedWorker:
             require(obj is None or obj.key is None, 'ACTIVE')
         with torch.inference_mode():
             if single_engine():
-                if (rehearsal() or producers()) and stage=='resolve':
+                if (rehearsal() or producers() or single_head()) and stage=='resolve':
                     require(data['names'] and set(data['names'])<=set(scope()),'RELOAD_CATALOGUE')
                     row=sw.ServiceExtension.dcat_service(self,stage,dict(data,names=[]))
                 else:
                     row=sw.ServiceExtension.dcat_service(self,stage,data)
                 require(row.get('ok') is True, 'SINGLE_WORKER_READ')
-                if rehearsal() or producers():
+                if single_head():
+                    from fault_injection.b3.service_head_replica import Inventory
+                    if stage=='identity' and not hasattr(self,'_dcat_head'):
+                        self._dcat_head=Inventory(self.model_runner,row['identity'],single=True)
+                    if stage=='resolve':
+                        row['sites']=head_sites(self._dcat_head,data['names'],data['boots'])
+                elif rehearsal() or producers():
                     from .service_discovery import projection_start, projection_sites
                     if stage=='identity':
                         projection_start(self,row['identity'])
@@ -844,6 +882,14 @@ class DedicatedWorker:
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
                                     and facts['witness']==data['witnesses'][str(rank)],
                                     'TEXT_SELECTION_DRIFT')
+                        elif single_head():
+                            inv=self._dcat_head
+                            require(inv.runner is runner and inv.identity is x and inv.single,'HEAD_INVENTORY')
+                            facts,module,adapter=inv.target(name)
+                            sw.trial_checks(runner,sw.PROFILES[x['profile']],name,module,adapter,x,facts)
+                            require(facts['witness']==data['witnesses'][str(rank)] and facts['site']==data['site']
+                                    and sw.permit(name,facts['witness'],rank,members,data['boots'])==data['permit'],
+                                    'HEAD_SELECTION_CHANGED')
                         else:
                             facts,module,adapter = trial(runner,x,name,data,members)
                         if stage == ('budget' if journal else 'drained'):
@@ -855,7 +901,7 @@ class DedicatedWorker:
                                 if producers() and not text_task:
                                     obj=ProducerBinding(runner,module,torch_npu)
                                 else:
-                                    obj=sw.Binding(runner,module,adapter,inv if dp_text() or text_task else torch_npu,
+                                    obj=sw.Binding(runner,module,adapter,inv if dp_text() or text_task or single_head() else torch_npu,
                                                    role=CONTRACTS[name].role)
                                     obj.site=facts['site']
                                 bound=obj
@@ -866,7 +912,7 @@ class DedicatedWorker:
                             self._dcat_binding=obj
                         require(bound is not None and bound.target is module and bound.adapter is adapter,
                                 'BINDING_CHANGED')
-                        if dp_text() or text_task:
+                        if dp_text() or text_task or single_head():
                             require(bound.ops is inv and bound.before==facts['replica'],'TEXT_ORIGINAL_DRIFT')
                         row.update(permit=data['permit'], witness=facts['witness'])
                     except Exception as exc:

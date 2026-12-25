@@ -15,7 +15,7 @@ from .service_dedicated_gate import (Middleware, PairGate, bind_ingress, declare
                                      check_registrations, lease,
                                      read_record, registered_apis, save)
 from .service_dedicated_worker import (
-    check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine, combined,
+    check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine, single_head, combined,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
     dp_persistent, ep_resident, dp_text, local_adapter, selected_local, selected_service, selected_route,
@@ -107,7 +107,7 @@ def validate(args):
     elif single.q4_tp():
         require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
-                and (scope() in ((TP_NAME,),(ADDRESS_NAME,)) or rehearsal() or producers()), 'Q4_TP_LAYOUT')
+                and (scope() in ((TP_NAME,),(ADDRESS_NAME,)) or single_head() or rehearsal() or producers()), 'Q4_TP_LAYOUT')
     elif single_engine():
         require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format=='dummy' and single.single_api_arg(args),'SINGLE_LAYOUT')

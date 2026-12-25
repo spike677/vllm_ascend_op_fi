@@ -92,8 +92,15 @@ def _pins(r,obj,identity):
 
 class Inventory(LocalInventory):
     """Startup only. A live lease reuses its pinned target even during rollback."""
-    def __init__(self,runner,identity):
-        local_group(identity)
+    def __init__(self,runner,identity,*,single=False):
+        if single:
+            require('replica' not in identity and identity['profile']=='q4-tp2'
+                    and identity['runtime']['dp']==1 and identity['ep'] is None
+                    and identity['tp']==[0,1] and identity['rank'] in identity['tp'],
+                    'HEAD_SINGLE_GROUP')
+        else:
+            local_group(identity)
+        self.single=single
         require(len(identity['tp'])==2 and identify(runner) is Q4 and runner_api(runner)=='v2'
                 and deployment(runner)==identity['runtime'],'HEAD_REPLICA_RUNNER')
         self.runner_evidence = {}
@@ -127,7 +134,13 @@ class Inventory(LocalInventory):
                 info=dict(rec,replica=rec['operands'],binding_method=adapter.__name__,startup_version=self.version,
                           rank=identity['rank'],boot=identity['boot'],
                           semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode))
-                info['witness']=_proof(identity,info)
+                if single:
+                    from .service_admission import location_identity
+                    fields={k:v for k,v in info.items() if k!='witness'}
+                    info['witness']=location_identity(identity,info['site'],info['method'],
+                                                       info['ownership'],fields)
+                else:
+                    info['witness']=_proof(identity,info)
                 pins=_pins(runner,obj,identity)
                 processor=runner.model.get_submodule('language_model.logits_processor')
                 self.writers[name]=((id(runner),'sample'),(id(processor),'_get_logits_normal'),
@@ -294,7 +307,8 @@ class _Delivery:
                 self.check_peer=False
 
     def report(self):
-        axis=dict(engine=self.ops.identity['replica']['engine'],outside=self.outside,
+        axis=dict(engine=0 if getattr(self.ops,'single',False) else self.ops.identity['replica']['engine'],
+                  outside=self.outside,
                   sampled=self.deliveries,omitted=self.omitted,steps=list(self.entries))
         if self.delivery_requested:
             axis['delivery_requested']=True
