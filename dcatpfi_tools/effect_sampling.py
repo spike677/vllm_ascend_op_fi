@@ -1,11 +1,13 @@
 """One instance-level hook pair, two native sampling contexts."""
 import functools
+from dataclasses import replace
 import hashlib
 import inspect
 import threading
 from collections import Counter
 
-from .effect_distribution import Distribution, HISTORY, NAMES, Row, require
+from .effect_distribution import Distribution, HISTORY, FINITE, NAMES, Row, require
+from . import effect_target
 
 _MISSING = object()
 
@@ -30,9 +32,11 @@ def _with_stops(row,params,eos,width,generated):
     active=direct & reserved if getattr(params,'ignore_eos',False) else reserved
     minimum=getattr(params,'min_tokens',0) or 0
     require(type(minimum) is int and minimum>=0,'EFFECT_MIN_TOKENS')
+    limit=getattr(params,'max_tokens',None)
+    left=max(0,limit-generated) if type(limit) is int and limit>=0 else None
     return Row(row.request,row.position,row.seed,row.tail,tuple(sorted(reserved)),
                tuple(sorted(active)) if generated>=minimum else (),
-               getattr(params,'temperature',None))
+               getattr(params,'temperature',None),remaining=left)
 
 
 def _v2(sampler, batch, params, seed, guard=None):
@@ -86,7 +90,7 @@ def _v2(sampler, batch, params, seed, guard=None):
     return rows
 
 
-def _v1(runner, metadata, prior, seed, guard=None):
+def _v1(runner, metadata, prior, seed, guard=None, history=HISTORY):
     batch = runner.input_batch
     ids = batch.req_ids
     require(metadata is batch.sampling_metadata and len(set(ids))==len(ids),'EFFECT_BATCH')
@@ -126,7 +130,7 @@ def _v1(runner, metadata, prior, seed, guard=None):
             continue
         request = requests[i]
         full = tails[i]
-        words = list(full[-HISTORY:])
+        words = list(full[-history:])
         async_tail = words and words[-1]==-1
         if async_tail:
             words[-1] = previous.get(key,-1)
@@ -140,7 +144,7 @@ def _v1(runner, metadata, prior, seed, guard=None):
         if async_tail and tail and item and item[0] is request and item[1]+1==len(full):
             # A partial host refresh may expose several committed words.
             # Extend only when the overlapping suffix actually agrees.
-            joined = (*item[2],tail[-1])[-HISTORY:]
+            joined = (*item[2],tail[-1])[-history:]
             if joined[-len(tail):]==tail:
                 tail = joined
         if tail:
@@ -174,31 +178,51 @@ class Sampling:
     """Wrap the existing object. Callback errors never retry native sampling."""
     factory=Distribution
 
-    def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None):
+    def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None,*,spec=None,scope='generation'):
         self.runner,self.sampler,self.seed = runner,runner.sampler,seed
         self.kind,self.entry = interface(runner)
         require(getattr(self.sampler,'trace_replay_state',None) is None,'EFFECT_REPLAY')
         # MRv2 passes decode_query_len (including the ordinary token) as
         # sampler.num_speculative_tokens. It is not the number of draft steps.
-        require(not getattr(runner,'num_speculative_steps',0)
-                and getattr(runner,'decode_query_len',1)==1, 'EFFECT_DECODING_MODE')
-        self.algorithm = self.factory(self.kind,name,level,tokenizer,width,eos,cache)
+        self.target = self.kind=='MRv2' and name in FINITE
+        require(spec is None or self.target,'EFFECT_DECODING_MODE')
+        self.steps = effect_target.mode(runner,self.sampler,spec)
+        self.reject = getattr(runner,'rejection_sampler',None)
+        self.assistant = getattr(runner,'speculator',None)
+        self.draft_cache = getattr(self.assistant,'draft_logits',None)
+        method = getattr(spec,'method',None)
+        self.draft_method = method if isinstance(method,str) else None
+        self.sharder = getattr(runner,'batch_sharder',None)
+        inner = 'apply_sampling_params' if self.target else 'sample'
+        if self.target:
+            apply = getattr(self.sampler,inner,None)
+            require(callable(apply) and {'logits','expanded_idx_mapping','idx_mapping',
+                    'idx_mapping_np','pos','input_ids','expanded_local_pos'}
+                    <=inspect.signature(apply).parameters.keys(),'EFFECT_TARGET_INTERFACE')
+        require(scope=='generation' or self.target,'EFFECT_BODY_UNAVAILABLE')
+        opts={'scope':scope} if self.target else {}
+        self.algorithm = self.factory(self.kind,name,level,tokenizer,width,eos,cache,**opts)
         self.active_sampler=self.sampler
-        self.callbacks=[self._frame,self._sample]
+        self.callbacks=[self._frame,self._target_call if self.target else self._sample]
         self.lock = threading.RLock()
         self.local = threading.local()
         self.tail = {}
         self.counts = Counter()
         self.reason = None
         self.pending = 0
+        self.stopped = False
+        self.transfer = None
         self.hooks = []
         self.methods = [(obj,key,getattr(obj,key),vars(obj).get(key,_MISSING))
-                        for obj,key in ((runner,self.entry),(self.sampler,'sample'))]
+                        for obj,key in ((runner,self.entry),(self.sampler,inner))]
         self.step_sig,self.sample_sig = (inspect.signature(v[2]) for v in self.methods)
 
         self.stop_slots={}
+        self.follow={}
+        self.han=name==NAMES[2]
         self.guard=self._request_guard
         self.axis=hashlib.sha256()
+        self.positions=effect_target.Positions() if self.target else None
         self.max_local=0
         if self.kind=='MRv2':
             add=getattr(self.sampler,'add_request',None)
@@ -209,13 +233,175 @@ class Sampling:
             self.methods.append((self.sampler,'add_request',add,
                                  vars(self.sampler).get('add_request',_MISSING)))
             self.callbacks.append(self._on_add)
+        if self.steps:
+            self.verify_sig=inspect.signature(self.reject._verify)
+            self.observe(self.reject,'_verify',self._verification)
+        if self.target and self.sharder is not None:
+            self.observe(self.sharder,'shard_sampler_inputs',self._shard)
+
+    def observe(self,obj,name,callback):
+        original = getattr(obj,name,None)
+        require(callable(original),'EFFECT_BOUNDARY')
+        self.methods.append((obj,name,original,vars(obj).get(name,_MISSING)))
+        self.callbacks.append(callback)
+
+    def _failure(self,exc):
+        code=str(exc)
+        self.reason = self.reason or (code if code.startswith('EFFECT_') else type(exc).__name__)
+
+    def resume_pair(self,slot,owner,row):
+        """A local return is provisional until the native next input agrees."""
+        pending=self.follow.pop(slot,None)
+        if not pending or row is None or not row.can_score or not row.tail:
+            return row
+        lifetime,key,position,expected,retry=pending
+        if (lifetime is owner and key==row.request and row.position==position and
+                tuple(row.tail[-len(expected):])==expected):
+            return replace(row,retry=retry,follow=None if retry else expected[-1])
+        return row
+
+    def remember_pair(self,slot,owner,kept):
+        """One provisional action after the last native return, never a draft suffix."""
+        self.follow.pop(slot,None)
+        if owner is None or not kept:
+            return
+        missed=False
+        for row,token,mark in kept:
+            if (row is None or not row.can_score or token in row.reserved or
+                    token not in self.algorithm.usable):
+                missed=False
+                continue
+            prefix=token in self.algorithm.pairs
+            if (prefix or token in self.algorithm.rare or
+                    (row.tail and (row.tail[-1],token) in self.algorithm.rare)):
+                missed=False
+            elif mark and mark[0]:
+                # No retry chain. A failed follow-up may only try a whole
+                # character, and only from a subsequent complete boundary.
+                missed=not row.retry
+        row,token,mark=kept[-1]
+        if row is None or not row.can_score or row.remaining is None or row.remaining<2:
+            return
+        start=(token in self.algorithm.pairs and mark and token in mark[7:] and
+               not (row.tail and row.tail[-1] in self.algorithm.pairs))
+        if start or (missed and self.algorithm.pool_ids):
+            self.follow[slot]=(owner,row.request,row.position+1,(*row.tail,token)[-HISTORY:],not start)
+
+    def _shard(self,base,*args,**kw):
+        result=base(*args,**kw)
+        frame=getattr(self.local,'frame',None)
+        if frame is not None and not self.reason:
+            try:
+                global_batch=frame['batch']
+                names=dict(zip(map(int,global_batch.idx_mapping_np),global_batch.req_ids,strict=True))
+                local=tuple(map(int,result[0].idx_mapping_np))
+                require(frame['local'] is None and len(set(local))==len(local)
+                        and tuple(names[k] for k in local)==tuple(result[0].req_ids),'EFFECT_SHARD')
+                if self.steps:
+                    effect_target.shard_owner(self,global_batch,local)
+                    if hasattr(result[0],'cu_num_logits_np'):
+                        require(effect_target.spans(result[0],self.steps)==
+                                {s:frame['spans'][s] for s in local},'EFFECT_SHARD')
+                    frame['needs_verify']=any(frame['spans'][s]>1 for s in local)
+                frame['local']=local
+            except Exception as exc:
+                self._failure(exc)
+        return result
+
+    def _verification(self,base,*args,**kw):
+        # A chunk can include ordinary rows as well as proposal rows.
+        # Do not wrap the draft sampler or change the native verification result.
+        frame=getattr(self.local,'frame',None)
+        if frame is None or self.reason:
+            return base(*args,**kw)
+        try:
+            require(frame['local'] is not None and frame.get('verification') is None,
+                    'EFFECT_VERIFY_CONTEXT')
+            frame['verification']=self.verify_sig.bind(*args,**kw).arguments
+            frame['applied']=False
+        except Exception as exc:
+            self._failure(exc)
+            return base(*args,**kw)
+        try:
+            result=base(*args,**kw)
+            if not frame['applied']:
+                self._failure(ValueError('EFFECT_VERIFY_BYPASSED'))
+            elif not (isinstance(result,tuple) and len(result)==3
+                      and result[0] is frame.get('processed')):
+                self._failure(ValueError('EFFECT_VERIFY_RESULT'))
+            return result
+        finally:
+            frame.pop('verification',None)
+            frame.pop('processed',None)
+
+    def _target_call(self,base,*args,**kw):
+        frame=getattr(self.local,'frame',None)
+        if frame is None or self.reason:
+            return base(*args,**kw)
+        try:
+            call=self.sample_sig.bind(*args,**kw)
+            params=call.arguments
+            if not len(params['idx_mapping_np']) and params['logits'].shape[0]==0:
+                require(frame['local']==(), 'EFFECT_EMPTY_CHUNK')
+                rows,groups=[],[]
+            else:
+                rows,groups=effect_target.expand(self,frame['batch'],params,frame['seen'])
+            touched={g[0] for g in groups}
+            require(frame['local'] is not None and touched<=set(frame['local']), 'EFFECT_SHARD')
+            marks={}
+            copy,_,_=self.algorithm.apply(params['logits'],rows,detail=marks)
+            if rows:
+                frame['blocks'].append((rows,groups,marks))
+            frame['seen'].update(touched)
+            params['logits']=copy
+        except Exception as exc:
+            self._failure(exc)
+            return base(*args,**kw)
+        processed=base(*call.args,**call.kwargs)
+        if 'verification' in frame:
+            frame['processed']=processed
+        return processed
+
+    def _target_frame(self,base,batch,args,kw):
+        try:
+            drafts=int(batch.num_draft_tokens)
+            if drafts and not self.steps:
+                self.counts['unsupported_draft']+=1
+                self._failure(ValueError('EFFECT_DECODING_MODE'))
+            slots=tuple(map(int,batch.idx_mapping_np))
+            require(len(set(slots))==len(slots)==len(batch.req_ids),'EFFECT_OWNER')
+            spans=effect_target.spans(batch,self.steps) if self.steps else {}
+            self.local.frame=dict(batch=batch,blocks=[],seen=set(),spans=spans,
+                                  needs_verify=bool(drafts),
+                                  local=slots if self.sharder is None else None)
+        except Exception as exc:
+            self._failure(exc)
+            self.local.frame=None
+        result=base(*args,**kw)
+        if not self.reason:
+            try:
+                frame=self.local.frame
+                if self.follow:
+                    # Do not carry a ticket through migration to a different TP owner.
+                    for slot in set(slots).difference(frame['local'] or ()):
+                        self.follow.pop(slot,None)
+                if frame['blocks']:
+                    effect_target.reconcile(self,batch,frame['blocks'],result)
+                elif frame['local']==():
+                    self.counts['empty_shard']+=1
+                else:
+                    self.counts['no_sample_call']+=1
+                    self._failure(ValueError('EFFECT_TARGET_BYPASSED'))
+            except Exception as exc:
+                self._failure(exc)
+        return result
 
     def _on_add(self,base,*args,**kwargs):
         # Keep at most one entry per runner slot. Only requests registered
         # during this session can be paired with their sampling parameters.
         result=base(*args,**kwargs)
         with self.lock:
-            if self.bound():
+            if not self.stopped and self.bound():
                 try:
                     a=self.add_sig.bind(*args,**kwargs).arguments
                     slot=int(a['req_idx'])
@@ -223,8 +409,12 @@ class Sampling:
                     # Do not retain complete request objects after they finish.
                     from types import SimpleNamespace
                     p=a['sampling_params']
+                    self.follow.pop(slot,None)
+                    if self.target:
+                        self.algorithm.channels.forget(slot)
+                        self.positions.register(owner)
                     self.stop_slots[slot]=(owner,SimpleNamespace(
-                        temperature=getattr(p,'temperature',None),
+                        temperature=getattr(p,'temperature',None),max_tokens=getattr(p,'max_tokens',None),
                         stop_token_ids=tuple(getattr(p,'stop_token_ids',None) or ()),
                         all_stop_token_ids=tuple(getattr(p,'all_stop_token_ids',None) or ()),
                         eos_token_id=getattr(p,'eos_token_id',None),
@@ -260,16 +450,33 @@ class Sampling:
             self.counts['mixed_calls']+=1
 
     def sampling_report(self):
+        observed='incompatible' if self.reason else (
+            'observed' if self.counts['verify_requests'] else 'unverified')
         return dict(axis_sha256=self.axis.hexdigest(),max_local_rows=self.max_local,
-                    batch_sharder=getattr(self.runner,'batch_sharder',None) is not None)
+                    **({'verification':observed,'draft_method':self.draft_method,
+                        'draft_cache_sharded':getattr(self.draft_cache,'row_mapping',None) is not None}
+                       if self.steps else {}),
+                    batch_sharder=self.sharder is not None,
+                    target='apply_sampling_params' if self.target else 'sample',
+                    **({'positions':self.positions.report(), 'channel_policy':self.algorithm.channels.describe()} if self.positions else {}),
+                    draft_steps=self.steps,counts_at='runner_return' if self.target else 'decision')
 
     def bound(self):
         return (self.runner.sampler is self.active_sampler and len(self.hooks)==len(self.methods) and
+                (self.transfer is None or self.transfer.same()) and
+                (not self.target or getattr(self.runner,'batch_sharder',None) is self.sharder) and
+                (not self.steps or (getattr(self.runner,'rejection_sampler',None) is self.reject
+                                    and self.reject.sampler is self.sampler
+                                    and getattr(self.runner,'speculator',None) is self.assistant
+                                    and getattr(self.assistant,'draft_logits',None) is self.draft_cache)) and
                 all(getattr(obj,k,None) is wrapper for obj,k,_,_,wrapper in self.hooks))
 
     def _frame(self,base,*args,**kw):
         with self.lock:
-            bound = self.bound()
+            # A frame admitted before the fence can finish as a unit.
+            # New frames, including ones during deferred KV completion,
+            # remain entirely native. The transfer observer stays attached.
+            bound = not self.stopped and self.bound()
             if bound:
                 self.pending+=1
         if not bound:
@@ -280,6 +487,12 @@ class Sampling:
             values.apply_defaults()
             a = values.arguments
             batch = a.get('input_batch')
+            if self.target:
+                if prior is not None:
+                    self._failure(ValueError('EFFECT_NESTED_TARGET'))
+                    self.local.frame=None
+                    return base(*args,**kw)
+                return self._target_frame(base,batch,args,kw)
             draft = (getattr(batch,'num_draft_tokens',None)!=0 if self.kind=='MRv2'
                      else a.get('spec_decode_metadata') is not None)
             self.local.frame = [batch,False] if not draft and prior is None else None
@@ -306,9 +519,18 @@ class Sampling:
             values.apply_defaults()
             a = values.arguments
             rows = (_v2(self.sampler,frame[0],a,self.seed,self.guard) if self.kind=='MRv2'
-                    else _v1(self.runner,a['sampling_metadata'],self.tail,self.seed,self.guard))
+                    else _v1(self.runner,a['sampling_metadata'],self.tail,self.seed,self.guard,
+                             getattr(self.algorithm,'history',HISTORY)))
             active = sum(r is not None for r in rows)
-            out,changed,words = self.algorithm.apply(a['logits'],rows)
+            marks=None
+            if self.han:
+                marks={}
+                self.follow={key:v for key,v in self.follow.items() if key in self.runner.requests}
+                rows=[None if row is None else self.resume_pair(
+                    row.request,self.runner.requests[row.request],row) for row in rows]
+                out,changed,words=self.algorithm.apply(a['logits'],rows,detail=marks)
+            else:
+                out,changed,words=self.algorithm.apply(a['logits'],rows)
             a['logits']=out
             if self.guard:
                 self.counts['end_guard']=self.algorithm.end_skips
@@ -320,6 +542,17 @@ class Sampling:
         # This call is deliberately outside the adaptation try/except.
         result = base(*values.args,**values.kwargs)
         with self.lock:
+            if marks is not None:
+                try:
+                    native=result[0] if isinstance(result,tuple) else result
+                    require(tuple(native.shape) in ((len(rows),),(len(rows),1)), 'EFFECT_SAMPLE_RESULT')
+                    for i,(row,token) in enumerate(zip(rows,_host(native.reshape(-1)),strict=True)):
+                        if row is not None:
+                            self.remember_pair(row.request,self.runner.requests[row.request],
+                                               [(row,token,marks.get(i))])
+                except Exception as exc:
+                    self.follow.clear()
+                    self._failure(exc)
             self.record_rows(rows)
             self.counts.update(calls=1,eligible=active,skipped=len(rows)-active,
                                 unchanged=active-changed,changed=changed,changed_scores=words)
@@ -328,6 +561,8 @@ class Sampling:
     def attach(self):
         with self.lock:
             require(not self.hooks and self.runner.sampler is self.sampler,'EFFECT_OWNER')
+            if self.transfer:
+                self.transfer.check_idle()
             try:
                 for (obj,k,base,saved),callback in zip(self.methods,self.callbacks,strict=True):
                     require(vars(obj).get(k,_MISSING) is saved and getattr(obj,k)==base,'EFFECT_METHOD')
@@ -347,6 +582,8 @@ class Sampling:
     def detach(self):
         with self.lock:
             require(not self.pending,'EFFECT_BUSY')
+            if self.transfer and self.hooks:
+                self.transfer.check_idle()
             owner=self.active_sampler if len(self.hooks)==len(self.methods) else self.sampler
             require(self.runner.sampler is owner and all(
                 getattr(obj,k,None) is w for obj,k,_,_,w in self.hooks),'EFFECT_OWNER')
@@ -358,5 +595,8 @@ class Sampling:
                     setattr(obj,k,saved)
                 require(vars(obj).get(k,_MISSING) is saved and getattr(obj,k)==base,'EFFECT_RESTORE')
                 self.hooks.pop()
+            if self.target:
+                self.algorithm.channels.memo.clear()
+            self.follow.clear()
             self.stop_slots.clear()
             self.tail.clear()
