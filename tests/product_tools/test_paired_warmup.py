@@ -27,7 +27,7 @@ class Warmup(TestCase):
                     if key==end:
                         raise TimeoutError(key)
                 namespace=dict(ROOT=root,DP_CACHE=True,CACHE_DELTA=False,RELEASE=None,
-                    V41=False,TP_SUM=False,ADDRESS=False,
+                    V41=False,TP_HEAD=False,TP_SUM=False,ADDRESS=False,
                     PRODUCERS=False,READ_EDGES=False,RUN='fixture',EXERCISES=(),
                     startup_views=lambda:[{}],require=dedicated_review.require,
                     save=lambda key,obj:record(key),idle=record,call=lambda op,args:record(op),
