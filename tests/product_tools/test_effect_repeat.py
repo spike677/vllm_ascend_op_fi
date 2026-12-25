@@ -82,16 +82,17 @@ class RepeatTests(unittest.TestCase):
     def test_dtype_caps_and_hard_gap(self):
         t = self.t
         for dtype in (torch.float32,torch.bfloat16,torch.float16):
-            for level,limit in [('low',2.),('medium',5.5),('high',11.)]:
+            for level,limit in [('low',2.),('medium',5.5),('high',13.)]:
                 d = repeat(t,level=level)
                 self.assertEqual(d.cap,limit)
-                x = logits(t,4).to(dtype)
-                x[:,t.ids['乙']] = torch.tensor([-1.,-5.,-10.,-16.])
+                x = logits(t,5).to(dtype)
+                x[:,t.ids['乙']] = torch.tensor([-1.,-5.,-10.,-12.,-16.])
                 y,n,m = d.apply(x,[self.row]*len(x))
-                self.assertEqual((n,m),(4,4))
+                self.assertEqual((n,m),(5,5))
                 self.assertLessEqual((y.float()-x.float()).abs().max().item(),limit)
                 self.assertEqual(y[-1].argmax().item(),t.ids['天'])
-                self.assertEqual(y[2].argmax().item(),t.ids['乙' if level=='high' else '天'])
+                for gap_row in (2,3):
+                    self.assertEqual(y[gap_row].argmax().item(),t.ids['乙' if level=='high' else '天'])
 
     def test_stops_protocol_sentinels_and_negative_infinity(self):
         t = self.t

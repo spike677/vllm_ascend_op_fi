@@ -19,8 +19,15 @@ LEVELS = {
 # Rare content tokens have a wider gap than a recent continuation. Give the
 # selected subset a larger finite budget. Keep its ceiling independent of the gap.
 _GAP = {'low':0.28, 'medium':0.60, 'high':0.90}
+# MRv2 applies its native repetition penalty after this hook. Keep one
+# absolute ceiling for both the gap adaptation and any penalty allowance.
+_REPEAT_HEADROOM = 2.
+
+
 def budget_for(kind, name, level):
     gain, cap = LEVELS[kind][level]
+    if kind=='MRv2' and name==NAMES[0] and level=='high':
+        return gain, cap+_REPEAT_HEADROOM
     if name == NAMES[2] or name in SCRIPTS:
         return 2*gain, 2*cap
     if name == NAMES[1] and level == 'high':
@@ -57,6 +64,7 @@ class Row:
     follow: int | None = None
     proposed: bool = False
     retry: bool = False
+    repetition_penalty: float = 1.
 
 
 def _continuations(tokenizer, possible):
@@ -337,7 +345,18 @@ class Distribution:
             weight = torch.where(allowed[which], .93+.07*noise[which], 0.)
         gap = (best-raw[ids]).clamp_min(0.)
         adaptive = _GAP[self.level]*(gap+torch.sqrt(gap*scale))
-        return ids, torch.maximum(budget,adaptive)*weight
+        change = torch.maximum(budget,adaptive)*weight
+        penalty = row.repetition_penalty
+        if (self.name==NAMES[0] and self.level=='high' and
+                type(penalty) in (int,float) and 1.<penalty<float('inf')):
+            # The candidate occurred in the output or this conditional draft
+            # prefix. Estimate the loss on its boosted score, not the raw one.
+            # Never alter the native penalty, a leader or the shared hard cap.
+            p = min(penalty,2.)
+            raised = raw[ids]+change.clamp(max=self.cap)
+            loss = torch.where(raised>0,raised*(1.-1./p),-raised*(p-1.))
+            change = change+torch.where(gap>0,loss.clamp(0.,_REPEAT_HEADROOM),0.)
+        return ids, change
 
     def _degrade(self,raw,ranked,scale,row):
         import torch

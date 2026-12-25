@@ -33,16 +33,38 @@ def script_of(ch):
     return None
 
 
+# Mixed prose may contain dates, quantities or short Latin names. Exclude
+# structured syntax even when its strings or comments contain many Han glyphs.
+_CODE = re.compile(
+    r'[a-z][a-z0-9]*\s*\(|[a-z]\.[a-z]|[a-z0-9]--|(?:^|[^a-z])'
+    r'(?:def|class|import|return|function|const|var|let|select|from|if|elif|else|for|while|try|except)'
+    r'(?=[\s:]|$)',
+    re.IGNORECASE | re.ASCII)
+_PROSE = '，。！？；、：“”‘’（）《》……—「」【】,.!?:;()%-％°℃·'
+
+
 def han_context(text):
-    # A conservative opt-in test for a Han passage. This is not language
-    # detection. Do not mix into code, numbers, or already mixed passages.
-    seen = 0
+    """Require a Han-dominant passage and a safe local insertion point."""
+    if not text or _CODE.search(text):
+        return False
+    # A following score may still be inside a word, number or decimal.
+    if (text[-1].isascii() and text[-1].isalpha()) or text[-1].isdecimal():
+        return False
+    if len(text)>1 and text[-1] in '.,' and text[-2].isdecimal():
+        return False
+    han = latin = digits = 0
     for ch in text:
         if unicodedata.name(ch,'').startswith('CJK UNIFIED IDEOGRAPH-'):
-            seen += 1
-        elif not (ch.isspace() or ch in '，。！？；、：“”‘’（）《》……—'):
+            han += 1
+        elif ch.isascii() and ch.isalpha():
+            latin += 1
+        elif ch.isdecimal():
+            digits += 1
+        elif not (ch.isspace() or ch in _PROSE):
             return False
-    return seen>=4
+    # Digits carry less language evidence than letters. Keep the original
+    # four-Han floor and reject passages dominated by identifiers or numbers.
+    return han>=4 and 2*han>=2*latin+digits
 
 
 def _digest(ids):

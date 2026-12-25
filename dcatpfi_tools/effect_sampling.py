@@ -27,7 +27,8 @@ def _with_stops(row,params,eos,width,generated):
     left=max(0,limit-generated) if type(limit) is int and limit>=0 else None
     return replace(row, reserved=tuple(sorted(reserved)),
                    termination=tuple(sorted(active)) if generated>=minimum else (),
-                   temperature=getattr(params,'temperature',None), remaining=left)
+                   temperature=getattr(params,'temperature',None), remaining=left,
+                   repetition_penalty=getattr(params,'repetition_penalty',1.))
 
 
 def _wrap(callback, base):
@@ -245,6 +246,7 @@ class Sampling:
                         self.positions.register(owner)
                     self.stop_slots[slot]=(owner,SimpleNamespace(
                         temperature=getattr(p,'temperature',None),max_tokens=getattr(p,'max_tokens',None),
+                        repetition_penalty=getattr(p,'repetition_penalty',1.),
                         stop_token_ids=tuple(getattr(p,'stop_token_ids',None) or ()),
                         all_stop_token_ids=tuple(getattr(p,'all_stop_token_ids',None) or ()),
                         eos_token_id=getattr(p,'eos_token_id',None),
