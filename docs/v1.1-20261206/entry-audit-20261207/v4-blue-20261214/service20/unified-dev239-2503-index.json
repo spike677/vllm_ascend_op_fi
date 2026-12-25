@@ -1,0 +1,213 @@
+{
+  "actions_per_entry": 99,
+  "assembly": "DemonCAT-dev239-2503-yellow-review-20261225-a14f28f36fac.zip",
+  "automatic_continuation": false,
+  "build_precursor": {
+    "archive": "DemonCAT-unified-dev239-20261225-d170bd9d2c2b.zip",
+    "sha256": "d170bd9d2c2be1e91ed11393bec1a8611b3cf4e065391c2688c47890f5f0e7dc",
+    "superseded": true,
+    "version": "0.5.0.dev2026122502"
+  },
+  "changes": [
+    "list fault parsed before choosing the effect transport",
+    "Require referenced local sibling modules present at the same commit",
+    "Pin normalized query producers and shared rotary consumers for read-only reference profiles",
+    "Finite MRv2 target boundary independent of inner sampler.sample",
+    "Missing optional connector observation is not observed completion"
+  ],
+  "checksum_file": "724aa6302e0ddb1c18903b36e0c85e88dbff3de9aae091f24d6c6f3496b9c4c9",
+  "checksummed_targets": {
+    "EFFECTS.md": "d4469f5f7c9f7702d52008d5c4439ac81ec5dec0c6619dc293dea112e20d765a",
+    "PRECISION.md": "e89f925b05e44fc9ca4f84a6abda4638c3ca1735cddd9ee079ade2631c76fd01",
+    "README.md": "f4dae6b99dc6d393984a7eacb99952bb127504a4e92ab969e4e980d28b9d86c3",
+    "checks/external-check-model.json": "17ba14b894526c79d3e35c13f9f21facc608f9c3c96bb6cbbb8a7f1b85a7b5f9",
+    "checks/gate-negatives.json": "db27484bbcc2a66a01aef1cac4b9da20ea3038d6712f153f351d61d1fe44e0bc",
+    "checks/rollback.json": "267305af44b31c8b927601d96879625a236f5db240bc523d79c080857795c591",
+    "effects/field-matrix.csv": "08f53a2866aa895a2beed55bc8b22b71b3c36456f28c89d89cf9490ed7c6245b",
+    "effects/results.csv": "79206589302deaa7fb71200967fbfd713126e2505af2ce22675cd4fb4ebfd630",
+    "operations-33.csv": "8a299c1e79fb7b19a421f9df36fa7a10b43fca061b3c7b12f1eacc1bf796d0e7",
+    "scope-41.csv": "ffe20ce85da30f4e54b92a6a431a98bf6b783903122f48d66d51676efb4897a3"
+  },
+  "commands": 33,
+  "device_authority": false,
+  "device_grant_issued": false,
+  "device_runs": 0,
+  "elf_template": "1e3f2accaf71b36f8b543c9687b6af7eddbaf428f022f3015d4a0e1584745c98",
+  "field_elf_verified": false,
+  "file_index": "01a348c033bbfaeda99cf80b88bd57ff4050e8eb0db30cf5ec37ae42824b19e5",
+  "folder": "DemonCAT-dev239-2503-yellow-review-20261225",
+  "frozen_237": "b612b4570f27ae3420275c5c6568bf624c79421a1f5152d334afad9918c5ef0a",
+  "frozen_r4": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+  "members": 52,
+  "notes": [
+    "Local verification only. No Linux runtime, real field ELF, NPU, model execution or Mooncake remote proof.",
+    "A stale warmup fixture was missing TP_HEAD. Retested unchanged final wheel with the corrected test-only commit.",
+    "Old dev238 rollback also requires old effect configuration. Windows PyTorch CPU emitted a VC++ DLL notice before export JSON."
+  ],
+  "precision_read_only": [
+    2,
+    21
+  ],
+  "prior_device": {
+    "distinct_rows": 28,
+    "historical_only": true,
+    "r3_operations": 29,
+    "release": {
+      "completed": 8,
+      "elapsed": 744.2557999370038,
+      "exit": 0,
+      "removed": true
+    },
+    "single_tp2_operations": 4,
+    "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
+    "window": "qprod238h"
+  },
+  "published": false,
+  "qualification_granted": false,
+  "registry_sha256": "236a5e48e4364dc3ee3945fec33c698acc6cea80e60b57b1ee78b7796ed3ad74",
+  "separate_effects": {
+    "cfe": "e2e0c469dbce385aca23cd3f36550affce230181cce1afb47459cf1ab7030669",
+    "commands": [
+      "effect.repeat",
+      "effect.garbled",
+      "effect.rare_char",
+      "effect.output_degrade",
+      "effect.script_mix",
+      "effect.script_mix.hangul",
+      "effect.script_mix.cyrillic"
+    ],
+    "default_scope": "generation",
+    "device": null,
+    "nan": "separate",
+    "worker": "dcatpfi_tools.effect_worker.EffectWorker"
+  },
+  "sha256": "a14f28f36face50013b93abe5641d4ba7f2f2c20e2f9494028b77536a1200493",
+  "size": 2247713,
+  "software": {
+    "archive": "34a052863ef6104f3d89876fcbaf549570e7c4b0616f39506830208db71560d4",
+    "build_environment": {
+      "pip": "26.2.2",
+      "python": "3.12.14",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    },
+    "cfe": "1e3f2accaf71b36f8b543c9687b6af7eddbaf428f022f3015d4a0e1584745c98",
+    "changed_from_2502": [
+      "dcatpfi_tools/effect_client.py"
+    ],
+    "checks": {
+      "effects": 92,
+      "group-replay": 33,
+      "manifest": 11,
+      "package": 49,
+      "precision": 25,
+      "startup-roles": 55
+    },
+    "clean_builds": 2,
+    "client": "a38a8bad92785d07fbadf6882d5ae9b468cd2bc77be9cfbef5b18252e8a6a2ab",
+    "commands": "236a5e48e4364dc3ee3945fec33c698acc6cea80e60b57b1ee78b7796ed3ad74",
+    "commit": "183db06700845de174d5e4b08ada700cfa5aca90",
+    "external_release": false,
+    "field_elf": false,
+    "hardware_qualification": false,
+    "history_238": {
+      "cycles-8.csv": "dacbf86b88cb44481e6a0d2695b38cae225a4cd369e28d21ca8b6d171d311c26",
+      "operations-33.csv": "88e910b327df84f0c55bdf3c175f1681243364a4c980b3a3f6cc816c895e663f",
+      "scope-41.csv": "c4e84bd57a900148afb986241fa63672e3e5193cc8ebd5e9ad768847145507d9",
+      "waves-32.csv": "b5bad83a9333e719f027b31b37b02237da215ae3b210fb1fbf15734f1b1b429d"
+    },
+    "host_warning": "Windows CPU PyTorch VC++ runtime notice preceded registry JSON. Both exported files checked by digest.",
+    "initial_fixture_error": "Cache warmup test omitted TP_HEAD. Test fixture repaired and 55 startup/role tests passed on identical wheel.",
+    "installed": "ec54338952047eac188b992603bf673e93d40dbf2385147a0ea772de9ae77928",
+    "mechanism_index": {
+      "functions": 267,
+      "inputs": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
+      "models": {
+        "q4": {
+          "rows": 41,
+          "variants": 36,
+          "with_variants": 30
+        },
+        "v41": {
+          "rows": 41,
+          "variants": 36,
+          "with_variants": 30
+        }
+      },
+      "sha256": "69e802a455acb2a23a515eed0446a59ddf8d6dd4325586a3afeadbef8f7fb3cb",
+      "source": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+    },
+    "model": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+    "npu": false,
+    "previous_dev239": "d170bd9d2c2be1e91ed11393bec1a8611b3cf4e065391c2688c47890f5f0e7dc",
+    "qualification_granted": false,
+    "sha256": "e9b8c7746325ce0f5234b36c3d75e6c3e24e11b2191cc315e235e2a464ab0e0d",
+    "tests": 265,
+    "tools_commit": "a8674afc2065f8426b87d3d74c1e9965fc0569d7",
+    "verification_revision": "e78b0abf85e360c12cedb3427f41bd1ce8517eb1",
+    "verified_offline": true,
+    "version": "0.5.0.dev2026122503",
+    "wheel": "demoncatpfi-0.5.0.dev2026122503-py3-none-any.whl",
+    "windows": [
+      "qprod238h"
+    ]
+  },
+  "unavailable_rows": [
+    1,
+    4,
+    5,
+    8,
+    25,
+    27,
+    29,
+    33,
+    34,
+    35,
+    36
+  ],
+  "verifier": {
+    "actions": 99,
+    "batch_args": [
+      4096,
+      8192
+    ],
+    "candidate": "e9b8c7746325ce0f5234b36c3d75e6c3e24e11b2191cc315e235e2a464ab0e0d",
+    "check_model": true,
+    "commands": 33,
+    "exports_match": true,
+    "install": "ec54338952047eac188b992603bf673e93d40dbf2385147a0ea772de9ae77928",
+    "list_congruent": true,
+    "live_run": false,
+    "members": 52,
+    "samples": {
+      "answers": {
+        "qualified": false,
+        "rc": 0,
+        "verified_reads": null
+      },
+      "han-answers": {
+        "qualified": false,
+        "rc": 0,
+        "verified_reads": null
+      },
+      "store-failed": {
+        "qualified": false,
+        "rc": 3,
+        "verified_reads": 0
+      },
+      "store-retried": {
+        "qualified": false,
+        "rc": 3,
+        "verified_reads": 0
+      },
+      "store-saved": {
+        "qualified": false,
+        "rc": 0,
+        "verified_reads": 1
+      }
+    },
+    "uninstalled": true,
+    "zip_sha256": "a14f28f36face50013b93abe5641d4ba7f2f2c20e2f9494028b77536a1200493"
+  },
+  "wheel_file": "demoncatpfi-0.5.0.dev2026122503-py3-none-any.whl"
+}

@@ -2132,3 +2132,12 @@ R3 原制品从 qprod228j 未注入的断点继续，输入清单不变。[qprod
 冻结 R3 同版 29/33，24/41。冻结 R4 原版未上卡。单组增量 4/33，4/41。跨版本并集 33/33，28/41。第 2、21 行联合只读，其余 11 行未开放。26、28 保持私有残差与首四键分母代理。单卡合成输入下的多行写回、512 键重放及 33–35 审查见[独立证据](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-native-integration/README.md)，不改变服务定级。R3、R4、dev236、dev237 均未改动。
 
 下一项为独立获准的 DP2×TP2/EP4 同版四成员实测。dev238 按原外置清单离线导出，33 名与双入口各 99 动作一致，单组专用选择器混用已拒绝。新实例须重核版本、外置清单、实际成员与许可，按每个 TP 组核 12、19、23、39 分片、实收和全组恢复，再核现场 ELF。当前权限不包含四卡、黄区或整服重启，禁止自动续窗。
+
+## 2026-12-25 · §4.4 dev239 / 2503 统一候选离库验收
+
+[本次索引](unified-dev239-2503-index.json) · [本地 ZIP](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/DemonCAT-dev239-2503-yellow-review-20261225-a14f28f36fac.zip) · [总说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/DemonCAT-dev239-2503-yellow-review-20261225/README.md) · [精准机理](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/DemonCAT-dev239-2503-yellow-review-20261225/PRECISION.md) · [通用现象](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/DemonCAT-dev239-2503-yellow-review-20261225/EFFECTS.md) · [41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/DemonCAT-dev239-2503-yellow-review-20261225/scope-41.csv) · [33 操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/DemonCAT-dev239-2503-yellow-review-20261225/operations-33.csv)
+
+- 在 dev238 精准产品上合入 dev237 现象模块。产品 `183db0670`、构建工具 `a8674afc2`、验收 `e78b0abf8`。版本 `0.5.0.dev2026122503`，保留 2502、R4、dev237 和原有实测证据。ZIP SHA256 `a14f28f36face50013b93abe5641d4ba7f2f2c20e2f9494028b77536a1200493`，wheel SHA256 `e9b8c7746325ce0f5234b36c3d75e6c3e24e11b2191cc315e235e2a464ab0e0d`。
+- 一份 wheel 提供两个隔离模式。按环境统一分派 `dcat list`、`dcat "list fault"` 和 `dcat list fault`。显式现象列表和注册表保留原隔离条件。按源提交检查相对导入，单独漏装 effect_target、effect_channels 或 effect_transfer 都拒绝。MRv2 有限值扰动按实际目标入口核对，连接器缺观测记未知，保留同代停注与在途卸载保护。第三模型投影和归一化只获合成结构 CPU 证据。
+- 265 项定向 CPU 检查通过，零跳过。旧预热夹具缺 TP_HEAD 已修，修正后同一 wheel 的 55 项启动和角色检查通过。两次构建相同，核 591 项 RECORD、80 个 HOST 模块。最终 ZIP 52 文件再解压，在新环境复核模型、客户端、4096/8192 启动参数、导出、五份样例及卸载。远端写失败和仅重试样例均按预期返回 3，未计有效读回。Windows PyTorch CPU 在导出前提示 VC++ 运行库缺失，已另核 JSON 和文件摘要。双向回退复核通过，回退 dev238 必须同时恢复原配置，旧端不接受 `scope=body`。
+- Qwen4 四成员静态声明 28 行、33 操作，两个入口各 99 动作。2/21 联合只读，11 行未开放。R3 的 29 项和 qprod238h 的 4 项仅作跨版历史。上个单 TP2 窗 8 个周期已完成并释放。2503 无设备运行，没有签发现场资格或对外发布。后续按 §2.3 等独立授权验证同版两组 TP2、EP4 真实读者、恢复和现场 ELF，Muse 原助手 DFlash 5 与 Mooncake 联合实测独立留项。无自动续窗。
