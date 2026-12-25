@@ -107,6 +107,9 @@ def dependencies(paths,trees,rows):
     absent={module(r['path']) for r in rows if r['previous_dev_reachable'] and r['path'].endswith('.py')}-paths.keys()
     dirs={key.rpartition('.')[0] for key in paths}
     namespaces=dirs-paths.keys()
+    # In a from-import a member may be an attribute. Resolve actual sibling
+    # modules against THIS source revision, including missing wheel members.
+    sources={module(r['path']) for r in rows if r['source_sha256'] and r['path'].endswith('.py')}
     blocked=forbidden|absent
     graph={k:set() for k in paths}
     dynamic={}
@@ -125,7 +128,8 @@ def dependencies(paths,trees,rows):
                 service=(chain[stop-1].startswith('service_') and
                          ((stop==2 and chain[0]=='dcatpfi_tools') or
                           (stop==3 and chain[:2]==['fault_injection','b3'])))
-                must_exist=local and stop==len(chain) and (required or name.rpartition('.')[0] in namespaces)
+                must_exist=local and stop==len(chain) and (
+                    required or name in sources or name.rpartition('.')[0] in namespaces)
                 if service or must_exist:
                     check(target in paths or target in dirs,'MISSING_RUNTIME:'+mod+' -> '+target)
                 if target in paths and target!=mod:

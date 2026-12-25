@@ -109,3 +109,16 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual([name for name,_,_ in references('x',tree)],['one','two'])
         tree=ast.parse('import_module(".m",package="tools")')
         self.assertEqual(list(references('x',tree)),[('tools.m',True,True)])
+
+    def test_relative_sibling_must_ship_even_with_a_package_initializer(self):
+        self.files['dcatpfi_tools/__init__.py']='legacy_constant=1\n'
+        self.files[self.path]+='from . import legacy_constant\n'
+        self.collect()  # No new modules are required of an older source revision.
+        self.files[self.path]+='from . import effect_target as target\n'
+        target='dcatpfi_tools/effect_target.py'
+        self.files[target]='def mode(): pass\n'
+        _,report=self.collect()
+        self.assertIn('dcatpfi_tools.effect_target',report['reachable'][COMMANDS['dcat']])
+        raw=self.files.pop(target)
+        with self.assertRaisesRegex(ValueError,'MISSING_RUNTIME:.*effect_target'):
+            self.collect(**{target:sha(raw.encode())})

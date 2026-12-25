@@ -299,6 +299,32 @@ class Control(unittest.TestCase):
         self.run_cli('clean effect.repeat',code=4)
         self.assertTrue(all(row['phase']=='idle' for row in self.native.last))
 
+    def test_list_fault_dispatch_precedes_socket_and_registry_stays_independent(self):
+        from dcatpfi_tools import service_socket
+        variants=(('list',),('list fault',),('list','fault'))
+        with patch.object(service_socket,'call',side_effect=OSError('precision fixture')) as transport:
+            reference=self.run_cli('list','--effects')
+            for argv in variants:
+                self.assertEqual(self.run_cli(*argv),reference)
+            self.assertEqual(self.run_cli('list',registry=True),reference)
+            self.assertEqual(self.run_cli('list','--effects',registry=True),reference)
+            transport.assert_not_called()
+            for config in (True,False):
+                if not config:
+                    self.config.unlink()
+                with patch.dict(os.environ,DCAT_SERVICE_ENABLED='1'):
+                    for registry,argv in [(False,a) for a in variants]+[(True,('list',))]:
+                        with redirect_stdout(io.StringIO()),patch.object(sys,'argv',['test',*argv]):
+                            self.assertEqual(service_entry.run(registry),5)
+                        transport.assert_called_once()
+                        self.assertEqual(transport.call_args.args[0],'list')
+                        transport.reset_mock()
+                    for reg in (True,False):
+                        self.assertEqual(self.run_cli('list','--effects',code=4,registry=reg)['reason'],
+                                         'EFFECT_SEPARATE_CLIENT')
+                    transport.assert_not_called()
+            self.assertTrue(all(client.route(v) is None for v in variants))
+
     def test_guard_and_unrelated_command(self):
         self.assertIsNone(client.route(['inject quant.saturation']))
         self.assertIsNone(client.route(['show','norm.output_gain'],True))
