@@ -20,7 +20,10 @@ def select(profile,env):
                and getattr(v.targets[0],'id',None)=='TEXT_TASKS')
     stop=next(i for i,v in enumerate(body) if isinstance(v,ast.Assign)
               and getattr(v.targets[0],'id',None)=='API_COUNT')
-    scope=dict(PROFILE=profile,os=os,require=require,V41=False)
+    from tools.service_validation import visual_cases as cases
+    scope=dict(PROFILE=profile,os=os,require=require,V41=False,cases=cases,
+               CACHE_DELTA=profile.get('exercise')==cases.CACHE_DELTA,
+               TAIL_DELTA=profile.get('exercise')==cases.TAIL_DELTA)
     with patch.dict(os.environ,DCAT_DEDICATED_TASK=env):
         exec(compile(ast.Module(body[start:stop],[]),'dedicated_trial.py','exec'),scope)
         if scope['DP_TEXT']:

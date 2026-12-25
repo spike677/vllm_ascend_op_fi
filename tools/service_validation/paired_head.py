@@ -208,16 +208,20 @@ def summarize(owners,ids,name,reports,previous,sites):
     require(name in FIELDS and set(reports)==set(owners.members) and
             (previous is None or set(previous)==set(reports)) and
             len(owners.tp)==2 and all(len(t)==2 for t in owners.tp),'HEAD_ALL_WORKERS')
+    return _shards(owners.tp,owners.members,ids,name,reports,previous,sites)
+
+
+def _shards(teams,members,ids,name,reports,previous,sites):
     schedule_budget(ids,reports,'scheduled')
-    flags=[reports[r]['replica_axis'].get('delivery_requested',False) for r in owners.members]
+    flags=[reports[r]['replica_axis'].get('delivery_requested',False) for r in members]
     require(all(type(x) is bool and x==flags[0] for x in flags) and all(
             (flags[0] or 'delivery_sample' not in reports[r]['replica_axis']) and
             (not previous or previous[r]['replica_axis'].get('delivery_requested',False)==flags[0])
-            for r in owners.members),'HEAD_PEER_MODE')
+            for r in members),'HEAD_PEER_MODE')
     spec=CONTRACTS[name]
     groups=[]
     claimed=set()
-    for engine,team in enumerate(owners.tp):
+    for engine,team in enumerate(teams):
         copies=None
         changes=[]
         readers=[]
@@ -280,14 +284,14 @@ def summarize(owners,ids,name,reports,previous,sites):
             groups[-1]['first_delivery_sample']=delivery
     return groups
 
-def check_recovery(previous,evidence,sites,key):
+def check_recovery(previous,evidence,sites,key,*,single=False):
     """Only the bound row-12 owner should have a small physical undo record."""
     result={}
     for prepared,applied in zip(evidence['prepared_workers'],evidence['applied'],strict=True):
         rank=applied['rank']
         site=sites[str(rank)]
         require(prepared['rank']==rank and rank in previous and rank not in result
-                and prepared['binding']==key and applied['operands']==site['replica']
+                and prepared['binding']==key and applied['operands']==site['operands' if single else 'replica']
                 and applied['idle_audit'] and applied['restored'] and applied['bytes_verified']
                 and all(applied[k]==0 for k in ('leases','owners','bindings','hooks')),'HEAD_RESTORE_OWNER')
         report=previous[rank]
@@ -333,3 +337,100 @@ def verdict(name,waves,sites):
                 order_demonstrated=(all(e['order_and_output'] for e in engines.values())
                                     if name==ORDER_NAME else None),
                 kernel_overflow_proven=False)
+
+
+def _single_positions(steps,active):
+    """Check this short text protocol per request, once across equal TP axes."""
+    sequences={}
+    for step in steps:
+        for i in step['selected']:
+            key=step['requests'][i]
+            seq=sequences.setdefault(key,[])
+            pair=(step['lengths'][i],step['slots'][i])
+            require((not seq or pair==seq[0]) and step['positions'][i]==pair[0]-1+len(seq),
+                    'HEAD_SINGLE_POSITION')
+            seq.append(pair)
+    actual=Counter((seq[0][0],len(seq)) for seq in sequences.values())
+    # Worker request keys are internal. Match the multiset within the wave,
+    # without claiming that API response IDs equal the worker keys.
+    expected=Counter((x['response']['usage']['prompt_tokens'],
+                      x['response']['usage']['completion_tokens']) for x in active)
+    require(actual==expected,'HEAD_SINGLE_SEQUENCE')
+    return sum(size*count for (_,size),count in actual.items())
+
+
+def single_delivery(doc,label,view,permit,opened,clean,inputs,response):
+    """Reconcile one TP gather. This check grants no multi-engine credit."""
+    import json
+    from . import visual_cases
+    from fault_injection.b3.service_head_replica import NAMES,validate_block,reduction
+    key=opened['active_key']['key']
+    name=key[3]
+    ids=view['identity']
+    team=tuple(view['members'])
+    require(name in NAMES and view['frontend']['engines']==[0] and team==(0,1)
+            and view['tp_groups']=={'0':list(team)} and len(ids)==2 and all(
+            w['rank']==r and w['tp']==list(team) and w['runtime']['dp']==1 and
+            w['profile']=='q4-tp2' and w['ep'] is None and 'replica' not in w
+            for r,w in enumerate(ids)), 'HEAD_SINGLE_TEAM')
+    sites=opened['evidence']['discovery']
+    require(set(sites)==set(permit['targets'][name])=={'0','1'},'HEAD_SINGLE_SITES')
+    for r,w in enumerate(ids):
+        s=sites[str(r)]
+        raw=view['sites'][r]['sites'][name]
+        require(s['rank']==r and s['boot']==w['boot']==permit['boots'][str(r)]
+                and raw['reason']=='ValueError SERVICE_READ_ONLY' and 'permit' not in raw
+                and s['permit']==permit['sha256'] and s['witness']==permit['targets'][name][str(r)]
+                and {k:v for k,v in raw.items() if k!='reason'}==
+                    {k:v for k,v in s.items() if k!='permit'},'HEAD_SINGLE_GRANT')
+    rows=[sites[str(r)] for r in team]
+    (validate_block if name==VOCAB_NAME else reduction.validate_group)(rows,team,CONTRACTS[name])
+    axis,=layout(name,rows,[team])
+    previous=None
+    waves=[]
+    for i,indices in enumerate(inputs):
+        def control(stage):
+            return response(stage if not i else f'paired-{stage}-{i}',indices)
+        base,active,after=control('base'),response('wave-'+str(i),indices),control('restored')
+        diff=[]
+        for index,a,b,c in zip(indices,base,active,after,strict=True):
+            payload=visual_cases.text_request(index)
+            del payload['logprobs'],payload['top_logprobs']
+            digest=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+            require(a['input_sha256']==b['input_sha256']==c['input_sha256']==digest
+                    and all(x['response']['usage']['completion_tokens']==payload['max_tokens']
+                            for x in (a,b,c)),'HEAD_SINGLE_INPUTS')
+            diff.append(dict(index=index,changed=a['tokens']!=b['tokens'],
+                             restored_equal=a['tokens']==c['tokens'],
+                             text_changed=a['text']!=b['text'],text_restored_equal=a['text']==c['text']))
+        reports={r['rank']:r['value']['report'] for r in doc(label+'-query-'+str(i))['ranks']}
+        require(tuple(reports)==team,'HEAD_SINGLE_RANK')
+        wave,=_shards([team],team,ids,name,reports,previous,sites)
+        start=len(previous[team[0]]['replica_axis']['steps']) if previous else 0
+        new_steps=reports[team[0]]['replica_axis']['steps'][start:]
+        valid_rows=_single_positions(new_steps,active)
+        require(wave['unique']==len(indices) and wave['changed_and_read'] and
+                wave.get('first_delivery_sample',{}).get('members')==list(team) and
+                wave['reads_by_shard']==[valid_rows]*len(team) and
+                all(x['replica_axis']['delivery_requested'] and not x['replica_axis']['omitted']
+                    for x in reports.values()),'HEAD_SINGLE_WAVE')
+        wave['response_deltas']=diff
+        wave['selection_rows']=valid_rows
+        wave['same_call_by_shard']=[sum(bool(s['facts'] and s['facts']['order_deltas']
+            and s['facts']['output_deltas']) for s in reports[r]['replica_axis']['steps'][start:])
+            for r in team] if name==ORDER_NAME else None
+        waves.append(wave)
+        previous=reports
+    undo=check_recovery(previous,clean['evidence'],sites,key,single=True)
+    expected=[r for r,s in zip(team,axis['shards']) if name!=VOCAB_NAME or s['owner']]
+    changed=[r for k,r in enumerate(team) if any(g['changed_by_shard'][k] for g in waves)]
+    # A reduction may be exactly representable. Record such a shard separately
+    # from an unexpected edit or missing consumer.
+    require(set(changed)<=set(expected) and (name==ORDER_NAME or changed==expected),
+            'HEAD_SINGLE_WRITERS')
+    return dict(layout=axis,waves=waves,undo=undo,scope='single_tp2',dual_engine=False,
+                expected_writers=expected,changed_members=changed,peer_sample_matched=True,
+                effective_rows=sum(g['reads_by_shard'][0] for g in waves),
+                order_demonstrated=(any(g['order_and_output_same_call'] for g in waves)
+                                    if name==ORDER_NAME else None),
+                kernel_overflow_proven=False,qualification_granted=False)

@@ -87,3 +87,21 @@ class SingleHead(unittest.TestCase):
             self.assertEqual(rows[0]['dispatch'],rows[1]['dispatch'])
             validate=h.validate_block if name==h.VOCAB_NAME else h.reduction.validate_group
             validate(rows,[0,1],h.CONTRACTS[name])
+
+
+class SinglePositions(unittest.TestCase):
+    def test_same_total_does_not_prove_each_request_was_read(self):
+        from tools.service_validation.paired_head import _single_positions
+        rows=[dict(response=dict(usage=dict(prompt_tokens=3,completion_tokens=2))) for _ in range(2)]
+        steps=[dict(selected=[0,1],requests=['x','y'],positions=[2,2],lengths=[3,3],slots=[1,0]),
+               dict(selected=[0,1],requests=['y','x'],positions=[3,3],lengths=[3,3],slots=[0,1])]
+        self.assertEqual(_single_positions(steps,rows),4)
+        for field in ('positions','slots','lengths'):
+            changed=deepcopy(steps)
+            changed[1][field][0]+=1
+            with self.subTest(field=field),self.assertRaisesRegex(ValueError,'HEAD_SINGLE_POSITION'):
+                _single_positions(changed,rows)
+        steps[1]['selected']=[1]
+        steps.append(dict(selected=[0],requests=['x'],positions=[4],lengths=[3],slots=[1]))
+        with self.assertRaisesRegex(ValueError,'HEAD_SINGLE_SEQUENCE'):
+            _single_positions(steps,rows)

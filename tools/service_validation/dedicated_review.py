@@ -254,17 +254,17 @@ def address_reads(doc, label, samples, q4):
                 kv_bytes_restored=False)
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None, soak=None, tp_inputs=None):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None, soak=None, tp_inputs=None, head=False):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
         record=doc(label+'-'+phase)
         cmd=doc(label+'-'+phase+'-command')
         require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
-        if tp_inputs is not None or soak or replicated or ep_layout is not None and len(apis[0]['members'])>2:
+        if head or tp_inputs is not None or soak or replicated or ep_layout is not None and len(apis[0]['members'])>2:
             from dcatpfi_tools.records import section
             expected=[program,action,section(public) if cfe else public]
-            require((phase=='open' and tp_inputs is None and cmd['argv'][:3]==expected)
+            require((phase=='open' and not head and tp_inputs is None and cmd['argv'][:3]==expected)
                     or cmd['argv']==expected,'DP_CLI_TARGET')
         return record
     address=name=='b3.row40.kv_misdirect.in_block'
@@ -300,7 +300,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     if ep_layout is not None:
         require(producers and apis[0]['identity'][0]['profile']=='q4'
                 and apis[0]['frontend']['engines']==[0,1],'EP_READ_DEPLOYMENT')
-    if ((tp or address or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
+    if ((tp or address or head or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
     if producers and opened['evidence']['discovery'][str(members[0])]['dispatch'].get('batch_axis') in (
             'v1_request_suffix.1','v1_shared_suffix.1','v1_routed_suffix.1'):
@@ -373,7 +373,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     require(sum(end)-sum(before)==sum(map(len,samples)) and all(b>=a for a,b in zip(before,end)),'TRAFFIC_ACCOUNTING')
     previous=[r['value']['report'] for r in reply['ranks']]
     final=[r['final'] for r in clean['evidence']['applied']]
-    if soak:
+    if head:
+        from .paired_head import single_delivery
+        single=single_delivery(doc,label,apis[0],permit,opened,clean,samples,response)
+    elif soak:
         from .saturation_review import final_reads
         extra=final_reads(apis,opened['evidence'],clean['evidence']['prepared_workers'],previous,final,
                           key,ep_layout)
@@ -442,6 +445,13 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 counts_before=before,counts_after=end,states_restored=True,qualification_granted=False)
     if ep_layout is not None or replicated:
         result['tail_dummy_steps']=extra
+    if head:
+        result['head']=single
+        result['readers']=result.pop('images')
+        # A non-owner legitimately has zero local changes on row 12.
+        result['both_read']=all(result['readers'])
+        for w in waves:
+            w['readers']=w.pop('images')
     if address:
         result['address']=address_reads(doc,label,samples,apis[0]['identity'][0]['profile']=='q4-tp2')
     if tp or address:
@@ -495,7 +505,12 @@ def review(archive, *, tp_profile=False):
         port=argv[argv.index('--port')+1]
         address=profile.get('protocol')=='kv-address'
         require(not address or single,'ADDRESS_REQUIRES_SINGLE')
-        q4_tp=(tp or address) and port=='19729'
+        head=profile.get('protocol')=='q4-tp-head'
+        if head:
+            require(single and port=='19729' and profile==dict(model='q4',api_count=1,
+                    operation='dedicated-visual',protocol='q4-tp-head')
+                    and [x['phase'] for x in guard]==['begin','guard_ended'],'SINGLE_HEAD_PROFILE')
+        q4_tp=(tp or address or head) and port=='19729'
         require(not tp or single, 'TP_REQUIRES_TWO_MEMBERS')
         if q4_tp:
             view,=apis
@@ -531,6 +546,13 @@ def review(archive, *, tp_profile=False):
         if tp:
             require(pre['variants']=={'b3.row38.communication_quant.entry':'comm.allreduce_quant.entry'},
                     'TP_SCOPE')
+        if head:
+            from fault_injection.b3.service_head_replica import NAMES
+            from dcatpfi_tools.b3_public_names import service_public_names
+            aliases={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in NAMES}
+            require(pre['variants']==aliases and set(aliases)==set(NAMES)==set(permit['targets'])
+                    and all(x['software']['sha256']==pre['software']['sha256'] for x in view['identity']),
+                    'SINGLE_HEAD_SCOPE')
         tp_inputs=None
         if 'continuity' in profile:
             from . import visual_cases as vc
@@ -545,7 +567,7 @@ def review(archive, *, tp_profile=False):
         for name,public in pre['variants'].items():
             for program,prefix in [('dcat','dcat-'),('dcatpfi-registry','cfe-')]:
                 label=prefix+public.split('.')[-1]
-                cycle=review_cycle(doc,label,apis,permit,name,public,program,tp_inputs=tp_inputs)
+                cycle=review_cycle(doc,label,apis,permit,name,public,program,tp_inputs=tp_inputs,head=head)
                 if tp:
                     for i in range(len(cycle['waves'])):
                         reports=[r['value']['report'] for r in doc(label+'-query-'+str(i))['ranks']]
@@ -553,12 +575,35 @@ def review(archive, *, tp_profile=False):
                                 'MEASUREMENT_REPORT')
                 results.append(cycle)
         results.sort(key=lambda x:x['generation'])
-        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(2 if tp or address else 4 if single else 8) and
+        head_proof={}
+        if head:
+            done=doc('completed')
+            require(done['run']==view['frontend']['run'] and doc('release')['exit']==0 and
+                    done['qualification_granted'] is False,'HEAD_RUN')
+            for c,result in zip(results,done['results'],strict=True):
+                tag=('dcat-' if c['program']=='dcat' else 'cfe-')+c['public'].split('.')[-1]
+                require(result==doc(tag+'-result') and result['entry']==c['program']
+                        and result['name']==c['variant'] and result['public']==c['public']
+                        and result['owner']==doc(tag+'-open')['active_key']
+                        and result['continued'] and result['audit'] and c['persistent'] and c['both_read']
+                        and result['waves'][-1]['hits']==c['hits']
+                        and result['waves'][-1]['readers']==c['readers'],'HEAD_COMPLETION')
+            end=doc('ending')
+            require(end['identity']==view['identity'] and end['service']==done['run']
+                    and end['inflight']==0 and all(r['value']['owner'] is None and
+                    r['value']['report']==dict(idle=True,pins=0) for r in end['ranks']),'HEAD_END')
+            check_members(end['ranks'],view['members'],[w['boot'] for w in view['identity']])
+            head_proof=dict(single_tp_cycles=len(results),
+                            both_read_and_continued=sum(c['persistent'] and c['both_read'] for c in results),
+                            order_demonstrated=sum(c['head']['order_demonstrated'] is True for c in results))
+            require([(c['variant'],c['program']) for c in results]==
+                    [(n,entry) for n in NAMES for entry in ('dcat','dcatpfi-registry')],'HEAD_SEQUENCE')
+        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(8 if head else 2 if tp or address else 4 if single else 8) and
                 len(set(x for r in results for x in r['operation']))==2*len(results) and
                 [r['generation'] for r in results]==list(range(1,len(results)+1)),'GENERATIONS')
         require(doc('ending')['active_key'] is None and doc('release')['removed'] is True,'RELEASE')
         return dict(wheel=wheel,inputs=sha(inputs),manifest=sha(read('device/files.json')),
                     **({'measurement_only':True} if tp_profile else {}),
-                    archive=sha(Path(archive).read_bytes()),cycles=results,
+                    archive=sha(Path(archive).read_bytes()),cycles=results,**head_proof,
                     both_and_persistent=sum(r['persistent'] and r['both'] for r in results),
                     qualification_granted=False)
