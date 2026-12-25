@@ -38,7 +38,7 @@ def _manifest(layer_roles):
     return rules()[0] if layer_roles is None else fingerprint(layer_roles)
 
 
-def paths(model, role, kinds, *, layer_roles=None):
+def paths(model, role, kinds, *, layer_roles=None, selection=None):
     """Expand a semantic role on the effective, ordered decoder axis, excluding drafts."""
     cfg = _declaration(model, layer_roles)
     roles, families = cfg.get('roles'), cfg.get('layer_types')
@@ -47,12 +47,22 @@ def paths(model, role, kinds, *, layer_roles=None):
     check(_module_path(rule.get('path')), 'LAYER_PATH')
     check(isinstance(families, dict) and all(type(v) is str and v for v in families.values()),
           'LAYER_TYPES')
-    check(rule.get('reader') == role.reader(model) and rule.get('family') in (*families.values(), 'decoder'),
+    from .service_reader_bindings import reader_for
+    reader = role.reader(model) if selection is None else reader_for(role.consumer,model,selection=selection)
+    check(rule.get('reader') == reader and rule.get('family') in (*families.values(), 'decoder'),
           'LAYER_READER')
     check(isinstance(kinds, (tuple, list)) and kinds and
           all(type(k) is str and k in families for k in kinds), 'LAYER_TYPES')
     return tuple(f"{cfg['root']}.{i}.{rule['path']}" for i, kind in enumerate(kinds)
                  if rule['family'] == 'decoder' or families[kind] == rule['family'])
+
+
+def reference_norm(selection):
+    """Expand a read-only reference using the registered normalized-query interface."""
+    from .service_catalogue import NORM
+    cfg=selection.document['layer_roles']
+    producers=paths(selection.profile,NORM,cfg['axis'],layer_roles=cfg,selection=selection)
+    return tuple((p,p.rsplit('.',1)[0]+'.rotary_emb') for p in producers)
 
 
 def reference(model, text_type):

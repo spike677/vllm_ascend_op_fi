@@ -281,6 +281,8 @@ class BoundInventory:
         self.prefix=layer_root(self.model,self.geometry['num_hidden_layers'],candidates=self._roots)
         self._root=self.model.get_submodule(self.prefix) if selection is not None else None
         self.pins={}
+        self.reference_points={}
+        self.reference_axis=()
         self.rejected={}
         self.logical={}
         self.links=plan['sharing']
@@ -308,8 +310,31 @@ class BoundInventory:
                 self.aliases[k].update(owners)
         self.binding_ns=perf_counter_ns()-start
 
+    def bind_reference_norm(self,runner,selection):
+        """Pin only declared modules. This reference inventory cannot install a hook."""
+        from .service_layer_roles import reference_norm, text_axis
+        from .service_text import _call
+        cfg=selection.document['layer_roles']
+        _,kinds=text_axis(runner,self.profile,layer_roles=cfg)
+        check(tuple(cfg['axis'])==kinds, 'LAYER_AXIS_UNVERIFIED')
+        self.reference_axis=kinds
+        writers={id(item.methods[0]) for item in self.pins.values()}
+        readers=set()
+        for paths in reference_norm(selection):
+            producer,reader=(self.model.get_submodule(k) for k in paths)
+            # Distinct producers can call the same rotary module.
+            check(producer is not reader and id(producer) not in writers and
+                  id(producer) not in readers and id(reader) not in writers, 'LAYER_POINT_ALIAS')
+            _call(producer.forward,'x')
+            _call(reader.forward,'positions','query','key')
+            writers.add(id(producer))
+            readers.add(id(reader))
+            self.reference_points[paths]=(producer,reader,producer.forward,reader.forward)
+        check(self.reference_points,'LAYER_POINT_MISSING')
+
     def invalidate(self):
         self.revoked=True
+        self.reference_points.clear()
         self.pins.clear()
         self.aliases.clear()
         self.model=None
@@ -343,6 +368,12 @@ class BoundInventory:
         check(not self.revoked,'REVOKED')
         try:
             self.check_generation(runner,identity,epoch,selection=selection)
+            if self.reference_points:
+                text=runner.vllm_config.model_config.hf_text_config
+                check(self.reference_axis==tuple(text.layer_types),'LAYER_AXIS_UNVERIFIED')
+                for (p,r),(producer,reader,forward,consume) in self.reference_points.items():
+                    check(self.model.get_submodule(p) is producer and self.model.get_submodule(r) is reader
+                          and producer.forward==forward and reader.forward==consume,'LAYER_POINT_DRIFT')
             for item in self.pins.values():
                 item.check_live(self.model,self.prefix)
         except Exception:
@@ -427,6 +458,8 @@ def bind_selected(runner,identity,epoch,selection):
     axes=selection.document['layer_roles']
     if axes:
         check(local.prefix==axes['root'],'SELECTION_LAYER_ROOT')
+        if profile not in MODEL_FIELDS:
+            local.bind_reference_norm(runner,selection)
     return local
 
 
