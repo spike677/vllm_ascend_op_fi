@@ -401,6 +401,9 @@ def route(argv, registry=False):
             args = shlex.split(args[0])
         except ValueError:
             return None
+    # Match the legacy dcat list alias before choosing a control transport.
+    if not registry and args==['list','fault']:
+        args=['list']
     path = Path.home()/_CONFIG
     isolated = not any(os.environ.get(k) for k in (
         'DCAT_SERVICE_ENABLED','DCAT_SERVICE_SOCKET','DCAT_DEDICATED_TASK',
