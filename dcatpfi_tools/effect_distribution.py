@@ -184,7 +184,9 @@ def _repeat(tail):
         for i in range(len(tail)-n-1,-1,-1):
             if tail[i:i+n] == tail[-n:]:
                 return (tail[i+n],)
-    return (tail[-1],)
+    # No match yet. The last token remains a fallback, while restarting
+    # at offsets 2..4 can seed a short phrase for the same matcher.
+    return tuple(dict.fromkeys(tail[-4:][::-1]))
 
 
 def _key(row):
@@ -249,8 +251,39 @@ class Distribution:
         return tail
 
     def _continuation(self,row):
-        ids=_repeat(self._segment(row))
-        return ids if ids and self.channels.complete(ids[0]) else ()
+        tail=self._segment(row)
+        if not tail or not self.channels.character_boundary(tail):
+            return ()
+        ids=_repeat(tail)
+        piece=self.channels.standalone(ids[0])
+        if not piece:
+            return ()
+        # A matched continuation and isolated punctuation keep their old
+        # semantics. Do not start a new loop at a space or byte fragment.
+        if len(ids)==1 or not any(ch.isalnum() for ch in piece):
+            return ids[:1]
+        starts=[]
+        for token in ids[1:]:
+            word=self.channels.standalone(token)
+            if not word:
+                break
+            if any(ch.isalnum() for ch in word):
+                starts.append(token)
+        # MRv1 runs after native penalties. Preserve its last-token tie
+        # break. The MRv2 target prefers a phrase on otherwise equal scores.
+        return (*starts,ids[0]) if self.ranked else (ids[0],*starts)
+
+    def _repeat_id(self, raw, live, row):
+        import torch
+        choices=self._continuation(row)
+        if not choices:
+            return None
+        ids=torch.tensor(choices,dtype=torch.long,device=raw.device)
+        if len(choices)==1:
+            return ids
+        # Boost one legal start only. No device score or proposed ID is cached.
+        scores=raw[ids].masked_fill(~live[ids],-torch.inf)
+        return ids.gather(0,scores.argmax(dim=0,keepdim=True))
 
     def _supplement(self,row):
         # Prefer indivisible characters. Allow a pair after two single
@@ -268,10 +301,9 @@ class Distribution:
     def _ranked(self, raw, live, row, scale, best, budget, follow, permit):
         import torch
         if self.name == NAMES[0]:
-            choices = self._continuation(row)
-            if not choices:
+            ids = self._repeat_id(raw,live,row)
+            if ids is None:
                 return None
-            ids = torch.tensor(choices, dtype=torch.long, device=raw.device)
             weight = 1.
         else:
             pair_start=False
@@ -426,10 +458,9 @@ class Distribution:
                     continue
                 ids,change = pick
             else:
-                candidates = self._continuation(row)
-                if not candidates:
+                ids = self._repeat_id(raw,live,row)
+                if ids is None:
                     continue
-                ids = torch.tensor(candidates,dtype=torch.long,device=raw.device)
                 change = budget
             before = raw[ids]
             after = (before+change.clamp(-self.cap,self.cap)).to(logits.dtype)

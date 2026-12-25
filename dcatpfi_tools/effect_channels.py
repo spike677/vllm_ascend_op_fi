@@ -12,6 +12,7 @@ import unicodedata
 
 CHANNELS = ('unknown', 'reasoning', 'body', 'tool')
 MARKERS = ('<|message|>', '<|eom|>', '<|eot|>', '<|start|>')
+_ATEM = ('<atem:function_calls>', '<atem:invoke')
 _HEADERS = re.compile(r'(?:to=([^\s<>]+))?<\|message\|>|<\|(?:eom|eot|start)\|>')
 _PARTIAL = re.compile(r'(?:^|\s)(?:t|to|to=[^\s<>]*)$|<[^>\s]*$')
 WINDOW = 32
@@ -83,6 +84,10 @@ class Recipient(_Template):
     source = 'generated_recipient_header'
 
     @staticmethod
+    def protects(word):
+        return '<atem:' in word and any(marker in word for marker in _ATEM)
+
+    @staticmethod
     def classify(channels, tail, total, prior, seen):
         # The stored position is the first eligible token of this segment.
         # Headers can straddle tokens, or share one token with the first glyph.
@@ -92,6 +97,7 @@ class Recipient(_Template):
         last = None
         for match in _HEADERS.finditer(text):
             last = match
+        body_start = last.end() if last else 0
         # If a delimiter is merely rolling off the left side of the window,
         # never parse the remaining bare marker as a new channel.
         delta=total-seen
@@ -118,6 +124,10 @@ class Recipient(_Template):
                 first=_body_start(decode,tail,total,rest)
             else:
                 first=total
+        # Glimmer can hand off tool XML even inside a user channel.
+        # Only inspect this segment, never an example in prior reasoning.
+        if state=='body' and any(text.find(marker,body_start)>=0 for marker in _ATEM):
+            state,first='tool',total
         # Hold back a fragmented new recipient, delimiter or tool header.
         # This temporary uncertainty does not rewrite the committed cursor.
         display='unknown' if _PARTIAL.search(text) else state
@@ -130,7 +140,8 @@ class Think(_Template):
     required = ('<think>', '</think>')
     source = 'generated_think_end'
     # A tool call cannot re-authorize prose after the reasoning block.
-    tags = (*required, '<tool_call>', '</tool_call>')
+    turn_boundaries = ('<|im_start|>', '<|im_end|>')
+    tags = (*required, '<tool_call>', '</tool_call>', *turn_boundaries)
     pattern = re.compile('|'.join(map(re.escape, tags)))
     fragments = tuple(tag[:i] for tag in tags for i in range(1,len(tag)))
     lookbehind = max(map(len,fragments))
@@ -143,8 +154,14 @@ class Think(_Template):
     def initial(cls, channels, prompt_tail):
         # Some templates prefill the opener. Never derive a closing tag,
         # eligible body or repetition history from the prompt.
-        if prompt_tail and channels._decode(prompt_tail).rstrip().endswith(cls.required[0]):
+        prompt = channels._decode(prompt_tail).rstrip()
+        if prompt.endswith(cls.required[0]):
             return _Segment('reasoning',0,1)
+        # Native ChatML may start in reasoning without emitting an opener.
+        # Require a real assistant turn prefix and still wait for a generated
+        # close. Bare closes in unframed or truncated streams stay ineligible.
+        if prompt.endswith(cls.turn_boundaries[0]+'assistant'):
+            return _Segment('reasoning',0)
         return _Segment('unknown',0)
 
     @classmethod
@@ -173,13 +190,15 @@ class Think(_Template):
             if state == 'tool':
                 break
             tag = match.group()
+            if tag in cls.turn_boundaries:
+                return None,'unknown'
             if tag == '<tool_call>':
                 state, depth = 'tool', 0
             elif tag == '<think>':
                 depth += 1
                 state = 'reasoning'
-            elif tag == '</think>' and depth:
-                depth -= 1
+            elif tag == '</think>' and state=='reasoning':
+                depth = max(0,depth-1)
                 state = 'reasoning' if depth else 'body'
                 if not depth:
                     first = _body_start(decode,tail,total,text[match.end():])
@@ -238,14 +257,17 @@ class Channels:
     def _decode(self, ids):
         return self.tokenizer.decode(list(ids),skip_special_tokens=False) if ids else ''
 
-    def complete(self, token):
+    def standalone(self, token):
         # An independently incomplete byte fragment is not a repeatable
         # character. Ordinary punctuation, whitespace and newlines are.
         try:
             text=self._decode((token,))
-            return bool(text) and '\ufffd' not in text
-        except (AttributeError,TypeError,ValueError,KeyError,IndexError,UnicodeError):
-            return False
+            return text if text and '\ufffd' not in text else ''
+        except (AttributeError,TypeError,ValueError,KeyError,IndexError,UnicodeError,OverflowError):
+            return ''
+
+    def complete(self, token):
+        return bool(self.standalone(token))
 
     def character_boundary(self, tail):
         """Do not insert a new glyph into an unfinished native UTF-8 sequence."""
