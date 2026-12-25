@@ -8,7 +8,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-unset DCAT_MODEL_FILE DCAT_MODEL_SHA256 DCAT_QUANT_SAMPLE DCAT_DP_WEIGHT_LAYERS DCAT_TP_PROFILE DCAT_DEDICATED_TASK DCAT_DISCOVERY_TP DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
+unset DCAT_HEAD_DELIVERY_SAMPLE DCAT_MODEL_FILE DCAT_MODEL_SHA256 DCAT_QUANT_SAMPLE DCAT_DP_WEIGHT_LAYERS DCAT_TP_PROFILE DCAT_DEDICATED_TASK DCAT_DISCOVERY_TP DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
 unset DCAT_SERVICE_ENABLED DCAT_SERVICE_TRIAL_FILE DCAT_SERVICE_SOCKET DCAT_B3_URL DCAT_CAPABILITY_DEPLOYMENT
 unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_SERVICE_PROJECTION_SURVEY
 export VLLM_PLUGINS=ascend,ascend_kv_connector,ascend_model,ascend_model_loader,ascend_service_profiling,lora_filesystem_resolver,lora_hf_hub_resolver
@@ -61,7 +61,7 @@ if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$pro
     export DCAT_DEDICATED_TASK="$protocol"
   fi
 fi
-if [[ "$protocol" == kv-address || "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-snapshots || "$protocol" == qsa-production || "$protocol" == qsa-readers || "$protocol" == qsa-boundary || "$protocol" == q4-w13-snapshots || "$protocol" == q4-grouped-scale || "$protocol" == q4-grouped-activation || "$protocol" == q4-grouped-reference ]]; then
+if [[ "$protocol" == q4-tp-head || "$protocol" == kv-address || "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-snapshots || "$protocol" == qsa-production || "$protocol" == qsa-readers || "$protocol" == qsa-boundary || "$protocol" == q4-w13-snapshots || "$protocol" == q4-grouped-scale || "$protocol" == q4-grouped-activation || "$protocol" == q4-grouped-reference ]]; then
   [[ "$protocol" == kv-address || "$protocol" == tp-sum || "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
 fi

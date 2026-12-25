@@ -27,6 +27,12 @@ FIXED=PROFILE.get('measurement') in ('projection-fixed-scale-v1','projection-w13
 GATE_GAIN=PROFILE.get('measurement')=='projection-gate-gain-v1'
 NUMERIC=GATE_GAIN or ROUNDING or FIXED or PROFILE.get('measurement')=='projection-numeric-v1'
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
+TP_HEAD=PROFILE.get('protocol')=='q4-tp-head'
+require(TP_HEAD==(os.environ.get('DCAT_DEDICATED_TASK')=='q4-tp-head'),'HEAD_TASK')
+if TP_HEAD:
+    from fault_injection.b3.service_head_replica import NAMES as HEAD_NAMES
+    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
+            protocol='q4-tp-head',api_count=1),'HEAD_PROFILE')
 ADDRESS=PROFILE.get('protocol')=='kv-address'
 require(ADDRESS==(os.environ.get('DCAT_DEDICATED_TASK')=='kv-address'),'ADDRESS_TASK')
 RELOAD=PROFILE.get('protocol')=='projection-reload'
@@ -90,8 +96,8 @@ EP_INPUTS=ROUTED_BATCH or PROFILE.get('protocol')=='v41-ep-inputs'
 V41_BATCH=ROUTED_BATCH or PROFILE.get('protocol') in ('v41-batched-queries','v41-batched-shared')
 V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=COMBINED or DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
-TP2=TP_SUM or ADDRESS or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
-PRODUCTION_NAMES=()
+TP2=TP_HEAD or TP_SUM or ADDRESS or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
+PRODUCTION_NAMES=HEAD_NAMES if TP_HEAD else ()
 require(PRODUCERS==(BOUND or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent','q4-combined')),'PRODUCER_ENV')
 if PRODUCERS:
     if COMBINED:
@@ -213,7 +219,7 @@ EXIT_ARGS=['--shutdown-timeout','40'] if WAIT_V1 else []
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
-ORDER=list(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+ORDER=list(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT or TP_HEAD else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PATCH_PUBLIC={k:v for k,v in PUBLIC.items() if k in PATCH_NAMES}
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 # Qwen4 scoped runs preserve the ordinary requests, changing only the grant selection.
@@ -246,7 +252,7 @@ SOCKET=ROOT/'control.sock'
 
 
 def paired_control():
-    if DP_TEXT or RELOAD or PRODUCERS:
+    if DP_TEXT or RELOAD or PRODUCERS or TP_HEAD:
         return False
     profile=json.loads(Path('/trial/profile.json').read_bytes())
     if ADDRESS:
@@ -277,6 +283,8 @@ def paired_control():
 def initialize():
     require(not os.environ.get('DCAT_TP_PROFILE') and not os.environ.get('DCAT_QUANT_SAMPLE'),
             'INHERITED_PROFILE')
+    if TP_HEAD:
+        os.environ['DCAT_HEAD_DELIVERY_SAMPLE']='1'
     if PREDECESSOR:
         os.environ['DCAT_QSA_OBSERVER']='scale-edge-msprobe.1'
     if COMBINED or PROFILE.get('protocol')=='q4-dp-queries':
@@ -296,7 +304,7 @@ def initialize():
         save('shared-memory',attest(os.statvfs('/dev/shm')))
     require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
             and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
-            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT else 0 if RELOAD else 1 if TP_SUM or ADDRESS else 2 if V41 else 4),'RUNTIME')
+            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT or TP_HEAD else 0 if RELOAD else 1 if TP_SUM or ADDRESS else 2 if V41 else 4),'RUNTIME')
 
 
 def check():
@@ -530,6 +538,12 @@ def check():
         serving_args.api_server_count=None
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
+    if TP_HEAD:
+        require(TP2 and dp.scope()==HEAD_NAMES and len(ORDER)==4,'HEAD_INSTALL')
+        for i in range(7):
+            req=ChatCompletionRequest.model_validate(head_request(i))
+            require(req.return_token_ids and req.ignore_eos and req.temperature==0
+                    and req.max_tokens==4 and not req.logprobs,'HEAD_REQUEST')
     if SOAK:
         require(not NUMERIC and (COMBINED or EP_STACK or DP_QUERIES)
                 and EXERCISES==['b3.row9.quant_saturation'],'SOAK_SCOPE')
@@ -665,6 +679,13 @@ def idle(label):
             for v in r['ranks']), 'AUDIT')
 
 
+def head_request(index):
+    # Keep non-finite test values out of the JSON logprob payload.
+    payload=cases.text_request(index)
+    del payload['logprobs'],payload['top_logprobs']
+    return payload
+
+
 def infer(label,indices,*,previous=False,variant=None):
     check_window()
     images=cases.images()
@@ -676,7 +697,7 @@ def infer(label,indices,*,previous=False,variant=None):
     if TP_LONG and label!='warmup':
         length=cases.TP_DECODE
     def one(index):
-        payload=(cases.text_request(index,length=length) if PREDECESSOR else cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_VISUAL and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
+        payload=(head_request(index) if TP_HEAD else cases.text_request(index,length=length) if PREDECESSOR else cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_VISUAL and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
                  and label not in ('warmup','cache-decode')
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
                  else cases.text_request(index,length=length,variant=variant) if DP_TEXT or CACHE_DELTA or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
@@ -734,7 +755,7 @@ def authorize():
     save('startup',snapshots)
     if RELEASE:
         check_members(snapshots[0]['identity'])
-    if V41 or TP_SUM or ADDRESS or (PRODUCERS and not (DP_EXPERT or DP_QUERIES)):
+    if V41 or TP_HEAD or TP_SUM or ADDRESS or (PRODUCERS and not (DP_EXPERT or DP_QUERIES)):
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
@@ -830,6 +851,15 @@ def authorize():
                 verify_group([records['0'],records['1']],[0,1])
                 if SHARED_INPUTS or EP_INPUTS:
                     require(all(r['dispatch']['temporary']==n for r in records.values()),'SHARED_NAME')
+        elif TP_HEAD:
+            from fault_injection.b3.service_catalogue import CONTRACTS, VOCAB_NAME
+            from fault_injection.b3.service_vocabulary_group import validate_group as block
+            from fault_injection.b3.service_reduction_site import validate_group as projection
+            require(all(r.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in r
+                        and r.get('witness') and r['rank']==i and r['boot']==census['boots'][i]
+                        and r['semantic']['name']==n for i,r in enumerate(records.values())),
+                    'HEAD_NO_TARGET '+str([r.get('reason') for r in records.values()]))
+            (block if n==VOCAB_NAME else projection)([records[str(i)] for i in (0,1)],[0,1],CONTRACTS[n])
         elif ADDRESS:
             require(n==ADDRESS_NAME and all(item.get('reason')=='ValueError SERVICE_READ_ONLY'
                     and 'permit' not in item and item.get('witness')
@@ -877,7 +907,7 @@ def exercise(n,registry):
     selector=section(name) if registry else name
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
-    samples=cases.cases(V41) if TP_SUM or V41 or ADDRESS or PRODUCERS else [[0,1],[2,3],[4,5,6]]
+    samples=cases.cases(V41) if TP_HEAD or TP_SUM or V41 or ADDRESS or PRODUCERS else [[0,1],[2,3],[4,5,6]]
     if ROUTED_BATCH:
         samples=cases.routed_samples()
     elif DP_QUERIES or V41_BATCH or (EP_PACKETS and not EP_ROUTES and n in SHARED_NAMES):
@@ -907,9 +937,14 @@ def exercise(n,registry):
     def compare(phase,first):
         controls=[first]+[request(f'{label}-paired-{phase}-{i}',items)
                           for i,items in enumerate(samples) if i]
+        if TP_HEAD:
+            require([[x['input_sha256'] for x in wave] for wave in controls]==
+                    [[hashlib.sha256(json.dumps(head_request(i),sort_keys=True).encode()).hexdigest()
+                      for i in items] for items in samples],'HEAD_PAIRED_INPUT')
+            return
         require([[x['input_sha256'] for x in wave] for wave in controls]==
                 (cases.text_hashes(n,length=TEXT_LENGTH) if text_case else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
-    if ROUTE_WAVES or text_case:
+    if ROUTE_WAVES or text_case or TP_HEAD:
         compare('base',base)
         idle(label+'-paired-base-idle')
     references=[]
@@ -947,6 +982,9 @@ def exercise(n,registry):
                 require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks']),
                         'QSA_MEMBERS')
             reports=[r['value']['report'] for r in q['ranks']]
+            if TP_HEAD:
+                require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks'])
+                        and all(r['replica_axis']['delivery_requested'] for r in reports),'HEAD_MEMBERS')
             if TP_LONG:
                 save(label+'-coverage-'+str(i),cases.tp_continuity(reports,prior_tp,len(inputs)))
                 prior_tp=reports
@@ -970,7 +1008,7 @@ def exercise(n,registry):
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
     restored=request(label+'-restored',samples[0],previous=paired)
-    if ROUTE_WAVES or text_case:
+    if ROUTE_WAVES or text_case or TP_HEAD:
         compare('restored',restored)
     if references:
         require(cases.shared_references(request,label,samples,'restored')==references,'SHARED_INPUTS')
@@ -1009,6 +1047,11 @@ def exercise(n,registry):
         if references:
             result['shared_reference_waves']=references
     save(label+'-result',result)
+    if TP_HEAD:
+        require(result['continued'] and all(r['replica_axis']['delivery_sample']
+                    and r['replica_axis']['sampled']==r['steps'] and r['replica_axis']['outside']==0
+                    and not r['attempts']['failed'] and not r['rejected'] and not r['missing']
+                    for r in reports),'HEAD_READER')
     if text_case:
         keys=('first_failure','missing','rejected') if DP_CACHE or CACHE_DELTA or TAIL_DELTA or ROLES_DELTA or ATTENTION_DELTA or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
         require(all(not any(r[k] for k in keys)

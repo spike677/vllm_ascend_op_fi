@@ -6,7 +6,9 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,combined=False,bound_cycles=False,model_file=None,quant_delta=False,text_delta=False,cache_delta=False,route_delta=False,tail_delta=False,roles_delta=False,attention_delta=False,visual_delta=False,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False,saturation_soak=False,norm_only=False,predecessor_only=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False,saturation_soak=False,norm_only=False,predecessor_only=False,tp_head=False):
+    if type(tp_head) is not bool or tp_head and (model!='q4' or type(api_count) is not int or api_count!=1):
+        raise ValueError('HEAD_SINGLE_SCOPE')
     if type(norm_only) is not bool or norm_only and (
             dp_text is not True or text_control or model!='q4' or type(api_count) is not int or api_count!=1):
         raise ValueError('NORM_ONLY_SCOPE')
@@ -287,7 +289,10 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('QSA_PRODUCER_DRIFT_'+path)
-        if model=='v41' or tp_sum or reload_control or projection:
+        if tp_head and (b"'q4-tp-head'" not in z.read('dcatpfi_tools/service_dedicated_worker.py')
+                        or 'fault_injection/b3/service_head_replica.py' not in z.namelist()):
+            raise ValueError('HEAD_SINGLE_ENTRY')
+        if model=='v41' or tp_head or tp_sum or reload_control or projection:
             module='service_dedicated_single'
             if 'dcatpfi_tools/'+module+'.py' not in z.namelist():
                 raise ValueError('DEDICATED_MODULE')
@@ -402,6 +407,10 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
             raise ValueError('MODEL_RELEASE_SIZE')
         write(dest/'q4.model.json',raw)
         write(dest/'model.sha256',(digest(raw)+'\n').encode())
+    if tp_head:
+        if profile!=dict(model='q4',operation='dedicated-visual',api_count=1):
+            raise ValueError('HEAD_SINGLE_CONFLICT')
+        profile['protocol']='q4-tp-head'
     write(dest/'profile.json',pack(profile))
     write(dest/'images.json',pack(fixtures()))
     files={p.name:digest(p.read_bytes()) for p in sorted(dest.iterdir())}
