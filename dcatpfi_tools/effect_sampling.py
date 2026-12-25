@@ -42,12 +42,12 @@ class Sampling:
     """Wrap the existing object. Callback errors never retry native sampling."""
     factory=Distribution
 
-    def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None,*,spec=None,scope='generation'):
+    def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None,*,spec=None,scope='generation',reasoning=None):
         self.runtime = runtime = RuntimeBridge(runner, finite=name in FINITE, spec=spec)
         self.runner, self.sampler, self.seed = runner, runtime.sampler, seed
         self.kind, self.target, self.steps = runtime.kind, runtime.target, runtime.steps
-        require(scope=='generation' or self.target,'EFFECT_BODY_UNAVAILABLE')
-        opts={'scope':scope} if self.target else {}
+        require(scope!='body' or self.target,'EFFECT_BODY_UNAVAILABLE')
+        opts={'scope':scope,'reasoning':reasoning} if name in FINITE else {}
         self.algorithm = self.factory(self.kind,name,level,tokenizer,width,eos,cache,**opts)
         self.active_sampler=self.sampler
         self.lock = threading.RLock()
@@ -131,8 +131,8 @@ class Sampling:
                 if self.steps:
                     effect_target.shard_owner(self,global_batch,local)
                     if hasattr(result[0],'cu_num_logits_np'):
-                        require(effect_target.spans(result[0],self.steps)==
-                                {s:frame['spans'][s] for s in local},'EFFECT_SHARD')
+                        effect_target.spans(result[0], self.steps, adaptive=self.runtime.adaptive,
+                                            global_spans=frame['spans'])
                     frame['needs_verify']=any(frame['spans'][s]>1 for s in local)
                 frame['local']=local
             except Exception as exc:
@@ -201,9 +201,12 @@ class Sampling:
                 self._failure(ValueError('EFFECT_DECODING_MODE'))
             slots=tuple(map(int,batch.idx_mapping_np))
             require(len(set(slots))==len(slots)==len(batch.req_ids),'EFFECT_OWNER')
-            spans=effect_target.spans(batch,self.steps) if self.steps else {}
-            self.local.frame=dict(batch=batch,blocks=[],seen=set(),spans=spans,
-                                  needs_verify=bool(drafts),
+            spans=(effect_target.spans(batch,self.steps,adaptive=self.runtime.adaptive)
+                   if self.steps else dict.fromkeys(slots,1))
+            # Every TP replica observes committed history before local ownership changes.
+            history=effect_target.committed(self,batch,slots) if not self.reason else None
+            self.local.frame=dict(batch=batch,blocks=[],seen=set(),spans=spans,committed=history,
+                                  needs_verify=any(w>1 for w in spans.values()),
                                   local=slots if self.runtime.sharder is None else None)
         except Exception as exc:
             self._failure(exc)
@@ -286,7 +289,8 @@ class Sampling:
             'observed' if self.counts['verify_requests'] else 'unverified')
         return dict(axis_sha256=self.axis.hexdigest(),max_local_rows=self.max_local,
                     **({'verification':observed,'draft_method':self.runtime.draft_method,
-                        'draft_cache_sharded':getattr(self.runtime.draft_cache,'row_mapping',None) is not None}
+                        'draft_cache_sharded':self.runtime.mapped, 'verification_mode':self.runtime.mode,
+                        'adaptive_verification':self.runtime.adaptive}
                        if self.steps else {}),
                     batch_sharder=self.runtime.sharder is not None,
                     target='apply_sampling_params' if self.target else 'sample',
@@ -413,7 +417,7 @@ class Sampling:
                 self.hooks[-1][0].restore()
                 self.hooks.pop()
             if self.target:
-                self.algorithm.channels.memo.clear()
+                self.algorithm.channels.clear()
             self.follow.clear()
             self.stop_slots.clear()
             self.tail.clear()

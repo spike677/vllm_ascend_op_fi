@@ -12,6 +12,47 @@ def _state(t):
     return t.gpu if hasattr(t,'gpu') else t
 
 
+def committed_rows(state, slots, reqs, width, window, channels=None):
+    """Read at most two committed windows and one bounded prompt suffix per request."""
+    import torch
+    if not slots:
+        return {}
+    ids = _state(state.all_token_ids)
+    require(ids.ndim==2 and min(slots)>=0 and max(slots)<ids.shape[0] and ids.shape[1]>0,
+            'EFFECT_SLOT')
+    for slot in slots:
+        name = reqs.get(slot)
+        require(isinstance(name,str) and state.index_to_req_id.get(slot)==name
+                and state.req_id_to_index.get(name)==slot, 'EFFECT_OWNER')
+    idx = torch.tensor(slots,dtype=torch.long,device=ids.device)
+    prompt,pre,end = (_state(getattr(state,k))[idx].long()
+                      for k in ('prompt_len','prefill_len','total_len'))
+
+    def suffix(at,size):
+        pos = at[:,None]+torch.arange(-size,0,device=idx.device)
+        return ids[idx[:,None],pos.clamp(0,ids.shape[1]-1)].long()
+
+    fields = [torch.stack((prompt,pre,end),1)]
+    if channels is not None:
+        fields.append(suffix(prompt,window))
+    fields.append(suffix(end,window*(2 if channels is not None else 1)))
+    rows = {}
+    for slot,(start,ready,stop,*data) in zip(slots,torch.cat(fields,1).tolist(),strict=True):
+        require(0<=start<=ready<=stop<=ids.shape[1],'EFFECT_STATE')
+        generated = stop-start
+        cursor = None
+        if channels is not None:
+            prompt_tail = tuple(data[max(0,window-start):window])
+            history = tuple(data[window+max(0,2*window-generated):])
+            if all(0<=t<width for t in history):
+                cursor = channels.advance(reqs[slot],start,prompt_tail,generated,history)
+            else:
+                cursor = (None,'unknown')
+        tail = tuple(data[-min(window,generated):]) if generated else ()
+        rows[slot] = start,ready,stop,tail,cursor,ids.shape[1]
+    return rows
+
+
 def _v2(sampler, batch, params, seed, guard=None):
     import torch
     state = sampler.req_states

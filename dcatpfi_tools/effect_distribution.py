@@ -89,7 +89,32 @@ def _continuations(tokenizer, possible):
     return out
 
 
-def han_tokens(tokenizer, usable):
+def _cut_safe(tokenizer, pair, ch, bases, strict_bytes):
+    """A native stop, mask or shard move can cut a pair after its first ID."""
+    head, suffix = pair
+    decode = lambda ids: tokenizer.decode(ids,skip_special_tokens=False)
+    piece = getattr(tokenizer,'decode_single_token_bytes',None)
+    if callable(piece):
+        strict_bytes = True
+    else:
+        piece = getattr(getattr(tokenizer,'model',None),'decode_single_token_bytes',None)
+    try:
+        alone = decode([head])
+        if not alone or '\ufffd' in alone or any('\ufffd' in decode(ids+[head]) for _,ids in bases):
+            return False
+        if callable(piece):
+            raw = piece(head)
+            # Some context-dependent legacy wrappers expose a different
+            # underlying byte vocabulary. Never mix byte spaces for a
+            # generation-only wrapper. Auto/body require a safe byte cut.
+            if strict_bytes or raw+piece(suffix)==ch.encode('utf-8'):
+                return isinstance(raw,bytes) and bool(raw.decode('utf-8',errors='strict'))
+        return True
+    except (TypeError,ValueError,KeyError,IndexError,UnicodeError,OverflowError):
+        return False
+
+
+def han_tokens(tokenizer, usable, *, strict_bytes=False):
     """Screen whole characters by exact appends. Never take an isolated word-start."""
     encode=lambda s:list(tokenizer.encode(s,add_special_tokens=False))
     decode=lambda ids:tokenizer.decode(ids,skip_special_tokens=False)
@@ -113,13 +138,14 @@ def han_tokens(tokenizer, usable):
                     break
                 seq=add
             else:
-                table[seq]=ch
+                if len(seq)==1 or _cut_safe(tokenizer,seq,ch,bases,strict_bytes):
+                    table[seq]=ch
         except errors:
             continue
     return {k:v for k,v in table.items() if len(k)==1 or k[:1] not in table}
 
 
-def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report=None, script=None, controls=()):
+def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report=None, script=None, controls=(), strict_bytes=False):
     t0=perf_counter()
     entries=tokenizer.get_vocab()
     vocab=set(entries.values())
@@ -143,7 +169,7 @@ def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report
         return usable, rare
     # Reuse only on this Worker, with the very same tokenizer, vocabulary,
     # declared width, special/EOS set and tier definition.
-    key=(width,frozenset(protected),LEXICON,script)
+    key=(width,frozenset(protected),LEXICON,script,strict_bytes)
     if (cached and cached['tokenizer'] is tokenizer and cached['key']==key
             and cached['entries']==entries):
         if report is not None:
@@ -151,7 +177,7 @@ def vocabulary(tokenizer, width, eos=(), *, check_rare=True, cached=None, report
         return usable,cached['rare']
     append_only=False
     if script is None:
-        table=han_tokens(tokenizer,usable)
+        table=han_tokens(tokenizer,usable,strict_bytes=strict_bytes)
         rare={k[0] if len(k)==1 else k:v for k,v in table.items()}
         single=sum(len(k)==1 for k in table)
     else:
@@ -213,11 +239,12 @@ def _noise(ids, row):
 
 
 class Distribution:
-    def __init__(self, kind, name, level, tokenizer, width, eos, cached=None, *, scope='generation'):
+    def __init__(self, kind, name, level, tokenizer, width, eos, cached=None, *, scope='generation', reasoning=None):
         self.gain,self.cap = budget_for(kind,name,level)
         script=SCRIPTS.get(name)
-        require(scope in ('generation','body'),'EFFECT_SCOPE')
-        self.channels=Channels(tokenizer,scope=='body' and kind=='MRv2',script)
+        require(scope in ('generation','body','auto'),'EFFECT_SCOPE')
+        self.channels=Channels(tokenizer,scope!='generation' and kind=='MRv2',script,
+                               auto=scope=='auto',reasoning=reasoning)
         require(scope!='body' or self.channels.framed,'EFFECT_BODY_UNAVAILABLE')
         self.history=WINDOW if name==NAMES[0] else HISTORY
         self.has_pool=name==NAMES[2] or bool(script)
@@ -226,7 +253,7 @@ class Distribution:
         self.pool={}
         self.usable,self.rare = vocabulary(tokenizer,width,eos,check_rare=self.has_pool,
                                           cached=cached,report=self.pool,script=script,
-                                          controls=self.channels.controls)
+                                          controls=self.channels.controls,strict_bytes=scope!='generation')
         self.usable=self.usable.difference(self.channels.controls)
         self.protocol_ids=tuple(sorted(i for i in self.channels.protocol
                                        if type(i) is int and 0<=i<width))
@@ -446,7 +473,7 @@ class Distribution:
             # A degenerate row, NaN or +inf is left untouched. Negative
             # infinity is a native mask and is never selected for writing.
             ok = (count>=2) & (~(torch.isnan(raw) | torch.isposinf(raw)).any())
-            if self.channels.framed:
+            if self.channels.framed and not (self.channels.auto and row.channel=='unknown'):
                 # Never displace a leading special token or delimiter.
                 ok = ok & (top[0] > raw.masked_fill(live,-torch.inf).amax())
             if self.ranked or detail is not None:

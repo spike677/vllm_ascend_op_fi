@@ -9,7 +9,7 @@ import threading
 
 from .effect_distribution import LEXICON, FINITE, NAN, require
 from .effect_sampling import Sampling
-from .effects.runtime import worker_inputs
+from .effects.runtime import reasoning_metadata, worker_inputs
 
 _LOCK = threading.RLock()
 PROTOCOL = 'dcat.effect.1'
@@ -58,7 +58,9 @@ def _create(worker, name, level, cache, scope):
         require(scope=='generation','EFFECT_SCOPE')
         from .effect_nan import NanSampling
         return NanSampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level)
-    hook=Sampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level,cache,spec=spec,scope=scope)
+    metadata=reasoning_metadata(cfg,tok) if scope!='generation' else None
+    hook=Sampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level,cache,
+                  spec=spec,scope=scope,reasoning=metadata)
     config=getattr(cfg,'kv_transfer_config',None)
     if hook.target and config is not None:
         from .effect_transfer import Transfers
@@ -184,7 +186,7 @@ def _control(worker, msg):
         if 'scope' in msg:
             fields.add('scope')
         scope=msg.get('scope','generation')
-        require(scope in ('generation','body'),'EFFECT_SCOPE')
+        require(scope in ('generation','body','auto'),'EFFECT_SCOPE')
         key = msg['generation'], msg['effect'], msg['level'], scope
     if action=='clean' and 'cancel_missing' in msg:
         fields.add('cancel_missing')

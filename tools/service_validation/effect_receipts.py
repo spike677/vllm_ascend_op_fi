@@ -35,7 +35,7 @@ def cycle(controls, lines, groups, model, *, confirm_port=None):
     phases=['active']*(len(wanted)-2)+['clean','clean']
     key={k:controls[0][k] for k in ('generation','effect','level')}
     selection=controls[0].get('scope','generation')
-    require(selection in ('generation','body') and
+    require(selection in ('generation','body','auto') and
             all(c.get('scope','generation')==selection for c in controls),'EFFECT_CHECK_SCOPE')
     if selection!='generation':
         key['scope']=selection

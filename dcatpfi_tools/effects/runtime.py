@@ -60,6 +60,63 @@ def worker_inputs(runner, cfg, finite):
     return spec, tok
 
 
+def reasoning_metadata(cfg, tokenizer):
+    """Resolve optional public delimiters once. Never construct a parser."""
+    reasoning = getattr(cfg, 'reasoning_config', None)
+    structured = getattr(cfg, 'structured_outputs_config', None)
+    parser = (getattr(reasoning, 'reasoning_parser', None) or
+              getattr(structured, 'reasoning_parser', None) or '')
+
+    def read(field):
+        ids = getattr(reasoning, field, None)
+        if isinstance(ids, (tuple, list)) and 0 < len(ids) <= 32 and all(
+                type(i) is int and i >= 0 for i in ids):
+            try:
+                text = tokenizer.decode(list(ids), skip_special_tokens=False).strip()
+                if text and '\ufffd' not in text:
+                    return text
+            except (TypeError, ValueError, KeyError, IndexError, UnicodeError, OverflowError):
+                pass
+        return ''
+
+    # The forced end may include a whole transition sentence.
+    start = read('natural_reasoning_start_token_ids') or read('reasoning_start_token_ids')
+    end = read('natural_reasoning_end_token_ids')
+    return start, end, parser if isinstance(parser, str) else ''
+
+
+def _verification_mode(runner, spec, reject, sharder):
+    """Check the live target verification contract, independently of the drafter."""
+    mode = getattr(spec, 'rejection_sample_method', 'standard')
+    block = getattr(reject, 'use_block_verification', False)
+    rates = getattr(reject, 'synthetic_conditional_rates', None)
+    adaptive = getattr(spec, 'enable_adaptive_verification', False)
+    config = getattr(getattr(runner, 'ascend_config', None), 'rejection_sampler_config', None)
+    require(mode in ('standard', 'block', 'synthetic') and block is (mode == 'block')
+            and (rates is not None) == (mode == 'synthetic')
+            and not getattr(spec, 'fly_window_size', None)
+            and not getattr(reject, 'fly_window_size', 0)
+            and getattr(reject, 'watermark_key', None) is None
+            and getattr(runner.sampler, 'watermark_key', None) is None
+            and not getattr(runner.sampler, 'use_fp64_gumbel', False)
+            and not getattr(reject, 'use_fp64', False)
+            and not (block and (getattr(config, 'enable_entropy_verify', False)
+                                or getattr(reject, 'enable_entropy_verify', False)
+                                or getattr(reject, 'use_entropy_verify', False)))
+            and type(adaptive) is bool
+            and getattr(reject, 'enable_adaptive_verification', False) is adaptive
+            and getattr(sharder, 'adaptive_verification_enabled', adaptive) is adaptive
+            and (adaptive or getattr(runner, 'adaptive_verification', None) is None),
+            'EFFECT_DECODING_MODE')
+    if rates is not None:
+        import torch
+        require(torch.is_tensor(rates) and rates.dtype == torch.float32
+                and rates.shape == (spec.num_speculative_tokens,) and rates.is_contiguous()
+                and bool((torch.isfinite(rates) & (rates >= 0) & (rates <= 1)).all()),
+                'EFFECT_SYNTHETIC_RATES')
+    return mode, adaptive
+
+
 def _linear(spec, steps):
     """Optional topology metadata must describe one predecessor per depth."""
     tree = getattr(spec, 'speculative_token_tree', None)
@@ -110,6 +167,7 @@ class RuntimeBridge:
 
         require(spec is None or self.target, 'EFFECT_DECODING_MODE')
         self.sharder = getattr(runner, 'batch_sharder', None)
+        self.adaptive = False
         self.steps = self._steps(spec)
         if self.target and self.sharder is not None:
             self.shard = Boundary(self.sharder, 'shard_sampler_inputs')
@@ -135,18 +193,17 @@ class RuntimeBridge:
                 and spec.num_speculative_tokens == steps and assistant is not None
                 and getattr(getattr(runner, 'model_state', None), 'num_new_sampled_tokens_per_step', None) == 1
                 and callable(reject) and getattr(reject, 'sampler', None) is sampler
-                and getattr(reject, 'num_speculative_steps', None) == steps
-                and getattr(reject, 'watermark_key', None) is None
-                and not getattr(reject, 'use_block_verification', False)
-                and not getattr(reject, 'fly_window_size', 0)
-                and getattr(reject, 'synthetic_conditional_rates', None) is None
-                and not getattr(reject, 'enable_adaptive_verification', False)
-                and not getattr(sharder, 'adaptive_verification_enabled', False)
-                and getattr(runner, 'adaptive_verification', None) is None, 'EFFECT_DECODING_MODE')
+                and getattr(reject, 'num_speculative_steps', None) == steps, 'EFFECT_DECODING_MODE')
+        self.mode, self.adaptive = _verification_mode(runner, spec, reject, sharder)
         require(_linear(spec, steps), 'EFFECT_NONLINEAR_DRAFT')
         self.draft_cache = cache = getattr(assistant, 'draft_logits', None)
-        if getattr(cache, 'row_mapping', None) is not None:
-            require(getattr(sharder, 'draft_logits', None) is cache
+        self.mapped = getattr(cache, 'row_mapping', None) is not None
+        if self.mapped:
+            # Only the non-Ascend, owner-aware cache implements this layout.
+            require(not hasattr(runner, 'ascend_config')
+                    and not type(runner).__module__.startswith('vllm_ascend.')
+                    and str(getattr(runner, 'device', '')).split(':',1)[0] != 'npu'
+                    and getattr(sharder, 'draft_logits', None) is cache
                     and callable(getattr(cache, 'owners_of', None))
                     and getattr(cache, 'inverse_row_mapping', None) is not None
                     and 0 <= getattr(sharder, 'tp_rank', -1) < getattr(sharder, 'tp_size', 0),
@@ -190,4 +247,5 @@ class RuntimeBridge:
                     getattr(r, 'rejection_sampler', None) is self.reject
                     and getattr(self.reject, 'sampler', None) is self.sampler
                     and getattr(r, 'speculator', None) is self.assistant
-                    and getattr(self.assistant, 'draft_logits', None) is self.draft_cache)))
+                    and getattr(self.assistant, 'draft_logits', None) is self.draft_cache
+                    and (getattr(self.draft_cache, 'row_mapping', None) is not None) == self.mapped)))

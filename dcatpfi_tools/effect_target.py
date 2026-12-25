@@ -4,24 +4,51 @@ from dataclasses import replace
 
 from .effect_channels import CHANNELS, WINDOW
 from .effect_distribution import Row, require
+from .effects.rows import committed_rows
 
 
-def spans(batch, steps):
-    """Native scheduling budget and real row count are distinct."""
+def _widths(offsets, n, steps, error):
     import operator
+    try:
+        values = tuple(map(operator.index, offsets))
+    except (TypeError, ValueError, RuntimeError) as exc:
+        raise ValueError(error) from exc
+    widths = tuple(b-a for a,b in zip(values,values[1:]))
+    require(len(values)==n+1 and values[0]==0 and all(1<=w<=steps+1 for w in widths),error)
+    return widths
+
+
+def spans(batch, steps, *, adaptive=False, global_spans=None):
+    """Check the schedule once, then use admitted widths throughout this frame."""
+    import operator
+    import torch
     slots = tuple(map(operator.index,batch.idx_mapping_np))
     n = len(slots)
     require(len(set(slots))==len(batch.req_ids)==n and all(s>=0 for s in slots)
             and len(set(batch.req_ids))==n, 'EFFECT_OWNER')
-    offsets = tuple(map(operator.index,batch.cu_num_logits_np))
-    widths = tuple(b-a for a,b in zip(offsets,offsets[1:]))
-    require(len(widths)==n and offsets[0]==0 and all(1<=w<=steps+1 for w in widths)
-            and offsets[-1]==n+operator.index(batch.num_draft_tokens), 'EFFECT_SAMPLE_OFFSETS')
+    cpu = _widths(batch.cu_num_logits_np,n,steps,'EFFECT_SAMPLE_OFFSETS')
+    actual = cpu
+    if adaptive:
+        cu = getattr(batch,'cu_num_logits',None)
+        require(torch.is_tensor(cu) and cu.shape==(n+1,) and cu.dtype in (torch.int32,torch.int64),
+                'EFFECT_ADAPTIVE_OFFSETS')
+        actual = _widths(cu.tolist(),n,steps,'EFFECT_ADAPTIVE_OFFSETS')
+        require(all(w<=limit for w,limit in zip(actual,cpu)),'EFFECT_ADAPTIVE_OFFSETS')
+    drafts = operator.index(batch.num_draft_tokens)
+    require(drafts==sum(actual)-n or (adaptive and drafts==sum(cpu)-n),
+            'EFFECT_SAMPLE_OFFSETS')
     scheduled = getattr(batch,'num_draft_tokens_per_req',None)
     if scheduled is not None:
-        require(tuple(map(operator.index,scheduled))==tuple(w-1 for w in widths),
-                'EFFECT_DRAFT_SCHEDULE')
-    return dict(zip(slots,widths,strict=True))
+        limits = tuple(operator.index(k)+1 for k in scheduled)
+        # The native sharder can rewrite the host offsets after admission.
+        # A zero global budget also resets the host offsets to arange.
+        compact = adaptive and (global_spans is not None or not drafts) and cpu==actual
+        require(limits==cpu or (compact and len(limits)==n and all(
+            w<=limit<=steps+1 for w,limit in zip(cpu,limits))), 'EFFECT_DRAFT_SCHEDULE')
+    result = dict(zip(slots,actual,strict=True))
+    if global_spans is not None:
+        require(all(global_spans.get(k)==w for k,w in result.items()),'EFFECT_SHARD')
+    return result
 
 
 def shard_owner(hook, batch, local):
@@ -57,13 +84,19 @@ def verification(hook, frame, params):
     ends=[0]
     for slot in slots:
         ends.append(ends[-1]+frame['spans'][slot])
-    require(verify['cu_num_logits'].tolist()==ends,'EFFECT_VERIFY_OFFSETS')
+    cu=verify['cu_num_logits']
+    require(torch.is_tensor(cu) and cu.dtype in (torch.int32,torch.int64)
+            and cu.tolist()==ends,'EFFECT_VERIFY_OFFSETS')
     frame['applied']=True
     return verify.get('verify_draft_sampled')
 
 
-def _tensor(x):
-    return getattr(x, 'gpu', x)
+def committed(hook, batch, slots):
+    channels = hook.algorithm.channels
+    if not channels.framed:
+        return None
+    reqs = dict(zip(slots,batch.req_ids,strict=True))
+    return committed_rows(hook.runtime.req_states,slots,reqs,hook.algorithm.width,WINDOW,channels)
 
 
 def expand(hook, batch, args, seen):
@@ -77,34 +110,25 @@ def expand(hook, batch, args, seen):
     require(not seen.intersection(slots), 'EFFECT_DUPLICATE_CHUNK')
     reqs = dict(zip(map(int,batch.idx_mapping_np),batch.req_ids,strict=True))
     require(len(reqs)==len(batch.req_ids)==len(set(batch.req_ids)), 'EFFECT_OWNER')
-    state = hook.runtime.req_states
-    ids = _tensor(state.all_token_ids)
-    require(ids.ndim==2 and max(slots)<ids.shape[0] and ids.shape[1]>0, 'EFFECT_SLOT')
-    for slot in slots:
-        name = reqs.get(slot)
-        require(isinstance(name,str) and state.index_to_req_id.get(slot)==name
-                and state.req_id_to_index.get(name)==slot, 'EFFECT_OWNER')
-    idx = torch.tensor(slots,dtype=torch.long,device=ids.device)
+    frame=hook.local.frame
+    context=frame['committed']
+    if context is None:
+        context=committed_rows(hook.runtime.req_states,slots,reqs,hook.algorithm.width,WINDOW)
+    require(all(k in context for k in slots),'EFFECT_OWNER')
     require(args['idx_mapping'].shape==(n,), 'EFFECT_EXPANDED')
     columns = [args[k] for k in ('expanded_idx_mapping','expanded_local_pos','pos','input_ids')]
     require(all(x.shape==(size,) for x in columns), 'EFFECT_EXPANDED')
-    frame=hook.local.frame
     effective=verification(hook,frame,args) if hook.steps else None
     if effective is not None and effective is not columns[-1]:
         require(effective.shape==(size,), 'EFFECT_DRAFT_MASK')
         columns.append(effective)
     axis = torch.stack(columns,1).tolist()
-    # Index device request state only with the checked CPU slot vector.
-    prompt,pre,end = (_tensor(getattr(state,k))[idx].long()
-                      for k in ('prompt_len','prefill_len','total_len'))
-    offsets = end[:,None]+torch.arange(-WINDOW,0,device=idx.device)
-    suffix = ids[idx[:,None],offsets.clamp(0,ids.shape[1]-1)].long()
-    meta = torch.cat((torch.stack((args['idx_mapping'],prompt,pre,end),1),suffix),1).tolist()
+    require(args['idx_mapping'].tolist()==slots,'EFFECT_STATE')
     settings = hook.runtime.sampling_states
     seeds_set = getattr(settings,'seeds_set',None)
     rows, groups = [], []
-    for slot,(actual,start,ready,stop,*tail) in zip(slots,meta,strict=True):
-        require(actual==slot and 0<=start<=ready<=stop<=ids.shape[1], 'EFFECT_STATE')
+    for slot in slots:
+        start,ready,stop,tail,cursor,capacity=context[slot]
         first = len(rows)
         require(first<size and axis[first][0]==slot, 'EFFECT_EXPANDED')
         p = axis[first][2]
@@ -112,15 +136,8 @@ def expand(hook, batch, args, seen):
         require(p>=0 and (partial or p+1==stop), 'EFFECT_POSITION')
         seed = int(settings.seeds.np[slot]) if seeds_set is not None and seeds_set[slot] else hook.seed
         generated = stop-start
-        # Reuse the bounded native read. Only the think strategy may check
-        # for a prefilled opener. Prompt IDs never enter Row or its history.
-        cut = max(0, WINDOW-generated)
-        prompt_tail = tail[max(0, WINDOW-stop):cut]
-        tail = tuple(tail[cut:])
         require(partial or all(0<=t<hook.algorithm.width for t in tail), 'EFFECT_HISTORY')
         channels=hook.algorithm.channels
-        cursor=None if partial else channels.begin(slot,reqs[slot],start,generated,tail,
-                                                   prompt_tail=prompt_tail)
         blocked = partial
         proposals = []
         while len(rows)<size and axis[len(rows)][0]==slot:
@@ -147,11 +164,11 @@ def expand(hook, batch, args, seen):
                 if row is not None:
                     # Only use a two-token start with a known second decode position.
                     remaining=None if row.remaining is None else min(
-                        row.remaining,max(0,ids.shape[1]-stop-offset))
+                        row.remaining,max(0,capacity-stop-offset))
                     row=replace(row,proposed=bool(offset),remaining=remaining)
             rows.append(row)
+        require(frame['spans'].get(slot)==len(rows)-first,'EFFECT_SAMPLE_OFFSETS')
         if hook.steps:
-            require(frame['spans'].get(slot)==len(rows)-first,'EFFECT_SAMPLE_OFFSETS')
             cache=hook.runtime.draft_cache
             if proposals and proposals[0]>=0 and getattr(cache,'row_mapping',None) is not None:
                 at=int(cache.row_mapping[slot])
@@ -243,9 +260,7 @@ def reconcile(hook, batch, blocks, result):
     require(words.ndim==2 and words.shape[0]==n and counts.shape==rejects.shape==(n,),
             'EFFECT_SAMPLE_RESULT')
     returned = dict(zip(slots,zip(counts.tolist(),rejects.tolist(),words.tolist(),strict=True),strict=True))
-    offsets = list(map(int,batch.cu_num_logits_np))
-    require(len(offsets)==n+1 and offsets[0]==0, 'EFFECT_SAMPLE_OFFSETS')
-    spans = dict(zip(slots,[b-a for a,b in zip(offsets,offsets[1:])],strict=True))
+    spans = hook.local.frame['spans']
     local = {g[0] for _,groups,_ in blocks for g in groups}
     expected = hook.local.frame['local']
     require(expected is not None and set(expected)==local,'EFFECT_MISSING_CHUNK')

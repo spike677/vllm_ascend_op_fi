@@ -35,13 +35,17 @@ def _load(path, *, scopes=None):
             and type(target['port']) is int and 0 < target['port'] < 65536
             and isinstance(target['model'], str) and target['model'].strip(), 'EFFECT_TARGET')
     levels = dict.fromkeys(NAMES, 'high')
+    # Defaults apply only to a newly requested finite operation. A receipt
+    # without a scope predates body isolation and must remain generation.
+    if scopes is not None:
+        scopes.update(dict.fromkeys(FINITE,'auto'))
     settings = data.get('effects', {})
     require(isinstance(settings, dict), 'EFFECT_LEVELS')
     for name, option in settings.items():
         require(name in FINITE and isinstance(option,dict) and set(option)<={'level','scope'}
                 and option.get('level','high') in LEVELS, 'EFFECT_LEVEL')
-        scope=option.get('scope','generation')
-        require(scope in ('generation','body') and option,'EFFECT_SCOPE')
+        scope=option.get('scope','auto')
+        require(scope in ('generation','body','auto') and option,'EFFECT_SCOPE')
         if scopes is not None:
             scopes[name]=scope
         levels[name] = option.get('level','high')
@@ -139,9 +143,11 @@ def review(msg, reply, expected=None):
     key = {k:first[k] for k in ('generation','effect','level')}
     # Scope belongs to the operation even if client settings change later.
     selection=first.get('scope','generation')
-    require(selection in ('generation','body',None) and
+    require(selection in ('generation','body','auto',None) and
             all(r.get('scope','generation')==selection for r in rows),'EFFECT_SCOPE')
-    if selection=='body':
+    require(selection is not None or first['phase']=='idle','EFFECT_SCOPE')
+    require(first['effect']!=NAN or selection=='generation','EFFECT_SCOPE')
+    if selection in ('body','auto'):
         key['scope']=selection
     phases={r['phase'] for r in rows}
     require(all(r['model']==msg['model'] and r['action']==msg['action']
@@ -163,6 +169,7 @@ def review(msg, reply, expected=None):
         require(_matching_operation(expected,key,rows,scope), 'EFFECT_GENERATION')
     action = msg['action']
     if action!='query':
+        require(msg.get('scope','generation')==selection,'EFFECT_SCOPE')
         require(all(msg[k]==v for k,v in key.items()) and phase in {
             'prepare':('ready','active'), 'inject':('active',), 'quiesce':('stopping','clean'), 'clean':('clean',)
         }[action], 'EFFECT_PHASE')
@@ -176,7 +183,12 @@ def review(msg, reply, expected=None):
         if action in ('prepare','inject'):
             for r in rows:
                 policy=r.get('sampling',{}).get('channel_policy',{}).get('policy')
-                require((policy=='confirmed_body')==(selection=='body'),'EFFECT_SCOPE')
+                if selection=='auto':
+                    require(policy in ('auto','unclassified_native') or
+                            (policy is None and r['runner']=='MRv1'),'EFFECT_SCOPE')
+                else:
+                    require((policy=='confirmed_body')==(selection=='body')
+                            and policy!='auto','EFFECT_SCOPE')
     if phase=='clean':
         require(all(r.get('attached') is False and type(r.get('pending')) is int
                     and r['pending']==0 for r in rows), 'EFFECT_ATTACHED')
@@ -237,7 +249,9 @@ def acknowledge_stop(port, msg, rows):
         _save(path,state)
 
 
-def _run(target, action, name, level, path, *, scope='generation'):
+def _run(target, action, name, level, path, *, scope=None):
+    if scope is None:
+        scope='auto' if name in FINITE else 'generation'
     port, model = target['port'],target['model']
     aliases = _request(port)['data']
     require(sum(entry['id']==model for entry in aliases)==1, 'EFFECT_ALIAS')
@@ -338,7 +352,7 @@ def _run(target, action, name, level, path, *, scope='generation'):
     if observed['confirmation']=='failed':
         return observed
     members = {str(r['rank']):_identity(r) for r in observed['workers']}
-    selection={'scope':'body'} if scope=='body' else {}
+    selection={'scope':scope} if scope!='generation' else {}
     if state and not state.get('closed'):
         old_boots={x[0] for x in state['members'].values()}
         fresh=(observed['confirmation']=='all_groups' and observed['phase']=='idle'

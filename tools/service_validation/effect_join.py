@@ -32,11 +32,12 @@ def _prefix(detail,data,policy):
                                for i,name in enumerate(_CHANNELS,1)}
           and detail['already_leading']==sum(bool(v&16) for v in meta)
           and detail['original_tie']==sum(bool(v&32) for v in meta),'PREFIX_COUNTERS')
+    eligible={'confirmed_body':(3,), 'unclassified_native':(1,), 'auto':(1,3)}[policy]
     for v,flag in zip(meta,data):
         if flag:
             check(1<=v&7<=4 and not v&192 and v&48!=48 and
                   (not v&48 or flag&1) and (not flag&1 or v&8)
-                  and (not v&8 or (v&7==3 if policy=='confirmed_body' else v&7==1)),
+                  and (not v&8 or (v&7) in eligible),
                   'PREFIX_POLICY')
     return meta
 
@@ -69,7 +70,7 @@ def _events(receipt,tp):
     meta={}
     policy=receipt['workers'][0]['sampling'].get('channel_policy')
     if policy is not None:
-        check(policy['policy'] in ('unclassified_native','confirmed_body'),'CHANNEL_POLICY')
+        check(policy['policy'] in ('unclassified_native','confirmed_body','auto'),'CHANNEL_POLICY')
     owners={}
     requests={}
     issues=set()
