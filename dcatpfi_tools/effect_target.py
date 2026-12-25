@@ -112,10 +112,15 @@ def expand(hook, batch, args, seen):
         require(p>=0 and (partial or p+1==stop), 'EFFECT_POSITION')
         seed = int(settings.seeds.np[slot]) if seeds_set is not None and seeds_set[slot] else hook.seed
         generated = stop-start
-        tail = tuple(tail[WINDOW-min(WINDOW,generated):])
+        # Reuse the bounded native read. Only the think strategy may check
+        # for a prefilled opener. Prompt IDs never enter Row or its history.
+        cut = max(0, WINDOW-generated)
+        prompt_tail = tail[max(0, WINDOW-stop):cut]
+        tail = tuple(tail[cut:])
         require(partial or all(0<=t<hook.algorithm.width for t in tail), 'EFFECT_HISTORY')
         channels=hook.algorithm.channels
-        cursor=None if partial else channels.begin(slot,reqs[slot],start,generated,tail)
+        cursor=None if partial else channels.begin(slot,reqs[slot],start,generated,tail,
+                                                   prompt_tail=prompt_tail)
         blocked = partial
         proposals = []
         while len(rows)<size and axis[len(rows)][0]==slot:

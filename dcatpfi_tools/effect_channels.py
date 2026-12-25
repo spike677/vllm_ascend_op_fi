@@ -1,10 +1,10 @@
-"""Classify the next MRv2 target position from native generated tokens only.
+"""Classify the next MRv2 target position before native sampling.
 
-An input ending in a channel header predicts the next channel, not whether
-that word survives engine stops and the API's final parser. No prompt text,
-proposal state, decoded content or reasoning is retained across calls.
+Only a generated delimiter can authorize body scoring. The engine's stops
+and final parser can still trim the result. No prompt text, proposal state,
+decoded content or reasoning is retained across calls.
 """
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import codecs
 import hashlib
 import re
@@ -14,8 +14,6 @@ CHANNELS = ('unknown', 'reasoning', 'body', 'tool')
 MARKERS = ('<|message|>', '<|eom|>', '<|eot|>', '<|start|>')
 _HEADERS = re.compile(r'(?:to=([^\s<>]+))?<\|message\|>|<\|(?:eom|eot|start)\|>')
 _PARTIAL = re.compile(r'(?:^|\s)(?:t|to|to=[^\s<>]*)$|<[^>\s]*$')
-# Only the generated suffix is inspected. A prompt or a parser callback
-# about tool handoff is never evidence for the channel of the next token.
 WINDOW = 32
 SCRIPTS = {'effect.script_mix':'kana', 'effect.script_mix.hangul':'hangul',
            'effect.script_mix.cyrillic':'cyrillic'}
@@ -50,8 +48,153 @@ def _digest(ids):
     return hashlib.blake2s(repr(ids).encode(),digest_size=16).digest()
 
 
+@dataclass(frozen=True)
+class _Segment:
+    channel: str
+    first: int
+    depth: int = 0
+
+
+def _body_start(decode, tail, total, rest):
+    # Exclude tokens shared with the delimiter, even if they end in body text.
+    n=0
+    for k in range(len(tail)-1,-1,-1):
+        suffix=decode(tail[k:])
+        if not suffix or not rest.endswith(suffix):
+            break
+        n+=1
+    return total-n
+
+
+class _Template:
+    requires_origin = False
+
+    @staticmethod
+    def initial(channels, prompt_tail):
+        return _Segment('unknown',0)
+
+    @staticmethod
+    def protects(word):
+        return False
+
+
+class Recipient(_Template):
+    required = MARKERS[:2]
+    source = 'generated_recipient_header'
+
+    @staticmethod
+    def classify(channels, tail, total, prior, seen):
+        # The stored position is the first eligible token of this segment.
+        # Headers can straddle tokens, or share one token with the first glyph.
+        decode = channels._decode
+        text = decode(tail)
+        state, first = prior.channel, prior.first
+        last = None
+        for match in _HEADERS.finditer(text):
+            last = match
+        # If a delimiter is merely rolling off the left side of the window,
+        # never parse the remaining bare marker as a new channel.
+        delta=total-seen
+        if last and seen:
+            added=decode(tail[-delta:]) if delta else ''
+            if not delta or (added and text[last.end():].endswith(added)):
+                last=None
+        if last is not None:
+            who = last.group(1)
+            before=text[:last.start()].rstrip()
+            if who and not (before.endswith(('<|eom|>', '<|start|>assistant')) or
+                            (not before and total==len(tail))):
+                who=None
+            if who in (None,'developer','commentary'):
+                state='unknown'
+            elif who=='user':
+                state='body'
+            elif who=='self':
+                state='reasoning'
+            else:
+                state='tool'
+            if state=='body':
+                rest=text[last.end():]
+                first=_body_start(decode,tail,total,rest)
+            else:
+                first=total
+        # Hold back a fragmented new recipient, delimiter or tool header.
+        # This temporary uncertainty does not rewrite the committed cursor.
+        display='unknown' if _PARTIAL.search(text) else state
+        return _Segment(state,first),display
+
+
+class Think(_Template):
+    # A cropped suffix can hide an outer thought or a tool payload.
+    requires_origin = True
+    required = ('<think>', '</think>')
+    source = 'generated_think_end'
+    # A tool call cannot re-authorize prose after the reasoning block.
+    tags = (*required, '<tool_call>', '</tool_call>')
+    pattern = re.compile('|'.join(map(re.escape, tags)))
+    fragments = tuple(tag[:i] for tag in tags for i in range(1,len(tag)))
+    lookbehind = max(map(len,fragments))
+
+    @classmethod
+    def protects(cls, word):
+        return '<' in word and (word.endswith(cls.fragments) or cls.pattern.search(word) is not None)
+
+    @classmethod
+    def initial(cls, channels, prompt_tail):
+        # Some templates prefill the opener. Never derive a closing tag,
+        # eligible body or repetition history from the prompt.
+        if prompt_tail and channels._decode(prompt_tail).rstrip().endswith(cls.required[0]):
+            return _Segment('reasoning',0,1)
+        return _Segment('unknown',0)
+
+    @classmethod
+    def classify(cls, channels, tail, total, prior, seen):
+        if not seen and total > len(tail):
+            return None,'unknown'
+        decode = channels._decode
+        text = decode(tail)
+        edge = 0
+        if seen:
+            # Count only tags completed by the new tokens. An old tag can
+            # overlap the left edge, or a new one can span the cursor.
+            overlap = len(tail) - (total-seen)
+            if overlap < min(seen, cls.lookbehind):
+                return None,'unknown'
+            before = decode(tail[:overlap]).rstrip('\ufffd')
+            if not text.startswith(before):
+                return None,'unknown'
+            edge = len(before)
+        state, first, depth = prior.channel, prior.first, prior.depth
+        for match in cls.pattern.finditer(text):
+            if match.end() <= edge:
+                continue
+            # Tool payloads can quote valid think blocks. A tool handoff
+            # ends body eligibility for this generated stream.
+            if state == 'tool':
+                break
+            tag = match.group()
+            if tag == '<tool_call>':
+                state, depth = 'tool', 0
+            elif tag == '<think>':
+                depth += 1
+                state = 'reasoning'
+            elif tag == '</think>' and depth:
+                depth -= 1
+                state = 'reasoning' if depth else 'body'
+                if not depth:
+                    first = _body_start(decode,tail,total,text[match.end():])
+            elif not depth:
+                state = 'unknown'
+        # A token shared with the closer can also end in part of a UTF-8
+        # character. Check the original tail before dropping shared IDs.
+        partial = text.endswith(cls.fragments) or (
+            state=='body' and not channels.character_boundary(tail))
+        display = 'unknown' if partial else state
+        return _Segment(state,first,depth),display
+
+
 class Channels:
-    def __init__(self, tokenizer, enabled, script=None):
+    def __init__(self, tokenizer, enabled, script=None, *, templates=(Recipient, Think)):
         self.tokenizer = tokenizer
         self.script = script
         # Some tokenizers expose a tiktoken-style byte reader directly,
@@ -59,15 +202,19 @@ class Channels:
         self.piece = next((read for obj in (tokenizer,getattr(tokenizer,'model',None))
                            if callable(read:=getattr(obj,'decode_single_token_bytes',None))),None)
         self.memo = {}
-        self.framed = False
         self.controls = set()
         self.protocol = set()
         vocab = tokenizer.get_vocab()
         template = getattr(tokenizer,'chat_template',None)
         if not isinstance(template,str):
             template = ''
+        # Select once per tokenizer. Existing recipient models take priority
+        # even if their vocabulary also contains literal think tags.
+        policy = next((p for p in templates if all(
+            s in vocab or s in template for s in p.required)), None)
+        self.policy = policy if enabled else None
+        self.framed = self.policy is not None
         # Protocol tokens stay protected even when generation is unrestricted.
-        self.framed = enabled and all(s in vocab or s in template for s in MARKERS[:2])
         for word,idx in vocab.items():
             # Partial protocol fragments and ordinary code tokens must not
             # decide whether this whole row is safe to perturb.
@@ -76,13 +223,16 @@ class Channels:
             if (any(marker in word for marker in MARKERS) or 'to=' in word or
                     word.strip() in ('<','<|','<|e','<|m','<|s','<atem','<atem:')):
                 self.controls.add(idx)
+            if policy and policy.protects(word):
+                self.controls.add(idx)
+                self.protocol.add(idx)
 
     def forget(self, slot):
         self.memo.pop(slot,None)
 
     def describe(self):
         return dict(policy='confirmed_body' if self.framed else 'unclassified_native',
-                    source='generated_recipient_header' if self.framed else 'unavailable',
+                    source=self.policy.source if self.framed else 'unavailable',
                     script=self.script,history=WINDOW,stage='before_native_sampling')
 
     def _decode(self, ids):
@@ -130,73 +280,40 @@ class Channels:
         except (TypeError,ValueError,KeyError,IndexError,UnicodeError):
             return False
 
-    def _classify(self, tail, total, prior, seen):
-        # The stored position is the first eligible token of this segment.
-        # Headers can straddle tokens, or share one token with the first glyph.
-        text = self._decode(tail)
-        state, first = prior
-        last = None
-        for match in _HEADERS.finditer(text):
-            last = match
-        # If a delimiter is merely rolling off the left side of the window,
-        # never parse the remaining bare marker as a new channel.
-        delta=total-seen
-        if last and seen:
-            added=self._decode(tail[-delta:]) if delta else ''
-            if not delta or (added and text[last.end():].endswith(added)):
-                last=None
-        if last is not None:
-            who = last.group(1)
-            before=text[:last.start()].rstrip()
-            if who and not (before.endswith(('<|eom|>', '<|start|>assistant')) or
-                            (not before and total==len(tail))):
-                who=None
-            if who in (None,'developer','commentary'):
-                state='unknown'
-            elif who=='user':
-                state='body'
-            elif who=='self':
-                state='reasoning'
-            else:
-                state='tool'
-            if state=='body':
-                rest=text[last.end():]
-                # Use only full tokens wholly in the segment, never IDs of
-                # a shared header+body token. Cap the scan at the local suffix.
-                n=0
-                for k in range(len(tail)-1,-1,-1):
-                    suffix=self._decode(tail[k:])
-                    if not suffix or not rest.endswith(suffix):
-                        break
-                    n+=1
-                first=total-n
-            else:
-                first=total
-        # Hold back a fragmented new recipient, delimiter or tool header.
-        # This temporary uncertainty does not rewrite the committed cursor.
-        display='unknown' if _PARTIAL.search(text) else state
-        return (state,first),display
-
-    def begin(self,slot,request,start,total,tail):
+    def begin(self,slot,request,start,total,tail,*,prompt_tail=()):
         if not self.framed:
             return None
-        prior=('unknown',total)
+        prior=_Segment('unknown',total)
         seen=0
         previous=self.memo.get(slot)
         if previous:
-            owner,base,stop,size,digest,state=previous
+            owner,base,stop,size,digest,window,state=previous
             delta=total-stop
-            if (owner==request and start==base and 0<=delta<=len(tail)-size
-                    and size and _digest(tail[len(tail)-size-delta:len(tail)-delta])==digest):
-                prior,seen=state,stop
+            if owner==request and start==base and size and 0<=delta<=len(tail)-size:
+                overlap=tail[:len(tail)-delta]
+                # Prefer the whole previous window on replay. Once it rolls
+                # off, require the same bounded overlap as the recipient path.
+                if window and len(overlap)==min(WINDOW,stop):
+                    matches=_digest(overlap)==window
+                else:
+                    matches=_digest(overlap[-size:])==digest
+                if matches:
+                    prior,seen=state,stop
         # A replay, a move to another TP sampler or an unobserved gap
         # must re-establish the header from actual tokens, never a guess.
         try:
-            known,display=self._classify(tail,total,prior,seen)
-        except (TypeError,ValueError,KeyError,IndexError,UnicodeError):
-            known,display=('unknown',total),'unknown'
+            if not seen and total==len(tail):
+                prior=self.policy.initial(self,prompt_tail)
+            known,display=self.policy.classify(self,tail,total,prior,seen)
+        except (TypeError,ValueError,KeyError,IndexError,UnicodeError,OverflowError):
+            known=None if self.policy.requires_origin else _Segment('unknown',total)
+            display='unknown'
+        if known is None:
+            self.forget(slot)
+            return None,'unknown'
         suffix=tail[-12:]
-        self.memo[slot]=(request,start,total,len(suffix),_digest(suffix),known)
+        window=_digest(tail) if self.policy.requires_origin and len(tail)>len(suffix) else None
+        self.memo[slot]=(request,start,total,len(suffix),_digest(suffix),window,known)
         return known,display
 
     def project(self,row,cursor,total,offset):
@@ -206,11 +323,11 @@ class Channels:
         try:
             # Each proposal is classified from the same committed anchor.
             # Conditional prefixes never advance the per-slot cursor.
-            if offset:
-                known,display=self._classify(row.tail,total,known,total-offset)
-            suffix=row.tail[-min(len(row.tail),total-known[1]):] if (
-                display=='body' and total>known[1]) else ()
+            if offset and known is not None:
+                known,display=self.policy.classify(self,row.tail,total,known,total-offset)
+            suffix=row.tail[-min(len(row.tail),total-known.first):] if (
+                display=='body' and total>known.first) else ()
             allowed=display=='body' and (not self.script or han_context(self._decode(suffix)))
-        except (TypeError,ValueError,KeyError,IndexError,UnicodeError):
+        except (TypeError,ValueError,KeyError,IndexError,UnicodeError,OverflowError):
             display,suffix,allowed='unknown',(),False
         return replace(row,tail=suffix,channel=display,can_score=allowed)
