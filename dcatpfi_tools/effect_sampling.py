@@ -34,9 +34,9 @@ def _with_stops(row,params,eos,width,generated):
     require(type(minimum) is int and minimum>=0,'EFFECT_MIN_TOKENS')
     limit=getattr(params,'max_tokens',None)
     left=max(0,limit-generated) if type(limit) is int and limit>=0 else None
-    return Row(row.request,row.position,row.seed,row.tail,tuple(sorted(reserved)),
-               tuple(sorted(active)) if generated>=minimum else (),
-               getattr(params,'temperature',None),remaining=left)
+    return replace(row, reserved=tuple(sorted(reserved)),
+                   termination=tuple(sorted(active)) if generated>=minimum else (),
+                   temperature=getattr(params,'temperature',None), remaining=left)
 
 
 def _v2(sampler, batch, params, seed, guard=None):
@@ -158,8 +158,16 @@ def _v1(runner, metadata, prior, seed, guard=None, history=HISTORY):
     return rows
 
 
-def interface(runner):
+def interface(runner, *, finite=False):
     sampler = runner.sampler
+    # Finite MRv2 edits use the target processor. The draft verifier can
+    # bypass sampler.sample entirely. Require the two methods actually used.
+    if (finite and hasattr(sampler,'req_states') and callable(getattr(runner,'sample',None))
+            and callable(getattr(sampler,'apply_sampling_params',None))):
+        require('input_batch' in inspect.signature(runner.sample).parameters,
+                'EFFECT_V2_INTERFACE')
+        return 'MRv2','sample'
+    require(callable(getattr(sampler,'sample',None)), 'EFFECT_NO_VISIBLE_SAMPLER')
     signature = inspect.signature(sampler.sample)
     names = signature.parameters
     if 'expanded_idx_mapping' in names:
@@ -180,7 +188,7 @@ class Sampling:
 
     def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None,*,spec=None,scope='generation'):
         self.runner,self.sampler,self.seed = runner,runner.sampler,seed
-        self.kind,self.entry = interface(runner)
+        self.kind,self.entry = interface(runner,finite=name in FINITE)
         require(getattr(self.sampler,'trace_replay_state',None) is None,'EFFECT_REPLAY')
         # MRv2 passes decode_query_len (including the ordinary token) as
         # sampler.num_speculative_tokens. It is not the number of draft steps.

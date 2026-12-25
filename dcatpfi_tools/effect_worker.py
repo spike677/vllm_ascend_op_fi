@@ -38,7 +38,9 @@ def _topology(config):
 def _create(worker, name, level, cache, scope):
     cfg, runner = worker.vllm_config, worker.model_runner
     model = cfg.model_config
-    require(callable(getattr(getattr(runner,'sampler',None),'sample',None)),
+    sampler = getattr(runner,'sampler',None)
+    require(callable(getattr(sampler,'sample',None)) or
+            (name in FINITE and callable(getattr(sampler,'apply_sampling_params',None))),
             'EFFECT_NO_VISIBLE_SAMPLER')
     spec = getattr(cfg, 'speculative_config', None)
     require(not getattr(runner,'is_pooling_model',False)

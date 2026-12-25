@@ -86,9 +86,28 @@ def _extension(doc,package):
     pairs={(r['outer'],r['text']) for r in rules}
     _check(len(pairs)==len(rules) and not pairs.intersection(
         (a,b) for known in IDENTITIES.values() for a,b,_,_ in known),'AMBIGUOUS_IDENTITY')
-    _check(doc['layer_roles'] is None,'LAYER_CAPABILITY')
-    # Only common projection contracts apply to an unregistered architecture.
-    _check(doc['readers']=={'quantized_product':'npu_quant_matmul'},'READER')
+    readers={'quantized_product':'npu_quant_matmul'}
+    cfg=doc['layer_roles']
+    if cfg is not None:
+        # A single already-supported operand, no arbitrary callable or execution grant.
+        from .service_catalogue import NORM
+        _check(type(cfg) is dict and set(cfg)=={'root','axis','layer_types','roles'}
+               and cfg['root'] in doc['paths']['roots'] and type(cfg['roles']) is dict
+               and set(cfg['roles'])=={NORM.key},
+               'LAYER_CAPABILITY')
+        rule=cfg['roles'][NORM.key]
+        kinds=cfg['layer_types']
+        axis=cfg['axis']
+        _check(type(axis) is list and len(axis)==doc['projection']['geometry']['num_hidden_layers']
+               and all(map(_name,axis)) and type(kinds) is dict and set(axis)==set(kinds)
+               and all(map(_name,kinds.values())),'LAYER_AXIS')
+        _check(type(rule) is dict and set(rule)=={'path','family','reader'}
+               and rule['family'] in kinds.values() and _module(rule['path']) and '.' in rule['path']
+               and rule['reader']=='rotary_emb.forward'
+               and rule['path'].rsplit('.',1)[1]!='rotary_emb'
+               and NORM.key not in doc['paths']['capabilities'],'LAYER_READER')
+        readers[NORM.consumer]=rule['reader']
+    _check(doc['readers']==readers,'READER')
     plan=doc['projection']
     _check(set(plan)=={'model','scope','metadata','geometry','sharing','families','binding_groups'}
            and plan['scope']=='reference','REFERENCE_FIELDS')
@@ -224,6 +243,8 @@ def load_external(path, *, expected_sha256, profile):
 def inventory(cache,runner,identity,selection):
     """Bind a preflight record to the same declared plan, Worker and service generation."""
     row=cache.view(runner,identity,identity['boot'],selection=selection)
+    if cache.reference_points:
+        row['norm_candidates']=[list(point) for point in cache.reference_points]
     return dict(run=identity['replica']['run'],rank=identity['rank'],boot=identity['boot'],
                 tp=list(identity['tp']),ep=list(identity['ep']),engine=identity['replica']['engine'],
                 release=selection.reference(),inventory=row)
@@ -242,6 +263,13 @@ def review(selection,owners,records,*,identities):
     paths=declaration['paths']
     axes=plans.branch_axes(plan)
     expected={key for keys in axes.values() for key in keys}
+    points=()
+    if selection.profile not in IDENTITIES and declaration['layer_roles'] is not None:
+        from .service_layer_roles import reference_norm
+        from .service_catalogue import NORM
+        points=reference_norm(selection)
+        _check(points and NORM.key not in axes,'LAYER_CAPABILITY')
+        axes=(*axes,NORM.key)
     ordered=tuple(zip(owners.members,owners.boots,strict=True))
     _check(ordered and len(records)==len(ordered) and len(set(owners.members))==len(ordered)
            and len(set(owners.boots))==len(ordered) and len(owners.ep)==len(ordered)
@@ -289,7 +317,14 @@ def review(selection,owners,records,*,identities):
                and inv['artifact_scope']==plan['scope'] and inv['sharing']==plan['sharing']
                and inv['binding']==fingerprint(dict(epoch=boot,identity=stamp(identity),
                                         selection=expected_selection,records=inv['records'])),'BINDING')
-        targets.append(fingerprint([manifest,rank,boot,inv['selection'],inv['binding']]))
+        target=[manifest,rank,boot,inv['selection'],inv['binding']]
+        if points:
+            _check(roots==[declaration['layer_roles']['root']] and
+                   encode(inv.get('norm_candidates'))==encode(points),'LAYER_POINT')
+            target.append(points)
+        else:
+            _check('norm_candidates' not in inv,'LAYER_CAPABILITY')
+        targets.append(fingerprint(target))
     return ServicePlan.bind('inventory',SCHEMA,'read_only',owners,tuple(axes),targets)
 
 
