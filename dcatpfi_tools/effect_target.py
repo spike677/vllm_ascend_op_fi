@@ -1,65 +1,9 @@
 """MRv2 target-score rows. Proposals never become persistent history here."""
 from collections import Counter
-import inspect
 from dataclasses import replace
 
 from .effect_channels import CHANNELS, WINDOW
 from .effect_distribution import Row, require
-
-
-def _linear(spec, steps):
-    """Optional topology metadata must describe one predecessor per depth."""
-    tree = getattr(spec, 'speculative_token_tree', None)
-    if tree is None:
-        return True
-    if isinstance(tree, str):
-        import ast
-        try:
-            tree = ast.literal_eval(tree)
-        except (ValueError, SyntaxError, RecursionError):
-            return False
-    return (isinstance(tree, (list, tuple)) and len(tree) == steps
-            and all(isinstance(path, (list, tuple)) and len(path) == i
-                    and all(type(x) is int and x == 0 for x in path)
-                    for i, path in enumerate(tree, 1)))
-
-
-def mode(runner, sampler, spec):
-    steps = getattr(runner, 'num_speculative_steps', 0)
-    width = getattr(runner, 'decode_query_len', 1)
-    if spec is None:
-        require(not steps and width == 1 and getattr(runner, 'speculator', None) is None,
-                'EFFECT_DECODING_MODE')
-        return 0
-    reject = getattr(runner, 'rejection_sampler', None)
-    assistant = getattr(runner, 'speculator', None)
-    sharder = getattr(runner, 'batch_sharder', None)
-    require(type(steps) is int and steps > 0 and type(width) is int and steps + 1 == width
-            and type(getattr(spec,'num_speculative_tokens',None)) is int
-            and spec.num_speculative_tokens == steps and assistant is not None
-            and getattr(getattr(runner,'model_state',None),'num_new_sampled_tokens_per_step',None)==1
-            and callable(reject) and getattr(reject,'sampler',None) is sampler
-            and getattr(reject,'num_speculative_steps',None)==steps
-            and getattr(reject,'watermark_key',None) is None
-            and not getattr(reject,'use_block_verification',False)
-            and not getattr(reject,'fly_window_size',0)
-            and getattr(reject,'synthetic_conditional_rates',None) is None
-            and not getattr(reject,'enable_adaptive_verification',False)
-            and not getattr(sharder,'adaptive_verification_enabled',False)
-            and getattr(runner,'adaptive_verification',None) is None, 'EFFECT_DECODING_MODE')
-    require(_linear(spec,steps), 'EFFECT_NONLINEAR_DRAFT')
-    verify = getattr(reject,'_verify',None)
-    require(callable(verify) and {'logits','draft_logits','draft_sampled','cu_num_logits',
-            'expanded_local_pos','idx_mapping_np','idx_mapping','expanded_idx_mapping','pos'}
-            <= inspect.signature(verify).parameters.keys(), 'EFFECT_VERIFY_INTERFACE')
-    cache = getattr(assistant,'draft_logits',None)
-    if getattr(cache,'row_mapping',None) is not None:
-        require(getattr(sharder,'draft_logits',None) is cache
-                and callable(getattr(cache,'owners_of',None))
-                and getattr(cache,'inverse_row_mapping',None) is not None
-                and 0<=getattr(sharder,'tp_rank',-1)<getattr(sharder,'tp_size',0),
-                'EFFECT_DRAFT_CACHE_LAYOUT')
-    return steps
 
 
 def spans(batch, steps):
@@ -82,10 +26,10 @@ def spans(batch, steps):
 
 def shard_owner(hook, batch, local):
     """Use the same live owner map as the native sharder, including idle ranks."""
-    cache=hook.draft_cache
+    cache=hook.runtime.draft_cache
     if getattr(cache,'row_mapping',None) is None:
         return
-    shard=hook.sharder
+    shard=hook.runtime.sharder
     require(shard.draft_logits is cache,'EFFECT_DRAFT_CACHE_LAYOUT')
     owners,_=cache.owners_of(batch.idx_mapping_np)
     require(all(0<=owner<shard.tp_size for owner in owners) and
@@ -103,7 +47,7 @@ def verification(hook, frame, params):
             ('logits','pos','idx_mapping','idx_mapping_np','expanded_idx_mapping','expanded_local_pos'))
             and verify['draft_sampled'] is params['input_ids'], 'EFFECT_VERIFY_TARGET')
     cache=verify['draft_logits']
-    require(cache is hook.draft_cache,'EFFECT_DRAFT_OWNER')
+    require(cache is hook.runtime.draft_cache,'EFFECT_DRAFT_OWNER')
     import torch
     source=cache if torch.is_tensor(cache) else getattr(cache,'values',None)
     if torch.is_tensor(source):
@@ -133,7 +77,7 @@ def expand(hook, batch, args, seen):
     require(not seen.intersection(slots), 'EFFECT_DUPLICATE_CHUNK')
     reqs = dict(zip(map(int,batch.idx_mapping_np),batch.req_ids,strict=True))
     require(len(reqs)==len(batch.req_ids)==len(set(batch.req_ids)), 'EFFECT_OWNER')
-    state = hook.sampler.req_states
+    state = hook.runtime.req_states
     ids = _tensor(state.all_token_ids)
     require(ids.ndim==2 and max(slots)<ids.shape[0] and ids.shape[1]>0, 'EFFECT_SLOT')
     for slot in slots:
@@ -156,7 +100,7 @@ def expand(hook, batch, args, seen):
     offsets = end[:,None]+torch.arange(-WINDOW,0,device=idx.device)
     suffix = ids[idx[:,None],offsets.clamp(0,ids.shape[1]-1)].long()
     meta = torch.cat((torch.stack((args['idx_mapping'],prompt,pre,end),1),suffix),1).tolist()
-    settings = getattr(hook.sampler,'sampling_states',None)
+    settings = hook.runtime.sampling_states
     seeds_set = getattr(settings,'seeds_set',None)
     rows, groups = [], []
     for slot,(actual,start,ready,stop,*tail) in zip(slots,meta,strict=True):
@@ -203,7 +147,7 @@ def expand(hook, batch, args, seen):
             rows.append(row)
         if hook.steps:
             require(frame['spans'].get(slot)==len(rows)-first,'EFFECT_SAMPLE_OFFSETS')
-            cache=hook.draft_cache
+            cache=hook.runtime.draft_cache
             if proposals and proposals[0]>=0 and getattr(cache,'row_mapping',None) is not None:
                 at=int(cache.row_mapping[slot])
                 require(0<=at<len(cache.inverse_row_mapping)

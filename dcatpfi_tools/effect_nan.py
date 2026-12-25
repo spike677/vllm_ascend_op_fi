@@ -1,7 +1,7 @@
 """Isolated NaN diagnostic. Never modify shared logits or return fabricated counts."""
-import inspect
 from .effect_distribution import NAN, require, vocabulary
-from .effect_sampling import Sampling, _v1, _v2, _MISSING
+from .effect_sampling import Sampling
+from .effects.rows import _v1, _v2
 
 
 class NanOperand:
@@ -74,31 +74,19 @@ class NanSampling(Sampling):
 
     def __init__(self,*args):
         super().__init__(*args)
-        r=self.runner
-        require(vars(r).get('sampler') is self.sampler and callable(self.sampler),
-                'EFFECT_NAN_CALLABLE')
-        require(not getattr(self.sampler,'return_sampling_mask',False),'EFFECT_NAN_SAMPLING_MASK')
-        self.active_sampler=_Call(self)
-        self.handoff=None
-        if self.kind=='MRv1':
-            base=r._bookkeeping_sync
-            self.book_sig=inspect.signature(base)
-            require({'sampler_output','logits','spec_decode_metadata'}<=self.book_sig.parameters.keys(),
-                    'EFFECT_NAN_BOOKKEEPING')
-            self.methods.append((r,'_bookkeeping_sync',base,vars(r).get('_bookkeeping_sync',_MISSING)))
-            self.callbacks.append(self._book)
-        else:
-            require(callable(getattr(self.sampler,'get_logprobs_dims',None)),
-                    'EFFECT_NAN_SAMPLER')
-        self.methods.append((r,'sampler',self.sampler,self.sampler))
-        self.callbacks.append(None)
+        sampler, self.book = self.runtime.nan_boundaries()
+        self.active_sampler = _Call(self)
+        self.handoff = None
+        if self.book is not None:
+            self.methods.append((self.book, self._book))
+        self.methods.append((sampler, None))
 
     def _sample(self,base,*args,**kw):
         # Observe the real inner sample entry. Never inject a second time.
         probe=getattr(self.local,'probe',None)
         if probe is not None:
             try:
-                x=self.sample_sig.bind(*args,**kw).arguments['logits']
+                x=self.runtime.score.bind(*args,**kw).arguments['logits']
                 self._compare('decision',x.isnan().sum(1),probe)
             except Exception:
                 self.counts['decision_unavailable']+=1
@@ -173,7 +161,7 @@ class NanSampling(Sampling):
                     metadata,'logprob_token_ids',None):
                 return None
             rows=_v1(self.runner,metadata,self.tail,self.seed,self.guard)
-            require(len(rows)==self.runner.input_batch.num_reqs,'EFFECT_NAN_CROP')
+            require(len(rows)==self.runtime.input_batch.num_reqs,'EFFECT_NAN_CROP')
         return x,rows
 
     def call(self,*args,**kwargs):
@@ -219,7 +207,7 @@ class NanSampling(Sampling):
         else:
             with self.lock:
                 self.pending+=1
-                self.handoff=(original,copy,expected,result,tuple(self.runner.input_batch.req_ids))
+                self.handoff=(original,copy,expected,result,tuple(self.runtime.input_batch.req_ids))
         return result
 
     def _book(self,base,*args,**kw):
@@ -232,11 +220,11 @@ class NanSampling(Sampling):
             return base(*args,**kw)
         original,copy,expected,sampled,requests=transfer
         try:
-            values=self.book_sig.bind(*args,**kw)
+            values=self.book.bind(*args,**kw)
             data=values.arguments
             full=data['logits']
             if not (data['sampler_output'] is sampled and data['spec_decode_metadata'] is None
-                    and tuple(self.runner.input_batch.req_ids)==requests and full is not None
+                    and tuple(self.runtime.input_batch.req_ids)==requests and full is not None
                     and full.data_ptr()==original.data_ptr() and full.stride()==original.stride()
                     and full.dtype==original.dtype and full.device==original.device
                     and full[:len(requests)].shape==original.shape):

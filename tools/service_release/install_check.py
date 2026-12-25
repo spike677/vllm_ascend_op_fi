@@ -5,7 +5,7 @@ The previous wheel is staged for upgrade and rollback only.
 """
 import argparse
 import hashlib
-from importlib import metadata
+from importlib import import_module, metadata
 import json
 import os
 from pathlib import Path
@@ -58,6 +58,11 @@ def probe():
         need(root == Path(dist.locate_file('')).resolve(), 'OTHER_DISTRIBUTION')
         result.update(version=dist.version, entries={k.group+'/'+k.name:k.value for k in dist.entry_points})
         need(len(result['entries']) == len(dist.entry_points), 'DUPLICATE_ENTRY')
+        # Exercise delayed imports in the isolated interpreter before checking
+        # loaded module ownership. The source/wheel gate checks completeness.
+        for path in sorted(result['files']):
+            if path.startswith(('dcatpfi_tools/effect_', 'dcatpfi_tools/effects/')) and path.endswith('.py'):
+                import_module(path[:-3].replace('/', '.').removesuffix('.__init__'))
         if 'dcatpfi_tools/service_install.py' in result['files']:
             from dcatpfi_tools.service_install import installed_files
             info = installed_files()

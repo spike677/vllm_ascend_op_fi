@@ -303,7 +303,7 @@ def _run(target, action, name, level, path, *, scope='generation'):
                     kv=w.get('transfer',{})
                     if w.get('pending') or kv.get('pending'):
                         waiting.append(dict(rank=w['rank'],reason='EFFECT_BUSY' if
-                            w.get('pending') else 'EFFECT_TRANSFER_PENDING'))
+                            w.get('pending') else kv.get('guard_error') or 'EFFECT_TRANSFER_PENDING'))
                 if not waiting:
                     break
                 if attempt==10:

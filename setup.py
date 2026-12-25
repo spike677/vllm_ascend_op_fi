@@ -1,5 +1,5 @@
 """Product source selection. Build modules are copied unchanged by setuptools."""
-from setuptools import find_namespace_packages, setup
+from setuptools import find_namespace_packages, find_packages, setup
 from pathlib import Path
 from setuptools.command.build_py import build_py
 
@@ -27,6 +27,14 @@ class ProductSources(build_py):
             staged = Path(self.build_lib) / resource
             if not self.dry_run and (not staged.is_file() or staged.read_bytes() != resource.read_bytes()):
                 raise RuntimeError(failure)
+        # The Effects worker also loads helpers lazily (e.g. KV and NaN).
+        # Check the whole source family, including subpackages, against staging.
+        if not self.dry_run:
+            host = Path('dcatpfi_tools')
+            for source in (*host.glob('effect_*.py'), *(host / 'effects').rglob('*.py')):
+                staged = Path(self.build_lib) / source
+                if not staged.is_file() or staged.read_bytes() != source.read_bytes():
+                    raise RuntimeError('MISSING_OR_MODIFIED_EFFECT_MODULE: ' + str(source))
         # Both endpoints are required even when no V2 model is loaded during a build.
         for endpoint in ('fault_injection/b3/service_v41_v2_rows.py',
                          'dcatpfi_tools/service_v41_replay.py'):
@@ -44,7 +52,9 @@ class ProductSources(build_py):
 
 
 setup(cmdclass={'build_py': ProductSources}, include_package_data=False,
-      packages=['dcatpfi_tools', WITNESS] + find_namespace_packages(
+      packages=[WITNESS] + find_packages(
+          include=['dcatpfi_tools', 'dcatpfi_tools.effects', 'dcatpfi_tools.effects.*']
+      ) + find_namespace_packages(
           include=['fault_injection', 'fault_injection.*'],
           exclude=['*.tests', '*.tests.*', '*.__pycache__',
                    'fault_injection.native_build', 'fault_injection.native_build.*',

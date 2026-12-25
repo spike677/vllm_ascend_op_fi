@@ -9,6 +9,7 @@ import threading
 
 from .effect_distribution import LEXICON, FINITE, NAN, require
 from .effect_sampling import Sampling
+from .effects.runtime import worker_inputs
 
 _LOCK = threading.RLock()
 PROTOCOL = 'dcat.effect.1'
@@ -38,21 +39,7 @@ def _topology(config):
 def _create(worker, name, level, cache, scope):
     cfg, runner = worker.vllm_config, worker.model_runner
     model = cfg.model_config
-    sampler = getattr(runner,'sampler',None)
-    require(callable(getattr(sampler,'sample',None)) or
-            (name in FINITE and callable(getattr(sampler,'apply_sampling_params',None))),
-            'EFFECT_NO_VISIBLE_SAMPLER')
-    spec = getattr(cfg, 'speculative_config', None)
-    require(not getattr(runner,'is_pooling_model',False)
-            and (spec is None or name in FINITE),
-            'EFFECT_DECODING_MODE')
-    require(getattr(cfg, 'watermark_config', None) is None
-            and not getattr(runner, 'watermark_processor', None)
-            and not getattr(runner.sampler, 'watermark_processor', None), 'EFFECT_WATERMARK')
-    tok = getattr(runner, 'tokenizer', None)
-    if tok is None:
-        from vllm.tokenizers.registry import cached_tokenizer_from_config
-        tok = cached_tokenizer_from_config(model)
+    spec, tok = worker_inputs(runner, cfg, name in FINITE)
     eos = getattr(model.hf_text_config, 'eos_token_id', None)
     if type(eos) is int:
         eos = [eos]
