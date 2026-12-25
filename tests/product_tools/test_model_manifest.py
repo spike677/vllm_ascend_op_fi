@@ -287,3 +287,86 @@ class Profiles(unittest.TestCase):
                 reports[-1]['branches'].pop(service.roles[0])
                 with self.assertRaisesRegex(ValueError,'LAB_BRANCHES'):
                     service.check(reports,'LAB_BRANCHES')
+
+    def test_reference_norm_and_projection_share_one_read_only_manifest(self):
+        from fault_injection.b3.service_composite import BranchSpec
+        from fault_injection.b3.service_position_ops import normalized_operand
+        from fault_injection.b3.quant_squeeze import Span
+
+        class Norm(torch.nn.Module):
+            def forward(self,x):
+                return x*.5
+
+        class Rotary(torch.nn.Module):
+            def forward(self,positions,query,key):
+                return query.clone(),key
+
+        doc=lab(self.model)
+        axis=['attn','unused','attn']
+        doc['readers']['read_normalized_query']='rotary_emb.forward'
+        doc['layer_roles']=dict(root='body.blocks',axis=axis,layer_types=dict(attn='attention',unused='skip'),
+                roles=dict(norm=dict(path='att.q_norm',family='attention',reader='rotary_emb.forward')))
+        bad=deepcopy(doc)
+        bad['layer_roles']['roles']['norm']['reader']='arbitrary.forward'
+        with self.assertRaisesRegex(ValueError,'LAYER_READER'):
+            read(self.file,bad)
+        selection=read(self.file,doc)
+        owners,ids=roster('lab')
+        workers=[]
+        records=[]
+        for who in ids:
+            runner,_=selected_fixture(selection,self.model)
+            runner.vllm_config.model_config.hf_text_config.layer_types=axis.copy()
+            rotary=Rotary()
+            for index in (0,2):
+                att=runner.model.body.blocks[index].att=torch.nn.Module()
+                att.q_norm,att.rotary_emb=Norm(),rotary
+            cache=binding.bind_selected(runner,who,who['boot'],selection)
+            records.append(manifest.inventory(cache,runner,who,selection))
+            self.assertFalse(records[-1]['inventory']['executable'])
+            self.assertEqual([p.split('.')[2] for p,r in cache.reference_points],['0','2'])
+            workers.append((runner,cache))
+        service=manifest.review(selection,owners,records,identities=ids)
+        self.assertEqual((service.policy,len(service.roles),service.roles[-1]),('read_only',4,'norm'))
+        partial=deepcopy(records)
+        partial[2]['inventory']['norm_candidates'].pop()
+        with self.assertRaisesRegex(ValueError,'LAYER_POINT'):
+            manifest.review(selection,owners,partial,identities=ids)
+
+        name='b3.row18.norm_output'
+        x=torch.tensor([[1.,-2.],[7.,8.]],dtype=torch.bfloat16)
+        key=torch.ones_like(x)
+        for who,(_,cache) in zip(ids,workers,strict=True):
+            calls=[]
+            points=cache.reference_points
+            state=Binding('norm',calls,False)
+            branch=BranchSpec('norm',state,tuple(id(p) for p,r,_,_ in points.values()),tuple(points))
+            session=CompositeSession(CompositePlan.resolve(name,who,[branch],Policy()),calls)
+            stamp=dict(service=owners.service,owner='cpu-fixture',generation=1)
+            for action in ('enable','disable'):
+                for stage in ('drained','applied'):
+                    session.step(stage,dict(stamp,action=action),name,operation=action)
+                for producer,reader,_,_ in points.values():
+                    y=producer(x)
+                    delivered=normalized_operand(y,(Span('seq',0,1),),'norm_output') if state.matches() else y
+                    q,k=reader(torch.arange(2),delivered,key)
+                    self.assertTrue(torch.equal(q[0],y[0]*(256 if action=='enable' else 1)))
+                    self.assertTrue(torch.equal(q[1],y[1]))
+                    self.assertTrue(torch.equal(y,x*.5))
+                    self.assertIs(k,key)
+            self.assertTrue(session.audit()['restored'])
+
+        r,c=workers[0]
+        r.model.body.blocks[0].att.rotary_emb=Rotary()
+        with self.assertRaisesRegex(ValueError,'LAYER_POINT_DRIFT'):
+            manifest.inventory(c,r,ids[0],selection)
+        self.assertTrue(c.revoked)
+        r,c=workers[1]
+        r.vllm_config.model_config.hf_text_config.layer_types=['unused','attn','attn']
+        with self.assertRaisesRegex(ValueError,'LAYER_AXIS_UNVERIFIED'):
+            manifest.inventory(c,r,ids[1],selection)
+        self.assertTrue(c.revoked)
+        r,c=workers[2]
+        r.model.body.blocks[2].att.q_norm=r.model.body.blocks[0].att.q_norm
+        with self.assertRaisesRegex(ValueError,'LAYER_POINT_ALIAS'):
+            binding.bind_selected(r,ids[2],ids[2]['boot'],selection)

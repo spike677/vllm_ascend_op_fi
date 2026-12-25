@@ -443,3 +443,52 @@ class Muse(unittest.TestCase):
             bad[slot]['workers'][2][key]=val
             with self.assertRaisesRegex(ValueError,'IDENTITY|IN_FLIGHT'):
                 merge(bad,facts)
+
+
+class OptionalBoundary(unittest.TestCase):
+    def test_visible_target_without_inner_sample_or_optional_kv_observer(self):
+        from dcatpfi_tools.effect_worker import _create
+        worker=rpc.Native().workers[0]
+        r=worker.model_runner=Run(2)
+        worker.vllm_config.speculative_config=SPEC
+        worker.vllm_config.kv_transfer_config=NS(kv_connector='MooncakeConnector',kv_role='kv_both')
+        r.sampler.sample=None
+        r.kv_connector.finalize_step=None
+        h=_create(worker,NAMES[0],'high',{},'generation')
+        h.attach()
+        register(r)
+        x=scores(7)
+        r.sample(x,r.batch)
+        self.assertIsNone(h.reason)
+        self.assertTrue(torch.equal(x,scores(7)))
+        self.assertEqual([h.counts[k] for k in ('eligible','accepted_drafts','rejected_suffix')],[4,2,3])
+        t=h.transfer.report()
+        self.assertEqual((t['lifecycle'],t['missing']),('unverified','finalize_step'))
+        self.assertIsNone(t['pending'])
+        self.assertFalse(t['remote_read_verified'])
+        self.assertNotIn('pre_forward',vars(r.kv_connector))
+        self.assertNotIn('post_forward',vars(r.kv_connector))
+        h.pending=1
+        with self.assertRaisesRegex(ValueError,'EFFECT_BUSY'):
+            h.detach()
+        h.pending=0
+        h.detach()
+        self.assertFalse(h.bound())
+
+    def test_missing_observation_never_substitutes_for_verification_or_scores(self):
+        r=Run()
+        r.rejection_sampler._verify=None
+        with self.assertRaisesRegex(ValueError,'EFFECT_VERIFY_INTERFACE'):
+            attach(r,kv=True)
+        r=Run()
+        r.sampler.sample=None
+        r.sampler.apply_sampling_params=None
+        with self.assertRaisesRegex(ValueError,'EFFECT_NO_VISIBLE_SAMPLER'):
+            attach(r,kv=True)
+
+    def test_stop_overlay_preserves_conditional_history(self):
+        from dcatpfi_tools.effect_sampling import _with_stops, Row
+        row=Row('a',4,3,(6,),channel='body',proposed=True,retry=True)
+        y=_with_stops(row,NS(stop_token_ids=[2],min_tokens=3,max_tokens=7),[7],W,2)
+        self.assertEqual((y.reserved,y.termination,y.remaining),((2,7),(),5))
+        self.assertEqual((y.channel,y.proposed,y.retry,y.tail),('body',True,True,(6,)))
