@@ -1,5 +1,17 @@
 # 跨会话接续
 
+## 2026-12-25 · §4.4 R4 单 TP2 增量实测完成，qprod238h 已释放
+
+[qprod238h 索引](qprod238h-index.json) · [逐秩复核](qprod238h-review.json) · [离线拒绝对照](qprod238h-negative.json) · [结果说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225/README.md) · [41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225/scope-41.csv) · [33 操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225/operations-33.csv) · [蓝区证据包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225-6aeea56eb33c.zip) SHA256 `6aeea56eb33c5d63e660cd45b970295bd0245af3846447b1511860cd138a8b0a`。仅本地留证，未对外发布。
+
+按用户授权在 124 卡 2、5 上复核并手工开窗。冻结 R4（dev230）原生支持的该组入口限定双 TP2。沿用同一词表适配器，在独立增量 dev238 / 0.5.0.dev2026122501 增加单引擎 TP2 专用入口 q4-tp-head。产品 353d5f196，封窗工具 0120c78e7，回放 5f09d6486，wheel SHA256 `db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b`。实测 Qwen4、API1、DP1×TP2、EP 关、eager、MRv2、前缀缓存、异步调度、并发容量 8、单步上限 8192。无外置模型清单。原件 SHA256 `da74f551d88037072cd3eba855b42aa3abb2afc7c0df32c4955e51ff53d9c738`。09:32:25 至 09:45:44 守卫正常结束，启动绑核警告留在日志。09:46:07 试绑端口返回占用，随后未见监听，09:46:39 复核容器、进程、锁和 19729 均释放，两卡健康空闲。未抢卡、未重启、无续窗。
+
+12、19、23、39 依次 dcat、dcatpfi-registry，8/8 持续实收与状态恢复。每轮 1、1、2、3 四波，两秩各 28 个有效采样位置，224 个业务位置。每轮只对首次有效调用保存发送及两侧实际采样列摘要。第 12 行 rank 0 还原 12 KiB，另一秩应零写入。第 19 行各秩两入口分别 19、20 次同调用顺序与交付均有差异。第 23 行 +Inf 在汇聚列 0、124160，仅输出代理。第 39 行完整 K 真实算子输出正无穷，不推断核内首次溢出点。56 组同题短答开启变化 33 组、停注后相同 48 组，差异未定因。累计与效果分开。已过 43 项离线测试、66 个原件副本反例。
+
+冻结 R3 同版 29/33，24/41。冻结 R4 原版未上卡。单组增量 4/33，4/41。跨版本并集 33/33，28/41。第 2、21 行联合只读，其余 11 行未开放。26、28 保持私有残差与首四键分母代理。单卡合成输入下的多行写回、512 键重放及 33–35 审查见[独立证据](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-native-integration/README.md)，不改变服务定级。R3、R4、dev236、dev237 均未改动。
+
+下一项为独立获准的 DP2×TP2/EP4 同版四成员实测。dev238 按原外置清单离线导出，33 名与双入口各 99 动作一致，单组专用选择器混用已拒绝。新实例须重核版本、外置清单、实际成员与许可，按每个 TP 组核 12、19、23、39 分片、实收和全组恢复，再核现场 ELF。当前权限不包含四卡、黄区或整服重启，禁止自动续窗。
+
 ## 2026-12-24 · §4.4 两组词表分片与 R4 离线验收
 
 [本地 R4 离线候选](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/Qwen4-precision-dev230-model1-r4-535376adf62a.zip) SHA256 `535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a`。查 [交接索引](precision-r4-offline.json)、[七项进度与阻断](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/blue-review.md)、[41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/scope-41.csv) 和 [33 个操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-dev230-20261224-r4/operations-33.csv)。本轮未上卡、未发布。产品 497a8e66d，验收 c827a6507，来源复核 5a3284e03。R4 是 dev230 精准 wheel 的独立候选。dev236、dev237 和 R3 原包复核一致。三者不替换，不沿用许可。R3 同版 11 窗 58 周期，24/41 行、29/33 项。R4 同版实机为 0。

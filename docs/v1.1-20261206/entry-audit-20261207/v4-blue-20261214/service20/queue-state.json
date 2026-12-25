@@ -24,52 +24,62 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod228ka",
+    "name": "qprod238h",
     "server": "124",
     "cards": [
       2,
       5
     ],
     "api": 1,
-    "dp": 2,
-    "tp": 1,
-    "ep": 2,
+    "dp": 1,
+    "tp": 2,
+    "ep": null,
     "instance": "Qwen4-dedicated",
     "port": 19729,
     "network": "127.0.0.1",
     "max_seconds": 3600,
-    "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
-    "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
-    "inputs": "12dbafa8f580cf416812a8f6b56b57c0a3fdaf38904cdcadb911bf398d08e5fd",
+    "manifest": null,
+    "installed": "cc8e032a65d7252cf827f6e188ecbd88e8a1fd4cd44cb637f9f2946c10e23699",
+    "inputs": "c024f877e4ad06c2edc351a11350ca68f272b2110361108b042cb045e06b9165",
     "bounded_guard": "a03e01256599fe0cd864fa153cb1b2be6db29a844d8f598aba8285f2357e11c3",
-    "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+    "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
     "manual": true,
     "automatic": false,
-    "preflight": "e559e1a2c2c153e638b2a139028aedbf4aa17c29306869302b57eb554e39651a",
-    "protocol": "q4-combined",
+    "preflight": "e34c72ff67419bb2da6c268c4dfb18a5d5a675d0dc0568f2604b1c1d3c965dea",
+    "protocol": "q4-tp-head",
     "scope": [
-      "b3.row16.visual_compute_precision",
-      "b3.row17.spatial_padding",
-      "b3.row32.visual_input_quant",
-      "b3.row20.image_previous"
+      "b3.row12.vocabulary_collapse",
+      "b3.row19.accumulation_precision",
+      "b3.row23.nonfinite_projection",
+      "b3.row39.accumulation_range"
     ],
     "entry": [
       "dcat",
       "dcatpfi-registry"
     ],
     "phase": "FINISHED_RELEASED",
-    "at": "2026-12-24T19:21:59+08:00",
+    "pid": 2727943,
+    "at": "2026-12-25T09:32:38+08:00",
     "qualification_granted": false,
-    "pid": 1263071,
-    "armed": false,
-    "end": "2026-12-24T19:35:15+08:00",
-    "archive": "becd5bd21ee1577653ef05a021fb8f622f6106598194bb4c133ce60154aac3d3",
+    "client_ready": true,
+    "end": "2026-12-25T09:45:44+08:00",
+    "archive": "da74f551d88037072cd3eba855b42aa3abb2afc7c0df32c4955e51ff53d9c738",
     "released": true,
     "service_clean": true,
+    "armed": false,
     "completed": 8,
-    "index": "qprod228ka-index.json",
-    "review": "qprod228ka-review.json",
-    "exit": 0
+    "exit": 0,
+    "scope_kind": "incremental, single TP2, no EP",
+    "official_elf": false,
+    "dual_engine": false,
+    "index": "qprod238h-index.json",
+    "index_sha256": "a8b2935b5e4afe1cd47a62b2f9fdad8b1c49113a5f7e62a013734f384883dd5d",
+    "review": "qprod238h-review.json",
+    "review_sha256": "21362cdd6015fa4daddc2725c8e04ccc85dd35d0b884b74ab341075e6cb41b4c",
+    "continued": 8,
+    "software_commit": "353d5f19651800f40f99645a9dbf938107fbb4fd",
+    "review_commit": "5f09d64861fc3a3efa082343527db1bcae891f22",
+    "dual_entry": true
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7624,19 +7634,19 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+    "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
     "rows": [
       12,
       19,
       23,
       39
     ],
-    "stage": "P2_4_4_Q4_R4_OFFLINE_R3_DUAL_GROUP_PENDING",
+    "stage": "§4.4 / single TP2 complete, no new device window",
     "scheduled": false,
     "active": null,
-    "latest": "qprod228ka",
-    "next_action": "等待独立授权和真实单 API、双引擎 DP2×TP2/EP4 四成员。第 12、19、23、39 行逐项核分片、实收、两入口和全组恢复。先确认制品代际，R3 保留原版进度，R4 仅离线。现有 124 两卡不代签，不自动续窗。2/21 联合只读。dev237 等用户侧反馈。",
-    "updated_at": "2026-12-24T20:37:17+08:00",
+    "latest": "qprod238h",
+    "next_action": "当前单 TP2 四项、双入口已收尾。按独立授权与新许可接续两组实际 TP2、EP4 同版验证。保留其余现场差异，不自动重开设备。",
+    "updated_at": "2026-12-25T09:59:15+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7654,7 +7664,152 @@
       ],
       "scheduled": false
     },
-    "device_hold": "RESUMED",
+    "device_hold": {
+      "state": "RESUMED",
+      "since": "2026-12-24T19:03:59+08:00",
+      "cards": [
+        2,
+        5
+      ],
+      "server": "124",
+      "controller": false,
+      "guard": false,
+      "current": null,
+      "automatic_continuation": false,
+      "previous": {
+        "state": "PRECISION_PAUSED",
+        "since": "2026-12-24T12:45:58+08:00",
+        "server": "124",
+        "cards": [
+          2,
+          5
+        ],
+        "controller": false,
+        "guard": false,
+        "automatic_continuation": false,
+        "current": null,
+        "authorized": "124已经恢复可上卡",
+        "previous": {
+          "state": "USER_PAUSED",
+          "since": "2026-12-24T10:25:45+08:00",
+          "server": "124",
+          "cards": [
+            2,
+            5
+          ],
+          "controller": false,
+          "guard": false,
+          "current": null,
+          "automatic_continuation": false,
+          "previous": {
+            "state": "RESUMED",
+            "since": "2026-12-24T10:03:03+08:00",
+            "server": "124",
+            "cards": [
+              2,
+              5
+            ],
+            "controller": false,
+            "guard": false,
+            "automatic_continuation": false,
+            "current": null,
+            "scope": "用户重新允许蓝区 124 卡 2、5。只读复核空闲和资源，CPU 前置验证后只手工开启合规隔离窗。禁抢占、重启、联合持久写入、黄区与发布。",
+            "authorized": "可以支持124上卡",
+            "previous": {
+              "state": "USER_PAUSED",
+              "since": "2026-12-23T17:28:52+08:00",
+              "cards": [
+                2,
+                5
+              ],
+              "server": "124",
+              "controller": false,
+              "guard": false,
+              "automatic_continuation": false,
+              "scope": "用户暂停 124，禁止查卡、预检、上卡、续窗或自动恢复。离线复核 R3 余项及共享尺度多请求回执。只有用户明确恢复后才重新核资源和预检。",
+              "resume": "仅在用户另行明确恢复后重新核验。",
+              "previous": {
+                "state": "RESUMED",
+                "since": "2026-12-23T13:19:05+08:00",
+                "server": "124",
+                "cards": [
+                  2,
+                  5
+                ],
+                "scope": "Qwen4 蓝区同候选普通精准验证。重新确认独占后手工有界开窗，禁止抢卡、重启、持久联合写入和自动续窗。",
+                "authorized": "用户通知已恢复，复查空闲后上卡，离线并行",
+                "previous": {
+                  "state": "USER_PAUSED",
+                  "since": "2026-12-23T10:23:42+08:00",
+                  "cards": [
+                    2,
+                    5
+                  ],
+                  "server": "124",
+                  "controller": false,
+                  "guard": false,
+                  "automatic_continuation": false,
+                  "scope": "暂停设备访问，包含查询卡位、开窗、续窗及发起新服务",
+                  "resume": "用户另行通知资源恢复后，再按原权限开展必要前检",
+                  "last_release": "qfx226p",
+                  "previous": {
+                    "state": "RESUMED",
+                    "since": "2026-12-16T16:49:07+08:00",
+                    "last_reported_ok": "2026-12-16T15:32:00+08:00",
+                    "observed": "2026-12-16T16:51:25+08:00",
+                    "card2": "OK",
+                    "card5": "Alarm 80C98001 AIC RAS",
+                    "cards": [
+                      2,
+                      5
+                    ],
+                    "controller": false,
+                    "guard": false,
+                    "processes_after": [],
+                    "scope": "双卡无注入数值、HCCL 及基线通过，保留首错。告警复发立即暂停，禁止自行复位。",
+                    "resume": "接续 V4.1 的第 7、13 行正式、测量、带载，随后 vi22、41 和 5a–5c。",
+                    "authorized": "负责人明确通知继续上卡验证，已完成外部复位。未授权本任务复位。",
+                    "cleared_at": "2026-12-16T17:07:18+08:00",
+                    "current": {
+                      "card2": "OK",
+                      "card5": "OK",
+                      "checked": "2026-12-16T17:18:42+08:00",
+                      "freeGiB": 84.35,
+                      "guard": false,
+                      "controllers": [],
+                      "running": []
+                    },
+                    "baseline": "health-check65.json"
+                  }
+                },
+                "last_release": "qprod228t 2026-12-23T14:18:42+08:00 2/5 健康，无计算占用，容器、锁及 19729 已释放",
+                "controller": false,
+                "guard": false,
+                "automatic_continuation": false,
+                "current": null
+              },
+              "last_released": "qprod228c",
+              "current": null,
+              "last_release": "qprod228c 2026-12-23T17:19:12+08:00 本任务守卫结束，容器、端口、锁与 2/5 释放。此为退窗时点记录，不代表当前空闲。"
+            },
+            "last_released": "qprod228d",
+            "last_release": "2026-12-24T10:10:15+08:00 本任务容器和守卫退出，端口、锁已释放。两卡存在他方计算，不干预。",
+            "resource_block": "CARD_CONFLICT",
+            "other_mapping": "chenjt-aegis-ticket"
+          },
+          "last_released": "qprod228d",
+          "last_release": "2026-12-24T10:10:15+08:00 本任务容器和守卫退出，端口、锁已释放。两卡存在他方计算，不干预。",
+          "scope": "用户最新指令先不上卡。禁查卡、设备预检、排队、上卡、续窗和自动恢复。仅本地 CPU 和存档，未获现场授权。",
+          "resume": "用户明确恢复后才可重新核对实际资源。"
+        },
+        "scope": "用户暂停 41 条新增工作，含 26/28 重试。通用验证遵从原权限，不自动开窗、续窗。",
+        "last_released": "qfx237a",
+        "last_release": "2026-12-24T18:43:16+08:00 已核原始回执。退窗时两张卡健康且无进程，容器已退出，端口及锁释放。"
+      },
+      "scope": "本轮 124 卡 2、5 单引擎 TP2 授权已执行。无自动续窗、四卡、重启、其他服务和黄区操作。",
+      "last_released": "qprod238h",
+      "last_release": "2026-12-25T09:46:39+08:00 两卡健康、无计算与映射，容器、进程、19729 和锁均释放。初次试绑 EADDRINUSE，随后无监听，复查试绑成功。"
+    },
     "primitive_architecture": {
       "state": "dev202_model_preflight",
       "after": [
@@ -7861,7 +8016,7 @@
       "delete": false
     },
     "new_tools": "PLAN-v1.md §4.4 正式模块各归其位，weekend_lab 只增临时探索",
-    "verified_offline": "precision-offline-dev228-r3.json",
+    "verified_offline": "precision-r4-offline.json",
     "tp63": {
       "version": "dev2026121809",
       "commit": "c8142ebe2d35f2807817543e376953cd06bfc56f",
@@ -7903,8 +8058,8 @@
       "model_len": 1048576,
       "max_num_batched_tokens": 4096
     },
-    "last_device_wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
-    "development_wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8",
+    "last_device_wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
+    "development_wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
     "q4_84_migration": {
       "profile": "8181-derived private API1 DP2 TP2 EP4",
       "reference": "dev171",
@@ -9049,7 +9204,7 @@
         "summary": "effects-paired-226.json"
       }
     },
-    "prior_precision_device_wheel": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7",
+    "prior_precision_device_wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
     "row31b": {
       "stage": "tp2_reconciled",
       "source_sha256": {
@@ -9418,6 +9573,141 @@
       "active": false,
       "scheduled": false,
       "qualification_granted": false
+    },
+    "single_tp2_head": {
+      "started": "2026-12-25T09:29:33+08:00",
+      "baseline": "497a8e66db070f2746b4accabd04d0304305c7ca",
+      "product": "353d5f19651800f40f99645a9dbf938107fbb4fd",
+      "stage": "FINISHED_RELEASED",
+      "first_scan": "2026-12-25T09:18:06+08:00",
+      "cards": [
+        2,
+        5
+      ],
+      "device_started": true,
+      "window": "qprod238h",
+      "installed": "cc8e032a65d7252cf827f6e188ecbd88e8a1fd4cd44cb637f9f2946c10e23699",
+      "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
+      "boot_identity": "observed both TP ranks",
+      "granted_names": [
+        "b3.row12.vocabulary_collapse",
+        "b3.row19.accumulation_precision",
+        "b3.row23.nonfinite_projection",
+        "b3.row39.accumulation_range"
+      ],
+      "release": {
+        "completed": 8,
+        "elapsed": 744.2557999370038,
+        "exit": 0,
+        "removed": true
+      },
+      "archive": "da74f551d88037072cd3eba855b42aa3abb2afc7c0df32c4955e51ff53d9c738",
+      "results": {
+        "both_read_and_continued": 8,
+        "changed": 33,
+        "compared": 56,
+        "continues": 8,
+        "positions": 224,
+        "restored_equal": 48,
+        "saw_both_writers": 6,
+        "state_restored": 8
+      },
+      "index": "qprod238h-index.json",
+      "index_sha256": "a8b2935b5e4afe1cd47a62b2f9fdad8b1c49113a5f7e62a013734f384883dd5d",
+      "reviewer": "5f09d64861fc3a3efa082343527db1bcae891f22",
+      "installed_export": {
+        "actual_devices": false,
+        "base_wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8",
+        "baseline": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+        "changed_package_files": [
+          "dcatpfi_tools/service_dedicated.py",
+          "dcatpfi_tools/service_dedicated_worker.py",
+          "fault_injection/b3/service_head_replica.py"
+        ],
+        "command_identity_edits": [
+          "implementation",
+          "version"
+        ],
+        "command_rows": 33,
+        "declared_commands": "3e262354175563ec9ebcdee0c97b771639cf36132d93f2325850c0992cfc518b",
+        "dp2_tp1": 28,
+        "excluded": [
+          "b3.row12.vocabulary_collapse",
+          "b3.row19.accumulation_precision",
+          "b3.row23.nonfinite_projection",
+          "b3.row38.communication_quant.entry",
+          "b3.row39.accumulation_range"
+        ],
+        "external": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+        "field_elf": false,
+        "foreign_refused": "DP2_DECLARED_SERVICE_TASK",
+        "implementation": "cc8e032a65d7252cf827f6e188ecbd88e8a1fd4cd44cb637f9f2946c10e23699",
+        "package_file_count": 583,
+        "qualification_granted": false,
+        "same_cfe": "1e3f2accaf71b36f8b543c9687b6af7eddbaf428f022f3015d4a0e1584745c98",
+        "selector_refused": "DP2_DECLARED_SERVICE_TASK",
+        "static_actions": {
+          "dcat": 99,
+          "registry": 99
+        },
+        "static_only": true,
+        "unchanged": 580,
+        "version": "0.5.0.dev2026122501",
+        "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b"
+      },
+      "summary": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225-6aeea56eb33c.zip",
+      "sha256": "6aeea56eb33c5d63e660cd45b970295bd0245af3846447b1511860cd138a8b0a",
+      "broader_access": false,
+      "formal_elf": false,
+      "postcheck_passed": true,
+      "qualification_granted": false,
+      "cumulative_by_wheel": {
+        "cross_version_observation": {
+          "dual_entry_cycles": 66,
+          "operations": 33,
+          "primary_rows": 28
+        },
+        "frozen_r4": {
+          "archive": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+          "dual_entry_cycles": 0,
+          "operations": 0,
+          "primary_rows": 0,
+          "product": "497a8e66db070f2746b4accabd04d0304305c7ca",
+          "wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8"
+        },
+        "r3": {
+          "dual_entry_cycles": 58,
+          "index_sha256": "cead1e2d3983bc066fe03f7607e0823171e267f32239043d4dca0f4e7f87afe6",
+          "operations": 29,
+          "primary_rows": 24,
+          "progress": "precision-dev228-progress.json",
+          "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1"
+        },
+        "r4_single_tp2_increment": {
+          "dual_entry_cycles": 8,
+          "operations": 4,
+          "primary_rows": 4,
+          "product": "353d5f19651800f40f99645a9dbf938107fbb4fd",
+          "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b"
+        },
+        "read_only": [
+          2,
+          21
+        ],
+        "unopened": [
+          1,
+          4,
+          5,
+          8,
+          25,
+          27,
+          29,
+          33,
+          34,
+          35,
+          36
+        ]
+      }
     }
   },
   "checks_only": {
@@ -10772,12 +11062,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-24T20:37:17+08:00",
-    "head_at_check": "5a3284e03b8e76a1ffd97a46d649f6c86d40f720",
+    "at": "2026-12-25T09:59:15+08:00",
+    "head_at_check": "5f09d64861fc3a3efa082343527db1bcae891f22",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "等待独立授权和真实单 API、双引擎 DP2×TP2/EP4 四成员。第 12、19、23、39 行逐项核分片、实收、两入口和全组恢复。先确认制品代际，R3 保留原版进度，R4 仅离线。现有 124 两卡不代签，不自动续窗。2/21 联合只读。dev237 等用户侧反馈。",
-    "status": "R3 同版双入口 29/33 项、24/41 行，11 窗 58 周期，卡 2、5 已释放。R4 新增四成员词表验收、只读区、机理边界和分片实收抽样。110 项包侧 CPU、10 项复核回归，双入口四操作八轮模拟，未启设备。未发布。",
+    "action": "R4_SINGLE_TP2_REVIEWED_NO_CONTINUATION",
+    "status": "qprod238h 单引擎 TP2 增量 8/8 状态恢复及持续实收，已退窗复核。R3 29 项、本次 4 项，跨版 33 项 / 28 主行。冻结 R4 实机仍为 0。双组现场未验。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -11492,7 +11782,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "24a41e9d2751046038d64b62b3c864e048c37cf9ff61bd4e7b46ed6510543482",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "95807332f8ee7027bd497ab76d31afa8e1b8f25e1ce3bf084ce151aeae6eb3dc",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -11500,7 +11790,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "2020358ab9117fade30304d7d9cbfac8c5bc5c1678a79fc47aefd69d4f6a5e54",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "06e6d69d7bdd3e05d3f4b1543929ed72ec20a335b25a8a7ace80c14103967273",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -11640,7 +11930,7 @@
       "tools/service_validation/build_dedicated.py": "eff2c12d192559b5c2e171b23ac954254b7eb9dfe321b0b5b93fa86963e9585d",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
       "tools/service_validation/dedicated_entry.sh": "a8f8b953584ff1ee116a7b3559e7a22481f6bd8770c8e4745614df77f8df88bc",
-      "tools/service_validation/dedicated_review.py": "0f4f69e2c7c1202cd592192efb0ba666682442ec37f033667229fef568ad151f",
+      "tools/service_validation/dedicated_review.py": "d3c6ffd1b1789a9e0b05c4c96c78e1098edb6488d8c6e1e08c08b0a81063c0b2",
       "tools/service_validation/dedicated_trial.py": "b3d7e615551f3ba05d09a124550bad14da830bacb3b4c973b1d2f34f96e2ae9c",
       "tools/service_validation/dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
@@ -12735,12 +13025,12 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vocab-history-dev175.json": "18b7e9249520627d06f1378de30195c11b695af477d7775bd799437f6761141c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod175c-review.json": "6da6571b95e63d835d3b6fa71919fbf34a9bb0b024d5c6de9b0b0f5f8141af0e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev175-installed.json": "610918daca6eea5dc989e8624cbf1eb0dc88fc3f4062f1e434c77c04afaf5d0d",
-      "tests/product_tools/test_dedicated_profile.py": "aec61dfdaac836fb665bba04df3e30b2df0de919b0011f4eb3c73cde24510eec",
+      "tests/product_tools/test_dedicated_profile.py": "4203afef98c08d3bdcf2b30615339f24c734bee9c60f603b926fb2e38516d3cc",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev175rb.json": "cb105eccfc26c6b2bd0cc8b88d31dc66048de951ec82a5416c7eff51afd6d15c",
       "fault_injection/b3/service_head_replica.py": "35de8e588d0c6f8f0dd076d8dbb8c8e693369e969b8632d9b7991dfae1e71217",
       "tests/product_tools/test_head_execution.py": "a92c8b98e3317ef1ac02271cf68c965726468678ae9a8b214aea2ae8dfdc829a",
       "tests/product_tools/test_head_replica.py": "fe96e03dcaa8ef7375e08e1bef03e62340c03c39b28f3aa7e70597ae34d99359",
-      "tools/service_validation/paired_head.py": "2a598ec133fa1e12ffd3bbbf4394c5e236b99470e857d30f9e7219dfa2007b25",
+      "tools/service_validation/paired_head.py": "4281e85c47aa9bfd8e8f9f16d5fa4a66ef273c9fef2ec416e1b107cf6468b153",
       "tools/service_validation/paired_cache.py": "19617a6bd44d317a8398d1ff3c7197ab41f55113346f66b16960ff93870a8a29",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev176-text.json": "f867a41acf02989aaedec58102e27d1742a0cda223c11f9741877c597844cc69",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev176-installed.json": "95b1b1db23e0977623422ac123b7a62192a45ece08b7651feb55a6f9623b5e44",
@@ -13057,7 +13347,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228ka-review.json": "aa8905228da8ef9cf2629f60fda5974a5080f327cc54efec17628747dfe2e497",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod228ka-index.json": "40e2662ae41daee984756b8d962074b70e6fa129160afb098b0016bab49f673a",
       "tests/product_tools/test_declared_head.py": "b5865748c843d7438f194778f6ba64c0b459af36cf56430e4bb1171f00ee378d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-r4-offline.json": "ad13f29a8ac22292035ec19d36af284b079ed6211b4889bcfba5533daa23c28b"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/precision-r4-offline.json": "ad13f29a8ac22292035ec19d36af284b079ed6211b4889bcfba5533daa23c28b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod238h-index.json": "a8b2935b5e4afe1cd47a62b2f9fdad8b1c49113a5f7e62a013734f384883dd5d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod238h-negative.json": "a2b63af33c34ce20a9293926da9508c95194f55f7f92cef3469fef7a51a80f52",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod238h-review.json": "21362cdd6015fa4daddc2725c8e04ccc85dd35d0b884b74ab341075e6cb41b4c",
+      "tests/product_tools/test_single_tp_head.py": "92e0d87fa35297dfaa2963e71496d858842a53c3fcb30d4c9a4cc814506b55db"
     },
     "preflight_only": [
       "qkl12",
@@ -13308,7 +13602,7 @@
       "business_ready_only": true
     },
     "engine_source": "engine-source52.json",
-    "stage": "P2_4_4_DEDICATED_DEPLOYMENT",
+    "stage": "P2_4_4_R4_SINGLE_TP2_RELEASED",
     "dev53": {
       "build": "rejected-build-dev53.json",
       "status": "blocked_before_install",
@@ -23078,7 +23372,7 @@
         "installed-resident-win.json": "78c7b16d89aac1a35c0f6178df839ae82a2c5661622463899c4d638151f67206"
       }
     },
-    "review_commit": "4be4c304bcb076884dffca65aeb8d8357760a86a",
+    "review_commit": "5f09d64861fc3a3efa082343527db1bcae891f22",
     "composite_acceptance": {
       "order": [
         9,
@@ -25719,52 +26013,62 @@
       "active": false
     },
     "last_precision_window": {
-      "name": "qprod228ka",
+      "name": "qprod238h",
       "server": "124",
       "cards": [
         2,
         5
       ],
       "api": 1,
-      "dp": 2,
-      "tp": 1,
-      "ep": 2,
+      "dp": 1,
+      "tp": 2,
+      "ep": null,
       "instance": "Qwen4-dedicated",
       "port": 19729,
       "network": "127.0.0.1",
       "max_seconds": 3600,
-      "manifest": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
-      "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
-      "inputs": "12dbafa8f580cf416812a8f6b56b57c0a3fdaf38904cdcadb911bf398d08e5fd",
+      "manifest": null,
+      "installed": "cc8e032a65d7252cf827f6e188ecbd88e8a1fd4cd44cb637f9f2946c10e23699",
+      "inputs": "c024f877e4ad06c2edc351a11350ca68f272b2110361108b042cb045e06b9165",
       "bounded_guard": "a03e01256599fe0cd864fa153cb1b2be6db29a844d8f598aba8285f2357e11c3",
-      "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+      "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
       "manual": true,
       "automatic": false,
-      "preflight": "e559e1a2c2c153e638b2a139028aedbf4aa17c29306869302b57eb554e39651a",
-      "protocol": "q4-combined",
+      "preflight": "e34c72ff67419bb2da6c268c4dfb18a5d5a675d0dc0568f2604b1c1d3c965dea",
+      "protocol": "q4-tp-head",
       "scope": [
-        "b3.row16.visual_compute_precision",
-        "b3.row17.spatial_padding",
-        "b3.row32.visual_input_quant",
-        "b3.row20.image_previous"
+        "b3.row12.vocabulary_collapse",
+        "b3.row19.accumulation_precision",
+        "b3.row23.nonfinite_projection",
+        "b3.row39.accumulation_range"
       ],
       "entry": [
         "dcat",
         "dcatpfi-registry"
       ],
       "phase": "FINISHED_RELEASED",
-      "at": "2026-12-24T19:21:59+08:00",
+      "pid": 2727943,
+      "at": "2026-12-25T09:32:38+08:00",
       "qualification_granted": false,
-      "pid": 1263071,
-      "armed": false,
-      "end": "2026-12-24T19:35:15+08:00",
-      "archive": "becd5bd21ee1577653ef05a021fb8f622f6106598194bb4c133ce60154aac3d3",
+      "client_ready": true,
+      "end": "2026-12-25T09:45:44+08:00",
+      "archive": "da74f551d88037072cd3eba855b42aa3abb2afc7c0df32c4955e51ff53d9c738",
       "released": true,
       "service_clean": true,
+      "armed": false,
       "completed": 8,
-      "index": "qprod228ka-index.json",
-      "review": "qprod228ka-review.json",
-      "exit": 0
+      "exit": 0,
+      "scope_kind": "incremental, single TP2, no EP",
+      "official_elf": false,
+      "dual_engine": false,
+      "index": "qprod238h-index.json",
+      "index_sha256": "a8b2935b5e4afe1cd47a62b2f9fdad8b1c49113a5f7e62a013734f384883dd5d",
+      "review": "qprod238h-review.json",
+      "review_sha256": "21362cdd6015fa4daddc2725c8e04ccc85dd35d0b884b74ab341075e6cb41b4c",
+      "continued": 8,
+      "software_commit": "353d5f19651800f40f99645a9dbf938107fbb4fd",
+      "review_commit": "5f09d64861fc3a3efa082343527db1bcae891f22",
+      "dual_entry": true
     },
     "effects_tp2_226": {
       "index": "effects-tp2-dev226.json",
@@ -26433,6 +26737,141 @@
       "active": false,
       "scheduled": false,
       "qualification_granted": false
+    },
+    "precision_dev238": {
+      "started": "2026-12-25T09:29:33+08:00",
+      "baseline": "497a8e66db070f2746b4accabd04d0304305c7ca",
+      "product": "353d5f19651800f40f99645a9dbf938107fbb4fd",
+      "stage": "FINISHED_RELEASED",
+      "first_scan": "2026-12-25T09:18:06+08:00",
+      "cards": [
+        2,
+        5
+      ],
+      "device_started": true,
+      "window": "qprod238h",
+      "installed": "cc8e032a65d7252cf827f6e188ecbd88e8a1fd4cd44cb637f9f2946c10e23699",
+      "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b",
+      "boot_identity": "observed both TP ranks",
+      "granted_names": [
+        "b3.row12.vocabulary_collapse",
+        "b3.row19.accumulation_precision",
+        "b3.row23.nonfinite_projection",
+        "b3.row39.accumulation_range"
+      ],
+      "release": {
+        "completed": 8,
+        "elapsed": 744.2557999370038,
+        "exit": 0,
+        "removed": true
+      },
+      "archive": "da74f551d88037072cd3eba855b42aa3abb2afc7c0df32c4955e51ff53d9c738",
+      "results": {
+        "both_read_and_continued": 8,
+        "changed": 33,
+        "compared": 56,
+        "continues": 8,
+        "positions": 224,
+        "restored_equal": 48,
+        "saw_both_writers": 6,
+        "state_restored": 8
+      },
+      "index": "qprod238h-index.json",
+      "index_sha256": "a8b2935b5e4afe1cd47a62b2f9fdad8b1c49113a5f7e62a013734f384883dd5d",
+      "reviewer": "5f09d64861fc3a3efa082343527db1bcae891f22",
+      "installed_export": {
+        "actual_devices": false,
+        "base_wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8",
+        "baseline": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+        "changed_package_files": [
+          "dcatpfi_tools/service_dedicated.py",
+          "dcatpfi_tools/service_dedicated_worker.py",
+          "fault_injection/b3/service_head_replica.py"
+        ],
+        "command_identity_edits": [
+          "implementation",
+          "version"
+        ],
+        "command_rows": 33,
+        "declared_commands": "3e262354175563ec9ebcdee0c97b771639cf36132d93f2325850c0992cfc518b",
+        "dp2_tp1": 28,
+        "excluded": [
+          "b3.row12.vocabulary_collapse",
+          "b3.row19.accumulation_precision",
+          "b3.row23.nonfinite_projection",
+          "b3.row38.communication_quant.entry",
+          "b3.row39.accumulation_range"
+        ],
+        "external": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+        "field_elf": false,
+        "foreign_refused": "DP2_DECLARED_SERVICE_TASK",
+        "implementation": "cc8e032a65d7252cf827f6e188ecbd88e8a1fd4cd44cb637f9f2946c10e23699",
+        "package_file_count": 583,
+        "qualification_granted": false,
+        "same_cfe": "1e3f2accaf71b36f8b543c9687b6af7eddbaf428f022f3015d4a0e1584745c98",
+        "selector_refused": "DP2_DECLARED_SERVICE_TASK",
+        "static_actions": {
+          "dcat": 99,
+          "registry": 99
+        },
+        "static_only": true,
+        "unchanged": 580,
+        "version": "0.5.0.dev2026122501",
+        "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b"
+      },
+      "summary": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225-6aeea56eb33c.zip",
+      "sha256": "6aeea56eb33c5d63e660cd45b970295bd0245af3846447b1511860cd138a8b0a",
+      "broader_access": false,
+      "formal_elf": false,
+      "postcheck_passed": true,
+      "qualification_granted": false,
+      "cumulative_by_wheel": {
+        "cross_version_observation": {
+          "dual_entry_cycles": 66,
+          "operations": 33,
+          "primary_rows": 28
+        },
+        "frozen_r4": {
+          "archive": "535376adf62a818d1fde68d7e3ce26a7c3f86bd424c8ae3ef89c5bb79f27543a",
+          "dual_entry_cycles": 0,
+          "operations": 0,
+          "primary_rows": 0,
+          "product": "497a8e66db070f2746b4accabd04d0304305c7ca",
+          "wheel": "6cb81722d6685348cc824c59d62e9afaade80b4c64bd12991470c0d7f81adea8"
+        },
+        "r3": {
+          "dual_entry_cycles": 58,
+          "index_sha256": "cead1e2d3983bc066fe03f7607e0823171e267f32239043d4dca0f4e7f87afe6",
+          "operations": 29,
+          "primary_rows": 24,
+          "progress": "precision-dev228-progress.json",
+          "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1"
+        },
+        "r4_single_tp2_increment": {
+          "dual_entry_cycles": 8,
+          "operations": 4,
+          "primary_rows": 4,
+          "product": "353d5f19651800f40f99645a9dbf938107fbb4fd",
+          "wheel": "db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b"
+        },
+        "read_only": [
+          2,
+          21
+        ],
+        "unopened": [
+          1,
+          4,
+          5,
+          8,
+          25,
+          27,
+          29,
+          33,
+          34,
+          35,
+          36
+        ]
+      }
     }
   },
   "device_hold": {
@@ -26577,8 +27016,8 @@
       "last_released": "qfx237a",
       "last_release": "2026-12-24T18:43:16+08:00 已核原始回执。退窗时两张卡健康且无进程，容器已退出，端口及锁释放。"
     },
-    "scope": "Qwen4 R3 精准 26/28 后接视觉。每窗重核实际空闲、身份、映射和锁，只允许独立专用实例。",
-    "last_released": "qprod228ka",
-    "last_release": "2026-12-24T19:35:15+08:00 qprod228ka 本窗已退出并经过独立复核"
+    "scope": "本轮 124 卡 2、5 单引擎 TP2 授权已执行。无自动续窗、四卡、重启、其他服务和黄区操作。",
+    "last_released": "qprod238h",
+    "last_release": "2026-12-25T09:46:39+08:00 两卡健康、无计算与映射，容器、进程、19729 和锁均释放。初次试绑 EADDRINUSE，随后无监听，复查试绑成功。"
   }
 }

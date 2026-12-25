@@ -2120,3 +2120,15 @@ R3 原制品从 qprod228j 未注入的断点继续，输入清单不变。[qprod
 12/19/23/39 按同一外置清单，客户端 CPU 四成员双入口八周期，两组分片、采样实收、同代恢复和拒绝反例已核。另按配置 248320×2048 合成 BF16 分片串行检查，12 每组一名属主原址还原 12 KiB，19 两组均有同次次序和交付差异，23 传播到列 0、124160，39 每份 485 MiB，少一字节和非全有效输入拒绝。现场看实际布局、算子和预算。26/28 分列私有残差和首四有效键分母代理，R3 的 480 份只有 5–39 键。视觉 R3 共 52 次调用，56 次实际图像读取，保留 16 操作数截尾、17 普通卷积补边和 20 同图像段边界。R4 支持抽样与调用计数拆分，未追授历史资格。
 
 下一项为获准的单 API 双引擎、两个真实 TP2 组与 EP4。先确认版本、许可、成员、分片和启动，再按第 12、19、23、39 行依次核两入口，不能将 R4 采样倒算为 R3。实际 ELF、完整型号、控制面清理与恢复均未放行。124 仅授权卡 2、5，qprod228ka 后已释放，未新增设备请求、守卫或自动续窗。
+
+## 2026-12-25 · §4.4 R4 单 TP2 增量实测完成，qprod238h 已释放
+
+[qprod238h 索引](qprod238h-index.json) · [逐秩复核](qprod238h-review.json) · [离线拒绝对照](qprod238h-negative.json) · [结果说明](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225/README.md) · [41 行](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225/scope-41.csv) · [33 操作](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225/operations-33.csv) · [蓝区证据包](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/Qwen4-precision-R4-single-TP2-20261225-6aeea56eb33c.zip) SHA256 `6aeea56eb33c5d63e660cd45b970295bd0245af3846447b1511860cd138a8b0a`。仅本地留证，未对外发布。
+
+按用户授权在 124 卡 2、5 上复核并手工开窗。冻结 R4（dev230）原生支持的该组入口限定双 TP2。沿用同一词表适配器，在独立增量 dev238 / 0.5.0.dev2026122501 增加单引擎 TP2 专用入口 q4-tp-head。产品 353d5f196，封窗工具 0120c78e7，回放 5f09d6486，wheel SHA256 `db2857fa74d4526afe75439050cc7e1ad67363909ccc6e1a8bd8225f2a3b119b`。实测 Qwen4、API1、DP1×TP2、EP 关、eager、MRv2、前缀缓存、异步调度、并发容量 8、单步上限 8192。无外置模型清单。原件 SHA256 `da74f551d88037072cd3eba855b42aa3abb2afc7c0df32c4955e51ff53d9c738`。09:32:25 至 09:45:44 守卫正常结束，启动绑核警告留在日志。09:46:07 试绑端口返回占用，随后未见监听，09:46:39 复核容器、进程、锁和 19729 均释放，两卡健康空闲。未抢卡、未重启、无续窗。
+
+12、19、23、39 依次 dcat、dcatpfi-registry，8/8 持续实收与状态恢复。每轮 1、1、2、3 四波，两秩各 28 个有效采样位置，224 个业务位置。每轮只对首次有效调用保存发送及两侧实际采样列摘要。第 12 行 rank 0 还原 12 KiB，另一秩应零写入。第 19 行各秩两入口分别 19、20 次同调用顺序与交付均有差异。第 23 行 +Inf 在汇聚列 0、124160，仅输出代理。第 39 行完整 K 真实算子输出正无穷，不推断核内首次溢出点。56 组同题短答开启变化 33 组、停注后相同 48 组，差异未定因。累计与效果分开。已过 43 项离线测试、66 个原件副本反例。
+
+冻结 R3 同版 29/33，24/41。冻结 R4 原版未上卡。单组增量 4/33，4/41。跨版本并集 33/33，28/41。第 2、21 行联合只读，其余 11 行未开放。26、28 保持私有残差与首四键分母代理。单卡合成输入下的多行写回、512 键重放及 33–35 审查见[独立证据](D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/precision-native-integration/README.md)，不改变服务定级。R3、R4、dev236、dev237 均未改动。
+
+下一项为独立获准的 DP2×TP2/EP4 同版四成员实测。dev238 按原外置清单离线导出，33 名与双入口各 99 动作一致，单组专用选择器混用已拒绝。新实例须重核版本、外置清单、实际成员与许可，按每个 TP 组核 12、19、23、39 分片、实收和全组恢复，再核现场 ELF。当前权限不包含四卡、黄区或整服重启，禁止自动续窗。
