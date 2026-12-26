@@ -32,26 +32,20 @@ def health(smi):
     require(sorted(status)==[('2','OK'),('5','OK')],'NPU_HEALTH_HOLD')
 
 
-def mapped(root, live, passive):
-    for item, pids in live:
-        if not any(d['PathOnHost'] in ('/dev/davinci2','/dev/davinci5')
-                   for d in item['HostConfig'].get('Devices') or []):
-            continue
-        if passive(item, pids):
-            continue
-        name=root.name+'-device'
-        labels=item['Config']['Labels'] or {}
-        require(item['Name']=='/'+name and labels.get('owner')=='demoncat'
-                and labels.get('dcat.task')==name and any(
-                    m.get('Destination')=='/evidence' and m.get('Source')==str(root/'device')
-                    for m in item['Mounts']), 'CARD_CONFLICT')
+def owns(root,item):
+    name=root.name+'-device'
+    labels=item['Config']['Labels'] or {}
+    return (item['Name']=='/'+name and labels.get('owner')=='demoncat'
+            and labels.get('dcat.task')==name and any(
+                m.get('Destination')=='/evidence' and m.get('Source')==str(root/'device')
+                for m in item['Mounts']))
 
 
 def main(identity,cutoff):
     root=Path(__file__).resolve().parent
     ready(root, identity, int(cutoff), time.time())
     sys.path.insert(0,str(root/'in'))
-    from card_scan import inventory, passive, preflight
+    from card_scan import monitor, preflight
     deadline=time.monotonic()+3600
     with (root/'bounded.jsonl').open('x') as out:
         def record(phase,**data):
@@ -68,8 +62,9 @@ def main(identity,cutoff):
             failure=None
             while child.poll() is None and time.monotonic()<deadline:
                 try:
-                    health(run('npu-smi','info'))
-                    mapped(root, inventory()[0], passive)
+                    observed=monitor(root/'device',lambda item:owns(root,item))
+                    if observed['passive_mapped_containers']:
+                        record('passive',containers=observed['passive_mapped_containers'])
                     require(next(candidates(),None) is None,'ATK_CONFLICT')
                 except Exception as exc:
                     # The trial checks this marker before each activation and wave.

@@ -150,6 +150,8 @@ def control(folder, step, action, name, registry=False, *, timeout=175):
     else:
         args=['dcat',action+' '+name]
     require(0<timeout<=175, "CONTROL_BUDGET")
+    if action=='inject':
+        check_window()
     proc=sp.run(args,capture_output=True,text=True,timeout=timeout)
     save(folder/(step+'.json'),dict(argv=args,exit=proc.returncode,out=proc.stdout,err=proc.stderr,at=time.time()))
     print(folder.name,step,proc.returncode,proc.stdout[:240],proc.stderr[:120],flush=True)

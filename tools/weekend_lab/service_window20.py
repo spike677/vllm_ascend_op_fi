@@ -49,22 +49,20 @@ def model_files(root):
 
 
 def wait_for_cards(out, state, *, budget=60, clock=time.monotonic, sleep=time.sleep):
-    """A mapping can be assigned during the weight hash. Never signal a process here."""
-    from card_scan import inventory, passive, alert
+    """Wait for real process, device and memory availability after the weight hash."""
+    from card_scan import snapshot, alert
     started=clock()
     deadline=started+budget
     scans=0
     try:
         while clock()<deadline:
             scans+=1
-            live,_=inventory()
-            busy=any(any(d['PathOnHost'] in ('/dev/davinci2','/dev/davinci5')
-                         for d in item['HostConfig'].get('Devices') or [])
-                     and not passive(item,pids) for item,pids in live)
-            if not busy and clock()<deadline:
+            report=snapshot()
+            if all(c['available'] for c in report['cards'].values()) and clock()<deadline:
+                state['passive_mapped_containers']=report['passive_mapped_containers']
                 return
             sleep(max(0,min(2,deadline-clock())))
-        raise RuntimeError('MAPPING_WAIT_TIMEOUT')
+        raise RuntimeError('DEVICE_WAIT_TIMEOUT')
     except Exception as error:
         alert(out,error)
         raise

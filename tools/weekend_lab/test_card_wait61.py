@@ -11,7 +11,7 @@ import service_window20 as host
 
 
 def inventory(card):
-    return [({'Id':'other','HostConfig':{'Devices':[{'PathOnHost':'/dev/davinci'+str(card)}]}},{21})],[]
+    return dict(cards={n:dict(available=n!=card) for n in (2,5)},passive_mapped_containers=[])
 
 
 class Ready(unittest.TestCase):
@@ -22,7 +22,7 @@ class Ready(unittest.TestCase):
     def wait(self, result):
         def advance(t):
             self.now+=t
-        with patch.object(card_scan,'inventory',side_effect=result),patch.object(card_scan,'alert') as alert:
+        with patch.object(card_scan,'snapshot',side_effect=result),patch.object(card_scan,'alert') as alert:
             self.alert=alert
             host.wait_for_cards('.',self.state,budget=5,clock=lambda:self.now,sleep=advance)
 
@@ -32,7 +32,7 @@ class Ready(unittest.TestCase):
         self.alert.assert_not_called()
 
     def test_occupied_stops_before_launch(self):
-        with self.assertRaisesRegex(RuntimeError,'MAPPING_WAIT_TIMEOUT'):
+        with self.assertRaisesRegex(RuntimeError,'DEVICE_WAIT_TIMEOUT'):
             self.wait([inventory(2)]*3)
         self.alert.assert_called_once()
         self.assertEqual(self.now,5)
