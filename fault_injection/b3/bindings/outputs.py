@@ -28,7 +28,7 @@ def check_softcap(local,raw,final,valid,shards,cap):
         require(bool(torch.isposinf(capped).all()),'LOGIT_DIRECT_INF')
         return dict(local_projection=len(rows),raw_logits=len(rows)*shards,
                     final_inf=len(rows)*shards)
-    require(recomputed(capped,torch.full_like(capped,cap)),'LOGIT_CAP')
+    require(recomputed(capped,torch.full_like(capped,cap),rounds=1),'LOGIT_CAP')
     return dict(local_projection=len(rows),raw_logits=len(rows)*shards,
                 after_softcap=len(rows)*shards,cap=cap)
 

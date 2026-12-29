@@ -107,9 +107,12 @@ def require_edges(*names):
     return review(device_op,names)
 
 
-def exposed(obj):
+def exposed(obj, *, routing=False):
     """Classify a selected branch only, never disable a model due to a sibling."""
     name = getattr(obj,'__name__',type(obj).__name__).replace('_','').lower()
+    # Only the reviewed MC2 top-k input is visible, never its inverse permutation.
+    if routing and type(obj).__name__ == 'FusedMC2CommImpl':
+        return obj
     check(not any(k in name for k in ('fusedmc2','megamoe','splitqkvrmsnormrope',
               'addrmsnormdynamicmxquant','fusedgdngating','flagdnprefill')),
           'FUSED_SOURCE_UNEXPOSED')

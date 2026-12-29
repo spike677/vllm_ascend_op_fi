@@ -226,6 +226,7 @@ def review(raw, *, expected=None, modules=None, folder=None):
             copy = deepcopy(plan)
             if fmt:
                 source.require(fmt==plan['families'][0]['format'],'FORMAT_DRIFT')
+            if layout.cache=='independent':
                 source.linear(copy,fmt,g,quant,index)
             else:
                 source.indexed(copy,layout,g,quant,index)
@@ -273,7 +274,7 @@ def draft(folder, *, profile=None, modules=None, references_dir=MODELS):
                 if item and item.get('adapters'):
                     item['adapters'] = [a for a in item['adapters'] if not a.startswith('a5_')]
         paths = deepcopy(ref['paths'])
-        if fmt:
+        if layout.cache=='independent':
             features = {**(quant or {}), **(index or {}), **(modules or {})}
             if not known and g.get('qk_scale_factor') is None and not any(
                     '.self_attn.gate_proj.' in key or key.endswith('.output_gate_proj') for key in features):

@@ -56,7 +56,16 @@ def infer(text, cfg, quant, index, todo):
     if joint or indexed:
         if not quant:
             todo.append('核实索引、专家与共享投影的量化格式及物理分片')
-        return ('joint' if joint else 'separate'), None
+        if joint:
+            return 'joint', None
+        integer = (any(v in ('W8A8_DYNAMIC','W4A8_DYNAMIC') for v in (quant or {}).values())
+                   or any(k.endswith(('.weight_scale','.scale_bias','.weight_offset')) for k in index or ()))
+        if integer:
+            return 'separate',declarations.DYNAMIC
+        dtype=text.get('dtype') or text.get('torch_dtype') or cfg.get('dtype') or cfg.get('torch_dtype')
+        require(dtype in ('bfloat16','bf16','torch.bfloat16') and
+                not (text.get('quantization_config') or cfg.get('quantization_config')), 'UNKNOWN_QSA_FORMAT')
+        return 'separate','BF16'
     declarations.geometry_values(text)
     dynamic = declarations.DYNAMIC
     formats = {v for k,v in (quant or {}).items() if k.endswith('.weight') and k.startswith(('language_model.layers.','model.layers.'))
@@ -139,11 +148,13 @@ def indexed(plan, layout, g, quant, index):
     count = g['n_routed_experts' if joint else 'num_experts']
     require(type(count) is int and g['num_experts_per_tok'] <= count <= 65536, 'EXPERT_GEOMETRY')
     plan['sharing'] = sharing(g) if joint else None
-    plan['binding_groups'] = plans.reviewed_groups(layout.key)
+    floating=not joint and plan['families'][0]['format']=='BF16'
+    if not floating:
+        plan['binding_groups'] = plans.reviewed_groups(layout.key)
     plan['weight_map'] = signature(index) if index else None
     for key in ('floating_weights','mtp_deferred','other_embedding_entries','other_embedding_sha256'):
         plan.pop(key,None)
-    if not joint:
+    if not joint and not floating:
         plan['producer_binding'] = plans.producer_binding(layout.key)
     formats = Counter()
     fields = 0
@@ -157,7 +168,7 @@ def indexed(plan, layout, g, quant, index):
         f.update(layers=layers,experts=count if role=='experts' else 1)
         f['weights'] = len(layers)*f['experts']*len(f['components'])
         formats[f['format']] += f['weights']
-        parts = ['weight','weight_scale','weight_offset']
+        parts = ['weight'] if floating else ['weight','weight_scale','weight_offset']
         if f['format']=='W4A8_DYNAMIC':
             parts.append('scale_bias')
         entries = []
@@ -170,11 +181,14 @@ def indexed(plan, layout, g, quant, index):
                         for field in parts:
                             key = prefix+part+'.'+field
                             if quant is not None:
-                                require(quant.get(key)==f['format'], 'QUANT_FIELD:'+key)
+                                require(quant.get(key)==('FLOAT' if floating else f['format']), 'QUANT_FIELD:'+key)
                             if index is not None:
                                 require(key in index, 'CHECKPOINT_FIELD:'+key)
                                 entries.append((key,index[key]))
         f.update(indexed_keys=len(entries),key_to_shard_sha256=signature(entries) if entries else None)
         fields += len(entries)
-    plan.update(dynamic_weights=sum(formats.values()),formats=dict(formats),indexed_dynamic=fields)
+    if floating:
+        plan.update(floating_weights=sum(formats.values()),formats=dict(formats),indexed_dynamic=0)
+    else:
+        plan.update(dynamic_weights=sum(formats.values()),formats=dict(formats),indexed_dynamic=fields)
     return fields if index is not None else None

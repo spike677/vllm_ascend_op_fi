@@ -76,8 +76,14 @@ class JointProjection(SqueezeV2):
 
     def consume(self, base, projection, *args, **kwargs):
         if self.thread == threading.get_ident() and self.frame is not None:
-            self.reader.current()
-            require(self.expected is not None and same(self.expected, projection), 'QSA_JOINT_CONSUMER')
+            try:
+                self.reader.current()
+                require(self.expected is not None and same(self.expected, projection), 'QSA_JOINT_CONSUMER')
+            except Exception as exc:
+                from .guards import reject
+                reject(self,exc,'qsa_consume')
+                self.expected = None
+                return base(projection,*args,**kwargs)
             self.expected = None
             result = base(projection, *args, **kwargs)
             self.reads += 1
@@ -87,7 +93,9 @@ class JointProjection(SqueezeV2):
     def execute(self, base, *args, **kwargs):
         try:
             result = super().execute(base, *args, **kwargs)
-            require(self.expected is None, 'QSA_JOINT_UNCONSUMED')
+            if self.expected is not None:
+                from .guards import reject
+                reject(self,ValueError('QSA_JOINT_UNCONSUMED'),'qsa_execute')
             return result
         finally:
             self.expected = None

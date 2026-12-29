@@ -263,7 +263,13 @@ class Projections:
             installed=self.persistent.replica.get(path,{}) if self.persistent else {}
             output=base(*a,**kw)
             kv=kv_digest(output[:n],part,self.g['head_dim'])
-            self.replica_read=(path,self.spec.mode,n,packet,kv,
+            # Only structural fields and replicated persistent parameters vote.
+            # Activation digests remain local provenance, including quantized inputs.
+            scale=kw['pertoken_scale'][:n]
+            require(bool(torch.isfinite(output[:n]).all()) and bool(torch.isfinite(scale.float()).all()),
+                    'QKV_REPLICA_FINITE')
+            layout=tuple((tuple(t.shape),str(t.dtype)) for t in (q[:n],scale,output[:n]))
+            self.replica_read=(path,self.spec.mode,n,layout,
                   tuple((k,d['before'],d['installed']) for k,d in installed.items()))
             self.details[path]=dict(heads=part,packet=packet,kv_output=kv,fields=installed)
             return output

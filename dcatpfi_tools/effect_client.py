@@ -380,7 +380,8 @@ def _run(target, action, name, level, path, *, scope=None, request=None):
                         **({'recovery':proof['recovery']} if proof and 'recovery' in proof else {}))
         try:
             last=rpc('quiesce',record)
-            for attempt in range(11):
+            deadline=time.monotonic()+15.0
+            for attempt in range(151):
                 if last['confirmation']=='failed':
                     return incomplete(last['reason'],last['workers'],last)
                 require(last['phase'] in ('clean','stopping'),'EFFECT_FENCE_REQUIRED')
@@ -392,9 +393,10 @@ def _run(target, action, name, level, path, *, scope=None, request=None):
                             w.get('pending') else kv.get('guard_error') or 'EFFECT_TRANSFER_PENDING'))
                 if not waiting:
                     break
-                if attempt==10:
+                remaining=deadline-time.monotonic()
+                if attempt==150 or remaining<=0:
                     return dict(last,confirmation='failed',reason=waiting,retry_same_generation=True)
-                time.sleep(.1)
+                time.sleep(min(.1,remaining))
                 last=rpc('query',record)
             # The Worker rechecks the generation, the stop fence, native KV
             # and in-flight count under the sampling lock before detaching.

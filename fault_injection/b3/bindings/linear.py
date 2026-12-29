@@ -190,7 +190,7 @@ def visible_activation(fn,m,down):
                                          mod._FUSED_ACT_QUANT.get((type(m),key)) is None)
 
 
-def decoder_checks(runner,items,rule,g,heads):
+def decoder_checks(runner,items,rule,g,heads,*,role=None):
     from .decoder import unit_weight
     branch=rule['adapters'][0]
     for p,m in items:
@@ -224,7 +224,7 @@ def decoder_checks(runner,items,rule,g,heads):
             source=ast.parse(textwrap.dedent(inspect.getsource(fn)))
             require('self.'+p.split('.')[-1] in calls(fn) and sum(
                     isinstance(n,ast.BinOp) and isinstance(n.op,ast.Add) and
-                    ast.unparse(n)=='residual + hidden_states' for n in ast.walk(source))==2,
+                    {ast.unparse(n.left),ast.unparse(n.right)}=={'residual','hidden_states'} for n in ast.walk(source))==2,
                     'STANDARD_RESIDUAL')
         if branch=='dense_swiglu':
             require(parent.act_fn is m and 'SiluAndMul' in type(m).__name__ and
@@ -243,8 +243,9 @@ def decoder_checks(runner,items,rule,g,heads):
         if branch in ('independent_head','softcap','nonfinite_head'):
             model=runner.model
             edges=calls(method(model,'compute_logits',('hidden_states',)))
-            require(m is model.lm_head and model.model.embed_tokens.weight.untyped_storage().data_ptr()
-                    !=m.weight.untyped_storage().data_ptr() and 'self.logits_processor' in edges,
+            require(m is model.lm_head and 'self.logits_processor' in edges and
+                    (role != 'vocabulary' or model.model.embed_tokens.weight.untyped_storage().data_ptr()
+                     != m.weight.untyped_storage().data_ptr()),
                     'HEAD_READER')
             if branch=='softcap':
                 require(getattr(model,'output_multiplier',None)==g.get('output_multiplier')
@@ -253,6 +254,31 @@ def decoder_checks(runner,items,rule,g,heads):
             elif branch=='nonfinite_head':
                 require(not getattr(model,'final_logit_softcapping',None) and 'torch.tanh' not in edges
                         and not getattr(model.logits_processor,'soft_cap',None),'HEAD_UNDECLARED_CAP')
+
+
+def floating_qsa_site(runner,identity,site,module,adapter):
+    """Only lend a private input to the selected Q/G/K/V GEMM. Leave the index reader intact."""
+    from ..service_admission import ownership
+    from ..service_catalogue import PROJECTION
+    from ..service_model_manifest import service
+    from ..service_profiles import Q4
+    doc=service().release.native_document
+    rule=doc['layer_roles']['roles']['projection']
+    name,=tuple(k for k,spec in CONTRACTS.items() if spec.role is PROJECTION and spec.mode=='previous')
+    branch=check_branch(rule,'qsa_bf16' if 'qsa_bf16' in rule['adapters'] else 'separate_qkv')
+    tp=tuple(identity['tp'])
+    rank=identity['rank']
+    owner=ownership(runner,module,Q4,rank,tp)
+    g=doc['projection']['geometry']
+    layout(module,(g['hidden_size'],owner['columns']),False)
+    items=((site,module),)
+    target=Target(items,name,tp,tp.index(rank),g,False,pointers(items),branch)
+    dispatch=dict(mode='previous',reader='AscendUnquantizedLinearMethod.apply',
+                  unit='private_bf16_input')
+    facts=dict(site=site,method=adapter.__name__,branch=branch,ownership=owner,
+               dispatch=dispatch,replica=None,witness=location_identity(
+                   identity,site,adapter.__name__,owner,(dispatch,target.pointers)))
+    return facts,target,adapter
 
 
 def candidate(runner,identity,name):
@@ -286,7 +312,7 @@ def candidate(runner,identity,name):
         if key=='matmul_inputs':
             items=items[-1:]
         require(items,'NO_LAYER')
-        decoder_checks(runner,items,rule,g,heads)
+        decoder_checks(runner,items,rule,g,heads,role=key)
     branch=rule['adapters'][0]
     if key=='projection' and dynamic:
         branch=next(group['adapter'] for group in doc['projection']['binding_groups']

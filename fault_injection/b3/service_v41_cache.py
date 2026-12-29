@@ -75,6 +75,12 @@ class JointReader(AliasReader):
         return result
 
     def checked_read(self,base,state,query,*args,**kwargs):
+        from .bindings.guards import observe
+        def read(native,*a,**kw):
+            return self._read(native,state,*a,**kw)
+        return observe(self.live,'swa_read',read,base,(query,*args),kwargs)
+
+    def _read(self,base,state,query,*args,**kwargs):
         write=state['write']
         if not write.tail:
             return base(query,*args,**kwargs)
@@ -87,7 +93,8 @@ class JointReader(AliasReader):
         try:
             out=lease.call(lambda:base(query,*args,**kwargs))
         except Exception as exc:
-            self.failure(exc)
+            if lease.outstanding:
+                raise RuntimeError('TEXT_SWA_TAIL_UNRESTORED') from exc
             raise
         finally:
             if not lease.outstanding:

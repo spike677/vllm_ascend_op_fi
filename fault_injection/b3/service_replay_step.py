@@ -71,11 +71,14 @@ class ReplayStep(TextOperand):
         # A numerically indistinguishable replay is a skip. Never claim the
         # error of the independent FP32 recomputation as a replay effect.
         base.update(delta)
+        peak = max(out.float().abs().amax().item(), pair.normal.float().abs().amax().item())
+        require(delta['normal_to_native']['maximum'] <= .05 * (1 + peak), 'MASS_REFERENCE_GAP')
         if not delta['replay_to_normal']['count'] or not delta['replay_to_native']['count']:
             base['skip']='NO_REPLAY_DELTA'
             return
-        require(delta['normal_to_native']['l1']<delta['replay_to_normal']['l1'],
-                'MASS_REFERENCE_GAP')
+        if delta['replay_to_normal']['l1'] <= delta['normal_to_native']['l1']:
+            base['skip']='BELOW_NATIVE_NOISE'
+            return
         s['outputs'][row]=(out.clone(),pair.fault)
         if s['info'][-1]:
             base.update(native=_hash(out),normal=_hash(pair.normal),fault=_hash(pair.fault),

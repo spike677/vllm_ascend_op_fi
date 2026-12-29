@@ -1,9 +1,10 @@
 # 精准注入的原生服务配置
 
-四份外置清单均为 `dcat.model.1` revision 2。部署时只选一份，用本机模型文件、源码接口和并行组的实际信息完成绑定。清单的静态候选数不代表授权或实测数量。
+五份外置清单均为 `dcat.model.1` revision 2。部署时只选一份，用本机模型文件、源码接口和并行组的实际信息完成绑定。清单的静态候选数不代表授权或实测数量。
 
 | 模型 | 清单 | 主要读者 |
 | --- | --- | --- |
+| Qwen4 BF16 | [q4_bf16](q4_bf16.model.json) | QSA 浮点输入、线性注意力、未量化 MoE。26 个常规候选，9 个整数操作不适用 |
 | Qwen4 W4A8 | [q4](q4.model.json) | QSA、线性注意力、MoE |
 | Muse 1.5 W8A8 | [muse15_w8a8](muse15_w8a8.model.json) | 逐词元动态量化、Dense SwiGLU |
 | Muse 1.5 BF16 | [muse15_bf16](muse15_bf16.model.json) | BF16 私有输入与输出投影 |
@@ -23,7 +24,7 @@
 
 ### 模型发现与审计
 
-四份清单都使用 [BranchAdapter 注册表](../fault_injection/b3/bindings/registry.py)。每个角色声明作用域、相对路径、首读者和可选分支。以清单自己的 `layer_types` 映射判定层族。无对应物理角色时填 `null` 或带原因的 `not_applicable`，未证明的分支填 `blocked`。路径只能选取已注册的算子边界，不能指定可执行代码。物理投影布局、实际张量类型、形状、分片和首读者仍须匹配。
+五份清单都使用 [BranchAdapter 注册表](../fault_injection/b3/bindings/registry.py)。每个角色声明作用域、相对路径、首读者和可选分支。以清单自己的 `layer_types` 映射判定层族。无对应物理角色时填 `null` 或带原因的 `not_applicable`，未证明的分支填 `blocked`。路径只能选取已注册的算子边界，不能指定可执行代码。物理投影布局、实际张量类型、形状、分片和首读者仍须匹配。
 
 `projection.metadata_policy` 为 `audit_only`。模型目录中的元数据只产生 `metadata_audit` 的 `matched`、`diff` 或 `missing`。模型加载器需要的文件仍由框架读取。模型身份、几何、清单自身的 `model_sha256`、安装归属、许可和恢复摘要照常强校验。
 

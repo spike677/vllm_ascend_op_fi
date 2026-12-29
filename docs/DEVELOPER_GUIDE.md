@@ -210,7 +210,7 @@ paged_agreement.exchange、compare 和 decide 按同一步、同层和复制组�
 
 28 复用可见页的核验逻辑，走 proxy 和 gated_read，改的是后继读者取得的输出。输入必须完全不变。滑窗仅比较可见区，不得把已回收的页当作历史供体。
 
-> CPU 反例可令秩 0 的 slot 增 1，或让秩 1 把 K 头错开一个元素。预期分别拒绝 PAGED_SLOT 和 PAGED_REPLICA_BYTES。原生调用计数仍为 1。
+> CPU 反例可令秩 0 的 slot 增 1，或向秩 1 的待核验张量引入非有限值。分别核对 PAGED_SLOT 和 PAGED_FINITE。原生调用计数仍为 1。另测同头跨零漂移，断言不拒绝且本地恢复摘要一致。
 
 ## 08  走读四　持久权重的双阶段恢复
 
@@ -647,7 +647,7 @@ Dense W8 可改 weight_target 的层与角色。Qwen4 和 V4.1 沿各自受审�
 
 ② [`service_dispatch_ops.py:97`](../fault_injection/b3/service_dispatch_ops.py#L97)  overflow_weights   /   [`service_moe_call.py:350`](../fault_injection/b3/service_moe_call.py#L350)  Forward.weighted   /   [`bindings/combine.py:95`](../fault_injection/b3/bindings/combine.py#L95)  private_combine
 
-AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。FusedMC2 中间槽不可见时拒绝。
+AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。W12 在 FusedMC2 的路由选择与 fused_experts 首读处核验 #13。反排列槽不可见时仅 #7b 返回 FUSED_SOURCE_UNEXPOSED。
 
 验收　保留残差和共享专家。逐次核对派发顺序及空载秩代算的远端贡献。合并返回后释放副本。Dense 只适用①。
 
@@ -1671,7 +1671,7 @@ FIA 读取冻结的 seq_lens_list，PA 使用 seq_lens。对非滑窗层结合 u
 
 ### 复制一致性与本秩恢复
 
-32Q/2KV、TP4 下每秩 8Q/1KV。按 TP 组内部顺序分 [0,1] 与 [2,3]，不同 KV 头之间不能比较。哈希相同走快路径。有限 BF16 同头数据按元素允许不超过 16 ULP，或绝对误差不超过该头两侧幅值峰值的 1/512。
+32Q/2KV、TP4 下每秩 8Q/1KV。按 TP 组内部顺序分 [0,1] 与 [2,3]，不同 KV 头之间不能比较。W12 在复制组内只对齐步身份、分片、布局与有限性。哈希不同才分块记录 max_abs、max_rel、max_ulp。浮点差异不参与拒绝判定。#40 任一秩缺少可区分的相邻槽时全组跳过。
 
 14 跨 INT4 量化阈值时以各自原始 K 重算并核实写后离散映射。#28 只改私有输出，验证输入页不变。#40 核相邻两槽，#41 核每头尾列。本秩读后恢复与写前原件逐字节一致，不允许浮点容差。
 
@@ -1681,7 +1681,7 @@ FIA 读取冻结的 seq_lens_list，PA 使用 seq_lens。对非滑窗层结合 u
 
 W8 另有 16 代双开分页实测，832 对通过。124 的四层单对可复现 TP4 的一对复制头。87 双对、52 层的修复后结果应独立核验，不能把首轮结果改写成同包 21/21。
 
-依据 muse87-bf16-async-20261228/DIAGNOSIS.md、cycles.csv 与 W8 pairs.csv。PAGED_REPLICA_BYTES 仍保留对真实错头的保护。
+依据 muse87-bf16-async-20261228/DIAGNOSIS.md、cycles.csv 与 W8 pairs.csv。以上为历史数据。W12 在本秩核对源张量与物理槽位，并在全 TP 组核对步身份、分区、布局与有限性。仅凭复制值差异不能识别错头。
 
 ## 从固定卡数组合转到真实拓扑
 

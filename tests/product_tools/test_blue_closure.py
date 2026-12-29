@@ -490,7 +490,7 @@ class ReaderEdges(unittest.TestCase):
             if tp==4:
                 with self.assertRaisesRegex(ValueError,'REPLICA_BYTES'):
                     head_copies(['a','b','v','v'],part)
-                with self.assertRaisesRegex(ValueError,'PAGED_REPLICA_BYTES'):
+                with self.assertRaisesRegex(ValueError,'QKV_PARAMETER_REPLICA_BYTES'):
                     head_copies(['a','a','v','z'],part)
             q=torch.ones(part['q'],128)
             normal,out=proxy(q,gather(k,ids,first,35),gather(v,ids,first,35),0.08,4)

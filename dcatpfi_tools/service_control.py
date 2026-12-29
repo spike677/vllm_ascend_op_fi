@@ -290,13 +290,14 @@ class Controller:
         self.prefix = self.identity[0]['prefix']
         check(type(self.prefix) is bool, 'SERVICE_PREFIX_UNKNOWN')
 
-    async def resolve(self, names):
-        rows = await self.rpc('resolve', names=names)
+    async def resolve(self, names, *, activate_alias=False):
+        request = {'activate_alias':True} if activate_alias else {}
+        rows = await self.rpc('resolve', names=names, **request)
         check(checked(rows, self.members), 'SERVICE_RESOLUTION_FAILED')
         if settings():
             from fault_injection.b3.service_catalogue import ALIAS_NAME
             from fault_injection.b3.bindings.config import complete_deferred
-            if ALIAS_NAME in names and complete_deferred(settings(), self.boots, rows):
+            if activate_alias and ALIAS_NAME in names and complete_deferred(settings(), self.boots, rows):
                 rows = await self.rpc('resolve', names=names)
                 check(checked(rows, self.members), 'SERVICE_RESOLUTION_FAILED')
         result = {}
@@ -432,6 +433,8 @@ class Controller:
         async with self.lock:
             if self.gate.quarantined:
                 return self.failure
+            if getattr(self.gate,'draining',None) is not None:
+                return reject('SERVICE_TRAFFIC_BUSY')
             if not isinstance(payload, dict):
                 return reject('SERVICE_PAYLOAD')
             if action in ('enable', 'list', 'inspect') and getattr(self, '_effect_key', None) is not None:

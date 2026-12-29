@@ -235,7 +235,9 @@ class Q4Text(SqueezeV2):
     def project(self, base, *args, **kwargs):
         if not PreparedText.in_step(self.path):
             return base(*args, **kwargs)
-        require(not self.inside, 'TEXT_NESTED_PROJECTION')
+        if self.inside:
+            self.path.failure(ValueError('TEXT_NESTED_PROJECTION'))
+            return base(*args,**kwargs)
         self.inside = True
         try:
             return base(*args, **kwargs)

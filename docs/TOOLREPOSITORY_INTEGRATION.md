@@ -4,6 +4,27 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
+## W13 对接与复测
+
+使用 `0.5.0.dev2026122906` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主沿用 44 个 `pfi_*` 段、132 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
+
+场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。其余 API 只转发推理请求。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
+
+精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。切换时新请求可能被后端暂时拒绝，业务侧按原生策略重试。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
+
+在场景 1，确认 `permit` 含对应点号操作，再在容器外执行。每代发真实请求，查询后用同一入口清理。保留宿主原始返回码、全员消费及清理回执。
+
+```bash
+container_id=${container_id:?set container_id}
+item=pfi_moe_router_round
+docker exec -i "$container_id" dcatpfi-registry enable "$item"
+# 在该实例发送已批准的推理请求，再查询与清理
+docker exec -i "$container_id" dcatpfi-registry status "$item"
+docker exec -i "$container_id" dcatpfi-registry disable "$item"
+```
+
+86 BF16 可另测 `pfi_proj_in_buffer_swap` 与 `pfi_moe_expert_overflow`。87 的 V4.1 融合分支可核 #13，#7b 需先确认非融合合并边界。Muse 的 `pfi_kv_key_quant_int4_8e7b7d` 等四项按手册核验本秩恢复，跨秩差异只用于诊断。
+
 ## W10 宿主与容器如何衔接
 
 黄区 86/87 的联调基准为 0.5.0.dev2026122903。宿主 DemonCAT 为 C/ELF，段名不接受点号。容器内的同名 dcat 属于 wheel，接受点号、表内 pfi_* 和历史 `m<hex>`。两者用法必须区分。

@@ -21,6 +21,16 @@ HOST = frozenset("""
 
 class ProductSources(build_py):
     def run(self):
+        # External operator-selected manifests remain outside the import tree.
+        import json
+        for profile in ('q4','q4_bf16','muse15_w8a8','muse15_bf16','v41'):
+            path = Path('models') / (profile+'.model.json')
+            if not path.is_file():
+                raise RuntimeError('MISSING_MODEL_DECLARATION:'+profile)
+            doc = json.loads(path.read_bytes())
+            if (doc['schema'] != 'dcat.model.1' or doc['revision'] != 2 or
+                    doc['profile'] != profile or len(doc['layer_roles']['roles']) != 18):
+                raise RuntimeError('INVALID_MODEL_DECLARATION:'+profile)
         super().run()
         for filename, failure in (('projection_targets.json', 'MISSING_OR_MODIFIED_PROJECTION_PLAN'),
                                   ('layer_roles.json', 'MISSING_OR_MODIFIED_LAYER_ROLES')):

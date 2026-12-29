@@ -202,6 +202,42 @@ def check_recovery_group(rows, groups, boots, stage, evidence):
         raise ValueError(pending[0]['reason'])
 
 
+async def drain_native(gate, call, method, *, timeout=30):
+    """The wait reply is a DP-wide idle barrier. Never cancel its ZMQ future.
+
+    A DP core refuses resume while its collective vote is pending. Retain sole
+    ownership until the late reply and resume, without touching any Worker.
+    """
+    async def undo():
+        require(all(x is None for x in await call('resume_scheduler')), 'BUSY_RESUME')
+        require(all(x is False for x in await call('is_scheduler_paused')), 'BUSY_PAUSED')
+
+    pending = asyncio.create_task(call(method, 'wait', False))
+    try:
+        result = await asyncio.wait_for(asyncio.shield(pending), timeout)
+    except asyncio.TimeoutError:
+        if pending.done():
+            if not pending.cancelled() and not isinstance(pending.exception(), asyncio.TimeoutError):
+                pending.result()
+            await undo()
+        else:
+            async def release():
+                try:
+                    try:
+                        await pending
+                    except asyncio.TimeoutError:
+                        pass
+                    await undo()
+                except Exception as error:
+                    gate.abort(error)
+                finally:
+                    gate.draining = None
+            gate.draining = asyncio.create_task(release())
+        return False
+    require(all(x is None for x in result), 'WAIT_UNPROVEN')
+    return True
+
+
 def release_decision(ctx, name, decision, evidence, current, marker):
     """Only a verified transition of the exact held operation can restore ingress."""
     require_releasable(decision)
@@ -250,6 +286,9 @@ class PairedControl:
         if action == 'effect':
             from .effects.control import effect_command
             async with self.lock:
+                if getattr(self.gate,'draining',None) is not None:
+                    from .service_control import reject
+                    return reject('SERVICE_TRAFFIC_BUSY')
                 return await effect_command(self, payload)
         require(getattr(self,'pair',None)==paired_layout(),'DEDICATED_LAYOUT_DRIFT')
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
@@ -551,7 +590,7 @@ class PairedControl:
         self.v41=self.single and census['profile']=='v41'
         if self.single:
             q4=single.q4_tp()
-            require(gate.index==0 and census['apis']==[0] and census['api_count']==1
+            require(gate.index==0 and census['apis']==[0] and (settings() or census['api_count']==1)
                     and census['tp']=={0:[0,1]} and self.members==(0,1) and census['ep']==(self.identity[0]['ep'] if settings() else None if q4 else [0,1])
                     and census['profile']==('q4' if q4 else 'v41') and census['width']==2
                     and census['development_only'] is True and self.d.front['engines']==(0,)
@@ -702,7 +741,14 @@ class PairedControl:
         if not active or self.current:
             return sites
         if self.single or settings():
-            sites.update(await self.d.resolve(active))
+            options={}
+            if settings() and not catalogue:
+                from fault_injection.b3.service_catalogue import ALIAS_NAME
+                cfg=settings()
+                if (active==[ALIAS_NAME] and 'attention.alias_write_loss' in cfg.permit
+                        and (cfg.directory()/'cold').is_file() and not (cfg.directory()/'alias.json').exists()):
+                    options['activate_alias']=True
+            sites.update(await self.d.resolve(active,**options))
             if producers():
                 verify_group=projection_adapter().verify_group
                 for name in active:
@@ -879,17 +925,23 @@ class PairedControl:
         raise pending
 
     async def switch(self,ctx,name,evidence,start):
-        # A shared file lease covers calls from every API process, including
-        # cancellation and final delivery. Only API 0 can enter this socket.
+        # Native control is serialized on API 0. HTTP never holds this lease.
+        from contextlib import nullcontext
         root=self.gate.root
         try:
-            with lease(root,True) as exclusive:
+            with (nullcontext(True) if settings() else lease(root,True)) as exclusive:
                 require(exclusive and not (root/'isolated').exists() and
                         read_record(root/'open')['run']==self.service,'NOT_QUIESCENT')
                 (root/'open').unlink()
                 decision=await self._transition(ctx,name,evidence)
                 require(not self.gate.quarantined and not (root/'isolated').exists(),'API_ISOLATED')
-                release_decision(ctx,name,decision,evidence,self.current,read_record(root/'hold'))
+                if decision.get('code') == 'SERVICE_TRAFFIC_BUSY':
+                    require(settings() and read_record(root/'hold')['stage']=='prepare'
+                            and 'prepared_workers' not in evidence, 'BUSY_AFTER_MUTATION')
+                    if ctx.action=='enable':
+                        self.generation-=1
+                else:
+                    release_decision(ctx,name,decision,evidence,self.current,read_record(root/'hold'))
                 (root/'hold').unlink()
                 save(root/'open',dict(run=self.service,generation=self.generation))
                 return decision
@@ -971,6 +1023,9 @@ class PairedControl:
                 paused=await call('is_scheduler_paused')
                 require(all(p is expected for p in paused),'PAUSE_DIVERGENCE')
                 require(all(v is True for v in await call('is_running')),'ENGINE_STOPPING')
+                if settings():
+                    # New requests can be queued or already running after resume.
+                    return False
                 busy=await call('has_work')
                 require(all(type(v) is bool for v in busy),'ENGINE_STATE_UNKNOWN')
                 return any(busy)
@@ -1056,14 +1111,22 @@ class PairedControl:
             return rows
 
         ev['before']=await g.confirm(self.census,op)
-        await state(False,settle=True)
+        native=settings() is not None
+        pause=getattr(self.d,'pause_method','pause_scheduler' if self.v41 else 'pause_generation')
+        if native:
+            if not await drain_native(g,call,pause,timeout=min(30,self.timeout/2)):
+                from .service_control import reject
+                return reject('SERVICE_TRAFFIC_BUSY',resume_pending=g.draining is not None)
+            await state(True)
+        else:
+            await state(False,settle=True)
         ev['prepared_workers']=await self.rpc('status')
-        check_recovery_group(ev['prepared_workers'],self.groups,self.boots,'before_pause',ev)
+        check_recovery_group(ev['prepared_workers'],self.groups,self.boots,'paused' if native else 'before_pause',ev)
         require(all(r['binding']==(None if enable else key) and r['synchronized'] is True
                     and self.cache_ready(r) for r in ev['prepared_workers']),'STALE_BINDING')
-        pause=getattr(self.d,'pause_method','pause_scheduler' if self.v41 else 'pause_generation')
-        require(all(v is None for v in await call(pause,'wait',False)),'WAIT_UNPROVEN')
-        await state(True)
+        if not native:
+            require(all(v is None for v in await call(pause,'wait',False)),'WAIT_UNPROVEN')
+            await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
         snapshots=enable and snapshot_task()
         scaled=getattr(self,'replicated_snapshots',False)
@@ -1253,16 +1316,23 @@ class PairedControl:
         await state(True)
         require(not g.quarantined and read_record(g.root/'hold')==dict(hold,stage='verify'),
                 'RELEASE_OWNER')
-        require(all(v is None for v in await call('resume_scheduler')),'RESUME_UNPROVEN')
-        await state(False)
-        after=ev['after']=await g.confirm(self.census,op)
-        for i in self.census['apis']:
-            require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
+        async def resume():
+            require(all(v is None for v in await call('resume_scheduler')),'RESUME_UNPROVEN')
+            await state(False)
+            ev['after']=await g.confirm(self.census,op)
+
+        if not native:
+            await resume()
+            for i in self.census['apis']:
+                require(ev['before'][i]['accepted']==ev['after'][i]['accepted'],'TRAFFIC_CHANGED')
         confirmed=await self.rpc('status')
-        check_recovery_group(confirmed,self.groups,self.boots,'after_resume',ev)
+        check_recovery_group(confirmed,self.groups,self.boots,'before_resume' if native else 'after_resume',ev)
         for r in confirmed:
             require(r['binding']==(key if armed else None) and r['synchronized'] is True
                     and self.cache_ready(r,empty=outcome!='no_write'),'POST_STATUS')
+        if native:
+            await resume()
+        after=ev['after']
         if scaled:
             self.held=prepared if armed else None
         if ep or transient or paired_producers:
@@ -1354,7 +1424,8 @@ async def start(app,*,entry=None):
             view['dedicated_ingress']=dict(cli=list(app.state.args.middleware),
                 outer_to_inner=list(reversed(app.state.args.middleware)),runtime_checked=True)
         count=discovery.front['api_count']
-        require(type(count) is int and count in ((1,) if paired_layout() else (1,2)) and type(gate.index) is int
+        require(type(count) is int and (1<=count<=64 and gate.index==0 if settings() else
+                count in ((1,) if paired_layout() else (1,2))) and type(gate.index) is int
                 and 0<=gate.index<count,'API_LAYOUT')
         path=directory/('start-'+str(gate.index))
         # The run directory is private and never reused. Duplicate processes
@@ -1362,9 +1433,10 @@ async def start(app,*,entry=None):
         (directory/('registration-'+str(gate.index))).touch(exist_ok=False)
         require(not path.exists(),'API_RESTART')
         save(path,view)
-        gate.reader=asyncio.create_task(gate.respond())
+        if not settings():
+            gate.reader=asyncio.create_task(gate.respond())
         if gate.index==0:
-            indexes=range(count)
+            indexes=range(1 if settings() else count)
             paths=[directory/('start-'+str(i)) for i in indexes]
             async def peers():
                 while not all(p.is_file() for p in paths):

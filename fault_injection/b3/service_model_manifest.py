@@ -267,8 +267,8 @@ def load_builtin(profile):
 def load_external(path, *, expected_sha256, profile):
     """The reviewer supplies the release digest independently of the requested file."""
     _check(_digest(expected_sha256),'RELEASE_DIGEST')
-    file=Path(path)
-    _check(file.is_file() and not file.is_symlink(),'FILE')
+    file=Path(path).resolve()
+    _check(file.is_file(),'FILE')
     with file.open('rb') as f:
         raw=f.read(MAX_SIZE+1)
     _check(0<len(raw)<=MAX_SIZE,'SIZE')

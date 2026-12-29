@@ -1,5 +1,6 @@
 """MXFP8 QFA page views. Scale planes have different K and V token strides."""
 import torch
+from hashlib import sha256
 from functools import partial
 
 from .a5_float import scales,raw,encode,decode
@@ -108,7 +109,7 @@ def read(owner,path,a,base,quant_query,query_scale,kv_cache,attn_metadata,**kw):
     meta=attn_metadata
     tp=owner.module.tp
     mode=owner.spec.mode
-    packet=dict(rank=tp[owner.module.member],identity=(path,mode,owner.steps),state='skip')
+    packet=dict(rank=tp[owner.module.member],identity=(path,mode,owner.spec.gain,owner.steps),state='skip')
     pairs=[]
     proof=b''
     mass=mode=='first_key_mass'
@@ -130,7 +131,7 @@ def read(owner,path,a,base,quant_query,query_scale,kv_cache,attn_metadata,**kw):
                               len(tp),owner.module.member)
             check(page.heads==part['kv'] and page.dim==a.head_size,'PAGED_QFA_HEADS')
             req=next(iter(owner.frame[1]))
-            packet.update(identity=packet['identity']+(req,length,page.size),replicas=part['replicas'])
+            packet.update(identity=packet['identity']+(sha256(str(req).encode()).hexdigest(),length,start,page.size,None),replicas=part['replicas'])
             ready=True
             if mode=='misdirect_kv':
                 prior=owner.page_history.get(path,[])
@@ -145,7 +146,12 @@ def read(owner,path,a,base,quant_query,query_scale,kv_cache,attn_metadata,**kw):
                     begin=i-2 if mode=='misdirect_kv' else i
                     return tuple(torch.stack(items) for items in zip(*(page.values(b,j) for j in range(begin,i+1))))
                 scope=tuple(t.bfloat16() for t in observed())
-                packet.update(shapes=tuple(tuple(t.shape) for t in scope),state='ready')
+                packet.update(shapes=tuple(tuple(t.shape) for t in scope),
+                              dtypes=tuple(str(t.dtype) for t in scope),state='ready')
+                def local_digest():
+                    return digest(t for j in range(i-(2 if mode=='misdirect_kv' else 0),i+1)
+                                  for t in page.row(b,j))
+                before=local_digest()
                 if mode=='misdirect_kv':
                     packet['distinct']=distinct(scope)
                 proof=checked_bytes(scope)
@@ -159,11 +165,14 @@ def read(owner,path,a,base,quant_query,query_scale,kv_cache,attn_metadata,**kw):
             owner._reject(problem,dict(path=path),diag)
         return native()
     from contextlib import ExitStack
+    prep=diag
     stack=ExitStack()
     installed=b''
     try:
         changed=stack.enter_context(temporary(pairs))
         installed=checked_bytes(tuple(t.bfloat16() for t in observed()))
+        written=local_digest()
+        check((written!=before)==changed,'PAGED_WRITE')
     except Exception as exc:
         packet['error']=reason(exc)
     try:
@@ -173,10 +182,24 @@ def read(owner,path,a,base,quant_query,query_scale,kv_cache,attn_metadata,**kw):
         else:
             result=native()
     finally:
-        stack.close()
+        try:
+            stack.close()
+            restored=local_digest()
+            check(restored==before,'PAGED_RESTORE')
+        except Exception as exc:
+            packet['error']=reason(exc)
+    final,end=decide(tp,'restore',packet)
+    if final=='PAGED_RESTORE':
+        owner._reject(final,dict(path=path),end)
+        raise RuntimeError(final)
+    if final and not problem:
+        owner._reject(final,dict(path=path),end)
+        return result
     if problem:
         return native()
     owner.details[path]=dict(reader='quant_flash_attn',length=length,slot=slot,restored=len(pairs))
+    owner.details[path]['agreement']=dict(before=before,read=written,restored=restored,
+        local_exact=True,**{k:max(prep[k] or 0,diag[k] or 0) for k in ('max_abs','max_rel','max_ulp')})
     if mass:
         q=decode(quant_query).reshape(a.num_heads,-1)*scales(raw(query_scale)).reshape(
             a.num_heads,-1).repeat_interleave(32,-1)

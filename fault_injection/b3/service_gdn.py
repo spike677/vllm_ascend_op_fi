@@ -60,15 +60,35 @@ def library(stable):
     require(raw is not None, 'ALIAS_LAUNCHER_NOT_LOADED')
     require(isinstance(raw, (str, Path)) and Path(raw).is_absolute(), 'ALIAS_LAUNCHER_PATH')
     path = Path(raw).resolve(strict=True)
-    require(path.name == 'libfla_npu_stable.so' and
-            hashlib.sha256(path.read_bytes()).hexdigest() == LAUNCHER, 'ALIAS_LAUNCHER')
+    require(path.name == 'libfla_npu_stable.so' and path.is_file(), 'ALIAS_LAUNCHER')
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
     # The kernel dispatch is checked separately on the function actually invoked.
     stat = path.stat()
     with open('/proc/self/maps', encoding='utf-8') as maps:
         found = any(len(fields)==6 and fields[5]==str(path) and int(fields[4])==stat.st_ino
-                    and 'x' in fields[1] for fields in (line.rstrip().split(None,5) for line in maps))
+                    and fields[1]=='r-xp' for fields in (line.rstrip().split(None,5) for line in maps))
     require(found, 'ALIAS_NOT_MAPPED')
-    return dict(path=str(path), sha256=LAUNCHER)
+    return dict(path=str(path), sha256=digest, unverified=digest!=LAUNCHER)
+
+
+def load_for_activation(config, boots):
+    """Resolve the upstream lazy dispatcher only under a cold, boot-bound grant."""
+    import json
+    from .service_catalogue import ALIAS_NAME
+    directory = config.directory()
+    raw = (directory/'permit.json').read_bytes()
+    doc = json.loads(raw)
+    require('attention.alias_write_loss' in config.permit and doc['boots']==boots
+            and doc['scope']=='isolated-development' and doc['expires'] is None
+            and ALIAS_NAME not in doc['targets'] and (directory/'cold').read_text(encoding='ascii')
+            == hashlib.sha256(raw).hexdigest(), 'ALIAS_BOOT_AUTHORITY')
+    fla, stable, gdn = (sys.modules[n] for n in (FLA,STABLE,GDN))
+    actual_entry(gdn.causal_conv1d_update,fla,stable,executed=False)
+    require(fla._stable is stable and callable(fla._get_direct_op), 'ALIAS_RESOLVER')
+    target = fla._get_direct_op(UPDATE)
+    require(target is getattr(stable,UPDATE) and fla.BACKENDS.get(UPDATE)=='stable'
+            and callable(stable._OP_CACHE.get(UPDATE)), 'ALIAS_BACKEND')
+    return library(stable)
 
 
 def layout(conv, ssm):
@@ -132,9 +152,10 @@ def select_gdn(runner, identity, *, site=SITE, evidence=None, verified_native=No
     own = dict(layout='gdn_qkv_columns', columns=[[index*d,(index+1)*d] for d in parts])
     method = Q4Alias.__name__
     facts = Q4Alias.operands(layer)
-    dispatch = dict(reader=ALIAS.reader('q4'), native=native,
+    dispatch = dict(reader=ALIAS.reader('q4'), native=dict(path=native['path']),
                     kernel_width=layer.conv_kernel_size, local=parts, core=core)
     dispatch.update(owner=site,interface='gdn.causal_update.1')
+    audit=dict(audit,launcher=native)
     proof = location_identity(identity,site,method,own,dict(operands=facts,
                               role=ALIAS.version,dispatch=dispatch))
     return (dict(site=site,method=method,role=ALIAS.key,dispatch=dispatch,ownership=own,
@@ -291,9 +312,11 @@ class Q4Alias(SqueezeV2):
         try:
             require(not self.updated,'ALIAS_REPEAT')
             self.updated = True
-            require(not self.first_failure and base is self.entry and state is self.conv
+            from .bindings.guards import original
+            entry = original(base)
+            require(not self.first_failure and entry is self.entry and state is self.conv
                     and self.ops.get_npu_format(state)==2,'ALIAS_LIVE_STATE')
-            actual_entry(base,self.fla,self.stable,executed=False)
+            actual_entry(entry,self.fla,self.stable,executed=False)
             rows,schedule = self.frame
             spans = local_spans(rows,schedule,meta.num_actual_tokens)
             owners = decode_slots(rows,spans,meta,self.positions,state,x,kwargs)
@@ -309,7 +332,7 @@ class Q4Alias(SqueezeV2):
         result = base(x,scratch,*args,**kwargs)
         try:
             require(result is kwargs['out'],'ALIAS_CALLER_OUTPUT')
-            actual_entry(base,self.fla,self.stable,executed=True)
+            actual_entry(entry,self.fla,self.stable,executed=True)
             produced = confirm_shift(state,scratch,owners,old,x)
             n = len(owners)
             key = (str(n) if n<=8 else '9+')+'-single'

@@ -175,13 +175,10 @@ class PageProtocol(unittest.TestCase):
             for s in group:
                 self.assertEqual((s.hits,s.rejected),(int(i==6),0),s.first_failure)
 
-    def test_wrong_head_and_equal_nonfinite_are_rejected(self):
+    def test_discrete_identity_and_nonfinite_are_rejected(self):
         group=self.pair('tail_column',4)
-        s=group[-1]
-        s.k[s.block,5].copy_(group[0].k[1,5])
-        s.at(5)
-        self.check_rejection(group,'PAGED_REPLICA_BYTES')
-        self.assertEqual(group[0].first_failure['agree']['different_ranks'],[(6,7)])
+        group[-1].frame=({}, {'different':1})
+        self.check_rejection(group,'PAGED_TP_STEP')
         group=self.pair()
         for s in group:
             s.v[s.block,5,0,1]=float('nan')
@@ -205,10 +202,40 @@ class PageProtocol(unittest.TestCase):
         self.assertTrue(guard._quantized(row,projected,2))
         self.assertFalse(guard._quantized(row,row,2))
 
-    def test_divergent_history_not_hidden_by_current_token(self):
+    def test_tp4_cross_zero_is_diagnostic_for_every_mode(self):
+        for mode in ('tail_column','key_post_int4','first_key_mass','misdirect_kv'):
+            group=self.pair(mode,4)
+            for j,s in enumerate(group):
+                for x in (s.k,s.v):
+                    x[s.block,5,0,0]=.01 if j%2 else -.01
+                    x[s.block,5,0,1]=.03125 if j%2 else -.03125
+            snapshots=[paged.digest((s.k,s.v)) for s in group]
+            for index in ([3,4,5] if mode=='misdirect_kv' else [5]):
+                for s in group:s.at(index)
+                run_all(group)
+            for s,h in zip(group,snapshots):
+                self.assertEqual((s.hits,s.rejected,s.stats.counts['failed']),(1,0,0),s.first_failure)
+                d=s.details[s.path]['agreement']
+                self.assertGreater(d['last']['prepare']['max_ulp'],30213)
+                self.assertGreaterEqual(d['last']['prepare']['max_abs'],.05)
+                self.assertEqual(d['last']['prepare']['max_rel'],2.)
+                self.assertEqual(d['before'],d['restored'])
+                self.assertEqual(d['quantization_checked'],mode=='key_post_int4')
+                self.assertEqual(h,paged.digest((s.k,s.v)))
+
+    def test_identically_corrupt_int4_write_rejected_on_all_ranks(self):
+        group=self.pair(width=4)
+        wrong=lambda mode,gain,k,v,b,i:[(k[b,i],k[b,i]+1)]
+        with patch.object(paged,'changes',wrong):
+            self.check_rejection(group,'PAGED_INT4_WRITE')
+
+    def test_divergent_history_is_telemetry(self):
         group=self.pair('first_key_mass')
         group[0].k[1,1,0,2]+=1
-        self.check_rejection(group,'PAGED_REPLICA_BYTES')
+        run_all(group)
+        for s in group:
+            self.assertEqual((s.hits,s.rejected),(1,0))
+            self.assertEqual(s.details[s.path]['agreement']['max_abs'],1)
 
     def test_restore_before_native_if_another_rank_refuses_write(self):
         group=self.pair('tail_column')

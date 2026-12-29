@@ -95,7 +95,8 @@ class Q4Sampling(Sampling):
     def consume(self, base, *args, **kwargs):
         if self.thread!=threading.get_ident() or self.frame is None:
             return base(*args,**kwargs)
-        require((base is self.original or getattr(base, '_impl', None) is self.original)
+        from .bindings.guards import original
+        require((original(base) is self.original or getattr(base, '_impl', None) is self.original)
                 and self.reader() is self.original, 'SAMPLER_LEAF_DRIFT')
         return self.frame.call(base,*args,**kwargs)
 

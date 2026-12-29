@@ -53,7 +53,7 @@ class Destination:
                 and self.impl is impl and self.reader is reader and self.before==self.operands(self.module)
                 and hc_channels(reader,self.q4,self.width)==self.channels
                 and (not layer.use_hc_sequence_parallel if self.q4 else
-                     not layer.use_sequence_parallel and getattr(self.module,'packed_cache_ops',None) is None))
+                     not layer.use_sequence_parallel))
 
     def attach(self):
         require(not self.pins and not self.steps and self.bound(),'DESTINATION_ATTACH')

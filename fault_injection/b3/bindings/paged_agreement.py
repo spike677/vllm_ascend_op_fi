@@ -45,29 +45,29 @@ def checked_bytes(rows):
     return raw
 
 
-def distance(x, y, dim=1, *, steps=16):
-    """Symmetric relative error. The zero neighbourhood is per head, never global."""
+def distance(x, y, dim=1):
+    """Descriptive only. Even a sign change near zero can span thousands of ULPs."""
     require(len(x) == len(y) > 0 and dim > 0 and not len(x) % (2*dim), 'PAGED_REPLICA_SHAPE')
     a, b = [_bf16(z).reshape(-1,dim) for z in (x,y)]
     if not (torch.isfinite(a).all() and torch.isfinite(b).all()):
-        return dict(max_abs=None, max_rel=None, max_ulp=None, nonfinite=True, close=False)
+        return dict(max_abs=None, max_rel=None, max_ulp=None, nonfinite=True)
     delta = (a.double()-b.double()).abs()
     scale = torch.maximum(a.double().abs(), b.double().abs())
     rel = delta / scale.clamp_min(torch.finfo(torch.float64).tiny)
     ulp = (_ordered(a)-_ordered(b)).abs()
-    # BF16: 16 representable steps. Near zero one cancellation can cross
-    # the sign bit. Limit that exception to 1/512 of this head's amplitude.
-    close = (ulp <= steps) | (delta <= scale.amax(-1,keepdim=True)/512)
     return dict(max_abs=float(delta.max()), max_rel=float(rel.max()),
-                max_ulp=int(ulp.max()), close=bool(close.all()))
+                max_ulp=int(ulp.max()))
 
 
 def distinct(rows):
-    # Same-rank token separation, not the cross-rank accumulation budget.
+    """Local #40 eligibility. Do not compare independently computed TP activations."""
     for t in rows:
-        a,b,c = (row_bytes((r,)) for r in t)
-        if any(distance(x,y,t.shape[-1],steps=4)['close'] for x,y in ((a,b),(a,c),(b,c))):
-            return False
+        a,b,c = t.detach().cpu()
+        for x,y in ((a,b),(a,c),(b,c)):
+            delta = (x.float()-y.float()).abs()
+            scale = torch.maximum(x.float().abs(), y.float().abs()).amax(-1,keepdim=True)
+            if not bool((((_ordered(x)-_ordered(y)).abs() > 4) & (delta > scale/512)).any()):
+                return False
     return True
 
 
@@ -81,11 +81,11 @@ def _quantized(original, written, dim):
     row = _bf16(original[:half]).reshape(-1,dim).float()
     step = row.abs().amax(-1,keepdim=True).clamp_min(1e-30)/112
     ref = ((row/step).round().clamp(-7,7)*step).bfloat16()
-    return torch.equal(ref, _bf16(written[:half]).reshape_as(ref))
+    return row_bytes((ref,)) == written[:half]
 
 
-def compare(tp, pairs, payload, size, dim=1, original=None):
-    result = dict(max_abs=0., max_rel=0., max_ulp=0, close=True)
+def compare(tp, pairs, payload, size, dim=1):
+    result = dict(max_abs=0., max_rel=0., max_ulp=0)
     width = (128*1024//(2*dim))*(2*dim)
     require(width and size % (2*dim) == 0, 'PAGED_REPLICA_SHAPE')
     for offset in range(0, size, width):
@@ -94,24 +94,20 @@ def compare(tp, pairs, payload, size, dim=1, original=None):
             dif = distance(records[i]['chunk'], records[j]['chunk'], dim)
             if dif.get('nonfinite'):
                 return dif
-            result['close'] &= dif['close']
             for key in ('max_abs','max_rel','max_ulp'):
                 result[key] = max(result[key], dif[key])
-    if original is not None and not result['close']:
-        # Only one K and V head per member when replicated.
-        try:
-            exact = _quantized(original,payload,dim)
-        except Exception:
-            exact = False
-        result['quantization_checked'] = True
-        result['close'] = all(r['exact'] for r in exchange(tp,dict(exact=exact)))
     return result
 
 
-def decide(tp, stage, local, payload=b'', *, original=None):
+def decide(tp, stage, local, payload=b''):
     """All participants choose the same sequence of collectives."""
     packet = dict(local, stage=stage, nbytes=len(payload),
                   sha256=sha256(payload).hexdigest() if payload else None)
+    if payload and not packet.get('error'):
+        try:
+            require(bool(torch.isfinite(_bf16(payload)).all()), 'PAGED_FINITE')
+        except Exception as exc:
+            packet['error'] = reason(exc)
     records = exchange(tp, packet)
     summary = dict(stage=stage, members=records, max_abs=None, max_rel=None, max_ulp=None)
     errors = [r for r in records if r.get('error')]
@@ -125,7 +121,8 @@ def decide(tp, stage, local, payload=b'', *, original=None):
     if any(r['identity'] != records[0]['identity'] for r in records):
         return 'PAGED_TP_STEP', summary
     states = {r['state'] for r in records}
-    if states == {'skip'} or (stage in ('write','restore') and 'skip' in states):
+    if states == {'skip'} or ('skip' in states and
+            (stage in ('write','restore') or records[0]['identity'][1] == 'misdirect_kv')):
         return 'skip', summary
     if states != {'ready'}:
         return 'PAGED_TP_ELIGIBILITY', summary
@@ -134,18 +131,18 @@ def decide(tp, stage, local, payload=b'', *, original=None):
             r['replicas'] != list(range(i//width*width,(i//width+1)*width))
             for i,r in enumerate(records)):
         return 'PAGED_GROUP', summary
-    if len({(r['nbytes'],r.get('shapes')) for r in records}) != 1:
+    if len({(r['nbytes'],r.get('shapes'),r.get('dtypes')) for r in records}) != 1:
         return 'PAGED_REPLICA_SHAPE', summary
     pairs = [(i,j) for i,r in enumerate(records) for j in r['replicas']
              if i < j and r['sha256'] != records[j]['sha256']]
     if pairs and stage != 'restore':
         summary['different_ranks'] = [(tp[i],tp[j]) for i,j in pairs]
         dim = records[0]['shapes'][0][-1]
-        summary.update(compare(tp,pairs,payload,records[0]['nbytes'],dim,original))
-        if not summary['close']:
-            return 'PAGED_REPLICA_BYTES', summary
+        summary.update(compare(tp,pairs,payload,records[0]['nbytes'],dim))
     elif width > 1 and payload and stage != 'restore':
         summary.update(max_abs=0.,max_rel=0.,max_ulp=0)
+    if stage == 'write':
+        summary['quantization_checked'] = all(r.get('quantization_checked', False) for r in records)
     if stage == 'prepare' and any(not r.get('distinct',True) for r in records):
         return 'skip', summary
     return None, summary

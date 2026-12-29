@@ -90,6 +90,8 @@ class ModelDraft(unittest.TestCase):
                 self.assertTrue(all(f['key_to_shard_sha256'] is None for f in families.values()))
                 if name=='q4':
                     self.assertEqual(families['qkv']['layers'],[3])
+                    self.assertEqual(families['qkv']['format'],'BF16')
+                    self.assertEqual(doc['layer_roles']['roles']['projection']['adapters'],['qsa_bf16'])
                     self.assertEqual(families['experts']['weights'],24)
                     self.assertEqual(doc['layer_roles']['layer_types']['full_attention'],'attention')
                 else:
@@ -233,7 +235,8 @@ class ModelDraft(unittest.TestCase):
         self.valid(doc,info)
         self.assertEqual(doc['layer_roles']['root'],'decoder.layers')
         rules=doc['layer_roles']['roles']
-        self.assertEqual(rules['expert_routing']['adapters'],['all_gather','all_to_all_v','mc2'])
+        self.assertEqual(rules['expert_routing']['adapters'],['all_gather','all_to_all_v','mc2','fused_mc2'])
+        self.assertNotIn('fused_mc2',rules['expert_capacity']['adapters'])
         self.assertEqual(rules['vocabulary']['path'],'output.lm_head')
         self.assertEqual(rules['main_cache']['adapters'],['standard_paged_kv'])
         self.assertEqual(rules['mlp_output']['adapters'],['standard_residual_add'])

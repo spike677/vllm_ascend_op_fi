@@ -422,7 +422,8 @@ class Session(local.Session):
         inputs = dict(projection=raw, positions=positions, gate_output=gate.view(n, q),
                       q_weight=owner.q_norm.weight, k_weight=owner.k_norm.weight,
                       index_q_weight=idx.q_layernorm.weight)
-        require(not args and prior is None and base is plan.operator and production._stream() == stream
+        from .bindings.guards import original
+        require(not args and prior is None and original(base) is plan.operator and production._stream() == stream
                 and kwargs.get('index_projection') is None
                 and all(kwargs.get(k) == v for k, v in dimensions.items())
                 and all(same(kwargs.get(k), v) for k, v in inputs.items())
@@ -454,7 +455,8 @@ class Session(local.Session):
 
     def _execute(self, base, scheduler_output, *args, **kwargs):
         inv = self.module.inventory
-        require(base == inv.execute and self.thread is self.frame is self.scope is None
+        from .bindings.guards import original
+        require(original(base) == inv.execute and self.thread is self.frame is self.scope is None
                 and self.dispatch.step is None, 'QSA_REPLICA_REENTRY')
         call = inv.signature.bind(scheduler_output, *args, **kwargs)
         call.apply_defaults()

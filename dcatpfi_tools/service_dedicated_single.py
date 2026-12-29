@@ -37,7 +37,7 @@ def single_api_arg(args):
     # This only checks consistency. The count comes from the live client and
     # registrations; neither TP nor the number of engines gives an API count.
     declared = getattr(args,'api_server_count',None)
-    return declared is None or (type(declared) is int and declared == 1)
+    return declared is None or (type(declared) is int and (1 <= declared <= 64 if settings() else declared == 1))
 
 
 def frontend(engine, args):
@@ -48,7 +48,8 @@ def frontend(engine, args):
     require(pc.data_parallel_size == pc.pipeline_parallel_size == 1
             and pc.tensor_parallel_size == (1 if pcp_declared() else 2) and getattr(args, 'enable_expert_parallel', enabled) is enabled
             and not pc.data_parallel_external_lb and not pc.data_parallel_hybrid_lb
-            and type(client.client_count) is int and client.client_count == 1
+            and type(client.client_count) is int and (1 <= client.client_count <= 64 if settings() else client.client_count == 1)
+            and getattr(args,'api_server_count',None) in (None,client.client_count)
             and type(client.client_index) is int and client.client_index == 0
             and tuple(client.engine_ranks_managed) == (0,)
             and tuple(client.core_engines) == (b'\x00\x00',)
@@ -93,7 +94,7 @@ class SingleDiscovery(Controller):
                 and view['api_pid']==self.api_pid and view['phase']=='startup'
                 and view['members']==[0,1] and view['tp_groups']=={'0':[0,1]}
                 and view['frontend']['run']==self.service,'SINGLE_CENSUS')
-        return dict(run=self.service,profile=self.front['profile'],width=2,apis=[0],api_count=1,
+        return dict(run=self.service,profile=self.front['profile'],width=2,apis=[0],api_count=self.front['api_count'],
                     api_roster={0:dict(boot=self.api_boot,pid=self.api_pid)},
                     tp=self.groups,ep=self.identity[0]['ep'],prefix=self.prefix,
                     async_scheduling=self.identity[0]['async_scheduling'],development_only=True,qualification_granted=False)

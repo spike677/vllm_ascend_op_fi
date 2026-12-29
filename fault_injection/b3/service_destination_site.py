@@ -84,7 +84,6 @@ def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
                 type(module) is sys.modules[MODEL].DeepseekV41Attention and
                 type(impl) is sys.modules[DSA].AscendDSAV41Impl and
                 ctx.get(module.v41_layer_name) is module and not layer.use_sequence_parallel
-                and getattr(module,'packed_cache_ops',None) is None
                 and not impl.role.has_long_context,'DESTINATION_MLA_OWNER')
         check_methods(module,'forward')
         check_methods(layer,'hc_pre','hc_post')

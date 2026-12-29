@@ -17,7 +17,7 @@ class Layout:
 
 
 LINEAR = ProjectionProfile('linear','manifest','','declared','manifest')
-LAYOUTS = (Layout('q4', Q4, 'q4-tp2', 'separate', frozenset(('separate_qkv','fused_indexer'))),
+LAYOUTS = (Layout('q4', Q4, 'q4-tp2', 'separate', frozenset(('separate_qkv','fused_indexer','qsa_bf16'))),
            Layout('v41', V41, 'v41-tp2-ep2', 'joint', frozenset(('index_query','expert_codes'))),
            Layout('dense', LINEAR, 'linear', 'independent',
                   frozenset(('bf16_linear','single_dynamic_linear','packed_dynamic_linear',*FLOAT_FORMATS.values()))))
@@ -39,6 +39,10 @@ def probe(doc):
     if len(matches) != 1 or not valid_identity(doc['identity']):
         raise ValueError('MODEL_MANIFEST_IDENTITY')
     return matches[0]
+
+
+def floating_qsa(doc):
+    return doc['layer_roles']['roles']['projection']['adapters'] == ['qsa_bf16']
 
 
 def linear_release():
@@ -82,7 +86,7 @@ _EXTRA = {**{key: ('model', 'language_model.lm_head') for key in _HEAD},
           'sampler': ('runner', 'sampler'), 'projection': ('projection', 'qkv')}
 _MOE = ('all_gather', 'all_to_all_v', 'mc2','a5_dispatch')
 _CHOICES = dict(projection=('separate_qkv', 'fused_indexer'),
-                expert_capacity=_MOE, expert_routing=_MOE,
+                expert_capacity=_MOE, expert_routing=(*_MOE,'fused_mc2'),
                 sampler=('categorical', 'kernel_override', 'exponential_noise'))
 
 
@@ -154,6 +158,9 @@ def validate_roles(doc):
                   dict(status='not_applicable', reason='LANGUAGE_ONLY'), 'JOINT_FIXTURE')
     else:
         seq = g['layer_types']
+        if 'qsa_bf16' in cfg['roles']['projection']['adapters']:
+            check(floating_qsa(doc) and all(b['formats']==['BF16'] for b in plan['binding_groups'])
+                  and all(f['format']=='BF16' for f in plan['families']), 'QSA_BF16_FORMAT')
         check(not reduced(plan) and 'qsa' in {b['adapter'] for b in plan['binding_groups']},
               'QSA_LAYOUT')
     check(len(seq) == n and set(seq) <= cfg['layer_types'].keys(), 'LAYER_TYPES')

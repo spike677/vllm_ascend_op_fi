@@ -95,8 +95,16 @@ def choose(runner):
         from .service_model_manifest import service
         site = points(service().release.native_document, PROJECTION)[0]
     obj = runner.model.get_submodule(site)
-    scheme = obj.quant_method.quant_method
-    require(type(scheme).__name__ == profile.method and scheme.act_quant_type == torch.int8
+    if settings() and (type(obj.quant_method).__name__ == 'AscendUnquantizedLinearMethod'
+                       or service().roles['roles']['projection']['adapters'] == ['qsa_bf16']):
+        from .bindings.execution import LinearBinding
+        from .bindings.linear import match_dynamic
+        require(api=='v2' and obj.weight.dtype==torch.bfloat16 and runner.batch_sharder is None,
+                'QSA_BF16_LAYOUT')
+        match_dynamic(obj,False)
+        return site,obj,LinearBinding
+    scheme = getattr(obj.quant_method,'quant_method',None)
+    require(scheme is not None and type(scheme).__name__ == profile.method and scheme.act_quant_type == torch.int8
             and not getattr(obj, '_fused_preprocess_managed', False)
             and getattr(obj, 'bias', None) is None, 'D032_METHOD')
     w, s = obj.weight, obj.weight_scale
@@ -298,6 +306,9 @@ def check_local_variant(runner, profile, name, target, config, selection):
     if name == EXPERT_BIT:
         require(settings() and selection['budget']['within_scope'], 'EXPERT_BITS_BUDGET')
         return
+    if settings() and selection.get('dispatch',{}).get('reader')=='AscendUnquantizedLinearMethod.apply':
+        require(spec.mode=='previous' and name==target.name, 'INTEGER_PROJECTION_REQUIRED')
+        return
     if settings() and spec.mode in ('weight','weight_scale'):
         from .bindings.single import budget
         selection['budget'] = budget(target, spec.mode)
@@ -374,6 +385,9 @@ def check_local_variant(runner, profile, name, target, config, selection):
 def projection_candidate(runner, identity):
     site, target, adapter = choose(runner)
     profile = identify(runner)
+    if getattr(adapter,'declared_linear',False):
+        from .bindings.linear import floating_qsa_site
+        return floating_qsa_site(runner,identity,site,target,adapter)
     branch = None
     if 'roles' in identity:
         from .bindings.adapters import projection_branch
@@ -422,7 +436,15 @@ def candidate(runner, identity, role=PROJECTION):
             obj = runner if rule['scope'] == 'runner' else runner.model
             for part in rule['paths'][0].split('.'):
                 obj = getattr(obj, part)
-            require(obj is target, 'DECLARED_ROLE_TARGET')
+            if role is PROJECTION and getattr(cls,'declared_linear',False):
+                # A BF16 QSA lease wraps its one declared writer. Verify both
+                # the selected path and the current physical storage.
+                from .bindings.linear import Target
+                require(type(target) is Target and not target.dynamic and len(target.items)==1
+                        and facts['site']==rule['paths'][0]==target.items[0][0]
+                        and obj is target.items[0][1] and target.owns(runner), 'DECLARED_ROLE_TARGET')
+            else:
+                require(obj is target, 'DECLARED_ROLE_TARGET')
     return facts, target, cls
 
 

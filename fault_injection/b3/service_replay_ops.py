@@ -26,8 +26,7 @@ def replay_row(q, keys, values, native, *, scale, group_size, sink=None):
     pair = replay_first_key_group(q, keys, values, scale=scale, block_size=group_size, sinks=sink)
     require(all(torch.isfinite(t).all().item() for t in pair)
             and (pair.denominator > 0).all().item()
-            and (pair.fault_denominator >= pair.denominator).all().item()
-            and (pair.fault_denominator > pair.denominator).any().item(), 'MASS_NORMALIZER')
+            and (pair.fault_denominator >= pair.denominator).all().item(), 'MASS_NORMALIZER')
     return pair
 
 

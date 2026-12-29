@@ -72,7 +72,12 @@ class SqueezeV1(SqueezeV2):
     def prepare_v2(self, base, scheduler_output, *args, **kwargs):
         batch = SqueezeV2.prepare(self, base, scheduler_output, *args, **kwargs)
         if self.frame is not None and self.thread == threading.get_ident():
-            self.frame[0]['positions'] = batch.positions
+            try:
+                self.frame[0]['positions'] = batch.positions
+            except Exception as exc:
+                from .bindings.guards import reject
+                self.frame = None
+                reject(self,exc,'prepare_positions')
         return batch
 
     def attach(self):
@@ -105,9 +110,9 @@ class SqueezeV1(SqueezeV2):
         except Exception as exc:
             # Preparation already ran. Preserve the actual batch and fail closed
             # at the selected matmul, where an untouched call remains possible.
-            self.frame = None
-            self.first_failure = self.first_failure or (
-                str(exc)[:160] if str(exc).startswith('D032_') else type(exc).__name__)
+            from .bindings.guards import reject
+            self.frame = self.pending = None
+            reject(self,exc,'_prepare_inputs')
         return result
 
     def project(self, base, *args, **kwargs):

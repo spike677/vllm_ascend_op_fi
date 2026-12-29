@@ -8,7 +8,7 @@ import torch
 
 from ..service_projection import require
 from .declarations import kv_partition
-from .paged_agreement import checked_bytes, decide, distinct, reason, row_bytes, snapshot
+from .paged_agreement import _quantized, checked_bytes, decide, distinct, reason, row_bytes, snapshot
 from .guards import recomputed
 
 
@@ -55,24 +55,12 @@ def digest(rows):
     return h.hexdigest()
 
 
-def head_copies(digests, partition):
+def head_copies(records, partition):
+    """Discrete layout and persistent parameters only. No activation digests."""
     width = len(partition['replicas'])
-    require(width > 0 and len(digests) % width == 0 and
-            all(len(set(digests[i:i+width])) == 1 for i in range(0,len(digests),width)),
-            'PAGED_REPLICA_BYTES')
-
-
-def agree(partition, tp, evidence):
-    """Strict projected K/V evidence outside the transient page protocol."""
-    if len(partition['replicas']) == 1:
-        return [evidence]
-    from vllm.distributed.parallel_state import get_tp_group
-    group = get_tp_group()
-    require(tuple(group.ranks) == tp, 'PAGED_GROUP')
-    records = [None]*len(tp)
-    torch.distributed.all_gather_object(records,evidence,group=group.cpu_group)
-    head_copies(records,partition)
-    return records
+    require(width > 0 and len(records) % width == 0 and
+            all(len(set(records[i:i+width])) == 1 for i in range(0,len(records),width)),
+            'QKV_PARAMETER_REPLICA_BYTES')
 
 
 def pages(a):
@@ -129,9 +117,11 @@ def changes(mode, gain, k, v, b, i):
         out[..., -gain:] = 0
         return [(v[b,i],out)]
     require(mode == 'key_post_int4' and gain == 16, 'PAGED_MODE')
-    row = k[b,i].float()
+    # #14 audits exact BF16 bytes on the host. Use the same FP32 rounding
+    # domain for this one row, including the sign of rounded zero.
+    row = k[b,i].detach().cpu().float()
     step = row.abs().amax(-1,keepdim=True).clamp_min(1e-30)/(7*gain)
-    return [(k[b,i], ((row/step).round().clamp(-7,7)*step).to(k.dtype))]
+    return [(k[b,i], ((row/step).round().clamp(-7,7)*step).to(k.dtype).to(k.device))]
 
 
 @contextmanager
@@ -249,7 +239,7 @@ class Paged:
         current = (k[b,i],v[b,i])
         require(all(same(x,y[0].reshape_as(x)) for x,y in zip(current,self.source[1:])), 'PAGED_PUBLISH')
         # Physical block IDs are local. Compare the logical request, time and
-        # visibility, then only the bytes belonging to the same KV head.
+        # visibility. Cross-rank activation distances are telemetry only.
         req = next(iter(self.frame[1]))
         packet['identity'] += (sha256(str(req).encode()).hexdigest(),length,start,size,a.sliding_window)
         packet['replicas'] = part['replicas']
@@ -267,12 +257,13 @@ class Paged:
         if mass:
             scope = tuple(gather(x,ids,start,length) for x in (k,v))
         packet['shapes'] = tuple(tuple(t.shape) for t in scope)
+        packet['dtypes'] = tuple(str(t.dtype) for t in scope)
         before = checked_bytes(scope)
         if mode == 'misdirect_kv':
             packet['distinct'] = distinct(scope)
         return dict(impl=a,size=size,blocks=meta.block_tables.data_ptr(),length=length,
                     path=path,read=None,k=k,v=v,b=b,i=i,start=start,ids=ids,
-                    before=before if len(part['replicas'])>1 else b'',
+                    before=before,
                     scope=scope,mass=mass,diag=diag)
 
     def published(self,path,a,base,query,key,value,kv_cache,attn_metadata,output):
@@ -314,13 +305,15 @@ class Paged:
                 if before:
                     written = before if f['mass'] else checked_bytes(f['scope'])
                     require((written != before) == changed, 'PAGED_WRITE')
+                    if mode == 'key_post_int4':
+                        require(_quantized(before, written, f['k'].shape[-1]), 'PAGED_INT4_WRITE')
+                        outcome['quantization_checked'] = True
             except Exception as exc:
                 if str(exc)=='PAGED_DISTINCT':
                     outcome['state']='skip'
                 else:
                     outcome.update(error=reason(exc),diagnostic=diag)
-            code, proof = decide(tp,'write',outcome,written,
-                                 original=before if mode=='key_post_int4' else None)
+            code, proof = decide(tp,'write',outcome,written)
             if not code:
                 self.reader = f
                 called = True
@@ -337,7 +330,7 @@ class Paged:
             if before:
                 check = (gather(x,f['ids'],f['start'],f['length']) for x in (f['k'],f['v'])) if f['mass'] else f['scope']
                 restored = row_bytes(check)
-                require(restored == before, 'PAGED_RESTORE' if not f['mass'] else 'PAGED_INPUT_DRIFT')
+                require(restored == before, 'PAGED_RESTORE')
             if called:
                 require(f['read'] and not f.get('error') and a.key_cache.data_ptr()==f['k'].data_ptr()
                         and a.value_cache.data_ptr()==f['v'].data_ptr(), f.get('error','PAGED_READER_UNPROVEN'))
@@ -373,12 +366,13 @@ class Paged:
             observed = {stage:{k:v[k] for k in metrics}
                         for stage,v in (('prepare',preparation),('write',proof))}
             prior = previous.get('agreement',{})
-            peaks = {k:max(prior.get(k,0), *(v[k] for v in observed.values())) for k in metrics}
+            peaks = {k:max(prior.get(k,0), *(v[k] or 0 for v in observed.values())) for k in metrics}
             detail['agreement'] = dict(before=sha256(before).hexdigest(),read=sha256(written).hexdigest(),
                 restored=sha256(restored).hexdigest(),scope='visible' if f['mass'] else 'affected',
                 last=observed,quantization_checked=proof.get('quantization_checked',False),
                 local_exact=True,**peaks)
-            self.counts['agreed'] += 1
+            if len(packet['replicas']) > 1:
+                self.counts['agreed'] += 1
         if f['mass']:
             detail['native_error'] = error
             self.reader = dict(path=path,private=f['private'],changed=f['changed'],diag=diag,ticket=packet)

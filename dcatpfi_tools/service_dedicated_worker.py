@@ -331,7 +331,8 @@ def scope():
         if pcp_declared():
             return (PCP_NAME,)
         names = tuple(n for n in names if n != PCP_NAME)
-        if release.family=='dense':
+        from fault_injection.b3.bindings.adapters import floating_qsa
+        if release.family=='dense' or floating_qsa(release.native_document):
             from fault_injection.b3.bindings.declarations import catalogue
             state=catalogue(release.native_document)
             names=tuple(n for n in names if state[n]['status']=='candidate')
@@ -636,6 +637,15 @@ def dcat_service(self, stage, data):
         require(settings() and linear_release() and type(independent) is int and independent > 1,
                 'INDEPENDENT_DISCOVERY')
         data = {}
+    if stage=='resolve' and data.get('activate_alias') is True:
+        from fault_injection.b3.service_catalogue import ALIAS_NAME
+        from fault_injection.b3.service_gdn import load_for_activation
+        require(settings() and data['names']==[ALIAS_NAME] and
+                set(data)==ALLOWED[stage]|{'activate_alias'} and
+                getattr(getattr(self,'_dcat_binding',None),'key',None) is None,'ALIAS_GRANT')
+        load_for_activation(settings(),data['boots'])
+        data=dict(data)
+        del data['activate_alias']
     require(stage in ALLOWED and set(data)==ALLOWED[stage], 'READ_STAGE')
     if stage=='identity' and not hasattr(self, '_dcat_combined_mode'):
         self._dcat_combined_mode = combined()

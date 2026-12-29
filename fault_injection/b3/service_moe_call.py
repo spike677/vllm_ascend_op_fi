@@ -6,7 +6,8 @@ import torch
 
 from .quant import same
 from .quant_squeeze_v2 import _hash, require
-from .service_dispatch_ops import checked_dispatch, overflow_weights, quantize_scores
+from .service_dispatch_ops import active_overflow, checked_dispatch, quantize_scores
+from .bindings.combine import match_weights, selected_rows
 from .service_moe import PREFIX, owning_range
 from .service_prepared_text import TextOperand
 
@@ -20,6 +21,7 @@ class DispatchProof:
         self.local=None
         self.first={}
         self.reduction={}
+        self.fused_readers={}
 
     def record(self,step,capacity):
         plan=step['plan']
@@ -30,6 +32,9 @@ class DispatchProof:
         # Exclude padding and local permutations. Members with complementary expert
         # ranges must agree on the same ordered logical top-k and physical mapping.
         routed=tuple(plan.logical[i] for i in plan.valid)
+        if 'fused_reader' in m:
+            reader=m['fused_reader']
+            self.fused_readers[reader]=self.fused_readers.get(reader,0)+1
         if 'k_segments' in m:
             require(not capacity and len(routed)==m['valid_rows'] and
                     self.reduction.setdefault('k_segments',m['k_segments'])==m['k_segments'],
@@ -55,6 +60,7 @@ class DispatchProof:
         return dict(order_sha256=self.trace.hexdigest(),local=self.local,calls=self.calls,
                     changed=self.changed,eligible=dict(self.eligible),owned=self.owned,
                     already_zero=self.zero,first=dict(self.first),
+                    **({'fused_readers':dict(self.fused_readers)} if self.fused_readers else {}),
                     **({'reduction':dict(self.reduction)} if self.reduction else {}))
 
 
@@ -76,10 +82,14 @@ class Forward(TextOperand):
             x._bind(x.expert,'forward_impl',self.routed)
         x._bind(x.router,'_compute_routing',self.route)
         for branch, (comm, token) in x.branches.items():
-            if branch in ('mc2','all_to_all_v'):
+            if branch in ('mc2','all_to_all_v','fused_mc2'):
                 x._bind(comm,'prepare',self.partition)
-            x._bind(token,'token_dispatch', self._only(branch, self.dispatch))
-            x._bind(token,'token_combine', self._only(branch, self.combine))
+            if branch == 'fused_mc2':
+                x._bind(comm,'fused_experts',self._only(branch,self.fused))
+                x._bind(comm,'_apply_cann_mega_moe',self._only(branch,self.mega))
+            else:
+                x._bind(token,'token_dispatch', self._only(branch, self.dispatch))
+                x._bind(token,'token_combine', self._only(branch, self.combine))
             x._bind(comm,'finalize', self._only(branch, self.finalize))
         x._bind(x.ops,'npu_moe_token_unpermute',self.unpermute)
         if 'mc2' in x.branches:
@@ -266,6 +276,53 @@ class Forward(TextOperand):
             self.fail(exc)
         return result
 
+    def fused(self,base,*args,**kw):
+        step=self.current()
+        if step is None:
+            return base(*args,**kw)
+        try:
+            from .bindings.combine import fused_plan
+            x=self.live
+            req=args[0] if args else kw['fused_experts_input']
+            require(self.mode in ('router_round','reverse_bf16') and 'plan' not in step
+                    and (x.model!='v41' or step.get('expert') is x.expert)
+                    and getattr(req,'layer',x.expert) is x.expert
+                    and not x.shared and x.log2phy is None, 'MOE_FUSED_OWNER')
+            plan=fused_plan(step['logical'],step['selected_weights'],req,step['frame'][0],x.experts)
+            step.update(plan=plan,fused_input=req)
+            if step['frame'][-1]:
+                ids=step['logical'][list(plan.valid)]
+                step['hashes'].update(logical=_hash(ids),logical_sets=_hash(ids.sort(dim=1).values),
+                    dispatch_ids=_hash(req.topk_ids),selected_weights=_hash(req.topk_weights),
+                    first_ids=ids[0].tolist(),first_physical=req.topk_ids[plan.valid[0]].tolist())
+            use_mega=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX.use_mega_moe
+        except Exception as exc:
+            self.fail(exc)
+            return base(*args,**kw)
+        result=base(*args,**kw)
+        if self.current() is not None:
+            try:
+                require(step.get('mega',False) is bool(use_mega) and result.routed_out.ndim==2
+                        and len(result.routed_out)==step['rows'], 'MOE_FUSED_CONSUMPTION')
+                step['combined']=result.routed_out
+                step['metrics']['fused_reader']='cann_mega_moe' if use_mega else 'dispatch_ffn_combine'
+            except Exception as exc:
+                self.fail(exc)
+        return result
+
+    def mega(self,base,*args,**kw):
+        step=self.current()
+        if step is not None:
+            try:
+                req=args[0] if args else kw['fused_experts_input']
+                require(req is step['fused_input'] and 'mega' not in step
+                        and torch.equal(req.topk_ids,step['logical'])
+                        and match_weights(req.topk_weights,step['selected_weights'],step['plan'].valid), 'MOE_MEGA_SOURCE')
+                step['mega']=True
+            except Exception as exc:
+                self.fail(exc)
+        return base(*args,**kw)
+
     def dispatch(self,base,*args,**kw):
         step=self.current()
         if step is None:
@@ -306,10 +363,10 @@ class Forward(TextOperand):
                     shared=x.shared,log2phy=x.log2phy)
             k=step['logical'].shape[1]
             w=p.topk_weights
-            require(w.shape==p.topk_ids.shape and torch.equal(w[:,:k],step['selected_weights'])
-                    and (not x.shared or bool((w[:,k:]==1).all().item())),'MOE_SELECTION_WEIGHTS')
+            require(w.shape==p.topk_ids.shape and match_weights(w[:,:k],step['selected_weights'],plan.valid)
+                    and (not x.shared or bool((selected_rows(w,plan.valid)[:,k:]==1).all().item())),'MOE_SELECTION_WEIGHTS')
             actual=w if r.expert_map is None else w*(r.expert_map[p.topk_ids]!=-1)
-            require(torch.equal(md.topk_weights,actual),'MOE_EP_WEIGHTS')
+            require(match_weights(md.topk_weights,actual,plan.valid),'MOE_EP_WEIGHTS')
             step.update(plan=plan,md=md)
             if step['frame'][-1]:
                 valid=torch.tensor(plan.valid,device=w.device,dtype=torch.int64)
@@ -385,10 +442,10 @@ class Forward(TextOperand):
             original=kw['probs']
             require(not args and same(kw['permuted_tokens'],hidden) and
                     torch.equal(kw['sorted_indices'],torch.abs(md.expanded_row_idx)) and
-                    torch.equal(original,md.topk_weights.to(hidden.dtype)), 'MOE_UNPERMUTE_ARGUMENTS')
+                    match_weights(original,md.topk_weights.to(hidden.dtype),step['plan'].valid), 'MOE_UNPERMUTE_ARGUMENTS')
             operand=original
             if self.mode=='expert_overflow':
-                operand,step['metrics']=overflow_weights(step['plan'],original,self.live.spec)
+                operand,step['metrics']=active_overflow(step['plan'],original,self.live.spec)
             if step['frame'][-1]:
                 step['hashes'].update(expert_result=_hash(hidden),abs_indices=_hash(kw['sorted_indices']),
                                       before_weights=_hash(original),probs=_hash(operand))

@@ -345,6 +345,27 @@ class Muse(unittest.TestCase):
             self.assertTrue(all(not w['attached'] and not w['pending'] for w in done['workers']))
             self.assertEqual(c.run_cli('clean '+name)['phase'],'clean')
 
+    def test_long_drain_queries_only_and_first_idle_does_not_sleep(self):
+        from unittest.mock import patch
+        c=self.controls()
+        name=NAMES[2]
+        c.run_cli('inject '+name)
+        hook=c.native.workers[2]._dcat_effect_state.hook
+        hook.pending=1
+        waits=[]
+        def tick(delay):
+            waits.append(delay)
+            if len(waits)==17:
+                hook.pending=0
+        with patch.object(rpc.client.time,'sleep',side_effect=tick):
+            self.assertEqual(c.run_cli('clean '+name)['phase'],'clean')
+        self.assertEqual(len(waits),17)
+        self.assertEqual([m['action'] for m in c.native.calls][-19:],
+                         ['quiesce']+['query']*17+['clean'])
+        c.run_cli('inject '+name)
+        with patch.object(rpc.client.time,'sleep',side_effect=AssertionError):
+            self.assertEqual(c.run_cli('clean '+name)['phase'],'clean')
+
     def test_finish_inside_one_clean_and_stale_fence(self):
         from unittest.mock import patch
         c=self.controls()

@@ -71,6 +71,9 @@ class SqueezeV2:
 
         from .bindings.interfaces import identity_guard
         verify = identity_guard(obj, name, base, owned)
+        from .bindings.guards import observe, reject
+        from .bindings.config import settings
+        native = settings() is not None
 
         # A joined MoE call still contributes the original rows to the DP/EP
         # communication. Its own reader masks dummy spans after the collective.
@@ -79,15 +82,26 @@ class SqueezeV2:
 
         @functools.wraps(base)
         def dispatch(*args, **kwargs):
-            if idle is not None and idle(args,kwargs):
+            checked = getattr(self,'dispatch_checked',None)
+            if not native and checked is None:
+                # The offline replay harness asserts exact exception sentinels.
                 verify(dispatch)
+                if idle is not None and idle(args,kwargs):
+                    self.idle_calls = getattr(self,'idle_calls',0) + 1
+                    return base(*args,**kwargs)
+                return call(base,*args,**kwargs)
+            try:
+                verify(dispatch)
+                skip = idle is not None and idle(args,kwargs)
+            except Exception as exc:
+                reject(self,exc,name)
+                return base(*args,**kwargs)
+            if skip:
                 self.idle_calls = getattr(self,'idle_calls',0) + 1
                 return base(*args,**kwargs)
-            checked = getattr(self,'dispatch_checked',None)
             if checked is not None:
-                return checked(name,call,base,lambda:verify(dispatch),args,kwargs)
-            verify(dispatch)
-            return call(base, *args, **kwargs)
+                return checked(name,call,base,lambda:None,args,kwargs)
+            return observe(self,name,call,base,args,kwargs)
         dispatch._d032_v2 = True
         setattr(obj, name, dispatch)
         self.pins.append((obj, name, dispatch, base, owned))
@@ -136,9 +150,14 @@ class SqueezeV2:
         batch = base(scheduler_output, *args, **kwargs)
         if self.thread != threading.get_ident():
             return batch
-        require(self.frame is None, 'D032_DUPLICATE_FRAME')
-        self.frame = (request_rows(self.runner, batch), dict(scheduler_output.num_scheduled_tokens))
         self.steps += 1
+        try:
+            require(self.frame is None, 'D032_DUPLICATE_FRAME')
+            self.frame = (request_rows(self.runner, batch), dict(scheduler_output.num_scheduled_tokens))
+        except Exception as exc:
+            from .bindings.guards import reject
+            self.frame = self.pending = None
+            reject(self,exc,'prepare_inputs')
         return batch
 
     def dq(self, base, x, *args, **kwargs):
@@ -163,6 +182,7 @@ class SqueezeV2:
         def consumer(*a,**kw):
             nonlocal executed, output
             executed = True
+            output = None
             output = base(*a,**kw)
             return output
         try:
@@ -170,10 +190,10 @@ class SqueezeV2:
         except Exception as exc:
             # Keep the first error. A real consumer exception has no legal
             # substitute. Never replay a completed or attempted matmul.
-            self.first_failure = self.first_failure or (str(exc)[:160] if str(exc).startswith('D032_')
-                                                        else type(exc).__name__)
-            if self.stats.counts['failed'] == prior_failed:
-                self.rejected += 1
+            from .bindings.guards import irreversible, reject
+            if irreversible(exc) or executed and output is None:
+                raise
+            reject(self,exc,'npu_quant_matmul',counted=self.stats.counts['failed'] != prior_failed)
             self.pending = None
             if not executed:
                 return base(*args,**kwargs)

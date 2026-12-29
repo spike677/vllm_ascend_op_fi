@@ -385,7 +385,7 @@ class Cache(unittest.TestCase):
         self.assertTrue(ok['candidate_only'])
         self.assertEqual(verify.call_count,2)
         self.assertEqual(ok['dispatch']['paths'],[a.prefix for a in r.gdn_calls])
-        self.assertEqual(ok['dispatch']['native']['sha256'],g.LAUNCHER)
+        self.assertEqual(ok['upstream']['launcher']['sha256'],g.LAUNCHER)
 
     def test_gdn_same_shape_overlapping_state_rejected_locally(self):
         many(self,self.c)

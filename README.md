@@ -4,13 +4,15 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [部署手册](MANUAL.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [架构与 41 条机理](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主 CFE](docs/TOOLREPOSITORY_INTEGRATION.md) · [Ascend950](docs/A5_ADAPTATION.md)
 
-> **选择版本**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
+> **W13 黄区复验**　使用 [dev2906 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev2906/release/unified-dev2906) 和[本轮操作说明](MANUAL.md#w13)。未量化 Qwen4 请使用 [q4_bf16](models/q4_bf16.model.json)。
+
+> **版本沿革**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
 
 ## 下载与查阅
 
 [W10 黄区基准包](https://github.com/spike677/vllm_ascend_op_fi/raw/4814eb9d37ab8b29dc2aef00e53c9e5af0e94002/release/unified-dev2903/DemonCATPFI-W10-0.5.0.dev2026122903-unified-f3db816cb8cc.zip) · [W11 A5 候选包](https://github.com/spike677/vllm_ascend_op_fi/raw/2c55360a62c93f4d8cd71f46e93dfe5769279354/release/unified-dev2904/DemonCATPFI-W11-0.5.0.dev2026122904-unified-bfd82498e577.zip) · [版本与摘要](MANUAL.md#versions)
 
-[宿主配置](cfe/cfe.cnf) 与 [44 项别名表](cfe/pfi_aliases.json) 来自 main 的构建。源码清理后，开发版号仍与 W11 相同，安装实现摘要已有变化。安装冻结包请始终使用该包内的映射文件。
+[宿主配置](cfe/cfe.cnf) 与 [44 项别名表](cfe/pfi_aliases.json) 来自 main 的构建。W13 保留全部 44 个短名和 132 条动作，安装实现摘要随版本更新。安装冻结包请始终使用该包内的映射文件。
 
 - [演示文稿（深色）](docs/deliverables/DemonCAT_跨模型故障注入方案_v5.1_终版全解与A5版.pptx) · [演示文稿（浅色）](docs/deliverables/DemonCAT_跨模型故障注入方案_v5.1_终版全解与A5版_浅色版.pptx) · [逐页讲解](docs/deliverables/DemonCAT_逐页讲解_v5.1.md)
 - [开发者手册](docs/deliverables/DemonCAT_开发者上手与源码走读及多注入点手册_v1.1_20261229.docx) · [双线架构与机理手册](docs/deliverables/DemonCAT_双线架构与41条机理逐条说明_v3.1_20261229.docx) · [黄区操作手册](docs/deliverables/DemonCAT_黄区技术说明与操作手册_v3.1_双线统一版_20261229.docx)
@@ -39,20 +41,20 @@ flowchart TD
 
 ## 快速上手
 
-准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W10 和 Qwen4 TP2 为例。
+准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W13 和量化 Qwen4 TP2 为例。
 
 ```bash
 umask 077
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026122903-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026122906-py3-none-any.whl
 export MODEL_DIR=/models/Qwen4-35B-A3B
 export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 ```
 
 ### 场景 1　验证内部机理并按需切换通用现象
 
-在同一终端先按[最小授权示例](MANUAL.md#precision)准备私有 HOME、外置 `q4.model.json`、清单 SHA256 和 `permit`。单 API、PP=1，关闭图、投机和共享外部 KV。业务监听与控制面分离，不需要开发模式。
+在同一终端先按[最小授权示例](MANUAL.md#precision)准备私有 HOME、外置 `q4.model.json`、清单 SHA256 和 `permit`。API 数可取默认值或指定 1 至 64，PP=1，关闭图、投机和共享外部 KV。业务监听与控制面分离，不需要开发模式。
 
 ```bash
 unset VLLM_SERVER_DEV_MODE
@@ -83,7 +85,8 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 
 | 模型与布局 | 有哪些证据 | 哪些仍须核实 |
 | --- | --- | --- |
-| [Qwen4](models/q4.model.json) | 124 真权重。W10 单 API、DP2×TP1/EP2 两代跨线，六次动作均返回 0 | 86 的 DP2×TP2/EP4 精准全量、真实 ELF 转发 |
+| [Qwen4 BF16](models/q4_bf16.model.json) | 26 个常规候选，另 9 个操作要求整数量化。#8 单独审查 PCP2 | 86 全尺寸 DP2×TP2/EP4 复验 |
+| [Qwen4 W4A8](models/q4.model.json) | 124 真权重。W10 单 API、DP2×TP1/EP2 两代跨线，六次动作均返回 0 | 86 的 DP2×TP2/EP4 精准全量、真实 ELF 转发 |
 | [Muse 1.5 W8A8](models/muse15_w8a8.model.json) | W6 四层 29/36 个适用操作通过。动态量化投影按生产者和首读配对 | 52 层权重的预算与每秩布局 |
 | [Muse 1.5 BF16](models/muse15_bf16.model.json) | W6 四层 21/36。87 完整 52 层 TP4 首轮 17/21，分页另有双卡复制对复验 | 87 双对复制头与修复后的全量结果 |
 | [DeepSeek V4.1](models/v41.model.json) | W9 四层，0.32 MRv1 与 0.35 MRv2，W4A8 专家和 W8A8 索引。MRv2 TP2、双 DP 分别完成 31、29 个适用项 | 87 的 1214-w4a8 全权重 DP2×TP4/EP8 与 Engram 精准实测 |

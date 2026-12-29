@@ -52,6 +52,30 @@ class Native(unittest.TestCase):
         os.environ['DCAT_CONFIG'] = str(p)
         return model.service(check_request=True)
 
+    def test_manifest_link_is_pinned_to_target_bytes(self):
+        self.select()
+        target, link = self.root/'model.json', self.root/'model-link.json'
+        context = __import__('contextlib').nullcontext()
+        try:
+            link.symlink_to(target)
+        except OSError as exc:
+            if getattr(exc,'winerror',None)!=1314:
+                raise
+            # Windows runners without CreateSymbolicLink privilege.
+            resolve = Path.resolve
+            context = patch.object(Path,'resolve',lambda p,*a,**kw:
+                resolve(target if p==link else p,*a,**kw))
+        digest=sha256(target.read_bytes()).hexdigest()
+        raw=self.root/'link-config.json'
+        raw.write_text(json.dumps(dict(model=link.name,model_sha256=digest)))
+        with context:
+            self.assertEqual(config._load(raw).manifest,target)
+            self.assertEqual(model.load_external(link,expected_sha256=digest,
+                             profile=self.doc['profile']).document,self.doc)
+            target.write_bytes(target.read_bytes()+b' ')
+            with self.assertRaisesRegex(ValueError,'DIGEST'):
+                model.load_external(link,expected_sha256=digest,profile=self.doc['profile'])
+
     def test_old_schema_and_reference(self):
         self.assertEqual(model.load_builtin('q4').reference()['revision'], 1)
         self.assertEqual(self.doc['paths']['capabilities'],
@@ -234,7 +258,7 @@ class Native(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'TRIAL_TARGET'):
             permit(c.ALIAS_NAME, '0', 1, [0,1], boots)
 
-    def test_boot_permit_all_ranks_and_ttl(self):
+    def test_boot_permit_survives_clock_and_rejects_restarted_worker(self):
         self.select()
         cfg = config.settings()
         # Windows cannot host vLLM. Only the socket ownership syscall is substituted.
@@ -253,9 +277,11 @@ class Native(unittest.TestCase):
         self.assertEqual(permit(SCALE_NAME,'0',0,[0,1],boots),sha256(file.read_bytes()).hexdigest())
         with self.assertRaisesRegex(ValueError,'GROUP'):
             permit(SCALE_NAME,'0',0,[0,1],{'0':'a','1':'replaced'})
-        with patch('time.time',return_value=json.loads(file.read_bytes())['expires']+5):
-            with self.assertRaisesRegex(ValueError,'SCOPE'):
-                permit(SCALE_NAME,'0',0,[0,1],boots)
+        self.assertIsNone(json.loads(file.read_bytes())['expires'])
+        with patch('time.time',return_value=2**40):
+            self.assertEqual(permit(SCALE_NAME,'0',0,[0,1],boots),sha256(file.read_bytes()).hexdigest())
+            with self.assertRaisesRegex(ValueError,'GROUP'):
+                permit(SCALE_NAME,'0',0,[0,1],{'0':'a','1':'reboot'})
         config.finish(cfg,epoch)
         self.assertFalse(cfg.current.exists())
 
@@ -462,3 +488,188 @@ class Boundary(unittest.TestCase):
         for label in ('FusedMC2CommImpl','mega_moe'):
             with self.assertRaisesRegex(ValueError,'FUSED_SOURCE_UNEXPOSED'):
                 combine.select({},type(label,(),{})())
+
+class NativeFrontends(unittest.IsolatedAsyncioTestCase):
+    async def test_one_controller_and_no_http_lease(self):
+        from dcatpfi_tools import service_dedicated_gate as gate
+        from unittest.mock import AsyncMock
+        events=[]
+        async def send(m):
+            events.append(m['type'])
+        async def app(scope,receive,deliver):
+            if scope['type']=='lifespan':
+                await deliver({'type':'lifespan.startup.complete'})
+                await middleware(dict(type='http',method='POST',path='/v1/completions'),None,send)
+            else:
+                await deliver({'type':'delivered'})
+        cfg=object()
+        close=AsyncMock()
+        instance=NS(close=close,failed=False,quarantined=False,inflight=0,accepted=0,completed=0)
+        with patch.object(gate,'lease',side_effect=AssertionError), patch.object(gate,'settings',return_value=cfg), \
+                patch.object(config,'begin',return_value='epoch') as begin, patch.object(config,'finish') as finish, \
+                patch('dcatpfi_tools.service_dedicated.start',new_callable=AsyncMock,return_value=instance) as start:
+            for i in (1,63,0):
+                core=NS(client_count=64,client_index=i)
+                server=NS(state=NS(engine_client=NS(engine_core=core)))
+                middleware=gate.Middleware(app)
+                await middleware(dict(type='lifespan',app=server),None,send)
+                self.assertEqual(begin.call_count,int(i==0))
+            begin.assert_called_once_with(cfg)
+            finish.assert_called_once_with(cfg,'epoch')
+            close.assert_awaited_once()
+            start.assert_awaited_once()
+        self.assertEqual(events,['lifespan.startup.complete','delivered']*3)
+
+    async def test_leader_roster_and_invalid_counts(self):
+        from dcatpfi_tools import service_dedicated_gate as gate, service_dedicated_single as single
+        with patch.object(gate,'settings',return_value=object()), patch.object(single,'settings',return_value=object()):
+            for n in (1,2,3,64,65,0,True,-2):
+                valid=type(n) is int and 1<=n<=64
+                self.assertEqual(single.single_api_arg(NS(api_server_count=n)),valid)
+                census=dict(api_count=n,apis=[0],api_roster={0:dict(pid=500,boot='a')})
+                if valid:
+                    self.assertEqual(gate.registered_apis(census,census),[0])
+                    census['apis']=[1]
+                with self.assertRaises(ValueError):
+                    gate.registered_apis(census,census)
+
+    async def test_timeout_before_write_preserves_open_epoch(self):
+        from dcatpfi_tools import service_dedicated as d
+        from dcatpfi_tools.service_control import reject
+        from unittest.mock import Mock
+        with TemporaryDirectory() as folder, patch.object(d,'settings',return_value=object()), \
+                patch.object(d,'lease',side_effect=AssertionError):
+            root=Path(folder)
+            d.save(root/'open',dict(run='epoch',generation=2))
+            async def transition(*args):
+                d.save(root/'hold',dict(stage='prepare'))
+                return reject('SERVICE_TRAFFIC_BUSY')
+            gate=NS(root=root,quarantined=False,abort=Mock())
+            c=NS(gate=gate,service='epoch',current=None,generation=3,_transition=transition)
+            answer=await d.PairedControl.switch(c,NS(action='enable'),'item',{},0)
+            self.assertEqual(answer,dict(exit_code=4,code='SERVICE_TRAFFIC_BUSY',state_unchanged=True))
+            gate.abort.assert_not_called()
+            self.assertEqual(c.generation,2)
+            self.assertFalse((root/'hold').exists())
+            self.assertEqual(d.read_record(root/'open'),dict(run='epoch',generation=2))
+
+    async def test_late_dp_pause_is_resumed_once(self):
+        from dcatpfi_tools.service_dedicated import drain_native
+        calls=[]
+        barrier=asyncio.Event()
+        async def call(op,*args):
+            calls.append((op,args))
+            if op=='pause_generation':
+                await barrier.wait()
+            return [False if op=='is_scheduler_paused' else None]*2
+        gate=NS(draining=None)
+        self.assertFalse(await drain_native(gate,call,'pause_generation',timeout=.01))
+        self.assertEqual(calls,[('pause_generation',('wait',False))])
+        barrier.set()
+        await gate.draining
+        self.assertIsNone(gate.draining)
+        self.assertEqual([x[0] for x in calls],['pause_generation','resume_scheduler','is_scheduler_paused'])
+        self.assertTrue(await drain_native(gate,call,'pause_scheduler'))
+        self.assertEqual(calls[-1],('pause_scheduler',('wait',False)))
+
+
+class NativeObservers(unittest.TestCase):
+    def test_before_after_native_and_restore(self):
+        from fault_injection.b3.quant_squeeze_v2 import SqueezeV2
+        class Module:
+            n=0
+            def forward(self,x):
+                self.n+=1
+                if x is None:
+                    raise ValueError('NATIVE_FAILURE')
+                return x
+        for phase in ('before','after','native','restore'):
+            obj=Module()
+            hook=SqueezeV2.__new__(SqueezeV2)
+            hook._init_schedule(obj,obj,None,None,False)
+            def observer(base,x):
+                if phase!='before':
+                    base(x)
+                raise ValueError('QSA_ORIGINAL_ROW_NOT_RESTORED' if phase=='restore' else 'BAD_OBSERVATION')
+            with patch.object(config,'settings',return_value=object()):
+                hook._bind(obj,'forward',observer)
+            try:
+                if phase=='native':
+                    with self.assertRaisesRegex(ValueError,'NATIVE_FAILURE'):
+                        obj.forward(None)
+                elif phase=='restore':
+                    with self.assertRaisesRegex(ValueError,'NOT_RESTORED'):
+                        obj.forward(8)
+                else:
+                    self.assertEqual(obj.forward(8),8)
+                    self.assertEqual(hook.stats.counts['failed'],1)
+                    self.assertEqual(hook.first_failure['code'],'BAD_OBSERVATION')
+                    self.assertEqual(hook.rejected,1)
+                self.assertEqual(obj.n,1)
+            finally:
+                hook.detach()
+
+    def test_prepare_returns_original_bad_frame_once(self):
+        import threading
+        from fault_injection.b3.quant_squeeze_v1 import SqueezeV1
+        from fault_injection.b3.quant_squeeze_v2 import SqueezeV2
+        for cls,args in ((SqueezeV2,()),(SqueezeV1,([0],))):
+            hook=cls.__new__(cls)
+            hook._init_schedule(None,None,None,None,False)
+            hook.thread=threading.get_ident()
+            hook.frame=object()
+            actual=object()
+            self.assertIs(hook.prepare(lambda *a:actual,None,*args),actual)
+            self.assertIsNone(hook.frame)
+            self.assertEqual(hook.rejected,1)
+            self.assertEqual(hook.stats.counts['failed'],1)
+            self.assertEqual(hook.first_failure['code'],'D032_DUPLICATE_FRAME')
+
+    def test_independent_control_noise_and_real_drift(self):
+        from fault_injection.b3 import service_replay_step as step
+        replay=step.ReplayStep.__new__(step.ReplayStep)
+        replay.live=NS(spec=NS(gain=1))
+        row=torch.ones((1,2),dtype=torch.bfloat16)
+        p=NS(normal=row, fault=row*.9921875, denominator=torch.ones(1),
+             fault_denominator=torch.ones(1)*1.2)
+        with patch.object(step,'replay_row',return_value=p):
+            def run(native):
+                replay.scope=dict(targets={0:(0,1)},query=[row],parts={},outputs={})
+                replay.stage(0,'swa',[0,1],[5,6],[row,row],[row,row],native,1.)
+            run(row*1.015625)
+            self.assertEqual(replay.scope['parts'][0]['skip'],'BELOW_NATIVE_NOISE')
+            self.assertFalse(replay.scope['outputs'])
+            with self.assertRaisesRegex(ValueError,'MASS_REFERENCE_GAP'):
+                run(row*2)
+
+    def test_four_rounds_near_zero_and_nonfinite(self):
+        from fault_injection.b3.bindings.guards import recomputed
+        a=torch.tensor([1.,0.],dtype=torch.bfloat16)
+        b=a.clone()
+        b.view(torch.int16).add_(4)
+        self.assertTrue(recomputed(a,b))
+        self.assertFalse(recomputed(a,b*2))
+        self.assertFalse(recomputed(a,b*float('nan')))
+
+    def test_tied_readonly_heads_and_both_residual_orders(self):
+        from fault_injection.b3.bindings.linear import decoder_checks
+        class Model:
+            def compute_logits(self,hidden_states):
+                return self.logits_processor(self.lm_head,hidden_states)
+            def get_submodule(self,path):
+                return self
+            def forward(self,hidden_states,positions):
+                residual=self.mlp(hidden_states)
+                hidden_states=residual+hidden_states
+                return hidden_states+residual
+        m=Model()
+        m.model=NS(embed_tokens=NS(weight=torch.ones(3,4)))
+        m.lm_head=NS(weight=m.model.embed_tokens.weight)
+        m.logits_processor=NS()
+        def test(role,adapter,path='lm_head'):
+            decoder_checks(NS(model=m),[(path,m.lm_head)],dict(adapters=[adapter]),{}, {},role=role)
+        test('head_reduction','independent_head')
+        test('projection_output','nonfinite_head')
+        test('mlp_output','standard_residual_add','layer.mlp')
+        with self.assertRaisesRegex(ValueError,'HEAD_READER'):
+            test('vocabulary','independent_head')

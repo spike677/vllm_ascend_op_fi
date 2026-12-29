@@ -62,6 +62,30 @@ def params(projection):
             if getattr(projection,k,None) is not None}
 
 
+def shared_add_edge(method):
+    """Verify the two returned additions without pinning unrelated statements."""
+    node=ast.parse(textwrap.dedent(inspect.getsource(method))).body[0]
+    def plain(value):
+        return (isinstance(value,ast.BinOp) and isinstance(value.op,ast.Add) and
+                {ast.unparse(value.left),ast.unparse(value.right)}=={'shared_output','fused_output'})
+    def foreach(value):
+        return (isinstance(value,ast.Subscript) and isinstance(value.slice,ast.Constant)
+                and value.slice.value==0 and isinstance(value.value,ast.Call)
+                and ast.unparse(value.value.func)=='torch._foreach_add'
+                and not value.value.keywords
+                and [ast.unparse(arg) for arg in value.value.args]==['[shared_output]','[fused_output]'])
+    gates=[n for n in node.body if isinstance(n,ast.If)
+           and ast.unparse(n.test)=='self._plain_tail_add']
+    require(len(gates)==1,'NONFINITE_SHARED_ADD')
+    gate=gates[0]
+    yes=[n for n in gate.body if isinstance(n,ast.Return)]
+    no=[n for n in (gate.orelse or node.body[node.body.index(gate)+1:]) if isinstance(n,ast.Return)]
+    require(len(yes)==len(no)==1 and plain(yes[0].value) and foreach(no[0].value)
+            and {n for n in ast.walk(node) if isinstance(n,ast.Return)}=={yes[0],no[0]}
+            and not any(isinstance(n,ast.Name) and n.id in ('shared_output','fused_output')
+                        and not isinstance(n.ctx,ast.Load) for n in ast.walk(node)), 'NONFINITE_SHARED_ADD')
+
+
 def tail_reader(run):
     """Locate the actual last shared operand, including eager tensor add."""
     from .bindings.interfaces import edge, review
@@ -82,11 +106,7 @@ def tail_reader(run):
         return fused, 'torch.ops.vllm.muls_add'
     _method(run, combine, getattr(cls, combine))
     review(getattr(run, combine), edge(fields, 'torch._foreach_add([shared_output], [fused_output])'))
-    node = ast.parse(textwrap.dedent(inspect.getsource(getattr(cls, combine)))).body[0]
-    body = [stmt for stmt in node.body if not isinstance(stmt, ast.Expr)]
-    expected = ast.parse('if self._plain_tail_add: return shared_output + fused_output\n'
-                         'return torch._foreach_add([shared_output], [fused_output])[0]').body
-    require(list(map(ast.dump, body)) == list(map(ast.dump, expected)), 'NONFINITE_SHARED_ADD')
+    shared_add_edge(getattr(cls,combine))
     return combine, 'Tensor.__add__' if run._plain_tail_add else 'torch._foreach_add'
 
 

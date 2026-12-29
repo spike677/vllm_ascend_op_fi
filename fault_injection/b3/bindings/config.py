@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import stat
-import time
+from hashlib import sha256
 
 
 def check(ok, code):
@@ -42,10 +42,12 @@ def _load(path):
     doc = json.loads(path.read_bytes(), object_pairs_hook=_unique)
     check(type(doc) is dict and {'model', 'model_sha256'} <= doc.keys() <=
           {'model', 'model_sha256', 'socket', 'permit'} and _digest(doc['model_sha256']), 'CONFIG')
-    manifest = path.parent / doc['model']
-    check(manifest.is_file() and not manifest.is_symlink() and manifest.stat().st_size <= 1048576,
-          'MODEL')
-    profile = json.loads(manifest.read_bytes(), object_pairs_hook=_unique)['profile']
+    manifest = (path.parent / doc['model']).resolve(strict=True)
+    check(manifest.is_file() and manifest.stat().st_size <= 1048576, 'MODEL')
+    with manifest.open('rb') as source:
+        raw = source.read(1048577)
+    check(0 < len(raw) <= 1048576 and sha256(raw).hexdigest() == doc['model_sha256'], 'MODEL_DIGEST')
+    profile = json.loads(raw, object_pairs_hook=_unique)['profile']
     check(_name(profile), 'PROFILE')
     socket = path.parent / doc.get('socket', 'precision/control.sock')
     check(socket.is_absolute() and socket.resolve() == socket and socket.name and
@@ -135,7 +137,7 @@ def publish(config, discovery, records, names):
         if all(site.get('witness') and site.get('reason', '').endswith(' SERVICE_READ_ONLY')
                for site in found.values()):
             targets[name] = {rank: site['witness'] for rank, site in found.items()}
-    doc = dict(scope='isolated-development', expires=int(time.time()) + 7100,
+    doc = dict(scope='isolated-development', expires=None,
                boots=discovery.boots, targets=targets)
     file = config.directory() / 'permit.json'
     with file.open('x', encoding='utf-8') as stream:
@@ -165,7 +167,7 @@ def complete_deferred(cfg, boots, rows):
     check(marker.read_text(encoding='ascii') == sha256(raw).hexdigest(), 'COLD_PERMIT_DRIFT')
     original = json.loads(raw)
     check(original['boots'] == boots and ALIAS_NAME not in original['targets']
-          and time.time() < original['expires'], 'COLD_PERMIT')
+          and original['expires'] is None, 'COLD_PERMIT')
     original['targets'] = {ALIAS_NAME: {rank: s['witness'] for rank, s in sites.items()}}
     with dest.open('x', encoding='utf8') as stream:
         json.dump(original, stream, sort_keys=True)

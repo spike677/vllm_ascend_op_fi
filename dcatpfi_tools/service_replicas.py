@@ -5,6 +5,7 @@ import json
 import os
 import re
 
+from fault_injection.b3.bindings.config import settings
 from fault_injection.b3.service_profiles import group_members, replica_shape
 
 
@@ -18,7 +19,6 @@ def natural(value):
 
 
 def launch():
-    from fault_injection.b3.bindings.config import settings
     config = settings()
     value = config.directory().name if config else os.environ.get('DCAT_DISCOVERY_RUN_ID', '')
     require(re.fullmatch('[0-9a-f]{32}', value), 'RUN_ID')
@@ -28,7 +28,6 @@ def launch():
 def layout(pc):
     profile = os.environ.get('DCAT_SERVICE_PROFILE')
     width = pc.tensor_parallel_size
-    from fault_injection.b3.bindings.config import settings
     if settings():
         from fault_injection.b3.service_worker import deployment_key
         profile = deployment_key()
@@ -147,7 +146,7 @@ def frontend(engine, args):
             and callable(getattr(client, 'call_utility_all_async', None)), 'ENGINE_SET')
     count, index = client.client_count, client.client_index
     configured = getattr(args, 'api_server_count', None)
-    require(natural(count) and natural(index) and index < count and
+    require(natural(count) and natural(index) and index < count and (not settings() or count<=64 and index==0) and
             (configured is None or natural(configured) and configured == count)
             and args.tensor_parallel_size == width and args.enable_expert_parallel is pc.enable_expert_parallel
             and natural(args.port) and 0 < args.port < 65536, 'FRONTEND')
@@ -312,13 +311,14 @@ class ReplicaDiscovery:
         if any(v is not None for v in pairs.values()):
             self.persistent_startup = tuple(pairs[i] for i in self.members)
 
-    async def resolve(self,names):
+    async def resolve(self,names,**options):
         from .service_control import Controller
-        return await Controller.resolve(self,names)
+        return await Controller.resolve(self,names,**options)
 
     async def rpc(self, stage, **payload):
+        cold = stage=='resolve' and payload.get('activate_alias') is True
         require(self.groups is not None and stage in ('resolve', 'status')
-                and set(payload) == ({'names'} if stage == 'resolve' else set()), 'OPERATION')
+                and set(payload) == ({'names','activate_alias'} if cold else {'names'} if stage == 'resolve' else set()), 'OPERATION')
         if stage == 'resolve' and os.environ.get('DCAT_DISCOVERY_EP') in (
                 'q4-ep-scale-preflight', 'q4-ep-code-preflight'):
             payload['discovery_port'] = self.front['port']
@@ -374,7 +374,8 @@ def merge_views(records, *, startup=None):
     front = first['frontend']
     count = front['api_count']
     n = front.get('dp',len(front.get('engines',(0,1))))
-    require(natural(count) and count == len(records), 'API_COUNT')
+    require(natural(count) and (1 <= count <= 64 and len(records)==1 and front['api_index']==0
+                                if settings() else count == len(records)), 'API_COUNT')
     phase = first.get('phase')
     operation = capture_id(front,phase)
     previous = {}

@@ -39,7 +39,7 @@ class SharedRead:
     def reject(self, exc):
         live = self.live
         if live.pending is not None:
-            reason = str(exc)[:150] if str(exc).startswith(('NONFINITE_', 'D032_')) else type(exc).__name__
+            reason = str(exc)[:150] if str(exc).startswith(('NONFINITE_', 'D032_', 'FUSED_SOURCE_UNEXPOSED')) else type(exc).__name__
             live.first_failure = live.first_failure or reason
             live.stats.record('FAILED', error=reason)
             live.pending = None
@@ -53,6 +53,11 @@ class SharedRead:
             return base(*args, **kwargs)
         live.pending = {}
         try:
+            try:
+                require(not getattr(getattr(live,'experts',None),'_megamoe_shared_expert_fused',False),
+                        'FUSED_SOURCE_UNEXPOSED')
+            except Exception as exc:
+                self.reject(exc)
             result = base(*args, **kwargs)
             if live.pending is not None and not live.pending.get('read'):
                 self.reject(ValueError('NONFINITE_ADD_NOT_REACHED'))

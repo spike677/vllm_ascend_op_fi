@@ -237,6 +237,18 @@ def owning_range(target,dispatcher,ep_size,ep_index):
     return start,start+local
 
 
+def expert_methods(expert):
+    """Route and combine read selection tensors, independently of the expert GEMM ABI."""
+    outer = expert.quant_method
+    inner = getattr(outer, 'quant_method', None)
+    if inner is not None:
+        return (outer, inner)
+    owner = sys.modules.get(PREFIX+'routed_experts')
+    require(type(outer) is getattr(owner, 'AscendUnquantizedFusedMoEMethod', None),
+            'MOE_METHOD_UNSUPPORTED')
+    return (outer,)
+
+
 def sources(target,model,*,evidence=None,extra=None):
     """Observe the selected implementation once. No source bytes authorize a reader."""
     q4=model=='q4'
@@ -244,9 +256,7 @@ def sources(target,model,*,evidence=None,extra=None):
     if model=='dense':
         owner={type(target).__module__:None}
     expert=target.experts.routed_experts
-    quant=expert.quant_method
-    inner=quant.quant_method
-    selected={type(o).__module__ for o in (expert.router,quant,inner)}
+    selected={type(o).__module__ for o in (expert.router,*expert_methods(expert))}
     required={k:v for k,v in SOURCES.get(model,{}).items()
               if k in selected or not ('.methods.' in k or k.endswith('fused_topk_router'))}
     required.update(owner)
@@ -277,7 +287,8 @@ def inspect_path(mlp,model,branches=None):
     run=mlp.experts
     expert=run.routed_experts
     router=expert.router
-    for obj in (router, expert.quant_method, expert.quant_method.quant_method):
+    chain = expert_methods(expert)
+    for obj in (router, *chain):
         cls = type(obj)
         module = loaded.get(cls.__module__)
         require(module is not None and vars(module).get(cls.__name__) is cls,'MOE_CLASS_OWNER')
@@ -314,7 +325,7 @@ def inspect_path(mlp,model,branches=None):
                         (expert,('_select_experts','forward_impl')),
                         (router,('_compute_routing',)),
                         (comm.token_dispatcher,('token_dispatch','token_combine')),
-                        (expert.quant_method,('apply',)),(expert.quant_method.quant_method,('apply',)),
+                        *((link,('apply',)) for link in chain),
                         (comm,('finalize',))):
         for name in methods:
             _method(obj,name,getattr(type(obj),name,None))
@@ -325,7 +336,7 @@ def inspect_path(mlp,model,branches=None):
     check_call(router._select_experts, keywords=('hidden_states','router_logits','input_ids'))
     check_call(router._compute_routing, ('hidden_states','router_logits','indices_type'), ('input_ids',))
     check_call(expert._select_experts, keywords=('hidden_states','router_logits','enable_force_load_balance','input_ids'))
-    for method in (expert.quant_method,expert.quant_method.quant_method):
+    for method in chain:
         check_call(method.apply, keywords=('layer','x','topk_weights','topk_ids',
                                            'shared_experts','shared_experts_input'))
     check_call(comm.token_dispatcher.token_dispatch, keywords=('token_dispatch_input',))
@@ -388,7 +399,7 @@ def moe_candidate(runner,identity,role):
     local=owning_range(target,dispatcher,len(ep),ep.index(identity['rank']))
     plan=dict(experts=n,routed=k,shared=shared,width=width,ep_size=len(ep),
               internal=target.experts.is_internal_router,selector=type(expert.router).__name__,
-              quantization=type(expert.quant_method.quant_method).__name__,
+              quantization=type(expert_methods(expert)[-1]).__name__,
               consumer=role.reader(model),required_dispatch=type(dispatcher).__name__)
     if 'roles' in identity:
         plan['candidates'] = sorted(branches)
@@ -415,6 +426,7 @@ class MoEBinding:
         self.run=module.experts
         self.expert=self.run.routed_experts
         self.router=self.expert.router
+        self.methods = expert_methods(self.expert)
         self.branches = branch_methods(self.expert, spec.role)
         self.comm=inspect_path(module, self.model, self.branches)
         self.dispatcher=self.comm.token_dispatcher
@@ -444,6 +456,7 @@ class MoEBinding:
         return (self.runner.model.get_submodule(self.site) is self.module and
                 self.module.gate.weight is self.gate and self.module.experts is self.run and
                 self.run.routed_experts is self.expert and self.expert.router is self.router and
+                tuple(map(id,expert_methods(self.expert))) == tuple(map(id,self.methods)) and
                 self.expert.ascend_expert_map is self.mapped and
                 getattr(self.expert,'log2phy',None) is self.log2phy and
                 ('all_gather' not in self.branches or gather_for(self.expert) is self.comm)

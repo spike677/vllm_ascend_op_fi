@@ -174,6 +174,8 @@ class SWAReader(TextOperand):
             return base(q,*a,**kw)
         result=self.checked_read(base,state,q,*a,**kw)
         self.live.pending=None
+        if self.live.first_failure:
+            return result
         try:
             require(isinstance(result,tuple) and result[0].shape==q.shape,'TEXT_SWA_MLA_OUTPUT')
             proof=state['proof']

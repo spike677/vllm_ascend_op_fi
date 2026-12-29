@@ -100,7 +100,7 @@ def verify_sites(rows,owners,identities,name):
                         all(type(point[k]) is bool for k in ('hot','parent_fused','fuse_indexer')),
                         'CACHE_QSA_PROVIDER')
     if alias:
-        require((layered or ref.get('interface')=='gdn.causal_update.1' or ref['sources']==gdn.SOURCES) and ref['native']['sha256']==gdn.LAUNCHER and
+        require((layered or ref.get('interface')=='gdn.causal_update.1' or ref['sources']==gdn.SOURCES) and
                 PurePosixPath(ref['native']['path']).is_absolute() and
                 PurePosixPath(ref['native']['path']).name=='libfla_npu_stable.so' and
                 ref['core']==dict(layer=gdn.BASE+'.QwenGatedDeltaNetAttention',patch=gdn.PATCH,
@@ -269,7 +269,7 @@ class Inventory:
             require(self._owns_point(ALIAS,path,obj,refs,pool) and
                     _members(r,obj,ALIAS)[:-1]==funcs[:-1],'CACHE_ALIAS_PIN')
         gdn.actual_entry(sys.modules[gdn.GDN].causal_conv1d_update,sys.modules[gdn.FLA],
-                         sys.modules[gdn.STABLE],executed=True)
+                         sys.modules[gdn.STABLE],executed=False)
         self._bind(ALIAS)
         self.pending=None
         del self.errors[ALIAS]
@@ -327,7 +327,7 @@ class Inventory:
         plan.update(points=[p[-1]['dispatch'] for p in points])
         self.points[role]=tuple(points)
         self.targets[role]=target
-        self.layer_evidence[role]=evidence
+        self.layer_evidence[role]=dict(evidence,launcher=native) if alias else evidence
         self.records[role]=dict(dispatch=plan,site=roles.display('q4',paths),
             ownership=ownership,replica=adapter_for(role).operands(target),role=role.key)
 

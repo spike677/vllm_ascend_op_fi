@@ -135,7 +135,7 @@ def applicability(doc, name):
         return 'not_applicable','ROLE_ABSENT'
     if 'status' in rule:
         return rule['status'],rule['reason']
-    if c.role.key=='projection' and 'bf16_linear' in rule['adapters'] and c.mode!='previous':
+    if c.role.key=='projection' and set(rule['adapters']) & {'bf16_linear','qsa_bf16'} and c.mode!='previous':
         return 'not_applicable','INTEGER_PROJECTION_REQUIRED'
     if c.role.key=='image_patches' and 'patch_linear' in rule['adapters'] and c.mode not in (
             'image_previous','patch_input_e4m3fn'):

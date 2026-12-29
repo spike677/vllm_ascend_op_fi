@@ -2,6 +2,12 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
+## W13 的输出读者和融合边界
+
+W13 在 0.35-a5 镜像中调用 `MixedQuantPackedCacheOps.qsmla`，用 CPU 张量模拟 `hc_post` 首读。`attention.destination_misdirect` 在这条路径命中 1 次，失败 0 次，原始残差不变。打包 KV 只决定缓存读写布局，输出残差机理按真实消费者单独判定。
+
+W13 延续 W12 的验证方法，单独核验 `FusedMC2CommImpl` 向 `cann_mega_moe` 传入的专家 ID 和权重，路由可观测时可验证 #13。该路径内的 #7b 合并权重仍不可见。`DeepGemmFusedMC2CommImpl` 未暴露的读边继续返回 `FUSED_SOURCE_UNEXPOSED`。下表记录 W11，不表示物理 A5 已验收。
+
 ## W11 的 A5 证据分层
 
 > 0.5.0.dev2026122904 已适配 Ascend950 的部分算子。物理 A5 执行次数为 0。黄区 A2/A3 继续以 W10 联调。

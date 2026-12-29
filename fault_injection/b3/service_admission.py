@@ -162,10 +162,12 @@ def permit(name, witness, rank, tp, boots):
     doc = json.loads(data, object_pairs_hook=_unique)
     require(isinstance(doc,dict) and set(doc)=={'scope','expires','boots','targets'} and
             isinstance(doc['targets'], dict) and
-            doc['scope']=='isolated-development' and type(doc['expires']) is int and
-            time.time() < doc['expires'] <= time.time()+7200, 'SERVICE_TRIAL_SCOPE')
+            doc['scope']=='isolated-development' and
+            (doc['expires'] is None if cfg else type(doc['expires']) is int and
+             time.time() < doc['expires'] <= time.time()+7200), 'SERVICE_TRIAL_SCOPE')
     keys = {str(r) for r in tp}
-    require(set(boots)==keys and doc['boots']==boots, 'SERVICE_TRIAL_GROUP')
+    require(keys and set(boots)==keys and doc['boots']==boots and
+            all(type(b) is str and b for b in boots.values()), 'SERVICE_TRIAL_GROUP')
     allow = doc['targets'].get(name)
     require(isinstance(allow,dict) and set(allow)==keys and allow[str(rank)]==witness,
             'SERVICE_TRIAL_TARGET')

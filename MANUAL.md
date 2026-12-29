@@ -6,11 +6,37 @@
 
 > 仅在隔离实例使用合成测试流量。注入影响整个实例。未确认全组恢复时保持隔离，保留原代回执。
 
+<a id="w13"></a>
+
+## W13 现场复验
+
+本节适用于 `0.5.0.dev2026122906`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
+
+场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。其余 API 只转发推理请求。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
+
+精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。切换时新请求可能被后端暂时拒绝，业务侧按原生策略重试。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
+
+许可绑定本次启动全员 boots，服务持续运行超过两小时仍有效。重启后重新发现和签发。模型清单可以是指向常规文件的软链接，仍须校验目标字节摘要。冷服可直接启用 `attention.alias_write_loss`，只读发现不会加载后端。分母代理出现 `BELOW_NATIVE_NOISE` 时该行没有可确认的扰动，另选上下文复测。通用线有在途采样时停注最多轮询约 15 秒，未获全员确认仍保留原回执。
+
+| 现场 | 选择及本次检查 |
+| --- | --- |
+| 86 Qwen4 BF16，DP2×TP2/EP4 | 使用 `q4_bf16.model.json`，去掉 `--quantization ascend`。第 02 节授权示例可选 #20a 私有输入替换、#13 和 #7b。按第 04 节设置 TP2、DP2、EP。普通拓扑 26 项候选，9 个整数量化操作不适用。#8 单独走 PCP2。 |
+| 87 V4.1 1214-w4a8，DP2×TP4/EP8 | 选择 `v41.model.json`，按第 17 节启动。先保留 A3 0.35 默认融合分派，测 `moe.router_round`。核实有效行的分数舍入、所选专家 ID、权重以及 `fused_experts` 对本步结果的真实首读。授权 #19 门控变体时同样核验。 |
+| 87 Muse BF16，TP4 | 选择 `muse15_bf16.model.json`。保留异步调度和前缀缓存，按第 15 节用 165 与 2836 token 请求覆盖 #14、#28、#40、#41。复制对只记录 `max_abs`、`max_rel`、`max_ulp`，跨零 ULP 不影响准入。 |
+
+**核对实际读者**　0.35 镜像 `ascend_config.py` 会归一化 `enable_fused_mc2`。在本轮核对的镜像中，原始值 `1` 走 `dispatch_ffn_combine`，值 `2` 会在组件与几何支持时选择 `cann_mega_moe` 并把内部标志设为 `1`。只看归一化后的标志不能区分二者。87 先沿用现场启动方式，从本步分支和消费回执判定。124 的 0.35 A2 缺少 W4A8 `aclnnDispatchFFNCombineW4A8`，原始值 `1` 在服务预热时即失败。124 的 2、5 号卡跨 NUMA，不能签认 MegaMoE P2P。真实 A3 镜像中的八秩转发预检只覆盖 Python 首读，物理核由 87 终验。仅有普通 AllReduce 成功不足以证明该路径可用。
+
+**共享专家输出**　`projection.nonfinite` 需要可见的 shared 输出和真实合并读者。若共享专家进入 MegaMoE 核内，采用下述非融合实例复验。仅路由融合时仍可在外部加法或 `muls_add` 核验。词表归约和路由门控归约按各自读者单独判定。
+
+**专项测试 #7b**　`FusedMC2CommImpl` 将反排列合并封在核内。该分支的 `moe.expert_overflow` 应记录 `FUSED_SOURCE_UNEXPOSED`，不能计作命中。要测容量溢出，先 clean 并关闭隔离实例，在 A3 0.35 场景 1 的原生命令加 `--additional-config '{"enable_fused_mc2":0}'`。已有该参数时仅更新同一 JSON 中的对应值。新实例须核实实际进入非融合 `MC2CommImpl` 或其他已审可见分支。该选项只用于切换原生通信实现。
+
+每项依次用两套 CLI 各开一代。保留启用、真实请求、查询、停注及恢复请求的记录。要求有效首读、`failed=rejected=0`、`recovery_proven=true`、`hooks=leases=bindings=owners=0`。#14 按各秩自身 K 复核 INT4 码和未变 V。#40 缺少可区分历史槽时全组跳过。#28 只修改私有输出。所有本地写入逐字节回读还原，失败即隔离。
+
 ### 先确定要验证的对象
 
 | 选择 | 需要验证什么 | 启动和停注条件 |
 | --- | --- | --- |
-| 场景 1 全能实例 | 要做精准机理或在同一实例顺序切换两线。已有审核的模型清单。 | 单 API、专用 eager、无投机、无外部共享 KV。统一扩展加 Middleware。私有 Socket 覆盖全部 DP。 |
+| 场景 1 全能实例 | 要做精准机理或在同一实例顺序切换两线。已有审核的模型清单。 | 1 至 64 个 API、专用 eager、无投机、无外部共享 KV。统一扩展与 Middleware。私有 Socket 覆盖全部 DP。 |
 | 场景 3 轻量实例 | 只测通用现象。可保留原生图、线性 MTP 3、DFlash 5 或 Mooncake。 | 统一扩展与开发模式，无需模型清单。回环 HTTP。单 API 多 DP 仅首组可见时取全员日志。 |
 
 ### 操作顺序
@@ -25,14 +51,7 @@
 
 ### 怎样引用验收证据
 
-黄区 86/87 用 W10。第 01 节按同包摘要安装。第 13 至 19 节核实机，第 20 至 22 节查 W9 窗口和宿主转发。第 23 节起核 W11 模拟、能力边界与签认。
-
-```text
-W10 ZIP    f3db816cb8cc2b3c1b9d43b49248231b5a2aa18e1b96b1bba59b6f0b5b8c79fa
-W10 wheel  27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee
-```
-
-本手册的 shell 命令以 W10 解压包为工作目录。包内 tools/effect_receipts.py 对应仓库的 [回执工具](tools/service_validation/effect_receipts.py)。清单必须取自同一解压包。下文示例使用 Bash。宿主转发及容器命令分开执行。
+黄区本轮按 W13 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
 
 <a id="install"></a>
 
@@ -40,16 +59,11 @@ W10 wheel  27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee
 
 准备已有 vLLM 与 vLLM Ascend 的隔离环境。进入 ZIP 所在目录。校验不一致、解压失败或 reconcile 未通过时立即停止。不要将本套文档的 SHA256SUMS 当作产品校验清单。
 
-### 核对 W10（0.5.0.dev2026122903）发布摘要
+### 校验 W13 解压目录
 
 ```bash
 umask 077
-ZIP='DemonCATPFI-W10-0.5.0.dev2026122903-unified-f3db816cb8cc.zip'
-ZSHA='f3db816cb8cc2b3c1b9d43b49248231b5a2aa18e1b96b1bba59b6f0b5b8c79fa'
-printf '%s  %s\n' "$ZSHA" "$ZIP" | sha256sum -c - || exit 1
-PKG=$(mktemp -d) || exit 1
-python -m zipfile -e "$ZIP" "$PKG" || exit 1
-cd "$PKG" || exit 1
+PKG="$PWD"
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
 ```
@@ -59,15 +73,15 @@ python -I -B reconcile.py || exit 1
 ### 安装并核实实际加载版本
 
 ```bash
-WHL=demoncatpfi-0.5.0.dev2026122903-py3-none-any.whl
-WSHA='27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee'
+WHL=demoncatpfi-0.5.0.dev2026122906-py3-none-any.whl
+WSHA='d21f044a31639e0ffd472d5fa18883509e9eef4accfc10826ce263e4bcd22eda'
 printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 command -v vllm dcat dcatpfi-registry
 python - <<'PY'
 from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import DemonCATWorkerExtension
-assert version("demoncatpfi") == "0.5.0.dev2026122903"
+assert version("demoncatpfi") == "0.5.0.dev2026122906"
 print(DemonCATWorkerExtension.__module__, DemonCATWorkerExtension.__name__)
 PY
 printf 'PKG=%s\n' "$PKG"
@@ -97,8 +111,15 @@ raw = src.read_bytes()
 with (cfg/src.name).open("xb") as f:
     f.write(raw)
 permit = ["norm.output_gain", "weight.requant_bias"]
-if os.environ["PROFILE"] == "muse15_bf16":
+if os.environ["PROFILE"] in ("muse15_bf16","q4_bf16"):
     permit = ["norm.output_gain", "projection.input_buffer_swap"]
+if os.environ["PROFILE"] == "q4_bf16":
+    permit += ["moe.router_round", "moe.expert_overflow"]
+if os.environ["PROFILE"] == "muse15_bf16":
+    permit += ["kv.key_quant.int4.token_post", "attention.denominator_proxy",
+               "kv.misdirect.in_block", "kv.tail_corruption"]
+if os.environ["PROFILE"] == "v41":
+    permit = ["moe.router_round", "moe.expert_overflow"]
 config = dict(model=src.name, model_sha256=hashlib.sha256(raw).hexdigest(),
               permit=permit)
 with (cfg/"accuracy_injection_precision.json").open("x") as f:
@@ -116,18 +137,19 @@ MODEL_DIR 必须换成容器内的实际路径。用相同 UID、HOME 和对应�
 
 配置文件只描述清单、摘要和许可。候选目录可以比许可范围大。正式命令以本次在线发现与 permit 交集为准。
 
-## 03  更换四种模型清单
+## 03  更换五份模型清单
 
 切换前完成原实例全组清理。停止原服务，选新 HOME，修改 PROFILE、MODEL_DIR、框架的原生加载参数与 permit，重新生成配置并启动。清单原始字节变动后必须重算摘要。
 
 | PROFILE | 加载与可选授权 | 必须核验 |
 | --- | --- | --- |
+| q4_bf16 | BF16 直接加载，许可浮点输入替换、归一化或专家操作。 | SHA256 `0d440dd31958d1807be4f536efd79aeec576c3610cb83441a4c4e013867c61d8` |
 | q4 | W4A8，原生 ascend 量化。示例授权 norm.output_gain 和 weight.requant_bias。 | QSA、线性注意力及 MoE 的实际分支。持久写默认选择首个受审 W8 投影。 |
 | muse15_w8a8 | 保留原生量化参数。可审查 weight.requant_bias。 | 52 层，动态投影码和尺度。#21 先查所有尺度合计，不可套用四层预算。 |
 | muse15_bf16 | 去掉 --quantization ascend，保留原生 BF16 模型参数。 | 可选 norm.output_gain 和 projection.input_buffer_swap。无整数量化生产者。 |
 | v41 | 使用匹配的 V4.1 镜像及原生量化选项。先做只读发现。 | 40 层完整几何，MLA 索引、联合缓存、专家和真实采样器。禁止将语言缩模结果外推。 |
 
-### 核对 W10 清单原始字节
+### 核对 W13 清单原始字节
 
 ```bash
 sha256sum models/*.model.json
@@ -135,28 +157,30 @@ sha256sum models/*.model.json
 
 ```text
 q4.model.json
-0eb76b833eae047dc979f6d39061dd5bfad34f6b52f0d606abace3c645f84d0e
-muse15_w8a8.model.json
-142135c648c064621f9898e2687a31ab6459b7be455bb26065c1f7442758597e
+f63b086491e353f82125a08e750f9c187b168fb07aac0be933e084bd7228294d
+q4_bf16.model.json
+0d440dd31958d1807be4f536efd79aeec576c3610cb83441a4c4e013867c61d8
 muse15_bf16.model.json
-4aba0fa60e5b6e2d8737a0cab1c757366a282d6a94a66061e901b35b592449aa
+f879304c5332b690a268050db5092a86c2451a12ce3d390cab6c6433a711f5de
+muse15_w8a8.model.json
+51892341fc08cbc77b6593663715b3ae4a3a3f4d16ef1f9482d2af3553f4ba3b
 v41.model.json
-5de8b746ff595eb1e70b6776b91b40e6c6ab05c04ce64138dcbe6a454e1ec58b
+635bf228891c6c8108dceef1c0aa7e9f0c1e5fdc5c6637046c45a3f765c5af5e
 ```
 
 核对 model_sha256、身份、形状、分片、首读和许可。audit_only 只适用于模型目录元数据。重新排版 JSON 会改变原始字节。只移动文件不改变摘要，仍要修改配置路径。
 
-> Qwen4 普通 TP2 清单只导出 35 项。#8 必须单独审查 PCP2 清单。#19 门控分支需同步更换角色与读者，沿用原公开名。
+> Qwen4 W4A8 普通 TP2 清单只导出 35 项。#8 必须单独审查 PCP2 清单。#19 门控分支需同步更换角色与读者，沿用原公开名。
 
 ## 04  场景 1 的服务启动与发现
 
 ### 服务终端
 
-使用第 02 节已配置的 HOME 和 MODEL_DIR。以下是 Qwen4 的 TP2 示例。保持单 API、eager，关闭图、投机和外接共享 KV。无需开发模式或额外业务请求头，不改框架的 --additional-config。
+使用第 02 节已配置的 HOME 和 MODEL_DIR。以下是 Qwen4 的 TP2 示例。保持 eager，关闭图、投机和外接共享 KV。无需开发模式或额外业务请求头，不改框架的 --additional-config。
 
 ```bash
 vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
-  --port 19869 --tensor-parallel-size 2 --api-server-count 1 \
+  --port 19869 --tensor-parallel-size 2 \
   --enforce-eager --dtype bfloat16 --quantization ascend \
   --reasoning-parser qwen4 \
   --worker-extension-cls demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension \
@@ -167,7 +191,7 @@ vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
 
 ```text
 --tensor-parallel-size 1 --data-parallel-size 2 --data-parallel-size-local 2
---enable-expert-parallel --api-server-count 1
+--enable-expert-parallel
 ```
 
 ### 控制终端
@@ -456,7 +480,7 @@ dcatpfi-registry enable weight.scale_corruption --allow-restart
 
 4. 退出窗口时停止本方服务，核对容器、端口、Socket 与本方资源释放。完整保留试验凭据。共享模型目录保持原状。
 
-历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W10 verification.json、cycles.csv 与本次现场同代回执为准。
+历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W13 verification.json、cycles.csv 与本次现场同代回执为准。
 
 ## 13  三种黄区实例的验收矩阵
 
@@ -576,7 +600,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 | 观察 | 取证与处理 |
 | --- | --- |
 | PAGED_SLOT | 查 FIA 的 seq_lens_list 或 PA 的 seq_lens，核物理块表和 (L−1) mod 128。保留所有镜像值，不靠关闭特性掩盖漂移。 |
-| PAGED_REPLICA_BYTES | 只比较同一 KV 头。每元素允许 16 ULP 或绝对差不高于对应头 amax/512。#14 写后离散差异须分别重算量化映射。 |
+| 跨秩浮点差异 | W13 按同一逻辑步、布局与有限性表决。差异仅记录到 agreement。若出现旧码 PAGED_REPLICA_BYTES，先核各秩安装版本与实现摘要。 |
 | PAGED_RESTORE | 同一秩写前和还原必须逐字节相同。失败即保持隔离，不准放宽为浮点近似。 |
 | GuardedBinding 拒绝 | 核原生调用恰好一次。不存在首读改动时不能记为注入成功。保存拒绝码和两对复制信息。 |
 
@@ -833,7 +857,7 @@ a5_projection.py 依次查 scheme、fmt、producer 和 validate。fields 与 der
 
 ### 遇到融合黑盒
 
-FusedMC2、0.35 DeepGemmFusedMC2 以及 split_qkv_rmsnorm_rope、_add_rms_norm_dynamic_mx_quant、fla_gdn_prefill、fused_gdn_gating 隐藏的目标，按 exposed 的 FUSED_SOURCE_UNEXPOSED 局部拒绝。要求零命中、不崩溃。融合 MoE 有拒绝回执，其他核内临时量按不可见处理。
+W11 验证时，FusedMC2、0.35 DeepGemmFusedMC2 以及 split_qkv_rmsnorm_rope、_add_rms_norm_dynamic_mx_quant、fla_gdn_prefill、fused_gdn_gating 隐藏的目标，按 exposed 的 FUSED_SOURCE_UNEXPOSED 局部拒绝。要求零命中、不崩溃。融合 MoE 有拒绝回执，其他核内临时量按不可见处理。
 
 > 物理签认须留存 Ascend950、镜像、驱动、CANN、量化与清单摘要。无钩基线后以双入口验证长短序列、槽位、半字节、多秩发送与拒绝反例，核四项资源归零及新请求。单独归档，不能沿用 A2 签认。
 

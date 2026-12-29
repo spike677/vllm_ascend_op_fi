@@ -9,8 +9,8 @@ import subprocess
 
 ROOTS=('fault_injection','dcatpfi_tools','src','dcatpfi_field','engineering_closure',
        'native_execution_strategy','profiles','reference_host','tools','experiments',
-       'tests','setup.py','pyproject.toml')
-BUILD_INPUTS=('pyproject.toml','setup.py','dcatpfi_tools','fault_injection',
+       'tests','setup.py','pyproject.toml','models')
+BUILD_INPUTS=('models','pyproject.toml','setup.py','dcatpfi_tools','fault_injection',
               'src/demoncat/runtime/vllm_ascend/worker_extension/__init__.py',
               'src/demoncat/runtime/vllm_ascend/worker_extension/qwen38')
 EXTENSIONS=('.py','.pyi','.in','.j2','.jinja','.tmpl','.template','.sh','.ps1','.cpp','.cc',

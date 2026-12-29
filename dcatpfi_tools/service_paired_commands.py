@@ -175,7 +175,8 @@ def records(names,*,resident_task=None):
                 row['recovery'] = 'BUDGET_CHECK_REQUIRED'
             rows.append(row)
         from fault_injection.b3.bindings.topology import pcp_declared
-        if release.release.family=='dense' or pcp_declared():
+        from fault_injection.b3.bindings.adapters import floating_qsa
+        if release.release.family=='dense' or pcp_declared() or floating_qsa(release.release.native_document):
             require({r['internal'] for r in rows}==set(allowed) and len(rows)==len(allowed)
                     and len({r['alias'] for r in rows})==len(rows),'FIELD_SCOPE')
         else:
@@ -242,7 +243,8 @@ def export(directory,names,*,resident_task=None):
         doc.update(task='model.1',model_release=release.receipt)
         if release.request[-1] == 'native':
             doc['profile'] = release.release.profile
-            if release.release.family=='dense':
+            from fault_injection.b3.bindings.adapters import floating_qsa
+            if release.release.family=='dense' or floating_qsa(release.release.native_document):
                 from fault_injection.b3.bindings.declarations import catalogue
                 doc['applicability']=catalogue(release.release.native_document)
     destination=Path(directory)

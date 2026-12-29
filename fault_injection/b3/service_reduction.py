@@ -50,18 +50,17 @@ class TransientHead(HeadProjection):
                 self.runner.model.get_submodule('language_model.logits_processor') is self.processor)
 
     def normal(self,base,hidden_states,lm_head,embedding_bias=None):
+        from .bindings.guards import observe
+        return observe(self,'order',self._normal,base,(hidden_states,lm_head,embedding_bias),{})
+
+    def _normal(self,base,hidden_states,lm_head,embedding_bias):
         require(self.thread is None and self.pending is None,'ORDER_REENTRY')
         self.thread=threading.get_ident()
         self.steps+=1
         try:
-            try:
-                requests,valid=self.mapping()
-                require(lm_head is self.module and embedding_bias is None and
-                        len(hidden_states)==len(requests) and self.bound(),'ORDER_BATCH')
-            except Exception:
-                # No write has occurred. Join the same gather as other ranks.
-                base(hidden_states,lm_head,embedding_bias)
-                raise
+            requests,valid=self.mapping()
+            require(lm_head is self.module and embedding_bias is None and
+                    len(hidden_states)==len(requests) and self.bound(),'ORDER_BATCH')
             self.pending=self.read(hidden_states,valid)
             result=base(hidden_states,lm_head,embedding_bias)
             key=str(len(valid))
@@ -83,10 +82,6 @@ class TransientHead(HeadProjection):
             else:
                 self.stats.record('NO_OUTPUT')
             return result
-        except Exception as exc:
-            self.first_failure=self.first_failure or str(exc)[:148]
-            self.stats.record('FAILED',error=self.first_failure)
-            raise
         finally:
             self.pending=self.thread=None
 

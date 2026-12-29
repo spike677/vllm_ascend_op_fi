@@ -37,15 +37,15 @@ def lease(folder, exclusive):
 def registered_apis(front, census):
     """Validate the runtime client roster independently of engine/Worker groups."""
     count = front['api_count']
-    require(type(count) is int and count in (1, 2) and type(census['api_count']) is int
+    require(type(count) is int and (1 <= count <= 64 if settings() else count in (1, 2)) and type(census['api_count']) is int
             and census['api_count'] == count, 'CLIENT_COUNT')
     roster = census['api_roster']
-    expected = list(range(count))
+    expected = [0] if settings() else list(range(count))
     require(census['apis'] == expected and all(type(i) is int for i in census['apis'])
             and type(roster) is dict and all(type(i) is int for i in roster)
             and set(roster) == set(expected), 'INCOMPLETE_API_ROSTER')
     for field in ('pid', 'boot'):
-        require(len({roster[i][field] for i in expected}) == count, 'DUPLICATE_API')
+        require(len({roster[i][field] for i in expected}) == len(expected), 'DUPLICATE_API')
     return expected
 
 
@@ -101,7 +101,7 @@ def bind_ingress(app,entry,pair):
 
 
 class PairGate:
-    """Exclusive test traffic. All ASGI processes hold the same kernel lease for the entire call."""
+    """Only legacy test frontends participate in the shared file barrier."""
     def __init__(self, folder, discovery):
         self.root, self.local = folder, discovery
         self.index = discovery.front['api_index']
@@ -110,7 +110,7 @@ class PairGate:
         self.listener = None
         self.check_ingress = None
         self.epoch = launch()
-        self.reader = None
+        self.reader = self.draining = None
 
     def abort(self, reason):
         self.failed = self.quarantined = True
@@ -134,6 +134,14 @@ class PairGate:
     async def confirm(self, census, operation):
         if self.check_ingress is not None:
             self.check_ingress()
+        if settings():
+            indexes = registered_apis(self.local.front, census)
+            check_registrations(self.root, indexes)
+            require(not self.quarantined and not self.failed and self.index == 0
+                    and census['api_roster'][0] == dict(pid=os.getpid(),boot=self.local.api_boot),
+                    'LEADER_CHANGED')
+            return {0:dict(api=0, clients=census['api_count'], barrier='engine_core',
+                           boot=self.local.api_boot, pid=os.getpid())}
         marker = dict(run=self.epoch, operation=operation, nonce=secrets.token_hex(16))
         save(self.root/'review',marker)
         data = {}
@@ -165,6 +173,8 @@ class PairGate:
     async def close(self):
         if self.listener:
             await self.listener.close()
+        if self.draining:
+            await asyncio.shield(self.draining)
         if self.reader:
             self.reader.cancel()
             await asyncio.gather(self.reader,return_exceptions=True)
@@ -175,6 +185,7 @@ class Middleware:
     def __init__(self,app):
         self.app,self.gate=app,None
         self.lifespan_seen=False
+        self.follower=False
 
     async def __call__(self,scope,receive,send):
         if scope['type']=='lifespan':
@@ -190,6 +201,13 @@ class Middleware:
                         require(self.gate is None,'API_RESTART')
                         if config:
                             from fault_injection.b3.bindings.config import begin
+                            client = scope['app'].state.engine_client.engine_core
+                            count, index = client.client_count, client.client_index
+                            require(type(count) is int and 1 <= count <= 64 and
+                                    type(index) is int and 0 <= index < count, 'CLIENT_COUNT')
+                            if index:
+                                self.follower=True
+                                return await send(message)
                             epoch = begin(config)
                         self.gate = await start(scope['app'],entry=self)
                     except Exception as exc:
@@ -218,9 +236,24 @@ class Middleware:
             return await Response(status_code=status)(scope,receive,send)
         g = self.gate
         native = settings() is not None
-        if (not g or scope['method']!='POST' or scope['path'] not in (
-                ('/v1/chat/completions','/v1/completions') if native else ('/v1/chat/completions',))
-                or not native and not hmac.compare_digest(dict(scope['headers']).get(b'x-dcat-test',b''),
+        if native:
+            if self.follower:
+                return await self.app(scope,receive,send)
+            if not g or g.failed or g.quarantined:
+                return await denied(503)
+            if scope['method']!='POST' or scope['path'] not in ('/v1/chat/completions','/v1/completions'):
+                return await self.app(scope,receive,send)
+            # Local counters are telemetry only. The scheduler owns quiescence.
+            g.accepted += 1
+            g.inflight += 1
+            try:
+                result = await self.app(scope,receive,send)
+                g.completed += 1
+                return result
+            finally:
+                g.inflight -= 1
+        if (not g or scope['method']!='POST' or scope['path']!='/v1/chat/completions'
+                or not hmac.compare_digest(dict(scope['headers']).get(b'x-dcat-test',b''),
                                                           os.environ['DCAT_TESTER_KEY'].encode())):
             return await denied(403)
         # Never wait here while a control command is outstanding. The exclusive
@@ -237,7 +270,7 @@ class Middleware:
                 nonlocal ok,done
                 await send(message)
                 if message['type']=='http.response.start':
-                    ok=message['status']==200 or native and 400 <= message['status'] < 500
+                    ok=message['status']==200
                 if message['type']=='http.response.body' and not message.get('more_body',False):
                     done=True
             try:
