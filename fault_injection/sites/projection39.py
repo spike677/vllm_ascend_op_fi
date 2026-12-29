@@ -54,6 +54,14 @@ class ProjectionConsumerMode(TorchDispatchMode):
             self.pending.append(dict(region=region,token=None,event=event));return
         with _disable_current_modes():
             token=self.leases.acquire(region)
+            storage=region.untyped_storage()
+            event['rewritten_region']=dict(object_id=id(region),storage_id=storage._cdata,
+                storage_address=storage.data_ptr(),storage_bytes=storage.nbytes(),
+                byte_start=region.storage_offset()*region.element_size(),
+                byte_end=(region.storage_offset()+region.numel())*region.element_size(),
+                shape=list(region.shape),stride=list(region.stride()),dtype=str(region.dtype),
+                device=str(region.device),lease_token=token,owner=self.leases.owner,
+                generation=self.leases.generation)
             event.update(before_sha256=fingerprint(region),already_positive_inf=bool(torch.isposinf(region).all().item()),
                          upstream_nonfinite=bool((~torch.isfinite(region)).any().item()))
             value=torch.full_like(region,torch.inf) if replacement is None else replacement(region)
@@ -61,6 +69,7 @@ class ProjectionConsumerMode(TorchDispatchMode):
             changed=not exact(region,value)
             self.leases.write(token,value)
             event.update(applied=True,changed=int(changed),after_sha256=fingerprint(region))
+            if region.numel()==1:event.setdefault('changed_elements',int(changed))
         self.pending.append(dict(region=region,token=token,event=event))
 
     def complete_consumers(self,matched,operator):

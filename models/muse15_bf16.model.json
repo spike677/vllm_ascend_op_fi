@@ -1,0 +1,756 @@
+{
+  "access": "read_only",
+  "contracts": [
+    {
+      "adapter": "projection.1",
+      "name": "b3.row2.weight_requant",
+      "public": "weight.requant_bias",
+      "unit": "persistent_weight",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row9.quant_saturation",
+      "public": "quant.saturation",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row10.batch_scale_crowding",
+      "public": "quant.batch_scale_crowding",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row10.scale_overestimate",
+      "public": "quant.scale_overestimate",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row11.activation_requant",
+      "public": "quant.activation_requant",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row20.input_buffer_swap",
+      "public": "projection.input_buffer_swap",
+      "unit": "borrowed_input",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row21.weight_scale_corruption",
+      "public": "weight.scale_corruption",
+      "unit": "persistent_scale",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row31.scale_transfer_corruption",
+      "public": "quant.scale_transfer_corruption",
+      "unit": "consumer_scale",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row37.rounding_bias",
+      "public": "quant.rounding_bias",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row31.previous_token_scale",
+      "public": "quant.previous_token_scale",
+      "unit": "adjacent_scale",
+      "version": "1.0.0"
+    }
+  ],
+  "identity": [
+    {
+      "outer": "muse_glimmer",
+      "text": "muse_glimmer_text",
+      "architecture": "MuseGlimmerForConditionalGeneration",
+      "config_class": null
+    }
+  ],
+  "layer_roles": {
+    "root": "model.layers",
+    "layer_types": {
+      "sliding_attention": "rotary",
+      "full_attention": "global_nope"
+    },
+    "roles": {
+      "alias": null,
+      "attention_key_mass": {
+        "scope": "decoder",
+        "family": "decoder",
+        "path": "self_attn",
+        "adapters": [
+          "standard_attention_denominator",
+          "a5_device_mass"
+        ],
+        "reader": "sigmoid_gate.o_proj"
+      },
+      "expert_capacity": null,
+      "expert_routing": null,
+      "head_reduction": {
+        "scope": "model",
+        "path": "lm_head",
+        "adapters": [
+          "independent_head"
+        ],
+        "reader": "logits_processor._gather_logits"
+      },
+      "image_patches": {
+        "scope": "model",
+        "path": "vision_encoder.conv1_linear",
+        "adapters": [
+          "patch_linear"
+        ],
+        "reader": "ln_pre"
+      },
+      "main_cache": {
+        "scope": "decoder",
+        "family": "decoder",
+        "path": "self_attn",
+        "adapters": [
+          "standard_paged_kv",
+          "a5_device_paged",
+          "a5_fp8_paged"
+        ],
+        "reader": "attn.impl.forward"
+      },
+      "matmul_inputs": {
+        "scope": "decoder",
+        "path": "self_attn.o_proj",
+        "adapters": [
+          "bf16_gemm"
+        ],
+        "reader": "linear",
+        "family": "decoder"
+      },
+      "mlp_output": {
+        "scope": "decoder",
+        "path": "post_feedforward_layernorm",
+        "adapters": [
+          "standard_residual_add",
+          "a5_add_norm"
+        ],
+        "reader": "residual.add",
+        "family": "decoder"
+      },
+      "norm": {
+        "scope": "decoder",
+        "path": "self_attn.qk_norm",
+        "adapters": [
+          "shared_qk_norm",
+          "a5_gemma_rms"
+        ],
+        "reader": "attn.forward",
+        "family": "decoder"
+      },
+      "projection": {
+        "scope": "projection",
+        "path": "qkv",
+        "adapters": [
+          "bf16_linear"
+        ],
+        "reader": "linear"
+      },
+      "projection_output": {
+        "scope": "model",
+        "path": "lm_head",
+        "adapters": [
+          "softcap"
+        ],
+        "reader": "compute_logits"
+      },
+      "residual_destination": {
+        "scope": "decoder",
+        "path": "post_attention_layernorm",
+        "adapters": [
+          "standard_residual_add",
+          "a5_add_norm"
+        ],
+        "reader": "residual.add",
+        "family": "decoder"
+      },
+      "rotary": {
+        "scope": "decoder",
+        "path": "self_attn.rotary_emb",
+        "adapters": [
+          "sliding_rope"
+        ],
+        "reader": "attn.forward",
+        "family": "rotary"
+      },
+      "sampler": {
+        "scope": "runner",
+        "path": "sampler",
+        "adapters": [
+          "categorical",
+          "kernel_override",
+          "exponential_noise"
+        ],
+        "reader": "categorical_sample"
+      },
+      "shared_gate": {
+        "scope": "decoder",
+        "path": "mlp.act_fn",
+        "adapters": [
+          "dense_swiglu"
+        ],
+        "reader": "SiluAndMul.forward",
+        "family": "decoder"
+      },
+      "tp_local_quant_sum": {
+        "scope": "decoder",
+        "path": "self_attn.o_proj",
+        "adapters": [
+          "tp_sum",
+          "a5_mxfp8_reduce",
+          "a5_int8_reduce"
+        ],
+        "reader": "tp_group.all_reduce",
+        "family": "decoder"
+      },
+      "vocabulary": {
+        "scope": "model",
+        "path": "lm_head",
+        "adapters": [
+          "independent_head"
+        ],
+        "reader": "lm_head.apply"
+      }
+    }
+  },
+  "paths": {
+    "roots": [
+      "model.layers"
+    ],
+    "suffixes": {
+      "qkv": "self_attn.qkv_proj",
+      "gate_up": "mlp.gate_up_proj",
+      "attention_gate": "self_attn.output_gate_proj",
+      "attention_output": "self_attn.o_proj",
+      "down": "mlp.down_proj"
+    },
+    "capabilities": {
+      "qkv": "qkv",
+      "gate_up": "gate_up",
+      "attention_gate": "attention_gate",
+      "attention_output": "attention_output",
+      "down": "down"
+    }
+  },
+  "profile": "muse15_bf16",
+  "projection": {
+    "model": "dense",
+    "scope": "blue_reference",
+    "geometry": {
+      "num_attention_heads": 32,
+      "num_key_value_heads": 2,
+      "head_dim": 128,
+      "hidden_size": 6656,
+      "intermediate_size": 19968,
+      "vocab_size": 202048,
+      "qk_scale_factor": 3.87,
+      "output_multiplier": 0.19611613513818404,
+      "final_logit_softcapping": 20,
+      "sliding_window": 2048,
+      "num_hidden_layers": 52,
+      "layer_types": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "layer_rope_theta": [
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0,
+        500000,
+        500000,
+        500000,
+        0
+      ]
+    },
+    "families": [
+      {
+        "role": "qkv",
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "format": "BF16",
+        "partition": "q_k_v",
+        "components": [
+          "q_proj",
+          "k_proj",
+          "v_proj"
+        ],
+        "readers": [
+          "linear"
+        ]
+      },
+      {
+        "role": "gate_up",
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "format": "BF16",
+        "partition": "gate_up",
+        "components": [
+          "gate_proj",
+          "up_proj"
+        ],
+        "readers": [
+          "linear"
+        ]
+      },
+      {
+        "role": "attention_gate",
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "format": "BF16",
+        "partition": "column",
+        "components": [
+          "gate_proj"
+        ],
+        "readers": [
+          "linear"
+        ]
+      },
+      {
+        "role": "attention_output",
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "format": "BF16",
+        "partition": "row",
+        "components": [
+          "o_proj"
+        ],
+        "readers": [
+          "linear"
+        ]
+      },
+      {
+        "role": "down",
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "format": "BF16",
+        "partition": "row",
+        "components": [
+          "down_proj"
+        ],
+        "readers": [
+          "linear"
+        ]
+      }
+    ],
+    "binding_groups": [
+      {
+        "adapter": "bf16_linear",
+        "formats": [
+          "BF16"
+        ],
+        "roles": [
+          "qkv",
+          "gate_up",
+          "attention_gate",
+          "attention_output",
+          "down"
+        ]
+      }
+    ],
+    "metadata": {
+      "config.json": "0646ebc3319be17573a886e341a5e59a454fb919ea4288f3d091d7c4750b5a25"
+    },
+    "weight_target": {
+      "layer": 0,
+      "role": "qkv"
+    },
+    "metadata_policy": "audit_only"
+  },
+  "readers": {
+    "gather_vocab_shards": "logits_processor._gather_logits",
+    "read_patch_projection": "ln_pre",
+    "read_accumulated_product": "linear",
+    "read_expert_output": "residual.add",
+    "read_normalized_query": "attn.forward",
+    "quantized_product": "linear",
+    "read_projection_output": "compute_logits",
+    "read_attention_residual": "residual.add",
+    "read_rotated_positions": "attn.forward",
+    "choose_random_token": "categorical_sample",
+    "read_gate_up": "SiluAndMul.forward",
+    "read_reduced_projection": "tp_group.all_reduce",
+    "read_vocab_weights": "lm_head.apply",
+    "read_paged_cache": "attn.impl.forward",
+    "read_normalized_attention": "sigmoid_gate.o_proj"
+  },
+  "recovery": "deployment_policy",
+  "requires": {
+    "max_api": 1,
+    "min_api": 1
+  },
+  "revision": 2,
+  "schema": "dcat.model.1"
+}

@@ -1,0 +1,275 @@
+{
+  "aliases": [
+    {
+      "alias": "pfi_effect_repeat",
+      "canonical": "effect.repeat",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_garbled",
+      "canonical": "effect.garbled",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_rare_char",
+      "canonical": "effect.rare_char",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_output_degrade",
+      "canonical": "effect.output_degrade",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_script_mix",
+      "canonical": "effect.script_mix",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_script_hangul",
+      "canonical": "effect.script_mix.hangul",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_script_cyrillic",
+      "canonical": "effect.script_mix.cyrillic",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_nan",
+      "canonical": "effect.nan",
+      "line": "effects",
+      "role": "diagnostic"
+    },
+    {
+      "alias": "pfi_activation_swigl_614edeaf",
+      "canonical": "activation.swiglu_precision",
+      "line": "precision",
+      "role": "shared_gate"
+    },
+    {
+      "alias": "pfi_attn_alias_write_loss",
+      "canonical": "attention.alias_write_loss",
+      "line": "precision",
+      "role": "alias"
+    },
+    {
+      "alias": "pfi_attn_denom_proxy",
+      "canonical": "attention.denominator_proxy",
+      "line": "precision",
+      "role": "attention_key_mass"
+    },
+    {
+      "alias": "pfi_attention_destin_fdc252f5",
+      "canonical": "attention.destination_misdirect",
+      "line": "precision",
+      "role": "residual_destination"
+    },
+    {
+      "alias": "pfi_comm_allreduce_q_fbda6ca2",
+      "canonical": "comm.allreduce_quant.entry",
+      "line": "precision",
+      "role": "tp_local_quant_sum"
+    },
+    {
+      "alias": "pfi_kv_key_quant_int4_8e7b7d",
+      "canonical": "kv.key_quant.int4.token_post",
+      "line": "precision",
+      "role": "main_cache"
+    },
+    {
+      "alias": "pfi_kv_misdirect_in_block",
+      "canonical": "kv.misdirect.in_block",
+      "line": "precision",
+      "role": "main_cache"
+    },
+    {
+      "alias": "pfi_kv_tail_corrupt",
+      "canonical": "kv.tail_corruption",
+      "line": "precision",
+      "role": "main_cache"
+    },
+    {
+      "alias": "pfi_lm_head_accumula_be1655f3",
+      "canonical": "lm_head.accumulation_precision",
+      "line": "precision",
+      "role": "head_reduction"
+    },
+    {
+      "alias": "pfi_lm_head_vocabula_b585f578",
+      "canonical": "lm_head.vocabulary_collapse",
+      "line": "precision",
+      "role": "vocabulary"
+    },
+    {
+      "alias": "pfi_matmul_accumulation_range",
+      "canonical": "matmul.accumulation_range",
+      "line": "precision",
+      "role": "matmul_inputs"
+    },
+    {
+      "alias": "pfi_mlp_contribution_loss",
+      "canonical": "mlp.contribution_loss",
+      "line": "precision",
+      "role": "mlp_output"
+    },
+    {
+      "alias": "pfi_moe_expert_overflow",
+      "canonical": "moe.expert_overflow",
+      "line": "precision",
+      "role": "expert_capacity"
+    },
+    {
+      "alias": "pfi_moe_router_round",
+      "canonical": "moe.router_round",
+      "line": "precision",
+      "role": "expert_routing"
+    },
+    {
+      "alias": "pfi_norm_output_gain",
+      "canonical": "norm.output_gain",
+      "line": "precision",
+      "role": "norm"
+    },
+    {
+      "alias": "pfi_norm_variance_over",
+      "canonical": "norm.variance_over",
+      "line": "precision",
+      "role": "norm"
+    },
+    {
+      "alias": "pfi_norm_variance_under",
+      "canonical": "norm.variance_under",
+      "line": "precision",
+      "role": "norm"
+    },
+    {
+      "alias": "pfi_pcp_restore_padding",
+      "canonical": "pcp.restore_padding",
+      "line": "precision",
+      "role": "residual_destination"
+    },
+    {
+      "alias": "pfi_proj_in_buffer_swap",
+      "canonical": "projection.input_buffer_swap",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_projection_nonfinite",
+      "canonical": "projection.nonfinite",
+      "line": "precision",
+      "role": "projection_output"
+    },
+    {
+      "alias": "pfi_quant_activation_requant",
+      "canonical": "quant.activation_requant",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_quant_batch_scal_8de01d8b",
+      "canonical": "quant.batch_scale_crowding",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_quant_previous_t_61a16aae",
+      "canonical": "quant.previous_token_scale",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_quant_rounding_bias",
+      "canonical": "quant.rounding_bias",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_quant_saturation",
+      "canonical": "quant.saturation",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_quant_scale_overestimate",
+      "canonical": "quant.scale_overestimate",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_quant_scale_tran_3e4f6207",
+      "canonical": "quant.scale_transfer_corruption",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_rope_position_clip",
+      "canonical": "rope.position_clip",
+      "line": "precision",
+      "role": "rotary"
+    },
+    {
+      "alias": "pfi_rope_position_row_swap",
+      "canonical": "rope.position_row_swap",
+      "line": "precision",
+      "role": "rotary"
+    },
+    {
+      "alias": "pfi_sampling_repeat_counter",
+      "canonical": "sampling.repeat_counter",
+      "line": "precision",
+      "role": "sampler"
+    },
+    {
+      "alias": "pfi_vision_compute_precision",
+      "canonical": "vision.compute_precision",
+      "line": "precision",
+      "role": "image_patches"
+    },
+    {
+      "alias": "pfi_vision_image_previous",
+      "canonical": "vision.image_previous",
+      "line": "precision",
+      "role": "image_patches"
+    },
+    {
+      "alias": "pfi_vision_input_quant",
+      "canonical": "vision.input_quant",
+      "line": "precision",
+      "role": "image_patches"
+    },
+    {
+      "alias": "pfi_vision_spatial_padding",
+      "canonical": "vision.spatial_padding",
+      "line": "precision",
+      "role": "image_patches"
+    },
+    {
+      "alias": "pfi_weight_rq_bias",
+      "canonical": "weight.requant_bias",
+      "line": "precision",
+      "role": "projection"
+    },
+    {
+      "alias": "pfi_weight_scale_corruption",
+      "canonical": "weight.scale_corruption",
+      "line": "precision",
+      "role": "projection"
+    }
+  ],
+  "aliases_sha256": "3dda1f2c26402c5ca86bc8b811cbd5ef4f018f40386c4cad2238d27fdae8b97b",
+  "cfe_sha256": "9e675d7a49563b391f4b40bb3fbdf0b7f15b6b0a53e11a35fa9a35645731cc37",
+  "implementation": "367b9f8acb011cc9bd89ecb5fa3d9cc0738a08cd08ec7b92a6282b371a6b720c",
+  "qualification_granted": false,
+  "registry": "../precision_fi/dcatpfi-registry",
+  "schema": "dcat.cfe.sibling.1",
+  "version": "0.5.0.dev2026122904"
+}

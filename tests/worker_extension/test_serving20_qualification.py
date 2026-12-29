@@ -17,10 +17,35 @@ except (ImportError, OSError):
 from fault_injection import serving_qualification as sq
 from fault_injection.deployments.matmul import CtypesMatmulRuntime, _REQUIRED_BUNDLE
 from fault_injection.native import NativeCall, _LEASE
-if __package__:
-    from .test_serving_session_lifecycle import CpuModel
-else:
-    from test_serving_session_lifecycle import CpuModel
+
+Module = torch.nn.Module if torch is not None else object
+
+
+class CpuProcessor(Module):
+    def __init__(self):
+        super().__init__()
+        self.raise_forward = False
+
+    def forward(self, lm_head, hidden_states, embedding_bias=None):
+        if self.raise_forward:
+            raise RuntimeError('CPU_PROCESSOR_FORWARD_FAILED')
+        return torch.nn.functional.linear(hidden_states, lm_head.weight, embedding_bias)
+
+
+class CpuModel(Module):
+    def __init__(self):
+        super().__init__()
+        self.head = torch.nn.Linear(4, 3, bias=False, dtype=torch.bfloat16)
+        self.processor = CpuProcessor()
+        self.raise_forward = self.nonfinite_hidden = False
+
+    def forward(self, input_ids, positions, inputs_embeds=None, intermediate_tensors=None):
+        if self.raise_forward:
+            raise RuntimeError('CPU_ROOT_FORWARD_FAILED')
+        output = torch.arange(input_ids.numel() * 4).reshape(-1, 4).to(torch.bfloat16)
+        if self.nonfinite_hidden:
+            output[-1, 0] = float('nan')
+        return output
 
 
 class CpuRuntime:

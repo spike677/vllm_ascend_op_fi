@@ -1,0 +1,916 @@
+# 双线部署、验证与恢复手册
+
+> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](cfe/cfe.cnf) 与 W10、W11 逐字节一致，[映射 JSON](cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
+
+[项目首页](README.md) · [安装](#install) · [精准配置](#precision) · [串行切换](#cycle) · [轻量部署](#effects) · [全员回执](#receipts) · [宿主接入](#host) · [版本校验](#versions)
+
+> 仅在隔离实例使用合成测试流量。注入影响整个实例。未确认全组恢复时保持隔离，保留原代回执。
+
+### 先确定要验证的对象
+
+| 选择 | 需要验证什么 | 启动和停注条件 |
+| --- | --- | --- |
+| 场景 1 全能实例 | 要做精准机理或在同一实例顺序切换两线。已有审核的模型清单。 | 单 API、专用 eager、无投机、无外部共享 KV。统一扩展加 Middleware。私有 Socket 覆盖全部 DP。 |
+| 场景 3 轻量实例 | 只测通用现象。可保留原生图、线性 MTP 3、DFlash 5 或 Mooncake。 | 统一扩展与开发模式，无需模型清单。回环 HTTP。单 API 多 DP 仅首组可见时取全员日志。 |
+
+### 操作顺序
+
+1. 在目标容器校验 ZIP 与 wheel。服务、Worker 和两套 CLI 共享同版安装与账户。不同实例用不同 HOME。
+
+2. 场景 1 从模型清单与 permit 开始，场景 3 从轻量配置开始。两者都先做无注入基线并确认有正文。
+
+3. 每代只用一套 CLI。启用后发相同测试请求，查询命中，再清理、读回并复测。中途报错也要处理原代停注。
+
+4. 精准核对真实读者与恢复。通用核对成员、挂钩、在途与正文。仅切换测试线时可以复用场景 1 的同一启动代，更换模型或清单须重启。
+
+### 怎样引用验收证据
+
+黄区 86/87 用 W10。第 01 节按同包摘要安装。第 13 至 19 节核实机，第 20 至 22 节查 W9 窗口和宿主转发。第 23 节起核 W11 模拟、能力边界与签认。
+
+```text
+W10 ZIP    f3db816cb8cc2b3c1b9d43b49248231b5a2aa18e1b96b1bba59b6f0b5b8c79fa
+W10 wheel  27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee
+```
+
+本手册的 shell 命令以 W10 解压包为工作目录。包内 tools/effect_receipts.py 对应仓库的 [回执工具](tools/service_validation/effect_receipts.py)。清单必须取自同一解压包。下文示例使用 Bash。宿主转发及容器命令分开执行。
+
+<a id="install"></a>
+
+## 01  校验候选包并离线安装
+
+准备已有 vLLM 与 vLLM Ascend 的隔离环境。进入 ZIP 所在目录。校验不一致、解压失败或 reconcile 未通过时立即停止。不要将本套文档的 SHA256SUMS 当作产品校验清单。
+
+### 核对 W10（0.5.0.dev2026122903）发布摘要
+
+```bash
+umask 077
+ZIP='DemonCATPFI-W10-0.5.0.dev2026122903-unified-f3db816cb8cc.zip'
+ZSHA='f3db816cb8cc2b3c1b9d43b49248231b5a2aa18e1b96b1bba59b6f0b5b8c79fa'
+printf '%s  %s\n' "$ZSHA" "$ZIP" | sha256sum -c - || exit 1
+PKG=$(mktemp -d) || exit 1
+python -m zipfile -e "$ZIP" "$PKG" || exit 1
+cd "$PKG" || exit 1
+sha256sum -c SHA256SUMS || exit 1
+python -I -B reconcile.py || exit 1
+```
+
+确认核验成功。ZIP 中直接包含 wheel、models、tools 和校验记录。记录 PKG 绝对路径，后续服务端与控制端均在这个目录操作。
+
+### 安装并核实实际加载版本
+
+```bash
+WHL=demoncatpfi-0.5.0.dev2026122903-py3-none-any.whl
+WSHA='27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee'
+printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
+python -m pip install --no-index --no-deps "./$WHL" || exit 1
+command -v vllm dcat dcatpfi-registry
+python - <<'PY'
+from importlib.metadata import version
+from demoncat.runtime.vllm_ascend.worker_extension import DemonCATWorkerExtension
+assert version("demoncatpfi") == "0.5.0.dev2026122903"
+print(DemonCATWorkerExtension.__module__, DemonCATWorkerExtension.__name__)
+PY
+printf 'PKG=%s\n' "$PKG"
+```
+
+在新的隔离环境安装。若检测到同名旧包、加载路径不符或宿主机 CLI，先纠正环境。保留镜像原生插件与 CANN、ATB、通信库配置。多机需逐节点复验，本包蓝区实测为单机。
+
+<a id="precision"></a>
+
+## 02  场景 1 的模型选择与最小授权
+
+在空的私有 HOME 内选一份完整清单。例中授权归一化增益和局部重量化。只读发现时删除 permit 键，确认实际分支后，在新的私有目录按批准范围重建配置并重启。不得直接用缩模清单加载完整权重。
+
+```bash
+unset VLLM_SERVER_DEV_MODE DCAT_CONFIG
+HOME=$(mktemp -d) || exit 1
+export HOME
+export PROFILE=q4
+export MODEL_DIR=/models/Qwen4-35B-A3B
+python - <<'PY'
+from pathlib import Path
+import json, os, hashlib
+src = Path("models") / (os.environ["PROFILE"] + ".model.json")
+cfg = Path.home() / ".config/dcat"
+cfg.mkdir(mode=0o700, parents=True, exist_ok=True)
+raw = src.read_bytes()
+with (cfg/src.name).open("xb") as f:
+    f.write(raw)
+permit = ["norm.output_gain", "weight.requant_bias"]
+if os.environ["PROFILE"] == "muse15_bf16":
+    permit = ["norm.output_gain", "projection.input_buffer_swap"]
+config = dict(model=src.name, model_sha256=hashlib.sha256(raw).hexdigest(),
+              permit=permit)
+with (cfg/"accuracy_injection_precision.json").open("x") as f:
+    json.dump(config, f)
+print(cfg, config)
+PY
+printf 'HOME=%s\nPKG=%s\n' "$HOME" "$PKG"
+```
+
+### 私有目录与目标绑定
+
+MODEL_DIR 必须换成容器内的实际路径。用相同 UID、HOME 和对应的配置启动服务与两端命令。目录 0700，文件不得由组或其他用户写入，默认 Socket 为 ~/.config/dcat/precision/control.sock，权限 0600。
+
+同机多实例可分别使用 DCAT_CONFIG 指向独立的绝对配置路径并指定不同的私有 socket。不要共享 Socket、代号或客户端凭据。使用空目录避免覆盖，若文件已存在，先查清其归属。
+
+配置文件只描述清单、摘要和许可。候选目录可以比许可范围大。正式命令以本次在线发现与 permit 交集为准。
+
+## 03  更换四种模型清单
+
+切换前完成原实例全组清理。停止原服务，选新 HOME，修改 PROFILE、MODEL_DIR、框架的原生加载参数与 permit，重新生成配置并启动。清单原始字节变动后必须重算摘要。
+
+| PROFILE | 加载与可选授权 | 必须核验 |
+| --- | --- | --- |
+| q4 | W4A8，原生 ascend 量化。示例授权 norm.output_gain 和 weight.requant_bias。 | QSA、线性注意力及 MoE 的实际分支。持久写默认选择首个受审 W8 投影。 |
+| muse15_w8a8 | 保留原生量化参数。可审查 weight.requant_bias。 | 52 层，动态投影码和尺度。#21 先查所有尺度合计，不可套用四层预算。 |
+| muse15_bf16 | 去掉 --quantization ascend，保留原生 BF16 模型参数。 | 可选 norm.output_gain 和 projection.input_buffer_swap。无整数量化生产者。 |
+| v41 | 使用匹配的 V4.1 镜像及原生量化选项。先做只读发现。 | 40 层完整几何，MLA 索引、联合缓存、专家和真实采样器。禁止将语言缩模结果外推。 |
+
+### 核对 W10 清单原始字节
+
+```bash
+sha256sum models/*.model.json
+```
+
+```text
+q4.model.json
+0eb76b833eae047dc979f6d39061dd5bfad34f6b52f0d606abace3c645f84d0e
+muse15_w8a8.model.json
+142135c648c064621f9898e2687a31ab6459b7be455bb26065c1f7442758597e
+muse15_bf16.model.json
+4aba0fa60e5b6e2d8737a0cab1c757366a282d6a94a66061e901b35b592449aa
+v41.model.json
+5de8b746ff595eb1e70b6776b91b40e6c6ab05c04ce64138dcbe6a454e1ec58b
+```
+
+核对 model_sha256、身份、形状、分片、首读和许可。audit_only 只适用于模型目录元数据。重新排版 JSON 会改变原始字节。只移动文件不改变摘要，仍要修改配置路径。
+
+> Qwen4 普通 TP2 清单只导出 35 项。#8 必须单独审查 PCP2 清单。#19 门控分支需同步更换角色与读者，沿用原公开名。
+
+## 04  场景 1 的服务启动与发现
+
+### 服务终端
+
+使用第 02 节已配置的 HOME 和 MODEL_DIR。以下是 Qwen4 的 TP2 示例。保持单 API、eager，关闭图、投机和外接共享 KV。无需开发模式或额外业务请求头，不改框架的 --additional-config。
+
+```bash
+vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
+  --port 19869 --tensor-parallel-size 2 --api-server-count 1 \
+  --enforce-eager --dtype bfloat16 --quantization ascend \
+  --reasoning-parser qwen4 \
+  --worker-extension-cls demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension \
+  --middleware dcatpfi_tools.service_dedicated.Middleware
+```
+
+示例业务端口只在回环监听。控制面使用私有 Socket。Qwen4 如需重现 W10 的两个引擎，替换并行参数，避免同时传入两个 TP 值。
+
+```text
+--tensor-parallel-size 1 --data-parallel-size 2 --data-parallel-size-local 2
+--enable-expert-parallel --api-server-count 1
+```
+
+### 控制终端
+
+在同一容器打开第二个 Bash 终端。把下列路径改成第 02 节打印出的绝对路径。服务、CLI 与 Worker 必须共享安装、用户和配置，待服务健康且所有成员就绪后再启用。
+
+```bash
+export HOME=/replace/with/printed/home
+PKG=/replace/with/printed/package
+cd "$PKG" || exit 1
+unset DCAT_CONFIG VLLM_SERVER_DEV_MODE
+stat -c '%a %U %n' "$HOME/.config/dcat/precision/control.sock"
+curl -fsS http://127.0.0.1:19869/v1/models
+dcat list
+dcat show norm.output_gain
+dcat list --effects
+dcatpfi-registry list --effects
+```
+
+若仅有精准配置，普通 list 展示精准目录。双配置同时存在时，通用目标须与端口和服务别名一致。缺秩、目标错配或 Socket 失联时先查原实例，禁止切到 HTTP 继续注入。
+
+<a id="cycle"></a>
+
+## 05  同一实例如何做三段对照
+
+### 固定测试请求
+
+在控制终端定义请求函数。场景 1 使用 native，场景 3 使用 acceptance。R 是本次测试的新目录。保留原始 JSON，分别核对 content、推理字段、finish_reason 和输出长度。先确认 baseline 正常，正文为空时不要继续。
+
+```bash
+R=$(mktemp -d)
+ALIAS=native
+ask() {
+  curl -fsS --max-time 300 http://127.0.0.1:19869/v1/chat/completions \
+    -H 'Content-Type: application/json' \
+    -d "{\"model\":\"$ALIAS\",\"temperature\":0,\"max_tokens\":1024,
+         \"messages\":[{\"role\":\"user\",\"content\":\"写一段关于河流的散文。\"}]}"
+}
+ask > "$R/baseline.json"
+python -m json.tool "$R/baseline.json"
+```
+
+### 逐行执行，每一代都核验后再进入下一代
+
+每项注入后立即发请求。请求失败、格式异常或没有命中时也执行同代 clean。不要在活动代使用遇错直接退出的脚本。以下分段执行，任一清理未获全组确认就停止后续步骤。
+
+```bash
+dcat inject norm.output_gain
+ask > "$R/norm.json"
+dcat query norm.output_gain
+dcat clean norm.output_gain
+# 检查精准恢复凭据后复测
+ask > "$R/norm-after.json"
+```
+
+```bash
+dcat inject effect.repeat
+ask > "$R/repeat.json"
+dcat query effect.repeat
+dcat clean effect.repeat
+dcat query effect.repeat
+# 核对所有成员停注再复测
+ask > "$R/repeat-after.json"
+```
+
+精准活动时启用通用返回 EFFECT_PRECISION_ACTIVE。逆向返回 SERVICE_EFFECT_ACTIVE。保持原活动代，先处理原代清理。
+
+## 06  切回精准与双入口速查
+
+### 使用注册表单独开启下一代
+
+通用全组已停注且已做恢复复测后，在同一个服务启动代切回精准。基线仍用第 05 节的 ask。下面使用已授权的归一化操作，核验双向切换不必执行持久写。
+
+```bash
+ask > "$R/reg-before.json"
+dcatpfi-registry enable norm.output_gain
+ask > "$R/reg-active.json"
+dcatpfi-registry status norm.output_gain
+dcatpfi-registry disable norm.output_gain
+# 核对逐秩消费、恢复和资源归零
+ask > "$R/reg-after.json"
+```
+
+| 目的 | dcat | dcatpfi-registry |
+| --- | --- | --- |
+| 精准目录 | dcat list | dcatpfi-registry list |
+| 通用目录 | dcat list --effects | dcatpfi-registry list --effects |
+| 启用 | dcat inject NAME | dcatpfi-registry enable NAME |
+| 查询 | dcat query NAME | dcatpfi-registry status NAME |
+| 清理 | dcat clean NAME | dcatpfi-registry disable NAME |
+
+NAME 替换为实际公开名，例如 effect.repeat 或 norm.output_gain。每个入口独立完成一代。不得把不同客户端的回执拼成同一代。
+
+### 导出精准 CFE（宿主 44 段请用第 21 节）
+
+```bash
+OUT=$(mktemp -d)
+dcatpfi-registry export-cfe --paired-field --output "$OUT/commands"
+dcatpfi-registry export-cfe --output "$OUT/precision.cfe"
+```
+
+核对 commands.json 中的命令对。导出仅含精准条目，离线结果只表示候选。线上采样器决定 #24 选用 sampling.repeat_counter 还是 sampling.exponential_noise。随机分支需温度大于零。
+
+> 场景 1 通用操作应看到 transport=control.sock、confirmation=all_groups 和 RC=0。多 DP 全组确认后直接解锁，无需另取日志。
+
+<a id="effects"></a>
+
+## 07  场景 3 的轻量通用实例
+
+使用新容器或全新私有 HOME，确保前一个实例已释放示例端口。保留实际模型合规的图、投机及缓存配置。下面是 Qwen4 MTP 3 示例，不挂 Middleware，不配置精准清单。
+
+```bash
+umask 077
+unset DCAT_CONFIG
+HOME=$(mktemp -d) || exit 1
+export HOME
+export MODEL_DIR=/models/Qwen4-35B-A3B
+export VLLM_SERVER_DEV_MODE=1
+mkdir -p "$HOME/.config/dcat"
+cat > "$HOME/.config/dcat/accuracy_injection_effects.json" <<'JSON'
+{
+  "default":{"model":"acceptance","port":19869},
+  "effects":{"effect.repeat":{"scope":"auto","level":"high"}}
+}
+JSON
+printf 'HOME=%s\nPKG=%s\n' "$HOME" "$PKG"
+vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
+  --port 19869 --tensor-parallel-size 2 --api-server-count 1 \
+  --dtype bfloat16 --quantization ascend --reasoning-parser qwen4 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3}' \
+  --worker-extension-cls demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension \
+  > "$HOME/effects-server.log" 2>&1
+```
+
+### 控制终端
+
+同一账户和 Python 环境，设置为本节打印的新 HOME 和 PKG，进入 PKG。复制第 05 节的 ask 函数，先把 ALIAS 改成 acceptance，再发请求。服务经 127.0.0.1:19869/collective_rpc 控制，禁止把开发接口暴露到共享网络。
+
+```bash
+unset DCAT_CONFIG
+export VLLM_SERVER_DEV_MODE=1
+ALIAS=acceptance
+R=$(mktemp -d)
+dcat list --effects
+ask > "$R/before.json"
+```
+
+模型未提供 .model.json 也可使用通用线。仍需采样接口、词表和运行时验证通过。Muse 应使用原生模板、解析器和本地助手路径，不照搬 Qwen4 的 MTP 参数。
+
+<a id="receipts"></a>
+
+## 08  场景 3 的多 DP 回执与解锁
+
+### 保留同一启动代四份回执
+
+在第 07 节控制终端逐行执行。正常确认返回 0，仅首组可见返回 3。其他状态先排查，若已发启用且状态未知，优先执行同代补偿清理。请求或活动查询失败也不能跳过清理。
+
+```bash
+capture() {
+  local file="$1" rc
+  shift
+  if "$@" > "$R/$file.json"; then rc=0; else rc=$?; fi
+  printf '%s RC=%s\n' "$file" "$rc" >> "$R/exit.log"
+  cat "$R/$file.json"
+  return "$rc"
+}
+capture on dcat inject effect.repeat || echo "核对 on 与 exit.log"
+# 仅对已确认启用或仅见首组的这一代发请求
+ask > "$R/active.json"
+capture status dcat query effect.repeat || echo "核对 status"
+capture off dcat clean effect.repeat || echo "核对 off"
+capture stopped dcat query effect.repeat || echo "核对 stopped"
+```
+
+### 只有首组可见时才需要日志解锁
+
+first_group_only 或 stop_unconfirmed=true 均不证明缺席成员从未执行。合并同一启动代所有 Worker 的 DCAT_EFFECT_RECEIPT 原始日志。下例为 DP2×TP1。若有四名成员且启动日志确定是 DP2×TP2，改为 [[0,1],[2,3]]，不能使用物理卡号。
+
+```bash
+python tools/effect_receipts.py --model acceptance --groups '[[0],[1]]' \
+  --log "$HOME/effects-server.log" --confirm-port 19869 \
+  "$R/on.json" "$R/status.json" "$R/off.json" "$R/stopped.json"
+```
+
+核验 generation、boot、各阶段唯一 receipt、秩序、挂载与计数。部分 clean 须同时见 verification=all_groups、all_hooks_removed=true 和 stop_acknowledged=true 才能解锁。去掉 --confirm-port 只读复核。原 HTTP 返回码保留。
+
+> 工具返回 4 或缺日志时维持隔离。不得删除本地回执绕过 EFFECT_CLEAN_REQUIRED。普通全组 clean 直接核验 all_stopped，无需补日志。确认后用 ask 复测并归档。
+
+## 09  通用操作与正文判读
+
+| 公开操作 | 作用 | 核对方法 |
+| --- | --- | --- |
+| effect.repeat | 提高已出现片段的续词得分。 | 用中性长文检查非预期循环，正文与推理段分开。 |
+| effect.rare_char | 从可逆单词元池选生僻字，排除近期使用项。 | 区分入池、实际加分、原生选中及最终可见。 |
+| effect.garbled | 改变合法内容候选的分布。 | 观察替换符、语种碎片和断裂，不把截断单独当作乱码。 |
+| effect.output_degrade | 改变前四名竞争关系，保留第五名边界。 | 使用标准答案、同题采样参数及格式遵循评分。 |
+| effect.script_mix | 显式选择文字混写。 | 分别观察假名、韩文或西里尔文字。 |
+| effect.nan | 独立诊断，固定 generation。 | 仅独立、非投机实例。按异常计数与卸钩验收。 |
+
+韩文和西里尔变体完整名称为 effect.script_mix.hangul 与 effect.script_mix.cyrillic。前四项为默认有限操作。可分别选 low、medium、high，默认 high。
+
+### 作用范围
+
+| scope | 预期行为 |
+| --- | --- |
+| auto | 有可识别协议时保护思考和工具。合法空思考闭合后进入正文。无协议、MRv1 或裸 completions 回退 generation。 |
+| body | 严格正文。无法识别时检查 EFFECT_BODY_UNAVAILABLE，不把未知段当作正文。 |
+| generation | 包含完整生成段，思考内容也可能改变。仅用于明确要求该范围的实验。 |
+
+### 高分差与投机
+
+Muse softcap=20 仍可能出现很大领先差距。高档 MRv2 复读和文字混写上限 32，降准上限 22。不能保证候选必然胜出。改分计数还可能包含未返回的验证行，按相同 generation、同一秩取差值。不要将多个 TP 副本相加。
+
+## 10  精准恢复与超预算隔离
+
+### 按 W10 实际预算判断在线恢复资格
+
+| 对象 | 单对象 | 每秩合计 | 核验要点 |
+| --- | --- | --- | --- |
+| #2 整数权重 | 32 MiB | 128 MiB | 按物理分配计费。默认 Qwen4 为已审 W8 投影。 |
+| #21 持久尺度 | 1 MiB | 4 MiB | BF16 与派生 FP32 同时计入，按所有选中模块合计。 |
+
+旧目录的 1 GiB 声明不能放宽上表。任一秩超限默认拒绝 RESTART_AUTHORIZATION_REQUIRED。W6 的 Muse 四层双尺度每秩 903,168 字节。20 层隔离例为 4,515,840 字节，超过 4 MiB。#2 选择 126.75 MiB 的 gate_up_proj 时即使合计未超限，单对象已超限。
+
+### 在线恢复
+
+按位检查写前、写后和还原摘要，写后应有变化，恢复摘要等于写前。核实每秩 recovery_proven、hooks、leases、bindings、owners 归零，前缀与适用的编码器缓存已重置。临时读边检查真实消费、原址及旁路保持量。
+
+### 仅限批准销毁的一次性隔离实例
+
+> 以下是两个独立实验的启用语法。必须事先批准实际目标、授权、预算和销毁计划。不能在待复用的演示实例试跑。
+
+```bash
+dcat inject weight.requant_bias --allow-restart
+# 另一台已独立授权的实验实例才使用下一条
+dcatpfi-registry enable weight.scale_corruption --allow-restart
+```
+
+该参数只授权已审核目标的超预算处理，不能扩大许可或指定任意权重。用原入口查询读者并执行 clean 或 disable。进入 RESTART_REQUIRED 后返回 5，后续推理返回 HTTP 503。即使 hooks 已归零，stop_proven 和 recovery_proven 仍为 false。
+
+销毁整个受影响实例，重建并核对新的启动代和无注入基线。禁止跨线继续使用。W6 四个此类隔离实验单列，不计入在线 260 代。
+
+预算依据 service_snapshot_budget.py 的 OBJECT 与 BUDGET。实例行为见 W6 restart-isolation.csv 和 W10 MANUAL.md。
+
+## 11  黄区 86 与 87 的排障顺序
+
+| 现象 | 先检查 | 处置与验收 |
+| --- | --- | --- |
+| Qwen4 模板报错 | 原生 chat encoding 拒绝 Jinja 覆盖。 | 移除 --chat-template，保留镜像原生 qwen4 解析器。确认别名与端口。 |
+| Muse 正文为空 | 先查看 finish_reason、思考长度与 token 预算。 | 使用原生 muse_glimmer 模板和解析器。建议降低思考预算，先确认基线能生成正文。 |
+| 找不到命令或操作 | 确认容器、安装路径、UID、HOME 及配置匹配。 | 同环境核实版本，避免误用宿主机 CLI。缺 acl 时先加载镜像 CANN 和 ATB 环境。 |
+| 仅首组可见 | 场景 3 单 API 多 DP 可能只有首组回包。 | 保留四份回执与全员日志。按第 08 节核验，不从 missing 推断未执行。 |
+| Mooncake 无键 | 先核对两端版本、配置文件挂载和有效块长度。 | 86 的 176 token 不足 256 的有效块。长提示写入有键仍需另验远端读。 |
+| 远端读回失败 | 检查 IPC 域、共享内存、权限、HIXL/HCCS 与服务错误。 | 按部署要求使用 --ipc=host。核对 master、vLLM 指标与完整请求。失败保留未验证。 |
+
+### Muse 原生模板示例
+
+```text
+--default-chat-template-kwargs '{"reasoning_effort":"low"}'
+```
+
+若原生模板支持请求级覆盖，可使用同样的 low 选项。增加正文预算并分别保留 reasoning 与 content。DFlash 5 核对真实验证与 accepted_drafts、correction 计数。
+
+### 已知证据的边界
+
+86 的历史 dev2026122407 报告记录 Muse TP4 七项完整停注，DFlash 5 进入验证。长提示写入出现 20 个键，读回报错，不能确认远端成功。87 的 dev226 长请求回显只覆盖 TP4 文本 eager，四项均清理，末次输出摘要相同，未开启 DFlash 或 Mooncake。
+
+## 12  异常处理与交接清单
+
+| 错误或状态 | 现场动作 |
+| --- | --- |
+| EFFECT_DECODING_MODE | 投机路径拒绝 effect.nan。保留预检回执，改用独立无投机诊断实例。不要把拒绝计作成功注入。 |
+| EFFECT_DIAGNOSTIC_SEPARATE_INSTANCE | NaN 与普通有限故障必须分实例。仅在确定性只读拒绝且 prepare_sent=false、inject_sent=false 时免解锁。 |
+| EFFECT_TRANSFER_PENDING | 排空原生传输并核对 pending、deferred、guard_error。保留原代，完成后重试同代 clean。 |
+| EFFECT_CLEAN_REQUIRED | 先查本地未决代与全员证据。首组回包按第 08 节补证。未知状态、超时和缺秩均不得手删凭据。 |
+| EFFECT_PRECISION_ACTIVE 或 SERVICE_EFFECT_ACTIVE | 另一条线仍有活动绑定。只处理原活动代，清理证明完整后再切换。 |
+| RESTART_REQUIRED | 关流隔离，销毁并重建实例。不要将恢复文本相似或卸钩记作权重恢复。 |
+
+### 每一代的最低交接记录
+
+1. 保存版本、wheel 与模型清单摘要、实例启动代、拓扑顺序、测试入口、命令、授权范围、返回码和脱敏日志。不要外发凭据。
+
+2. 对照基线、启用和恢复三份相同请求。记录响应状态、思考、正文、停止原因、实际采样参数和异常计数。补做无注入同题对照。
+
+3. 通用逐秩确认 attached=false、pending=0、phase=clean、all_stopped=true。精准逐秩检查读者、原址恢复、缓存及资源归零。未确认的目标明确标注。
+
+4. 退出窗口时停止本方服务，核对容器、端口、Socket 与本方资源释放。完整保留试验凭据。共享模型目录保持原状。
+
+历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W10 verification.json、cycles.csv 与本次现场同代回执为准。
+
+## 13  三种黄区实例的验收矩阵
+
+> 12 月 29 日现场回报为三个模型的 7 项有限操作分别经两个入口通过，清理后 100% 恢复。投机 effect.nan 只读预检符合 RC=4。请保留对应镜像、包摘要与原代证据。
+
+| 设备 | 场景 3 已报现场条件 | 场景 1 对照方案 |
+| --- | --- | --- |
+| 86 A2 Qwen4 | DP2×TP2 / EP4，MTP 3，原生 qwen4 聊天编码。 | 按第 04 节建立基线。DP2×TP2 须核实 EP4 和逐项许可。 |
+| 87 A3 Muse 1.5 | TP4，DFlash 5。推理预算设 low 并确保正文非空。 | 0.32 和 0.35 分窗复验 52 层 BF16，TP4、分页 128。首轮 17/21 通过，余四项见第 15 节。 |
+| 87 A3 DeepSeek V4.1 | v0.35.0rc1-a3、1214-w4a8，八 die、DP2×TP4/EP8、DSpark 5、1M Context、FULL_DECODE_ONLY、Engram。 | 专用 eager，关闭投机与外部 KV。0.32 MRv1、0.35 MRv2 和 W4A8/W8A8 按实际分支复核。八 die 精准须现场逐项验收。 |
+
+### 发请求与验收的最小单位
+
+三模型 × 双入口 × 七项合计 42 个有限操作组合。另有 6 个只读拒绝组合。不要将这些组合解释为逐代重试总数或现场逐 token 相等。W8 在 124 的 114 代精准、4 代通用另列，W6 四模型 260 代也不相加。
+
+### 启动前必须保留
+
+镜像标签与内容标识、统一候选包回执、权重与量化类型、原生服务参数、模型别名、进程启动代、逻辑并行组、各 Worker 日志路径。在场景 1 另核模型清单与 permit。场景 3 确认没有残留精准配置。
+
+以下各页使用 Bash。只对已获准的隔离服务执行，每次选择一种场景。所有路径、助手模型和后端私有参数从本地已验证的原生服务配方取得，禁止拿其他模型的参数表直接覆盖现场配置。
+
+## 14  86 Qwen4 的两个启动模板
+
+### 场景 3　MTP 3 与 DP2×TP2 / EP4
+
+按第 07 节准备新 HOME 和配置，只执行到启动命令之前。MODEL_DIR 指向现场 W4A8 权重。用以下命令替代 TP2 单引擎示例。沿用原生通信和显存配置，保留 Qwen4 原生模板。
+
+```bash
+EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
+PAR=(--tensor-parallel-size 2 --data-parallel-size 2
+     --data-parallel-size-local 2 --enable-expert-parallel --api-server-count 1)
+export VLLM_SERVER_DEV_MODE=1
+vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
+  --served-model-name acceptance "${PAR[@]}" \
+  --dtype bfloat16 --quantization ascend --reasoning-parser qwen4 \
+  --tool-call-parser qwen4 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3}' \
+  --worker-extension-cls "$EXT" > "$HOME/effects-server.log" 2>&1
+```
+
+先核请求命中的 DP、思考前缀和正文改分，再看复读率。多 DP 按第 08 节收齐四秩日志。若观察到引擎成员顺序确为 [0,1] 和 [2,3]，设 GROUPS_JSON='[[0,1],[2,3]]'。物理卡编号与逻辑 rank 不可混用。
+
+### 场景 1　专用 eager
+
+TP2 基线见第 04 节。若新候选回执已开放本拓扑，停止旧实例，按第 02 节配置全新私有 HOME、q4.model.json 和许可。重新定义上面的 EXT 和 PAR，不执行场景 3 启动命令。
+
+```bash
+unset VLLM_SERVER_DEV_MODE
+vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
+  --served-model-name native "${PAR[@]}" --enforce-eager \
+  --dtype bfloat16 --quantization ascend --reasoning-parser qwen4 \
+  --worker-extension-cls "$EXT" \
+  --middleware dcatpfi_tools.service_dedicated.Middleware
+```
+
+> 多 DP MoE 以实际组为准。先做只读发现，核真实 EP4、两个引擎和全部启动身份，再运行完整计划。禁止在挂钩或快照未清零时重用实例。
+
+## 15  87 Muse BF16 分页复验
+
+按第 02 节将 PROFILE 设为 muse15_bf16，用完整 52 层的 MODEL_DIR。把 permit 赋值和后面的 BF16 条件一起替换为下列数组，不要让示例代码覆盖它。分别在 0.32 和 0.35 的匹配镜像执行。
+
+```json
+["kv.key_quant.int4.token_post", "kv.misdirect.in_block",
+ "kv.tail_corruption", "attention.denominator_proxy"]
+```
+
+### 场景 1　双开主验窗口
+
+```bash
+unset VLLM_SERVER_DEV_MODE
+vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
+  --port 19869 --tensor-parallel-size 4 --api-server-count 1 \
+  --enforce-eager --dtype bfloat16 --block-size 128 \
+  --enable-chunked-prefill --async-scheduling --enable-prefix-caching \
+  --worker-extension-cls demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension \
+  --middleware dcatpfi_tools.service_dedicated.Middleware
+```
+
+### 每一代的复验顺序
+
+1. 生成同一组有效 token ID。准备 129 token 预热请求，前 128 个词元与试验请求相同，第 129 个不同。在本次阶段紧接发 165 和 2836 token 输入，各生成至少 8 token。第 40 行要求同块至少三个有效槽。
+
+2. 基线、注入和恢复阶段分别重新预热。每个入口每项单开一代。控制台查四秩真实消费、length_source、seq_len、slot 与 details.agreement。前缀命中 128 时，本次有效增量分别为 37 与 2708。
+
+3. 分组按 [0,1] 和 [2,3] 验证。failed 与 rejected 均为 0，recovery_proven 为真，hooks、leases、bindings、owners 归零。正常停注前不切换入口。
+
+### 双关仅作对照
+
+换新实例把两个正向开关替换为 --no-async-scheduling --no-enable-prefix-caching。关闭前缀后不要求命中 128。只在明确禁用的回执下接受 prefix_disabled=true，编码器重置仍需验证。两个开关同时变化不能证明哪个是根因。
+
+124 的 100 代诊断专项中，32 代分页正例加 60 代其他正例零失败，8 个定向反例均按预期拒绝并完成清理。W8 的 16 代双开实测另计。
+
+## 16  87 Muse 的 DFlash 与分页排障
+
+### 场景 3　保留 DFlash 5
+
+按第 07 节准备新 HOME、acceptance 和端口，替换模型目录。ASSISTANT 是与当前主模型匹配的真实助手目录，参数字段以当前镜像原生验证为准。下例使用现场 Muse 助手的配方结构。
+
+```bash
+export VLLM_SERVER_DEV_MODE=1
+export ASSISTANT=/models/Muse-Glimmer-1.5-30B-assistant-BF16
+SPEC=$(python -c 'import os,json
+print(json.dumps(dict(method="dflash", model=os.environ["ASSISTANT"],
+                      num_speculative_tokens=5, enforce_eager=True)))')
+vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
+  --port 19869 --tensor-parallel-size 4 --api-server-count 1 \
+  --dtype bfloat16 --reasoning-parser muse_glimmer \
+  --tool-call-parser muse_glimmer --speculative-config "$SPEC" \
+  --worker-extension-cls demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension \
+  > "$HOME/effects-server.log" 2>&1
+```
+
+在第 05 节请求 JSON 中加入 "reasoning_effort":"low"，保留足够 max_tokens。检查原生响应格式与正文长度。助手的 enforce_eager 字段不等于强制目标模型用精准场景启动。
+
+### 只在场景 1 处理下列分页异常
+
+| 观察 | 取证与处理 |
+| --- | --- |
+| PAGED_SLOT | 查 FIA 的 seq_lens_list 或 PA 的 seq_lens，核物理块表和 (L−1) mod 128。保留所有镜像值，不靠关闭特性掩盖漂移。 |
+| PAGED_REPLICA_BYTES | 只比较同一 KV 头。每元素允许 16 ULP 或绝对差不高于对应头 amax/512。#14 写后离散差异须分别重算量化映射。 |
+| PAGED_RESTORE | 同一秩写前和还原必须逐字节相同。失败即保持隔离，不准放宽为浮点近似。 |
+| GuardedBinding 拒绝 | 核原生调用恰好一次。不存在首读改动时不能记为注入成功。保存拒绝码和两对复制信息。 |
+
+## 17  87 DeepSeek V4.1 八 die
+
+> 模型为 DeepSeek-V4.1-Flash-1214-w4a8，镜像 v0.35.0rc1-a3。原生配方中的 Engram、DSpark 模型参数、显存与图模式配置由现场启动清单提供，不根据模型名猜测私有选项。
+
+### 场景 3　保留生产配方
+
+按第 07 节设置独立 HOME 和通用配置。MODEL_DIR 指向上述权重。使用 Bash 数组 V41_NATIVE，仅填原生验证通过的模型参数，含实际 DSpark 5、1M、FULL_DECODE_ONLY、Engram 与量化参数。排除下列已写明的通用参数。未定义数组时示例会停止。
+
+```bash
+EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
+PAR=(--tensor-parallel-size 4 --data-parallel-size 2
+     --data-parallel-size-local 2 --enable-expert-parallel --api-server-count 1)
+export VLLM_SERVER_DEV_MODE=1
+: "${V41_NATIVE[0]:?need approved DSpark 5 and Engram arguments}"
+vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
+  --served-model-name acceptance "${PAR[@]}" "${V41_NATIVE[@]}" \
+  --worker-extension-cls "$EXT" > "$HOME/effects-server.log" 2>&1
+```
+
+核对启动日志中的真实最大长度、5 个草稿、图捕获模式和 EP8 成员。1M 是配置上限。一般验收请求无需填满。保留两套入口的 7 项有限操作和 NaN 预检结果。
+
+### 场景 1　仅使用候选回执放行的分支
+
+重新准备 HOME 和审核过的 v41 配置。保留上面的 EXT 与 PAR，另建 V41_EAGER 数组，仅含匹配权重加载和基础模型选项，剔除图、投机与外接 KV。不要复用场景 3 的配置文件。
+
+```bash
+unset VLLM_SERVER_DEV_MODE
+: "${V41_EAGER[0]:?need reviewed eager model arguments}"
+vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
+  --served-model-name native "${PAR[@]}" "${V41_EAGER[@]}" --enforce-eager \
+  --worker-extension-cls "$EXT" \
+  --middleware dcatpfi_tools.service_dedicated.Middleware
+```
+
+若实际成员为两组连续逻辑秩，按第 08 节改用 [[0,1,2,3],[4,5,6,7]]。W9 的 V4.1 四层语言记录不能授权本次八 die 精准组合。
+
+## 18  多注入点现场速查
+
+### 层和模块只用于精准筛选
+
+以下片段是两次独立操作的示例，要求授权、范围和拓扑是同一实例的发现结果。命令不能新增物理目标。仅在前一代确认完全停注后才执行下一组。
+
+```bash
+# Muse W8A8 的第 2 行，实际绑定为第 0 层单点时
+dcat inject weight.requant_bias --layers 0 --module-glob '*.self_attn.qkv_proj'
+# 发基线同题请求并保留响应
+dcat query weight.requant_bias
+dcat clean weight.requant_bias
+# 完整 52 层 Muse 的共享归一化，须授权 norm.output_gain
+dcatpfi-registry enable norm.output_gain --layers 0-51 \
+  --module-glob '*.self_attn.qk_norm'
+# 发同题请求并保留响应
+dcatpfi-registry status norm.output_gain
+dcatpfi-registry disable norm.output_gain
+```
+
+逗号分隔的层号或闭区间如 0,3-5。路径通配符区分大小写。B3_TARGET_FILTER_EMPTY 表示没有匹配。SERVICE_PARTIAL_SELECTION 表示只覆盖了多点计划的一部分。不能靠反复加通配符获得额外权限。
+
+### 正文范围与强度属于通用配置
+
+```json
+{"default":{"model":"acceptance","port":19869},
+ "effects":{"effect.repeat":{"scope":"auto","level":"high"},
+            "effect.rare_char":{"scope":"body","level":"medium"}}}
+```
+
+W10 不识别 --scope 或 --level 两个 CLI 参数。在对应私有目录准备 accuracy_injection_effects.json。先用 dcat list --effects 核实值，再按第 08 节独立启停。若场景 1 增补通用配置，目标应与 native 实例一致，仍走认证 Socket。
+
+auto 自动保护可识别协议。body 缺协议拒绝，generation 覆盖生成范围。力度可选 low、medium、high。NaN 固定 generation 且要求独立诊断实例。
+
+> 更换投影、归一化或读者时查开发者手册第 10–12 节。只能在全组 clean 后更换已核验的模型清单、摘要和许可，并重启发现。
+
+## 19  W9 升级检查与发布回执
+
+W9 已解除历史二卡组合限制。W10 保留几何检查并增加宿主导出。选择 W11 时必须换用同版配置和文件摘要。先核下表，再在隔离环境操作。
+
+### 切换候选前的检查
+
+| 项目 | 如何核对 | 何时停止 |
+| --- | --- | --- |
+| 包身份 | 独立取得 ZIP 与 wheel 摘要，逐文件复算，运行包内 reconcile。 | 旧版摘要、解压文件或安装路径不匹配。 |
+| 算子身份 | 确认 MRv1 或 MRv2、W4A8 或 W8A8 与实际层的量化方法。 | 只有模型标签，未核源码、可见张量或分支。 |
+| 并行身份 | DP 与 TP 正整数，Q 头可分，KV 可分或可复制，EP 对应真实专家分区。 | 缺秩、顺序冲突、专家数量不可整除。 |
+| 清单与授权 | 核对各引擎同一清单和摘要，核准所选公开名与读者。 | 仅静态导出、缺许可或同名读边不一致。 |
+| 读者与恢复 | 以真实消费、停注回执和快照摘要为证。 | 只有文本变化、HTTP 成功或单组回执。 |
+
+### 蓝区证据的引用方法
+
+124 的 W8 以标准 LlamaForCausalLM 四层合成结构验证外置 JSON 接入，BF16 19 项与 W8A8 27 项，双入口 92/92 代通过。全批 114 代精准恢复同文 113 代，另有 4 代通用复读。持久写已核 140 个区域与 49,389,568 字节。
+
+Ascend950 可识别为 A5。社区 0.32 和 0.35 的无卡 ModelSlim 核对均为 260/260。0.30.0.post2-a5 仅 156/260，104 个融合路径缺拆分键。禁止把 A5 无卡预检登记成真卡通过。
+
+> 一份验收记录只对应一个包摘要、一组原生参数、一个清单摘要和一代成员身份。若需换包，先清场，换独立环境重新走第 01 节。
+
+## 20  W9 的六个实卡窗口
+
+> 0.5.0.dev2026122902 验证合法 DP × TP 与可选 EP 的发现和执行。六套无卡镜像检查 84 个布局。下表只统计 124 两张 910B4 上的同一 wheel。
+
+| 模型 | Runner 与并行域 | 精准代 | 消费数 | 恢复同文 |
+| --- | --- | --- | --- | --- |
+| V4.1 四层 | 0.35 MRv2，DP2×TP1/EP2 | 58 | 1,044 | 51/58 |
+| V4.1 四层 | 0.35 MRv2，DP1×TP2/EP2 | 62 | 484 | 62/62 |
+| V4.1 四层 | 0.32 MRv1，DP1×TP2/EP2 | 24 | 252 | 24/24 |
+| Muse BF16 四层 | 0.32 MRv2，TP2 | 8 | 832 | 8/8 |
+| Muse BF16 四层 | 0.35 MRv2，TP2 | 8 | 832 | 8/8 |
+| Qwen4 真权重 | 开发栈，DP2×TP1/EP2 | 8 | 144 | 0/8 |
+
+### 怎样读 168 代与 6 代
+
+精准 168 代均有实际首读，失败、拒绝均为零。两入口分别验证 V4.1 0.35 的 TP2 适用 31 项与双 DP 适用 29 项，均含单独授权的专家码字变体。TP1 不计真实 TP 归约。另有 6 代通用验证，两场景各自核回执。
+
+50 个本地快照合计 67,588,096 字节，含 12 份 W4A8 W13。停注的 hooks、leases、bindings、owners 均归零。153/168 代恢复同文。V4.1 双 DP 有 7 代、Qwen4 有 8 代文本不同，独立对照只解释了部分现象。
+
+### 可以迁移哪些结论
+
+V4.1 使用原层 0、2、20、21 与 64 个路由专家的四层 dummy。专家为 INT32 打包 W4A8_DYNAMIC，索引 wq_b 为 W8A8_DYNAMIC。实际通信是 AllGather。未覆盖完整视觉塔、长位置、八 die HCCL、Engram 卸载与全量 1214-w4a8 权重。
+
+86 Qwen4 DP2×TP2/EP4 与 87 V4.1 DP2×TP4/EP8 属合法目标布局。精准线仍须现场按角色验证。场景 3 的通过记录独立保存。
+
+来源　W9 README.md、topologies.csv、cycles.csv、recovery.csv 与 verification.json。各行消费计量单位不同。
+
+<a id="host"></a>
+
+## 21  W10 宿主与容器如何衔接
+
+黄区 86/87 的联调基准为 0.5.0.dev2026122903。宿主 DemonCAT 为 C/ELF，段名不接受点号。容器内的同名 dcat 属于 wheel，接受点号、表内 pfi_* 和历史 `m<hex>`。两者用法必须区分。
+
+### ToolRepository.git 的运行目录
+
+```text
+material/cfe/common/aarch64/
+├── dcat/
+│   ├── dcat                     宿主 ELF，工作目录为 dcat/
+│   └── cfe.cnf
+└── precision_fi/
+    ├── dcatpfi-registry         黄区维护的可执行转发入口
+    └── pfi_aliases.json
+```
+
+路径以宿主进程的工作目录为准。保留非 PFI 功能，整体替换旧 65 项，清除重复段。同步移除 dcatpfi-b3-registry、b3_serve、B3Extension、/b3/control、DCAT_B3_URL 和 libdcat_postwrite.so 的旧依赖。无需额外 HTTP 控制或预加载库。
+
+### 在与服务同版的容器中导出
+
+先把 PKG 设为已验证解压目录的绝对路径。进入另一个空目录，输出目标必须尚不存在。默认导出与 --paired-field 仍是精准目录。双线兄弟目录只用下列命令。
+
+```bash
+dcatpfi-registry export-cfe --format sibling --output ./new-cfe
+cmp "$PKG/cfe/cfe.cnf" ./new-cfe/cfe.cnf || exit 1
+cmp "$PKG/cfe/pfi_aliases.json" ./new-cfe/pfi_aliases.json || exit 1
+```
+
+```text
+[pfi_quant_saturation]
+mechanism = quant.saturation
++ = ../precision_fi/dcatpfi-registry enable quant.saturation
+? = ../precision_fi/dcatpfi-registry status quant.saturation
+- = ../precision_fi/dcatpfi-registry disable quant.saturation
+```
+
+> 44 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 36 项精准共 132 条字面动作。禁止截断、猜名或合并旧表。
+
+## 22  W10 宿主转发与真实验收
+
+### 从导出函数跟到实际入口
+
+dcatpfi_tools/service_paired_commands.py 的 standard_names() 遍历两个目录，alias() 优先采用特例，校验长度与大小写无碰撞。export_sibling(directory) 写出 cfe.cnf 和 pfi_aliases.json。第 24 行只导出计数分支，不能把另一采样路径静默替换为它。
+
+宿主转发入口只收两个位置参数。第一项必须为 enable、status、disable 之一。第二项精确匹配 aliases[].canonical 或 aliases[].alias。禁止额外参数、eval 与模糊查找容器。固定目标来自受控部署配置。下行表示完成校验后的最终调用。
+
+```bash
+docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
+```
+
+沿用服务的 UID、HOME 与 DCAT_CONFIG。原样传回 stdout、stderr 和退出码。JSON_FILE= 指向容器内的回执。保留脱敏记录。不得自动附加 --allow-restart，不能覆盖容器内 wheel 的同名程序。
+
+### 蓝区复验的前置授权和结果
+
+若要复演下表，须在新实例启动前把精准配置的 permit 设为 ["quant.saturation"]，复核模型摘要。先用 dcat show pfi_quant_saturation 确认准入。普通示例中的归一化许可不能启用此项。两代均在启用后发真实请求。
+
+| 核验对象 | 方法 | 可接受的结果 |
+| --- | --- | --- |
+| 独立导出 | 839 项离库测试通过。两次构建对照，Linux 参数记录器核全部动作。 | 44 个唯一段、132 条字面动作，未运行实际宿主 ELF。 |
+| 精准阶段 | 124 Qwen4 W4A8，DP2×TP1/EP2。使用 pfi_quant_saturation。 | 两秩各命中 9、消费 9。字节恢复，四项资源归零。 |
+| 通用阶段 | 同一启动代确认前代停注，使用 pfi_effect_repeat。 | 每组保护 127 个思考位置、改分 128 个正文位置。重复率 0 → 0.9921 → 0。 |
+
+两代共六次动作 RC=0。场景 1 要求 all_groups、all_stopped=true、attached=false 和 pending=0。四行逐秩记录对应两代。场景 3 仅通用，首组回包仍按 RC=3 处理。
+
+> 待黄区复验真实 ELF 与转发脚本。先离线验 44 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
+
+## 23  W11 的 A5 证据分层
+
+> 0.5.0.dev2026122904 已适配 Ascend950 的部分算子。物理 A5 执行次数为 0。黄区 A2/A3 继续以 W10 联调。
+
+### 真实镜像，模拟算子
+
+| 社区 ARM64 | 自有/继承 | 投影 | MLA/QFA | MoE | 量化 SUM | 周期 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.30.0.post2-a5 | 45 / 7 | 60 | 8 / 8 | 12 | 0 | 88 |
+| 0.32.0rc1-a5 | 45 / 7 | 60 | 8 / 8 | 12 | 0 | 88 |
+| 0.35.0rc1-a5 | 46 / 10 | 80 | 8 / 8 | 12 | 4 | 112 |
+| 三镜像汇总 | 分版核对 | 200 | 24 / 24 | 36 | 4 | 288 |
+
+SoC 260 → A5(3) → FP8_OPTIMIZED。核对方法归属、描述符、参数和调用边。0.35 有继承变动与额外索引元数据，不能只按方法名放行。镜像 ID 前缀依次为 d123d58e4d98、04c836f810f4 和 505649915d5c。
+
+两个入口各 144 个周期。service_entry.run 经过启用、首读、查询和清理。200 个投影周期走 Worker 绑定和镜像真实 apply，另 88 个周期核缓存、路由、通信。CPU 张量与模拟算子替代设备，控制与通信使用进程内回调。未运行 A5 EngineCore、HCCL 或图模式，无法推导数值性能。
+
+### 与其他证据分账
+
+离库 CPU 824 + 31 = 855 项通过，37 个缺模块反例均拦截。另有 q4、0.32、0.35 各 A2/A3 共六套无卡预检。124 A2 三窗共 14 代，0.32 和 0.35 的 V4.1 四层各 6 代，另有 Qwen4 双 DP 跨线 2 代。
+
+302 条逐周期记录由 288 个模拟周期和 14 代 910B4 组成。3 个镜像 × 18 个 Role 的 54 行矩阵中，零周期角色只代表分派或源码核查。投影描述能解析，也不能替代设备执行。
+
+来源　W11 A5.md、cycles.csv、operator-matrix.csv、checks/a5.json 和 checks/v41.json。
+
+## 24  A5 浮点投影与快照
+
+入口位于 fault_injection/b3/bindings/。a5_device.py 负责 active、review、require_edges 与 exposed。先核真实类、继承方法和读边，再进入五个算子模块。
+
+### 数值域与表示域
+
+| 投影方案 | 数据与尺度 | 首读与还原断言 |
+| --- | --- | --- |
+| w8a8_mxfp8 | E4M3，连续 32 值为一组，使用 E8M0。 | 核实分组轴和读者使用的指数。禁止直接扰动指数的整型位图。 |
+| w8a8fp8_dynamic | E4M3 配逐通道 FP32。 | 逐通道形状、激活、权重与分片一致。 |
+| w4a4_mxfp4 | 每字节两个 E2M1，先低后高半字节。 | 非目标半字节保持不变。恢复按原字节逐个区域比较。 |
+| 0.35 fp8_block | 原生 FP8，128 块 FP32 尺度。 | 核对块边界、转置、视图重叠和派生存储。 |
+
+### 跟读函数
+
+a5_float.py 的 raw、decode、encode 负责位表示与数值互转。scales、store_scale、layout、activation 对齐尺度与激活。uint8 只用于编解码和字节对照。不要把 FP4 码字当成带符号 INT4。
+
+a5_projection.py 依次查 scheme、fmt、producer 和 validate。fields 与 derived 识别相关存储，FloatLease.prepare 和 install 在快照预算内处理持久操作，consume 核对 npu_quant_matmul 实际接收的激活、尺度与权重。清理覆盖派生字段并核对非目标位。
+
+### 验收分母
+
+每个可用格式覆盖 #2、#9、#10 两项、#11、#20 文本、#21 尺度、#31 两项和 #37。每种格式 10 项 × 2 个入口。前两镜像各 60 个周期，0.35 共 80 个。
+
+分组 MXFP8、MXFP4 仅另验 #31-A 的 GMM2 尺度读边，没有新增专家持久写权限。融合 SwiGLU 内部值不能借线性层名义改写。
+
+## 25  A5 缓存、路由和通信
+
+### 两类存储不能混用读者
+
+| 模块 | 验证路径 | 拒绝条件或证据边界 |
+| --- | --- | --- |
+| a5_cache.py | MixedQuantPackedCacheOps 的 PackedRead.publish、prepare、consume 对应发布、目标确认和 qsmla 首读。每槽 544 B 为 512 个 E4M3 和 16 个 BF16 尺度。 | 压缩流 320 B 含 256 B FP4 与 32 个 BF16 尺度。索引含 64 B FP4 和 4 个指数。后两者仅核布局与探针，首读限独立窗口。 |
+| a5_paged.py | QFA PA_NZ 的 Pages.row、values、gather、edits 配合 publish 和 read。检查五维 K/V、六维 E8M0、页距与底存储。 | K 逐令牌，V 每 32 令牌共享尺度。#40 尺度不等时拒绝。未开放滑窗或跨层共享缓存。 |
+| a5_comm.py | 0.35 的 Wire.exchange 在 all_to_all_single 前按原指数重编码 Mxfp8AllReduce。Wire.sum 对 QuantizedAllReduce 的原生 INT8 码降精度。 | 保留同步尺度的 MAX。融合矩乘 ReduceScatter 不代表完整 SUM，#38 必须零命中。专用 V4.1 量化规约尚未验证。 |
+
+14、#40、#41 在真实读者核验后恢复本秩原字节。#28 仅在可见因果键可证时改私有输出，属效果代理。#7 容量和 #13 路由只在有明确映射的 AllGather、AllToAllV、MC2 收录。采样过滤分派探针不计 #24 注入。
+
+### 遇到融合黑盒
+
+FusedMC2、0.35 DeepGemmFusedMC2 以及 split_qkv_rmsnorm_rope、_add_rms_norm_dynamic_mx_quant、fla_gdn_prefill、fused_gdn_gating 隐藏的目标，按 exposed 的 FUSED_SOURCE_UNEXPOSED 局部拒绝。要求零命中、不崩溃。融合 MoE 有拒绝回执，其他核内临时量按不可见处理。
+
+> 物理签认须留存 Ascend950、镜像、驱动、CANN、量化与清单摘要。无钩基线后以双入口验证长短序列、槽位、半字节、多秩发送与拒绝反例，核四项资源归零及新请求。单独归档，不能沿用 A2 签认。
+
+## 26  当前架构的适用边界
+
+通用现象的 8 项复用可见采样边界，不需要特定层结构。受审图模式与 MRv2 线性 MTP、DFlash、DSpark 可用。非线性草稿树、投机 effect.nan、Watermark 并用受阻。显式 body 依赖可确认的协议，外接 KV 还须证明在途传输可安全清理。
+
+精准目录有 36 项。专用 --enforce-eager，PP=1，关闭投机和共享外部 KV。单实例串行互斥。REGISTRY 的证据来自 Qwen4、V4.1、Muse 1.5 与无偏置 Llama，涉及 q4、0.32、0.35 及单列的 A5 模拟。模型名相似不能替代读者核验。
+
+### 哪些变化需要新增代码
+
+| 遇到的架构 | 失效的假设 | 最小增量与必测反例 |
+| --- | --- | --- |
+| 线性层带 bias | 如 Qwen2.5 的 qkv_bias。矩阵乘后仍可能加偏置。 | 显式绑定偏置和加法次序，核非目标切片与首读。拒绝偏置漏加或重复。 |
+| 共享词表头 | tie_word_embeddings=True 时 #12 可能影响输入嵌入。 | 查真实存储、偏移和别名。无法隔离读写时拒绝。 |
+| 标准 GQA + 普通 MoE | Mixtral、Qwen3-MoE 的路由及合并布局不同。 | 补专家域、权重回溯和首读适配。空载侧和远端贡献单测。 |
+| 非 DSA 的 V3/R1 | 现有 V4.1 索引与窗口契约不能外推。 | 独立审查 MLA 源、页布局、分区及真实读者。 |
+| ALiBi、sinks、attn_softcap | 改变分数偏置、可见集合或归一化顺序。 | 重建注意力分数与基线。不能套用词表 softcap。 |
+| GELU、GeGLU、LayerNorm | SwiGLU 门控、RMSNorm 公式不成立。 | 核激活、均值、偏置与归一化轴，逐变体补测试。 |
+
+> 仅已审算子、读者和恢复边界一致时可只写 JSON。其余情况按 Role 在 bindings/ 补局部适配器，工作量取决于可见性与验证成本。
+
+<a id="versions"></a>
+
+## 27  交付包与配置核对表
+
+以下为本地 ZIP、wheel 和两套 CFE 文件的完整 SHA256。交付提交对应对外分支，开发提交对应构建源。不能用其中一个身份替代另一个。
+
+### W9　0.5.0.dev2026122902
+
+```text
+ZIP     372cf816727323e74b5d1e3983c458b6203af693c0da29be65082eaeabf994d9
+wheel   8f47e2d95769ff3fd479e5c025a762b4956c52f3c55edc4299e2b2996a7f1335
+开发    16ffd49f4581310fd2ffbcbf70ced2ec93adad10
+```
+
+### W10　0.5.0.dev2026122903　黄区 86/87 联调
+
+```text
+ZIP     f3db816cb8cc2b3c1b9d43b49248231b5a2aa18e1b96b1bba59b6f0b5b8c79fa
+wheel   27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee
+cnf     9e675d7a49563b391f4b40bb3fbdf0b7f15b6b0a53e11a35fa9a35645731cc37
+JSON    22d87d94ef199bd151ec53eb2c28a154a9e4764083f377919ac0184724073ed5
+交付    4814eb9d37ab8b29dc2aef00e53c9e5af0e94002
+开发    c0d4ac23b47aa9d0582de2b689641acb77e34ba3
+```
+
+### W11　0.5.0.dev2026122904　物理 Ascend950 待签认
+
+```text
+ZIP     bfd82498e577ceeff66d7bd66e6aac9d5c026cd19a0d27df633ec8ad54e31d9a
+wheel   e484ecbcbfdd577e7ce9bfd93ada21a062c261bda9bb7a5f12498a42ff174d56
+cnf     9e675d7a49563b391f4b40bb3fbdf0b7f15b6b0a53e11a35fa9a35645731cc37
+JSON    396cc8fa2c093aa72a80aba3b6b98614671a987ecebb9ab8da7e81236f295bab
+交付    2c55360a62c93f4d8cd71f46e93dfe5769279354
+开发    14afa7104307a5e9726e238ced56368eba31222b
+```
+
+要改用 W11，先结束上一代，退场后在新环境按黄区手册第 01 节流程核实 W11 ZIP、wheel 和清单，重新生成配置，严禁复用 W10 的 model_sha256。两个版本的 cfe.cnf 相同，别名 JSON 不同。
+
+W10/W11 导出时只对照同包两份文件。任何摘要、版本或真实服务身份不一致均先停止验收。
+
+## W11 在隔离环境复验
+
+W11 只用于独立签认。结束旧实例、切换到干净 Python 环境后，在 W11 压缩包所在目录运行。
+
+```bash
+umask 077
+ZIP='DemonCATPFI-W11-0.5.0.dev2026122904-unified-bfd82498e577.zip'
+printf '%s  %s\n' 'bfd82498e577ceeff66d7bd66e6aac9d5c026cd19a0d27df633ec8ad54e31d9a' "$ZIP" | sha256sum -c - || exit 1
+PKG=$(mktemp -d) || exit 1
+python -m zipfile -e "$ZIP" "$PKG" || exit 1
+cd "$PKG" || exit 1
+sha256sum -c SHA256SUMS || exit 1
+python -I -B reconcile.py || exit 1
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026122904-py3-none-any.whl
+sha256sum models/*.model.json cfe/cfe.cnf cfe/pfi_aliases.json
+```
+
+按第 02 节用 W11 清单原始字节重新生成配置。不得照抄第 03 节的 W10 摘要。宿主详见[44 个短名](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。硬件签认见 [A5 复验清单](docs/A5_ADAPTATION.md)。

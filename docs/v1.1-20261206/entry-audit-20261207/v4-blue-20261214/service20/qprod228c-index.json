@@ -1,0 +1,704 @@
+{
+  "archive": "e8af607c62d20cdf994252c071ca0207a25ed2b7c18595005a936ddb71317dac",
+  "blue_done": [
+    "quant.previous_token_scale",
+    "comm.allreduce_quant.entry",
+    "quant.saturation",
+    "norm.output_gain",
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "quant.rounding_bias"
+  ],
+  "blue_pending": [
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "norm.variance_over",
+    "norm.variance_under",
+    "kv.key_quant.int4.token_post",
+    "attention.alias_write_loss",
+    "kv.misdirect.in_block",
+    "mlp.contribution_loss",
+    "moe.expert_overflow",
+    "moe.router_round",
+    "kv.tail_corruption",
+    "activation.swiglu_precision",
+    "lm_head.vocabulary_collapse",
+    "lm_head.accumulation_precision",
+    "projection.nonfinite",
+    "sampling.repeat_counter",
+    "matmul.accumulation_range",
+    "attention.destination_misdirect",
+    "attention.denominator_proxy",
+    "vision.compute_precision",
+    "vision.spatial_padding",
+    "vision.input_quant",
+    "vision.image_previous"
+  ],
+  "candidate": "demoncatpfi-0.5.0.dev2026122302-py3-none-any.whl",
+  "cycles": [
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        false
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            80,
+            100
+          ],
+          [
+            80,
+            100
+          ]
+        ]
+      },
+      "continued": true,
+      "first_joint": {
+        "expert_joint": 2,
+        "qsa_joint": 2
+      },
+      "first_wave_control": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 1,
+      "program": "dcat",
+      "public": "quant.batch_scale_crowding",
+      "restored_equal": [
+        true
+      ],
+      "shared_effect": [
+        {
+          "changed": [
+            false,
+            false
+          ],
+          "expert_joint": 0,
+          "individual_effect_attribution": false,
+          "qsa_joint": 0,
+          "restored_equal": [
+            true,
+            true
+          ],
+          "wave": 1
+        },
+        {
+          "changed": [
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false
+          ],
+          "expert_joint": 197192,
+          "individual_effect_attribution": false,
+          "qsa_joint": 12326,
+          "restored_equal": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "wave": 2
+        },
+        {
+          "changed": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "expert_joint": 197560,
+          "individual_effect_attribution": false,
+          "qsa_joint": 12342,
+          "restored_equal": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "wave": 3
+        },
+        {
+          "changed": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true
+          ],
+          "expert_joint": null,
+          "individual_effect_attribution": false,
+          "qsa_joint": 12346,
+          "restored_equal": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "wave": 4
+        }
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        false
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            98,
+            80
+          ],
+          [
+            100,
+            80
+          ]
+        ]
+      },
+      "continued": true,
+      "first_joint": {
+        "expert_joint": 2,
+        "qsa_joint": 2
+      },
+      "first_wave_control": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 2,
+      "program": "dcatpfi-registry",
+      "public": "quant.batch_scale_crowding",
+      "restored_equal": [
+        true
+      ],
+      "shared_effect": [
+        {
+          "changed": [
+            false,
+            false
+          ],
+          "expert_joint": 0,
+          "individual_effect_attribution": false,
+          "qsa_joint": 0,
+          "restored_equal": [
+            true,
+            true
+          ],
+          "wave": 1
+        },
+        {
+          "changed": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            false
+          ],
+          "expert_joint": 230544,
+          "individual_effect_attribution": false,
+          "qsa_joint": 14394,
+          "restored_equal": [
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "wave": 2
+        },
+        {
+          "changed": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false
+          ],
+          "expert_joint": 197528,
+          "individual_effect_attribution": false,
+          "qsa_joint": 12340,
+          "restored_equal": [
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "wave": 3
+        },
+        {
+          "changed": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "expert_joint": null,
+          "individual_effect_attribution": false,
+          "qsa_joint": 12346,
+          "restored_equal": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "wave": 4
+        }
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            160
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 3,
+      "program": "dcat",
+      "public": "quant.scale_overestimate",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            160
+          ],
+          [
+            199,
+            200
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 4,
+      "program": "dcatpfi-registry",
+      "public": "quant.scale_overestimate",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [],
+      "generation": 5,
+      "program": "dcat",
+      "public": "quant.scale_transfer_corruption",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            160,
+            159
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [],
+      "generation": 6,
+      "program": "dcatpfi-registry",
+      "public": "quant.scale_transfer_corruption",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 7,
+      "program": "dcat",
+      "public": "quant.rounding_bias",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    },
+    {
+      "audit": true,
+      "both": true,
+      "changed": [
+        true
+      ],
+      "changed_read_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            160,
+            160
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "continued": true,
+      "gaps": [
+        {
+          "count": 40,
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "generation": 8,
+      "program": "dcatpfi-registry",
+      "public": "quant.rounding_bias",
+      "restored_equal": [
+        true
+      ],
+      "states_restored": true
+    }
+  ],
+  "end": "2026-12-23T17:19:12+08:00",
+  "field_device": false,
+  "field_elf_verified": false,
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "model": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod228c/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "{\"time\": 1798017552.7182243, \"phase\": \"guard_ended\"}\nQUEUE_LOCK_AVAILABLE\n2026-12-23T09:19:34+00:00\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/openeuler-home  1.1T  948G   25G  98% /home\nCARDS_OK_NO_COMPUTE {'status': 'OK', 'checked': 3, 'vanished': 0, 'passive_shells': 1}\nFINISHED  f423d1557c1fa844cb1741082d900383bfbf78e22ec9a734a73efc4501c67330\n{\n  \"completed\": 8,\n  \"elapsed\": 1567.4962339650374,\n  \"exit\": 0,\n  \"removed\": true\n}\ne8af607c62d20cdf994252c071ca0207a25ed2b7c18595005a936ddb71317dac  evidence.tar.gz\n5a1314ad26e5a1861960f9cc3eb81f87232f480b906b6f6855390756e69df95d  device/files.json\n172M\tevidence.tar.gz",
+  "published": false,
+  "qualification_granted": false,
+  "release": {
+    "completed": 8,
+    "elapsed": 1567.4962339650374,
+    "exit": 0,
+    "removed": true
+  },
+  "replay": "qprod228c-review.json",
+  "replay_sha256": "55e03d08a8d12ed1ca57fa05a71f5ed3ede2cdb4bb77b4413ea25be449896ed9",
+  "review_commit": "3232e84b32eb695b670dbc693c75797deed280c1",
+  "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+  "seal": "f423d1557c1fa844cb1741082d900383bfbf78e22ec9a734a73efc4501c67330",
+  "software_commit": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "start": "2026-12-23T16:51:26+08:00",
+  "version": "0.5.0.dev2026122302",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "window": "qprod228c"
+}

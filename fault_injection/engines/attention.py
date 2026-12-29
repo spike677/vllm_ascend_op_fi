@@ -5,7 +5,21 @@ This numerical engine does not infer sequence boundaries from tensor shapes.
 The replay variant deliberately counts selected blocks twice in the denominator.
 """
 import math
+from typing import NamedTuple
+
 import torch
+
+
+class AttentionReplay(NamedTuple):
+    normal: torch.Tensor
+    fault: torch.Tensor
+    numerator: torch.Tensor
+    denominator: torch.Tensor
+    fault_denominator: torch.Tensor
+    replayed: torch.Tensor
+    sink: torch.Tensor
+    maximum: torch.Tensor
+
 
 
 def recompute_attention_row(query, keys, values, *, scale, block_size,
@@ -15,6 +29,20 @@ def recompute_attention_row(query, keys, values, *, scale, block_size,
 MLA sites must supply the absorbed Q/K and latent V with the exact model scale.
 No hidden assumption that QK and V head dimensions are equal.
 """
+    return _online_row(query, keys, values, scale, block_size, key_indices, replay_blocks, sinks, False)
+
+
+def replay_first_key_group(query, keys, values, *, scale, block_size, key_indices=None, sinks=None):
+    """Compare two normalizers on the same numerator and the same FP32 block products.
+
+    At least one later group must contribute. The replay is only the first
+    group's valid key mass, in the final maximum's units. A learned sink
+    contributes once. No intermediate BF16 output is scaled.
+    """
+    return _online_row(query, keys, values, scale, block_size, key_indices, (0,), sinks, True)
+
+
+def _online_row(query, keys, values, scale, block_size, key_indices, replay_blocks, sinks, paired):
     if (query.ndim != 2 or keys.ndim != 3 or values.ndim != 3
             or keys.shape[:2] != values.shape[:2]
             or query.shape[-1] != keys.shape[-1]
@@ -34,6 +62,8 @@ No hidden assumption that QK and V head dimensions are equal.
     if (len(set(replay)) != len(replay)
             or any(type(i) is not int or not 0 <= i < blocks for i in replay)):
         raise ValueError('REPLAY_BLOCK_OUT_OF_RANGE_OR_DUPLICATE')
+    if paired and blocks < 2:
+        raise ValueError('ATTENTION_REPLAY_REQUIRES_LATER_KEYS')
     if sinks is not None:
         if (not isinstance(sinks, torch.Tensor) or sinks.shape != (query.shape[0],)
                 or not sinks.is_floating_point() or sinks.device != query.device
@@ -44,6 +74,9 @@ No hidden assumption that QK and V head dimensions are equal.
     maximum = torch.full((query.shape[0],), -torch.inf, device=q.device)
     denominator = torch.zeros_like(maximum)
     numerator = torch.zeros((query.shape[0], values.shape[-1]), dtype=torch.float32, device=q.device)
+    if paired:
+        normal = torch.zeros_like(maximum)
+        sink_mass = torch.zeros_like(maximum)
     for number, start in enumerate(range(0, len(indices), block_size)):
         ids = torch.tensor(indices[start:start + block_size], device=q.device, dtype=torch.long)
         k = keys.index_select(0, ids).float().repeat_interleave(groups, dim=1)
@@ -53,12 +86,25 @@ No hidden assumption that QK and V head dimensions are equal.
         rescale = torch.exp(maximum - updated)
         probability = torch.exp(scores - updated[:, None])
         numerator = numerator * rescale[:, None] + torch.einsum('hk,khd->hd', probability, v)
-        denominator = denominator * rescale + probability.sum(dim=-1) * (2 if number in replay else 1)
+        mass = probability.sum(dim=-1)
+        if paired:
+            normal = normal * rescale + mass
+            repeated = mass if number == 0 else repeated * rescale
+        denominator = denominator * rescale + mass * (2 if number in replay else 1)
         maximum = updated
     if sinks is not None:
         # A caller-owned sink is one zero-value softmax term, never a replayed key.
         updated = torch.maximum(maximum, sinks.float())
         rescale = torch.exp(maximum - updated)
         numerator = numerator * rescale[:, None]
-        denominator = denominator * rescale + torch.exp(sinks.float() - updated)
-    return (numerator / denominator[:, None]).to(query.dtype)
+        sink_mass = torch.exp(sinks.float() - updated)
+        denominator = denominator * rescale + sink_mass
+        if paired:
+            normal = normal * rescale + sink_mass
+            repeated = repeated * rescale
+            maximum = updated
+    output = (numerator / denominator[:, None]).to(query.dtype)
+    if paired:
+        return AttentionReplay((numerator / normal[:, None]).to(query.dtype), output,
+                               numerator, normal, denominator, repeated, sink_mass, maximum)
+    return output

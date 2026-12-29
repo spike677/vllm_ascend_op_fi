@@ -11,6 +11,25 @@ INTEGRATION_STATUS = 'INNER_FRAMEWORK_INTEGRATION_PENDING'
 # State, declared deployment, next concrete step. Historical evidence stays in
 # the existing catalog/reports; these decisions never rewrite C2/C3 results.
 _SCOPES = {
+    '3.act_fn_output_fp16_round': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
+    '3.act_fn_output_mantissa3_round': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
+    '10.qmm_pertoken_scale_gain': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
+    '11.faulty_requant_half': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
+    '32.conv3d_input_e4m3range_fakequant': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
+    '20.operator_input_precision_transform': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+    '20.operator_input_precision_transform.bits4': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+    '20.operator_input_precision_transform.bits2': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+    '20.operator_input_precision_transform.to_fp16': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+
+    '31.scale_transfer_break': ('DEVELOPMENT_NOT_ACCEPTED',
+        ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
+        'Await free-card A2 window; no inherited qualification.'),
+    '31.dequant_requant_path': ('DEVELOPMENT_NOT_ACCEPTED',
+        ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
+        'Await free-card A2 window; no inherited qualification.'),
+    '34.shape_splitk_cast': ('DEVELOPMENT_NOT_ACCEPTED',
+        ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
+        'Await free-card A2 window; no inherited qualification.'),
     '18.variance_over4': ('DEVELOPMENT_NOT_ACCEPTED',
         ['source_bound_continuous_binding', 'scoped_acceptance_permit', 'full_output_consumer'],
         'Complete A2 TP2 two-owner product acceptance; no api_half evidence is inherited.'),

@@ -84,6 +84,12 @@ class Matmul39Site(Projection39Site):
                      full_range_control_passed=True,non_target_exact=True)
         value=faulty.to(device=t.device,dtype=t.dtype).reshape(1)
         require(torch.isfinite(value).all().item(),'MATMUL_FAULT_NONFINITE')
+        event['paired_operator_output']=dict(
+            producer='torch_npu.npu_quant_matmul' if event['real_qmm_inputs'] else 'unquantized_projection',
+            scope='SELECTED_CELL_OF_SAME_REAL_RETURN',index=[t.shape[0]-1,0],
+            native_value=observed,replacement_value=float(value.item()),
+            full_range_reference=reference,control_tolerance=tolerance,
+            source='ACTUAL_CAPTURED_QMM_OPERANDS_AND_ACTUAL_RETURN')
         return lambda region:value
 
     def close(self):

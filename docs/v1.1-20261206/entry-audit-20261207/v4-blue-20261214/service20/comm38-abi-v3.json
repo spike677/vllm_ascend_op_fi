@@ -1,0 +1,201 @@
+{
+  "abi_check": "2dbf3ac6902074a8ba3c549e89b42e3db4eabdfa9809dad465bee225c2494c1c",
+  "archive": "b7111e79d8138d50d3c2b4336c830f9708613053e1637277be7e79fd635f2ef8",
+  "arithmetic": {
+    "b3": {
+      "algorithm": "b3",
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-fno-fast-math",
+        "-fPIC",
+        "-shared",
+        "-DB3_QUANT_TEST_ONLY",
+        "b3.cpp",
+        "-o",
+        "b3.so"
+      ],
+      "divisor": 1,
+      "elf": "1c201b9978e31ae39d0864cfaf391a6e4aa9247540f5c420db88454b7291d6da",
+      "reject_nonfinite": true,
+      "samples": {
+        "rank0": {
+          "changed_bits_count": 2,
+          "output": [
+            16256,
+            0,
+            49024,
+            0
+          ],
+          "step_f32": "3f800000"
+        },
+        "rank1": {
+          "changed_bits_count": 2,
+          "output": [
+            17280,
+            0,
+            50048,
+            0
+          ],
+          "step_f32": "43800000"
+        },
+        "small": {
+          "changed_bits_count": 5,
+          "output": [
+            0,
+            0,
+            0,
+            16256,
+            0,
+            32768
+          ],
+          "step_f32": "3f800000"
+        },
+        "tie": {
+          "changed_bits_count": 6,
+          "output": [
+            17150,
+            49918,
+            0,
+            32768,
+            0,
+            32768,
+            0,
+            32768
+          ],
+          "step_f32": "42fe0000"
+        },
+        "zero": {
+          "changed_bits_count": 0,
+          "output": [
+            0,
+            32768,
+            0,
+            32768
+          ],
+          "step_f32": "00000000"
+        }
+      },
+      "source": "c3ffe10ccd34bbd7cf4a61d605aed975a0f2fb6bb298d0c0434dedbf265e3a5f",
+      "symbol": "b3_quant_bf16",
+      "transport_compiled": false
+    },
+    "blue": {
+      "algorithm": "blue",
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-fno-fast-math",
+        "-fPIC",
+        "-shared",
+        "-DBLUE_QUANT_TEST_ONLY",
+        "blue.cpp",
+        "-o",
+        "blue.so"
+      ],
+      "divisor": 127,
+      "elf": "083aef6463f4f830680fde3750546bf816f8e9987d955fc5e448b5e12a9b796b",
+      "reject_nonfinite": true,
+      "samples": {
+        "rank0": {
+          "changed_bits_count": 2,
+          "output": [
+            16256,
+            16129,
+            49024,
+            15489
+          ],
+          "step_f32": "3c010204"
+        },
+        "rank1": {
+          "changed_bits_count": 2,
+          "output": [
+            17280,
+            0,
+            50048,
+            0
+          ],
+          "step_f32": "40010204"
+        },
+        "small": {
+          "changed_bits_count": 4,
+          "output": [
+            15905,
+            16001,
+            16045,
+            16256,
+            0,
+            32768
+          ],
+          "step_f32": "3c010204"
+        },
+        "tie": {
+          "changed_bits_count": 6,
+          "output": [
+            17150,
+            49918,
+            0,
+            32768,
+            16384,
+            49152,
+            16384,
+            49152
+          ],
+          "step_f32": "3f800000"
+        },
+        "zero": {
+          "changed_bits_count": 0,
+          "output": [
+            0,
+            32768,
+            0,
+            32768
+          ],
+          "step_f32": "00000000"
+        }
+      },
+      "source": "a630507b0d3de0007113bb5fafca771af8e40e6c13f6c425c392cc99e0f7d22a",
+      "symbol": "blue_quant_bf16",
+      "transport_compiled": false
+    }
+  },
+  "cann": "/usr/local/Ascend/cann-9.2.1",
+  "collective_invoked": false,
+  "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "control": false,
+  "devices_used": false,
+  "headers": {
+    "acl/acl.h": "4f7170f7a0c1a2ebe2cb016b07b1f04816bc20de98a4a392883206399856ec8b",
+    "hccl/hccl.h": "1066894fbf945dc1e35e925fd70e5c544a00642c55d0b7c0413744c2f31e7d6d",
+    "hccl/hccl_types.h": "e3452ce880c43482a050c91574e079912f5b198d845697a4f74327991b7f5021"
+  },
+  "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+  "libraries": {
+    "libascendcl.so": {
+      "build_id": null,
+      "called": false,
+      "nearest": "aclrtSynchronizeStream",
+      "path": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/lib64/libascendcl.so",
+      "requested": "aclrtSynchronizeStream",
+      "sha256": "1c06b9c4a8910cfb585eab4ed0066bc09e28a0cf273dfcb15458f7cc49a78cea"
+    },
+    "libhccl.so": {
+      "build_id": null,
+      "called": false,
+      "nearest": "HcclAllReduce",
+      "path": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/lib64/libhccl.so",
+      "requested": "HcclAllReduce",
+      "sha256": "da6dd17ffd21f288fa77066155fd83ddf50c26d1e2f82e6a6507670661596f22"
+    }
+  },
+  "probe": "be58bc0d0a52a2dc2920bd909eb98615aa0478de9030b7b6d043c169d4647877",
+  "qualification_granted": false,
+  "scope": "headers, resolved providers and pure CPU arithmetic",
+  "torch_npu": "2.10.0.post7",
+  "torch_npu_files": {
+    "/usr/local/python3.12.16/lib/python3.12/site-packages/torch_npu/_C.cpython-312-aarch64-linux-gnu.so": "b962f628c9cb2169ea141450e26d713946f00979772bc688dd57f6b6d2c7c80f",
+    "/usr/local/python3.12.16/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so": "65e6be1984c686d91d064d252d030f4d73384e4c623eb38172e233b8aa294ab0"
+  }
+}

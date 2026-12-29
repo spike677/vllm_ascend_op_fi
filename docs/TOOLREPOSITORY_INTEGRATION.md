@@ -1,0 +1,178 @@
+# ToolRepository.git 宿主接入
+
+> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](../cfe/cfe.cnf) 与 W10、W11 逐字节一致，[映射 JSON](../cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
+
+[首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
+
+## W10 宿主与容器如何衔接
+
+黄区 86/87 的联调基准为 0.5.0.dev2026122903。宿主 DemonCAT 为 C/ELF，段名不接受点号。容器内的同名 dcat 属于 wheel，接受点号、表内 pfi_* 和历史 `m<hex>`。两者用法必须区分。
+
+### ToolRepository.git 的运行目录
+
+```text
+material/cfe/common/aarch64/
+├── dcat/
+│   ├── dcat                     宿主 ELF，工作目录为 dcat/
+│   └── cfe.cnf
+└── precision_fi/
+    ├── dcatpfi-registry         黄区维护的可执行转发入口
+    └── pfi_aliases.json
+```
+
+路径以宿主进程的工作目录为准。保留非 PFI 功能，整体替换旧 65 项，清除重复段。同步移除 dcatpfi-b3-registry、b3_serve、B3Extension、/b3/control、DCAT_B3_URL 和 libdcat_postwrite.so 的旧依赖。无需额外 HTTP 控制或预加载库。
+
+### 在与服务同版的容器中导出
+
+先把 PKG 设为已验证解压目录的绝对路径。进入另一个空目录，输出目标必须尚不存在。默认导出与 --paired-field 仍是精准目录。双线兄弟目录只用下列命令。
+
+```bash
+dcatpfi-registry export-cfe --format sibling --output ./new-cfe
+cmp "$PKG/cfe/cfe.cnf" ./new-cfe/cfe.cnf || exit 1
+cmp "$PKG/cfe/pfi_aliases.json" ./new-cfe/pfi_aliases.json || exit 1
+```
+
+```text
+[pfi_quant_saturation]
+mechanism = quant.saturation
++ = ../precision_fi/dcatpfi-registry enable quant.saturation
+? = ../precision_fi/dcatpfi-registry status quant.saturation
+- = ../precision_fi/dcatpfi-registry disable quant.saturation
+```
+
+> 44 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 36 项精准共 132 条字面动作。禁止截断、猜名或合并旧表。
+
+## W10 宿主转发与真实验收
+
+### 从导出函数跟到实际入口
+
+dcatpfi_tools/service_paired_commands.py 的 standard_names() 遍历两个目录，alias() 优先采用特例，校验长度与大小写无碰撞。export_sibling(directory) 写出 cfe.cnf 和 pfi_aliases.json。第 24 行只导出计数分支，不能把另一采样路径静默替换为它。
+
+宿主转发入口只收两个位置参数。第一项必须为 enable、status、disable 之一。第二项精确匹配 aliases[].canonical 或 aliases[].alias。禁止额外参数、eval 与模糊查找容器。固定目标来自受控部署配置。下行表示完成校验后的最终调用。
+
+```bash
+docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
+```
+
+沿用服务的 UID、HOME 与 DCAT_CONFIG。原样传回 stdout、stderr 和退出码。JSON_FILE= 指向容器内的回执。保留脱敏记录。不得自动附加 --allow-restart，不能覆盖容器内 wheel 的同名程序。
+
+### 蓝区复验的前置授权和结果
+
+若要复演下表，须在新实例启动前把精准配置的 permit 设为 ["quant.saturation"]，复核模型摘要。先用 dcat show pfi_quant_saturation 确认准入。普通示例中的归一化许可不能启用此项。两代均在启用后发真实请求。
+
+| 核验对象 | 方法 | 可接受的结果 |
+| --- | --- | --- |
+| 独立导出 | 839 项离库测试通过。两次构建对照，Linux 参数记录器核全部动作。 | 44 个唯一段、132 条字面动作，未运行实际宿主 ELF。 |
+| 精准阶段 | 124 Qwen4 W4A8，DP2×TP1/EP2。使用 pfi_quant_saturation。 | 两秩各命中 9、消费 9。字节恢复，四项资源归零。 |
+| 通用阶段 | 同一启动代确认前代停注，使用 pfi_effect_repeat。 | 每组保护 127 个思考位置、改分 128 个正文位置。重复率 0 → 0.9921 → 0。 |
+
+两代共六次动作 RC=0。场景 1 要求 all_groups、all_stopped=true、attached=false 和 pending=0。四行逐秩记录对应两代。场景 3 仅通用，首组回包仍按 RC=3 处理。
+
+> 待黄区复验真实 ELF 与转发脚本。先离线验 44 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
+    
+## 固定参数与故障处理
+
+[导出代码](../dcatpfi_tools/service_paired_commands.py)的 `alias` 对保留拼写和两个异文子类先取显式定义，其他名字可能带摘要后缀。宿主使用冻结文件，禁止在转发层重新推导。规范名只出现在动作参数及容器协议中。源程序可从 [service_entry.run](../dcatpfi_tools/service_entry.py) 和 [records.py](../dcatpfi_tools/records.py) 跟踪。
+
+1. 先在受控目录做静态解析。核验相对路径、点号机制、三种动词与安装权限。宿主必须能拒绝额外参数、未知名、路径越界、缺失容器和多个候选容器。
+2. 绑定同一服务启动身份。先用 `pfi_quant_saturation` 验证专用实例的两秩消费者，再确认停注与恢复。下一代才允许 `pfi_effect_repeat`。两代都要执行基线、真实请求、查询、停注和恢复请求。
+3. RC=3 保留代号并按[全员回执](../MANUAL.md#receipts)处理。RC=4 查明确拒绝原因和是否已发送。未知状态隔离，不得删除回执。出现 `RESTART_REQUIRED` 先停止流量再分级处理，严禁在转发层默认接受重启。
+4. 交接时保留 ELF 版本、宿主工作目录、容器 ID 与服务启动身份、wheel 和两份 CFE 摘要、六条 argv 与返回码、两组恢复证据。不要把密钥、模型或用户输入写入仓库。
+
+<a id="aliases"></a>
+
+## 44 个宿主段的精确拼写
+
+对下表每行，分别调用 `../precision_fi/dcatpfi-registry enable <canonical>`、`status <canonical>` 与 `disable <canonical>`。三个动作均使用同一入口。段名和点号名必须按整行配对。诊断与持久操作仍受实例隔离、预算和显式授权限制。
+
+### 通用现象
+
+| 宿主段名 | 容器规范名 | Role / 类型 |
+| --- | --- | --- |
+| `pfi_effect_repeat` | `effect.repeat` | finite |
+| `pfi_effect_garbled` | `effect.garbled` | finite |
+| `pfi_effect_rare_char` | `effect.rare_char` | finite |
+| `pfi_effect_output_degrade` | `effect.output_degrade` | finite |
+| `pfi_effect_script_mix` | `effect.script_mix` | finite |
+| `pfi_effect_script_hangul` | `effect.script_mix.hangul` | finite |
+| `pfi_effect_script_cyrillic` | `effect.script_mix.cyrillic` | finite |
+| `pfi_effect_nan` | `effect.nan` | diagnostic |
+
+### 精准机理
+
+| 宿主段名 | 容器规范名 | Role / 类型 |
+| --- | --- | --- |
+| `pfi_activation_swigl_614edeaf` | `activation.swiglu_precision` | shared_gate |
+| `pfi_attn_alias_write_loss` | `attention.alias_write_loss` | alias |
+| `pfi_attn_denom_proxy` | `attention.denominator_proxy` | attention_key_mass |
+| `pfi_attention_destin_fdc252f5` | `attention.destination_misdirect` | residual_destination |
+| `pfi_comm_allreduce_q_fbda6ca2` | `comm.allreduce_quant.entry` | tp_local_quant_sum |
+| `pfi_kv_key_quant_int4_8e7b7d` | `kv.key_quant.int4.token_post` | main_cache |
+| `pfi_kv_misdirect_in_block` | `kv.misdirect.in_block` | main_cache |
+| `pfi_kv_tail_corrupt` | `kv.tail_corruption` | main_cache |
+| `pfi_lm_head_accumula_be1655f3` | `lm_head.accumulation_precision` | head_reduction |
+| `pfi_lm_head_vocabula_b585f578` | `lm_head.vocabulary_collapse` | vocabulary |
+| `pfi_matmul_accumulation_range` | `matmul.accumulation_range` | matmul_inputs |
+| `pfi_mlp_contribution_loss` | `mlp.contribution_loss` | mlp_output |
+| `pfi_moe_expert_overflow` | `moe.expert_overflow` | expert_capacity |
+| `pfi_moe_router_round` | `moe.router_round` | expert_routing |
+| `pfi_norm_output_gain` | `norm.output_gain` | norm |
+| `pfi_norm_variance_over` | `norm.variance_over` | norm |
+| `pfi_norm_variance_under` | `norm.variance_under` | norm |
+| `pfi_pcp_restore_padding` | `pcp.restore_padding` | residual_destination |
+| `pfi_proj_in_buffer_swap` | `projection.input_buffer_swap` | projection |
+| `pfi_projection_nonfinite` | `projection.nonfinite` | projection_output |
+| `pfi_quant_activation_requant` | `quant.activation_requant` | projection |
+| `pfi_quant_batch_scal_8de01d8b` | `quant.batch_scale_crowding` | projection |
+| `pfi_quant_previous_t_61a16aae` | `quant.previous_token_scale` | projection |
+| `pfi_quant_rounding_bias` | `quant.rounding_bias` | projection |
+| `pfi_quant_saturation` | `quant.saturation` | projection |
+| `pfi_quant_scale_overestimate` | `quant.scale_overestimate` | projection |
+| `pfi_quant_scale_tran_3e4f6207` | `quant.scale_transfer_corruption` | projection |
+| `pfi_rope_position_clip` | `rope.position_clip` | rotary |
+| `pfi_rope_position_row_swap` | `rope.position_row_swap` | rotary |
+| `pfi_sampling_repeat_counter` | `sampling.repeat_counter` | sampler |
+| `pfi_vision_compute_precision` | `vision.compute_precision` | image_patches |
+| `pfi_vision_image_previous` | `vision.image_previous` | image_patches |
+| `pfi_vision_input_quant` | `vision.input_quant` | image_patches |
+| `pfi_vision_spatial_padding` | `vision.spatial_padding` | image_patches |
+| `pfi_weight_rq_bias` | `weight.requant_bias` | projection |
+| `pfi_weight_scale_corruption` | `weight.scale_corruption` | projection |
+
+## 交付包与配置核对表
+
+以下为本地 ZIP、wheel 和两套 CFE 文件的完整 SHA256。交付提交对应对外分支，开发提交对应构建源。不能用其中一个身份替代另一个。
+
+### W9　0.5.0.dev2026122902
+
+```text
+ZIP     372cf816727323e74b5d1e3983c458b6203af693c0da29be65082eaeabf994d9
+wheel   8f47e2d95769ff3fd479e5c025a762b4956c52f3c55edc4299e2b2996a7f1335
+开发    16ffd49f4581310fd2ffbcbf70ced2ec93adad10
+```
+
+### W10　0.5.0.dev2026122903　黄区 86/87 联调
+
+```text
+ZIP     f3db816cb8cc2b3c1b9d43b49248231b5a2aa18e1b96b1bba59b6f0b5b8c79fa
+wheel   27c36be77573db4f70f2b90c8b00d55bdb587387cddd8c406728abe5e07b2aee
+cnf     9e675d7a49563b391f4b40bb3fbdf0b7f15b6b0a53e11a35fa9a35645731cc37
+JSON    22d87d94ef199bd151ec53eb2c28a154a9e4764083f377919ac0184724073ed5
+交付    4814eb9d37ab8b29dc2aef00e53c9e5af0e94002
+开发    c0d4ac23b47aa9d0582de2b689641acb77e34ba3
+```
+
+### W11　0.5.0.dev2026122904　物理 Ascend950 待签认
+
+```text
+ZIP     bfd82498e577ceeff66d7bd66e6aac9d5c026cd19a0d27df633ec8ad54e31d9a
+wheel   e484ecbcbfdd577e7ce9bfd93ada21a062c261bda9bb7a5f12498a42ff174d56
+cnf     9e675d7a49563b391f4b40bb3fbdf0b7f15b6b0a53e11a35fa9a35645731cc37
+JSON    396cc8fa2c093aa72a80aba3b6b98614671a987ecebb9ab8da7e81236f295bab
+交付    2c55360a62c93f4d8cd71f46e93dfe5769279354
+开发    14afa7104307a5e9726e238ced56368eba31222b
+```
+
+要改用 W11，先结束上一代，退场后在新环境按黄区手册第 01 节流程核实 W11 ZIP、wheel 和清单，重新生成配置，严禁复用 W10 的 model_sha256。两个版本的 cfe.cnf 相同，别名 JSON 不同。
+
+W10/W11 导出时只对照同包两份文件。任何摘要、版本或真实服务身份不一致均先停止验收。

@@ -1,30 +1,15 @@
 * text=auto eol=lf
-
-*.sh text eol=lf
 *.py text eol=lf
-*.cpp text eol=lf
-*.h text eol=lf
 *.md text eol=lf
+*.sh text eol=lf
 *.json text eol=lf
 
-# Preserve audited import/source hashes and CPU receipts without newline conversion.
-fault_injection/** -text
-tests/** -text
-native_execution_strategy/** -text
-docs/unified_validation_20261116/** -text
-docs/unified_mechanisms_validation_20261116/** -text
-docs/remaining_faults_integration_20261116/** -text
-pyproject.toml -text
-experiments/engineering_20261117/** -text
-experiments/c2c3_closure_20261117/** -text
-experiments/c2c3_postwrite_20261117/** -text
-
-# Release r2 retains the exact audited bytes. Do not renormalize frozen artifacts.
-releases/demoncatpfi-rc3-preview-20261121-r2/** -text
-releases/demoncatpfi-rc3-preview-20261122-r3/** -text
-releases/demoncatpfi-rc3-preview-20261122-r4/** -text
-
-/releases/demoncatpfi-rc3-preview-20261122-r5/** -text
-/experiments/worker_core_v11_20261118/external_gain_example.py -text
-
-/releases/demoncatpfi-rc3-preview-20261124-r7.3/** -text
+# Audited source bytes, original evidence and exported CFE data.
+/fault_injection/** -text whitespace=cr-at-eol
+/dcatpfi_tools/** -text whitespace=cr-at-eol
+/tests/** -text whitespace=cr-at-eol
+/docs/v1.1-20261206/** -text -whitespace
+/cfe/** -text -filter -ident -working-tree-encoding
+/docs/deliverables/** -text -filter -ident -working-tree-encoding
+*.pptx binary
+*.docx binary

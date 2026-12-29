@@ -1,0 +1,450 @@
+{
+  "archive": "40e9643be2cf9e5be6a924b00d3fe63239f9d66e5ecab64f718ecd5235a06e5f",
+  "blue_done": [
+    "quant.previous_token_scale",
+    "comm.allreduce_quant.entry",
+    "quant.saturation",
+    "norm.output_gain",
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "quant.rounding_bias",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "norm.variance_over",
+    "norm.variance_under",
+    "kv.key_quant.int4.token_post",
+    "attention.alias_write_loss",
+    "kv.misdirect.in_block",
+    "kv.tail_corruption",
+    "mlp.contribution_loss",
+    "activation.swiglu_precision",
+    "sampling.repeat_counter",
+    "moe.expert_overflow",
+    "moe.router_round"
+  ],
+  "blue_pending": [
+    "lm_head.vocabulary_collapse",
+    "lm_head.accumulation_precision",
+    "projection.nonfinite",
+    "matmul.accumulation_range",
+    "attention.destination_misdirect",
+    "attention.denominator_proxy",
+    "vision.compute_precision",
+    "vision.spatial_padding",
+    "vision.input_quant",
+    "vision.image_previous"
+  ],
+  "candidate": "demoncatpfi-0.5.0.dev2026122302-py3-none-any.whl",
+  "cycles": [
+    {
+      "all_sites_changed_and_read": true,
+      "both": true,
+      "continued": true,
+      "evidence": {
+        "all_members_observed": true,
+        "branch": "AllGather",
+        "domain_changes": 29552,
+        "final_effect_proven": false,
+        "named_site_consumed": true,
+        "owned_pairs": [
+          225742,
+          240178
+        ],
+        "paired": {
+          "cache_aligned": true,
+          "first_consumed_wave": 0,
+          "pairing": "wave_index_and_request_digest",
+          "per_choice_route_proven": false,
+          "protocol": "q4-route-paired-1-2-8-3.v1",
+          "response_count": 42,
+          "scheduler_requests": 14
+        },
+        "paths": 40,
+        "remote_pairs": 233124,
+        "remote_to_idle": 31975,
+        "route_waves": [
+          {
+            "assigned": [
+              0,
+              1
+            ],
+            "changes": 2014,
+            "offered": 1,
+            "peak_joint": 1,
+            "peak_local": 1,
+            "steps": 5,
+            "tokens": 104,
+            "valid_pairs": 33280
+          },
+          {
+            "assigned": [
+              1,
+              1
+            ],
+            "changes": 4203,
+            "offered": 2,
+            "peak_joint": 2,
+            "peak_local": 1,
+            "steps": 9,
+            "tokens": 208,
+            "valid_pairs": 66560
+          },
+          {
+            "assigned": [
+              4,
+              4
+            ],
+            "changes": 16971,
+            "offered": 8,
+            "peak_joint": 8,
+            "peak_local": 4,
+            "steps": 9,
+            "tokens": 832,
+            "valid_pairs": 266240
+          },
+          {
+            "assigned": [
+              2,
+              1
+            ],
+            "changes": 6364,
+            "offered": 3,
+            "peak_joint": 3,
+            "peak_local": 2,
+            "steps": 15,
+            "tokens": 312,
+            "valid_pairs": 99840
+          }
+        ],
+        "selection_change_proven": false,
+        "unit": "probability"
+      },
+      "gaps": [],
+      "generation": 1,
+      "off_equal": 11,
+      "on_diff": 13,
+      "outputs": 14,
+      "program": "dcat",
+      "public": "moe.expert_overflow",
+      "states_restored": true,
+      "variant": "b3.row7.expert_overflow"
+    },
+    {
+      "all_sites_changed_and_read": true,
+      "both": true,
+      "continued": true,
+      "evidence": {
+        "all_members_observed": true,
+        "branch": "AllGather",
+        "domain_changes": 29625,
+        "final_effect_proven": false,
+        "named_site_consumed": true,
+        "owned_pairs": [
+          225617,
+          240303
+        ],
+        "paired": {
+          "cache_aligned": true,
+          "first_consumed_wave": 0,
+          "pairing": "wave_index_and_request_digest",
+          "per_choice_route_proven": false,
+          "protocol": "q4-route-paired-1-2-8-3.v1",
+          "response_count": 42,
+          "scheduler_requests": 14
+        },
+        "paths": 40,
+        "remote_pairs": 233419,
+        "remote_to_idle": 31970,
+        "route_waves": [
+          {
+            "assigned": [
+              0,
+              1
+            ],
+            "changes": 2014,
+            "offered": 1,
+            "peak_joint": 1,
+            "peak_local": 1,
+            "steps": 5,
+            "tokens": 104,
+            "valid_pairs": 33280
+          },
+          {
+            "assigned": [
+              1,
+              1
+            ],
+            "changes": 4203,
+            "offered": 2,
+            "peak_joint": 2,
+            "peak_local": 1,
+            "steps": 9,
+            "tokens": 208,
+            "valid_pairs": 66560
+          },
+          {
+            "assigned": [
+              4,
+              4
+            ],
+            "changes": 17040,
+            "offered": 8,
+            "peak_joint": 8,
+            "peak_local": 4,
+            "steps": 9,
+            "tokens": 832,
+            "valid_pairs": 266240
+          },
+          {
+            "assigned": [
+              2,
+              1
+            ],
+            "changes": 6368,
+            "offered": 3,
+            "peak_joint": 3,
+            "peak_local": 2,
+            "steps": 15,
+            "tokens": 312,
+            "valid_pairs": 99840
+          }
+        ],
+        "selection_change_proven": false,
+        "unit": "probability"
+      },
+      "gaps": [],
+      "generation": 2,
+      "off_equal": 11,
+      "on_diff": 13,
+      "outputs": 14,
+      "program": "dcatpfi-registry",
+      "public": "moe.expert_overflow",
+      "states_restored": true,
+      "variant": "b3.row7.expert_overflow"
+    },
+    {
+      "all_sites_changed_and_read": true,
+      "both": true,
+      "continued": true,
+      "evidence": {
+        "all_members_observed": true,
+        "branch": "AllGather",
+        "domain_changes": 58240,
+        "final_effect_proven": false,
+        "named_site_consumed": true,
+        "owned_pairs": [
+          430613,
+          35307
+        ],
+        "paired": {
+          "cache_aligned": true,
+          "first_consumed_wave": 0,
+          "pairing": "wave_index_and_request_digest",
+          "per_choice_route_proven": false,
+          "protocol": "q4-route-paired-1-2-8-3.v1",
+          "response_count": 42,
+          "scheduler_requests": 14
+        },
+        "paths": 40,
+        "remote_pairs": 232967,
+        "remote_to_idle": 30634,
+        "route_waves": [
+          {
+            "assigned": [
+              0,
+              1
+            ],
+            "changes": 4160,
+            "offered": 1,
+            "peak_joint": 1,
+            "peak_local": 1,
+            "steps": 5,
+            "tokens": 104,
+            "valid_pairs": 33280
+          },
+          {
+            "assigned": [
+              1,
+              1
+            ],
+            "changes": 8320,
+            "offered": 2,
+            "peak_joint": 2,
+            "peak_local": 1,
+            "steps": 8,
+            "tokens": 208,
+            "valid_pairs": 66560
+          },
+          {
+            "assigned": [
+              4,
+              4
+            ],
+            "changes": 33280,
+            "offered": 8,
+            "peak_joint": 8,
+            "peak_local": 4,
+            "steps": 10,
+            "tokens": 832,
+            "valid_pairs": 266240
+          },
+          {
+            "assigned": [
+              2,
+              1
+            ],
+            "changes": 12480,
+            "offered": 3,
+            "peak_joint": 3,
+            "peak_local": 2,
+            "steps": 15,
+            "tokens": 312,
+            "valid_pairs": 99840
+          }
+        ],
+        "selection_change_proven": false,
+        "unit": "score_row"
+      },
+      "gaps": [],
+      "generation": 3,
+      "off_equal": 10,
+      "on_diff": 14,
+      "outputs": 14,
+      "program": "dcat",
+      "public": "moe.router_round",
+      "states_restored": true,
+      "variant": "b3.row13.router_round"
+    },
+    {
+      "all_sites_changed_and_read": true,
+      "both": true,
+      "continued": true,
+      "evidence": {
+        "all_members_observed": true,
+        "branch": "AllGather",
+        "domain_changes": 58240,
+        "final_effect_proven": false,
+        "named_site_consumed": true,
+        "owned_pairs": [
+          430531,
+          35389
+        ],
+        "paired": {
+          "cache_aligned": true,
+          "first_consumed_wave": 0,
+          "pairing": "wave_index_and_request_digest",
+          "per_choice_route_proven": false,
+          "protocol": "q4-route-paired-1-2-8-3.v1",
+          "response_count": 42,
+          "scheduler_requests": 14
+        },
+        "paths": 40,
+        "remote_pairs": 233255,
+        "remote_to_idle": 30650,
+        "route_waves": [
+          {
+            "assigned": [
+              0,
+              1
+            ],
+            "changes": 4160,
+            "offered": 1,
+            "peak_joint": 1,
+            "peak_local": 1,
+            "steps": 5,
+            "tokens": 104,
+            "valid_pairs": 33280
+          },
+          {
+            "assigned": [
+              1,
+              1
+            ],
+            "changes": 8320,
+            "offered": 2,
+            "peak_joint": 2,
+            "peak_local": 1,
+            "steps": 8,
+            "tokens": 208,
+            "valid_pairs": 66560
+          },
+          {
+            "assigned": [
+              4,
+              4
+            ],
+            "changes": 33280,
+            "offered": 8,
+            "peak_joint": 8,
+            "peak_local": 4,
+            "steps": 10,
+            "tokens": 832,
+            "valid_pairs": 266240
+          },
+          {
+            "assigned": [
+              2,
+              1
+            ],
+            "changes": 12480,
+            "offered": 3,
+            "peak_joint": 3,
+            "peak_local": 2,
+            "steps": 15,
+            "tokens": 312,
+            "valid_pairs": 99840
+          }
+        ],
+        "selection_change_proven": false,
+        "unit": "score_row"
+      },
+      "gaps": [],
+      "generation": 4,
+      "off_equal": 12,
+      "on_diff": 14,
+      "outputs": 14,
+      "program": "dcatpfi-registry",
+      "public": "moe.router_round",
+      "states_restored": true,
+      "variant": "b3.row13.router_round"
+    }
+  ],
+  "end": "2026-12-24T14:07:20+08:00",
+  "field_device": false,
+  "field_elf_verified": false,
+  "installed": "100599618e42668edea456779943ec722b4930795f5b964e49e61f1ed2460b2e",
+  "kit": "dd69d956fed60088364756f867de9858a2da029a5334cb5fd68894133ddf4826",
+  "model": "5fdc7d562c76dbb4cc088e5e739ade4858c021722004f4a8dd41fab10b7bcf22",
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod228gb/evidence.tar.gz",
+  "persistent_write": false,
+  "postcheck": "[First chunk from post-window command 8643, transcribed from the console. Original device state and release independently checked in evidence.tar.gz]\n2026-12-24T06:07:52,715985241+00:00\n{\"time\": 1798090854.872762, \"phase\": \"begin\"}\n{\"time\": 1798092440.8970945, \"phase\": \"guard_ended\"}\n{\n  \"completed\": 4,\n  \"elapsed\": 1535.4852322460001,\n  \"exit\": 0,\n  \"removed\": true\n}QUEUE_LOCK_AVAILABLE\nOWN_CONTAINER_GONE\nPORT_AVAILABLE\n| 2     910B4               | OK            | 88.8                 62                      0    / 0                |\n| 5     910B4               | OK            | 85.2                 59                      0    / 0                |\n| No running processes found in NPU 2                                                                              |\n| No running processes found in NPU 5                                                                              |\nfuser-2-rc=1\nfuser-5-rc=1\n40e9643be2cf9e5be6a924b00d3fe63239f9d66e5ecab64f718ecd5235a06e5f  evidence.tar.gz\nCARDS_OK_NO_COMPUTE\n",
+  "published": false,
+  "qualification_granted": false,
+  "release": {
+    "completed": 4,
+    "elapsed": 1535.4852322460001,
+    "exit": 0,
+    "removed": true
+  },
+  "replay": "qprod228gb-review.json",
+  "replay_sha256": "3058c65c7316420b5fe896c3cb8f8b3c4b7768db3033224fa080851f69e6a1ae",
+  "review_commit": "058bf0c964ba22b4ee63fc0b5463a80b50dcf701",
+  "reviewer": {
+    "tools.service_validation.combined_review": "d258f48c6ece2e0f1b1f2d2c2f7136262eda00b4ebbb58e1376682338f15da64",
+    "tools.service_validation.combined_trial": "999ef7b152b49d1bd029de133968dcb2888f085df11287bb9d791d3f614e412e",
+    "tools.service_validation.ep_route_contrast": "d9f685d566d684faa1b12a4714e2a83eb44ce5cc47727a93855b9a46dba20711",
+    "tools.service_validation.ep_route_review": "3ce960f3a1451fe46b45a1ed3ee92d76485753f43fda81fe1323450f4cbc2443",
+    "tools.service_validation.ep_wave_review": "43567ad5727f62b727f8bafef140e5f55d7f1f3fe2c73c16f6947272e3bdc201",
+    "tools.service_validation.paired_text": "615243a82458c9aeb5fdc12840cb712e2590b0c856d398a0fda14cb451cce62a"
+  },
+  "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+  "seal": "74d6dc78b2c94761a227aab58a5e088354e9f63337606fa78a85109d6e322b81",
+  "software_commit": "80633f0a76dd85801233042c4eef51a0553ecf82",
+  "start": "2026-12-24T13:40:54+08:00",
+  "version": "0.5.0.dev2026122302",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "window": "qprod228gb"
+}

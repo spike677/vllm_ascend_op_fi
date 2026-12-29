@@ -1,0 +1,48 @@
+{
+  "affected": [
+    "26",
+    "28"
+  ],
+  "archive": "d59dc3b3172d529dadc56fbf6f018b4ece0a7be74dee466da0f1d9b032ee251a",
+  "attribution": "Concurrent container start observed. Exact device ownership at that instant is not retrospectively established.",
+  "end": "2026-12-24T14:48:23+08:00",
+  "events": "1798094848 create dcat-blue-1215-service-qprod228j-device\n1798094848 start dcat-blue-1215-service-qprod228j-device\n1798094896 create brave_pasteur\n1798094897 start brave_pasteur\n1798094902 die dcat-blue-1215-service-qprod228j-device\n1798094903 destroy dcat-blue-1215-service-qprod228j-device\n1798094935 die brave_pasteur\n1798094936 destroy brave_pasteur\n1798095021 create inspiring_allen\n1798095021 start inspiring_allen\n1798095092 die inspiring_allen\n1798095093 destroy inspiring_allen\n2026-12-24T06:53:41,958275758+00:00\nf2faaac2635d gallant_kapitsa Up 21 seconds\ne55c62ed7220 atk_npu_bridge Up 3 hours\ncdd5724ca45e grafana Up 3 hours",
+  "first_failure": "IMAGE_WINDOW_HOLD",
+  "guard": [
+    {
+      "phase": "begin",
+      "time": 1798094807.5043929
+    },
+    {
+      "phase": "hold",
+      "reason": "CARD_CONFLICT",
+      "time": 1798094897.7798169
+    },
+    {
+      "phase": "error",
+      "reason": "WINDOW_HOLD",
+      "time": 1798094903.8241594
+    },
+    {
+      "phase": "guard_ended",
+      "time": 1798094903.8242273
+    }
+  ],
+  "hold": "CARD_CONFLICT",
+  "injection_started": false,
+  "inputs": "3624dd0c4039566dfafcd7ffe7cd6f469243c22aa294cd77009ae122bedc0ab2",
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod228j/evidence.tar.gz",
+  "permit_issued": false,
+  "postcheck": "2026-12-24T06:52:40,628050612+00:00\n{\"time\": 1798094903.8241594, \"phase\": \"error\", \"reason\": \"WINDOW_HOLD\"}\n{\"time\": 1798094903.8242273, \"phase\": \"guard_ended\"}\n{\n  \"completed\": 0,\n  \"elapsed\": 46.730232344001706,\n  \"exit\": 1,\n  \"removed\": true\n}QUEUE_LOCK_AVAILABLE\nOWN_CONTAINER_GONE\nPORT_AVAILABLE\n| 2     910B4               | OK            | 89.4                 63                      0    / 0                |\n| 5     910B4               | OK            | 87.8                 60                      0    / 0                |\n| No running processes found in NPU 2                                                                              |\n| No running processes found in NPU 5                                                                              |\nfuser-2-rc=1\nfuser-5-rc=1\nd59dc3b3172d529dadc56fbf6f018b4ece0a7be74dee466da0f1d9b032ee251a  evidence.tar.gz",
+  "qualification_granted": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 46.730232344001706,
+    "exit": 1,
+    "removed": true
+  },
+  "start": "2026-12-24T14:46:47+08:00",
+  "status": "RELEASED_NO_INJECTION",
+  "wheel": "00387c13ba3eaf97f5333b7da3772ebeb9485d911546dc297be82b41356f3ff1",
+  "window": "qprod228j"
+}

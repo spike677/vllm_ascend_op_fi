@@ -1,5 +1,6 @@
 """Batch-shared INT8 quantization arithmetic, without operator interception."""
 import torch
+from .activation_quant import round_clip_int8
 
 
 def compensated_scale(maximum, initial=None):
@@ -35,5 +36,5 @@ site responsibilities, not inferred from N. Zero input has zero scale and Q.
     if not torch.isfinite(scale).item() or (maximum>0).item() and not (scale>0).item():
         raise ValueError('SHARED_SCALE_OUTSIDE_FINITE_NORMAL_ARITHMETIC_RANGE')
     divisor = torch.where(scale == 0, torch.ones_like(scale), scale)
-    q = torch.round(x / divisor).clamp(-127, 127).to(torch.int8).contiguous()
+    q,_ = round_clip_int8(x / divisor)
     return q.to(rows.device), scale.expand(rows.shape[0]).contiguous().to(rows.device)

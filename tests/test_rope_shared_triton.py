@@ -8,7 +8,50 @@ from fault_injection.rope_census import NaturalRoPETrace
 from fault_injection.tensor_observer import NaturalTensorObserver
 from fault_injection.core import UnsupportedCall
 from fault_injection.rope_sites import ModuleSites
-from test_rope_census import Rope, Consumer, native_rotary
+
+
+NATIVE=torch.library.Library('rope_census_cpu_native','DEF')
+NATIVE.define('rotary(Tensor positions, Tensor(a!) query, Tensor(b!) key, int head_size, Tensor cache, bool neox) -> ()')
+OUTER=torch.library.Library('rope_census_cpu_outer','DEF')
+OUTER.define('opaque(Tensor positions, Tensor(a!) query, Tensor(b!) key, Tensor cache, int head_size, int rotary_dim, bool neox) -> (Tensor(a!), Tensor(b!))')
+CALLS=[]
+CAPTURE=None
+
+
+def native_rotary(positions,query,key,head_size,cache,neox):
+    CALLS.append((id(positions),id(cache),None if CAPTURE is None else CAPTURE.active))
+    cos,sin=cache.index_select(0,positions).chunk(2,dim=-1)
+    cos=cos.repeat(1,2);sin=sin.repeat(1,2)
+    for value in (query,key):
+        half=value.shape[-1]//2
+        value.copy_(value*cos+torch.cat((-value[:,half:],value[:,:half]),dim=-1)*sin)
+
+
+NATIVE.impl('rotary',native_rotary,'CPU')
+
+
+def actual_reader(positions,query,key,cos_sin_cache,head_size,rotary_dim,is_neox_style,offsets=None):
+    query=query.contiguous().view(query.shape[0],-1)
+    key=key.contiguous().view(key.shape[0],-1)
+    torch.ops.rope_census_cpu_native.rotary(positions,query,key,head_size,cos_sin_cache,is_neox_style)
+    return query,key
+
+
+OUTER.impl('opaque',actual_reader,'CPU')
+
+
+class Rope(torch.nn.Module):
+    def __init__(self):
+        super().__init__();frequency=torch.arange(16.)[:,None]*torch.tensor([.1,.2])[None,:]
+        self.register_buffer('cos_sin_cache',torch.cat((frequency.cos(),frequency.sin()),-1))
+        self.replace_cache=False;self.replace_positions=False
+    def forward(self,positions,q,k):
+        return torch.ops.rope_census_cpu_outer.opaque(positions+1 if self.replace_positions else positions,
+            q,k,self.cos_sin_cache.clone() if self.replace_cache else self.cos_sin_cache,4,4,True)
+
+
+class Consumer(torch.nn.Module):
+    def forward(self,q,k):return q+k
 
 
 def kernel_signature(q_ptr,q_row_stride,k_ptr,k_row_stride,cos_ptr,cos_row_stride,

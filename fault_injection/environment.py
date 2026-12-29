@@ -28,11 +28,13 @@ def classify_soc(observed_name):
         family = 'A2'
     elif re.fullmatch(r'(?:ascend)?910_93\d{2}', normalized):
         family = 'A3'
+    elif re.fullmatch(r'(?:ascend)?(?:950[a-z0-9]*(?:_[a-z0-9]+)*|910_95\d*)', normalized):
+        family = 'A5'
     else:
         family = None
     return dict(observed_name=observed_name, family=family,
                 status='SOC_FAMILY_CLASSIFIED' if family else 'UNCLASSIFIED',
-                source=_SOC_REFERENCE if family else None,
+                source=('OBSERVED_A5_SOC_NAME' if family=='A5' else _SOC_REFERENCE if family else None),
                 product_sku=None, provider_compatibility='UNVERIFIED')
 
 

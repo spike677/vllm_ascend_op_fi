@@ -4,7 +4,7 @@ import sys
 import unittest
 
 import torch
-from test_route8_index22 import LIB  # Explicit CPU implementation, never NPU evidence.
+from cpu_unpermute_fixture import LIB  # Explicit CPU implementation, never NPU evidence.
 from fault_injection.moe_census import NaturalMoETrace
 from fault_injection.tensor_observer import NaturalTensorObserver
 

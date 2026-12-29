@@ -4,7 +4,7 @@ import torch
 
 from fault_injection.route8 import RestoreOffsetSession
 from fault_injection.moe_restore import MoEPhaseObserver
-from test_route8_index22 import MoeWorkload, LIB
+from cpu_unpermute_fixture import MoeWorkload, LIB
 
 
 class RecordingSession(RestoreOffsetSession):

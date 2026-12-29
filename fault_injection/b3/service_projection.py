@@ -1,0 +1,243 @@
+"""Additional approved QMM operand transforms on the same V1/V2 schedule join."""
+from dataclasses import dataclass
+import math
+
+import torch
+
+from .primitives import activation_quant, transfer_scale, fixed_floor
+from .service_persistent_write import Offset, linear_target
+from .quant_squeeze import _layout, validate_spans
+from .storage import DenseRegionSnapshot, Snapshot
+from .service_snapshot_budget import OBJECT
+
+
+@dataclass(frozen=True)
+class Projection:
+    mode: str
+    gain: float = 1
+
+    def __post_init__(self):
+        gain = self.gain
+        if type(gain) not in (int, float) or not math.isfinite(gain):
+            raise ValueError("QMM_GAIN")
+        if self.mode == "previous_scale":
+            valid = type(gain) is int and gain == 1
+        elif self.mode in ("previous", "floor_fixed"):
+            valid = gain == 1
+        elif self.mode in ("saturation", "transfer"):
+            valid = 0 < gain < 1
+        elif self.mode in ("requant", "weight_scale"):
+            valid = gain > 1
+        elif self.mode == "weight":
+            valid = type(gain) is int and 0 < gain <= 255
+        else:
+            raise ValueError("QMM_UNKNOWN_RECIPE")
+        if not valid:
+            raise ValueError("QMM_GAIN")
+
+
+from .service_catalogue import CONTRACTS, PROJECTION
+
+PROJECTIONS = {n: Projection(c.mode, c.gain) for n, c in CONTRACTS.items()
+               if c.role == PROJECTION and c.mode not in ('shared_int8', 'requant_scale')}
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def transform_projection(x, q, scale, spans, spec):
+    _layout(x, q, scale)
+    validate_spans(spans, len(q))
+    mode = spec.mode
+    require(mode != 'previous_scale', 'QMM_PREDECESSOR_REQUIRES_READER')
+    if mode in ('weight', 'weight_scale'):
+        return q, scale, None
+    nq = q if mode == 'transfer' else q.clone()
+    ns = scale.clone() if mode in ('saturation', 'transfer') else scale
+    eligible = 0
+    for run in spans:
+        part = slice(run.start, run.stop)
+        if mode in ('saturation', 'requant'):
+            code, factor = activation_quant(x[part], scale[part], mode, gain=spec.gain)
+            nq[part] = code
+            if mode == 'saturation':
+                ns[part] = factor
+        elif mode == 'previous':
+            if run.stop - run.start < 2:
+                continue
+            nq[run.stop-1].copy_(q[run.stop-2])
+        elif mode == 'transfer':
+            ns[part] = transfer_scale(scale[part], gain=spec.gain)
+        elif mode == 'floor_fixed':
+            nq[part] = fixed_floor(x[part], q[part], scale[part])
+        else:
+            raise ValueError('QMM_UNKNOWN_RECIPE')
+        eligible += 1
+    return nq, ns, None if eligible else 'NO_ADJACENT_TOKEN'
+
+
+def projection_metrics(source, q, scale, nq, ns, spans, spec, persistent):
+    if persistent is not None:
+        return dict(changed=persistent.changed, before=[s.before_sha256 for s in persistent.changes],
+                    during=persistent.sealed, writes=1)
+    def valid(t):
+        return torch.cat([t[r.start:r.stop] for r in spans], dim=0)
+    before, after = valid(q), valid(nq)
+    stats = dict(changed=int((before != after).sum().item()),
+                 changed_scales=int((valid(scale) != valid(ns)).sum().item()),
+                 changed_rows=int((before != after).any(dim=1).sum().item()))
+    if spec.mode in ('saturation', 'requant'):
+        stats.update(saturated=int(((after == -128) | (after == 127)).sum().item()),
+                     saturated_before=int(((before == -128) | (before == 127)).sum().item()))
+    if spec.mode == 'previous':
+        stats['adjacent_pairs'] = sum(r.stop - r.start >= 2 for r in spans)
+    if spec.mode == 'floor_fixed':
+        x = valid(source).float() / valid(scale).float().reshape(-1, 1)
+        stats.update(negative_trunc_difference=int(((x < 0) & (before != after) &
+                     (after.float() != x.trunc().clamp(-128, 127))).sum().item()))
+    return stats
+
+
+class PersistentOperands:
+    """Installed once under the controller's drain. Retain undo until exact release."""
+    def __init__(self, module, spec):
+        require(type(spec) is Projection and spec.mode in ('weight', 'weight_scale'), 'QMM_PERSISTENT_SPEC')
+        self.module = module
+        self.spec = spec
+        self.mode = spec.mode
+        self.changes = []
+        self.sealed = []
+        self.restored = []
+        self.changed = []
+
+    def operands(self):
+        if self.mode == 'weight':
+            return {'weight':self.module.weight}
+        fields={'weight_scale':self.module.weight_scale}
+        derived=getattr(self.module,'weight_scale_fp32',None)
+        if derived is not None:
+            fields['weight_scale_fp32']=derived
+        return fields
+
+    def prepare(self):
+        """Capture every original before the controller can commit a set."""
+        require(not (self.changes or self.sealed or self.restored or getattr(self,'prepared',None)),
+                'QMM_ALREADY_PREPARED')
+        fields=self.operands()
+        if self.mode == 'weight':
+            w=fields['weight']
+            snap=Snapshot(w,OBJECT[self.mode])
+            require(w.dtype == torch.int8 and snap.size == w.numel()
+                    and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
+            require(snap.cpu or snap.witness.format in (2,29),'QMM_WEIGHT_IDENTITY')
+            self.prepared=[snap]
+        else:
+            self._scale_target()
+            self.prepared=[DenseRegionSnapshot(t,OBJECT[self.mode]) for t in fields.values()]
+        self.before_write()
+
+    def scale_regions(self,tensor):
+        # Packed Q may have a different peak on each TP rank. Never propagate
+        # that peak into replicated K/V columns.
+        widths = getattr(self,'scale_widths',None)
+        return (tensor,) if widths is None else tensor.split(widths)
+
+    def _scale_target(self):
+        base=self.scale_regions(self.module.weight_scale)
+        fp=getattr(self.module,'weight_scale_fp32',None)
+        derived=self.scale_regions(fp) if fp is not None else (None,)*len(base)
+        parts=[linear_target(b,f,gain=self.spec.gain) for b,f in zip(base,derived,strict=True)]
+        return parts[0] if len(parts)==1 else torch.cat(parts)
+
+    def verify_undo(self):
+        """A bad backup must never become the source of a write or a restore."""
+        from hashlib import sha256
+        for snap in self.prepared:
+            saved=snap.saved
+            if isinstance(saved,torch.Tensor):
+                raw=saved.detach().contiguous().view(torch.uint8).cpu().numpy()
+                size=raw.nbytes
+            else:
+                raw=saved
+                size=len(raw)
+            require(size==snap.size and sha256(raw).hexdigest()==snap.before_sha256,
+                    'QMM_UNDO_DRIFT')
+
+    def before_write(self):
+        require(not self.changes and not self.sealed and self.prepared,'QMM_WRITE_STATE')
+        self.check_owner()
+        self.verify_undo()
+        require(all(snap.digest()==snap.before_sha256 for snap in self.prepared),'QMM_SNAPSHOT_DRIFT')
+
+    def check_owner(self):
+        actual=list(self.operands().values())
+        require(len(actual)==len(self.prepared) and all(t is snap.tensor for t,snap
+                in zip(actual,self.prepared,strict=True)),'QMM_OWNER_CHANGED')
+
+    def install(self):
+        if not getattr(self,'prepared',None):
+            self.prepare()
+        else:
+            self.before_write()
+        if self.mode == 'weight':
+            w = self.module.weight
+            snap, = self.prepared
+            require(w.dtype == torch.int8 and snap.size == w.numel()
+                    and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
+            if snap.cpu:
+                updated = Offset(8, self.spec.gain).target(w)
+                require(torch.any(w != updated).item(), 'QMM_NO_CHANGE')
+                self.changes.append(snap)
+                self.changed.append(int((w != updated).sum().item()))
+                w.copy_(updated)
+            else:
+                import ctypes
+                witness = snap.witness
+                # The original is used solely to validate the still-current
+                # source and for undo. Compute from this synchronized live read.
+                live = witness.read()
+                require(witness.format in (2,29) and live == snap.saved, 'QMM_WEIGHT_IDENTITY')
+                raw = torch.frombuffer(bytearray(live), dtype=torch.int8)
+                del live
+                updated = Offset(8, self.spec.gain).target(raw)
+                require(updated.shape == raw.shape and torch.equal(updated, (raw.int()+self.spec.gain).clamp(-128,127).to(raw))
+                        and torch.any(updated != raw).item(), 'QMM_WEIGHT_TRANSFORM')
+                self.changed.append(int((raw != updated).sum().item()))
+                payload = updated.numpy().tobytes()
+                snap.check()
+                require(witness.read() == snap.saved and len(payload) == snap.size, 'QMM_WEIGHT_BEFORE')
+                self.changes.append(snap)
+                code = witness.copy(snap.storage.data_ptr(), snap.size,
+                                    ctypes.create_string_buffer(payload), snap.size, 1)
+                require(not code, 'QMM_WEIGHT_WRITE')
+                witness.stream.synchronize()
+                require(witness.read() == payload, 'QMM_WEIGHT_BYTES')
+        elif self.mode == 'weight_scale':
+            target = self._scale_target()
+            for snap in self.prepared:
+                self.changes.append(snap)
+                value = target.to(snap.tensor)
+                self.changed.append(int((snap.tensor != value).sum().item()))
+                snap.tensor.copy_(value)
+                require(torch.equal(snap.tensor, value), 'QMM_SCALE_WRITE')
+        else:
+            raise ValueError('QMM_PERSISTENT_MODE')
+        self.sealed = [snap.digest() for snap in self.changes]
+        self.verify()
+
+    def verify(self):
+        require(self.sealed and [s.digest() for s in self.changes] == self.sealed, 'QMM_PERSISTENT_DRIFT')
+        self.check_owner()
+
+    def restore(self):
+        if self.changes:
+            self.check_owner()
+            self.verify_undo()
+        if self.sealed:
+            self.verify()
+        for snap in reversed(self.changes):
+            self.restored.append(snap.restore())
+        self.changes.clear()
+        self.prepared=[]
