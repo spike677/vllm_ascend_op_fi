@@ -32,7 +32,7 @@ class AliasReader(SWAReader):
             coords=locations(swa,info[0],x.cache,window=attn.window_size,proof=proof)
             pair=metadata.rope(attn.rotary_emb.layername,n)
             x.pending=dict(phase='prepare',info=info,swa=swa,shape=n,original=pair,coords=coords,
-                           metrics={},proof=proof)
+                           metrics={},proof=proof,rotary_start=attn.nope_head_dim)
         except Exception as exc:
             self.failure(exc)
         result=base(attn,hidden_states,metadata,metadata_by_prefix)
@@ -46,10 +46,10 @@ class AliasReader(SWAReader):
         if self.in_step() and state is not None:
             try:
                 require(state['phase']=='prepare' and isinstance(value,torch.Tensor) and
-                        value.shape[0]==state['shape'] and value.numel()==state['shape']*512
+                        value.shape[0]==state['shape'] and value.numel()==state['shape']*self.live.module.head_dim
                         and value.is_contiguous() and value.dtype==torch.bfloat16,
                         'TEXT_ALIAS_PRODUCER')
-                state.update(phase='ready',producer=value.view(-1,1,1,512))
+                state.update(phase='ready',producer=value.view(-1,1,1,self.live.module.head_dim))
             except Exception as exc:
                 self.failure(exc)
         return value
@@ -61,9 +61,10 @@ class AliasReader(SWAReader):
         try:
             require(same(value,state['producer']) and not a and not kw.get('negate_sin')
                     and kw.get('rotary_mode')=='interleave'
-                    and list(kw.get('partial_slice',()))==[448,512]
+                    and list(kw.get('partial_slice',()))==[state['rotary_start'],value.size(-1)]
                     and same(cos,state['original'][0]) and same(sin,state['original'][1]),
                     'TEXT_ALIAS_VIEW')
+            first=state['rotary_start']
             before=value.clone()
             private=value.clone()
             require(private.untyped_storage().data_ptr()!=value.untyped_storage().data_ptr()
@@ -75,9 +76,9 @@ class AliasReader(SWAReader):
         # Keep the native operator result and never replay it, even on a bad witness.
         result=base(private,cos,sin,*a,**kw)
         try:
-            require(equal_bits(before,value) and equal_bits(before[...,:448],private[...,:448]),
+            require(equal_bits(before,value) and equal_bits(before[...,:first],private[...,:first]),
                     'TEXT_ALIAS_UNEXPECTED_WRITE')
-            metrics=valid_delta(before[...,448:],private[...,448:],state['info'][0])
+            metrics=valid_delta(before[...,first:],private[...,first:],state['info'][0])
             if state['info'][-1]:
                 metrics.update(writer=_hash(private),original=_hash(before),
                                mapping=state['coords'][:8],changed_only_tail=True)

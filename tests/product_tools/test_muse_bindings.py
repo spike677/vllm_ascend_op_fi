@@ -71,7 +71,7 @@ class Declaration(unittest.TestCase):
         rows=export.records(service_export_names())
         self.assertEqual(len(rows),count)
         self.assertEqual(sum(row['role']=='projection' for row in rows),projections)
-        self.assertEqual(len(decl.catalogue(doc)),43)
+        self.assertEqual(len(decl.catalogue(doc)),44)
         for entry in ('dcat','registry'):
             self.assertEqual(len({tuple(x) for row in rows for x in row[entry].values()}),3*count)
         for r in rows:
@@ -84,7 +84,8 @@ class Declaration(unittest.TestCase):
         return rows
 
     def test_w8a8_cli(self):
-        self.check_export('w8a8',37,13)
+        rows=self.check_export('w8a8',38,13)
+        self.assertEqual([r['public'] for r in rows if r['role']=='matmul_inputs'],['matmul.accumulation_range'])
 
     def test_bf16_cli(self):
         rows=self.check_export('bf16',28,3)

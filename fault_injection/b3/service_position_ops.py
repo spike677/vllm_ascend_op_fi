@@ -21,16 +21,14 @@ def _contract(spec, role):
 
 def offset_rows(p, limit, stride, bits):
     """Model a signed byte multiply and rebase a negative result into the legal half-window."""
-    require(type(stride) is int and 0<stride<=32768 and bits==16 and
-            (1<<(bits-1))%stride==0, 'POSITION_STRIDE')
+    require(bits==16 and type(stride) is int and 0<stride<=1<<(bits-1), 'POSITION_STRIDE')
     sign=1<<(bits-1)
     # Keep the multiply wide until the exact narrowing point. No large table
     # or pointer is created. Only the original checked position can index a table.
     byte=p.long()*stride
     signed=(byte+sign).remainder(sign*2)-sign
-    row=torch.where(signed<0,signed+sign,signed)//stride
-    require(bool(((row>=0)&(row<limit)).all()),'POSITION_DONOR')
-    return row.to(p.dtype)
+    rebased=torch.where(signed<0,signed+sign,signed)
+    return (rebased//stride).clamp(0,limit-1).to(p.dtype)
 
 
 def logical_rows(positions, spans, limit, mode, *, stride=None):
@@ -45,9 +43,12 @@ def logical_rows(positions, spans, limit, mode, *, stride=None):
         sl=slice(part.start,part.stop)
         current=positions[...,sl]
         p=current if positions.ndim==1 else current[0]
-        require((positions.ndim==1 or torch.equal(current,p.expand_as(current))) and
-                bool(((p>=0)&(p<limit)).all()) and
-                (p.numel()==1 or bool(((p[1:]-p[:-1])==1).all())),'POSITION_NOT_LINEAR_TEXT')
+        linear=p.numel()==1 or bool(((p[1:]-p[:-1])==1).all())
+        if positions.ndim==2 and (not linear or not torch.equal(current,p.expand_as(current))):
+            # An image span carries temporal, height and width coordinates.
+            # Leave this request alone, independent text peers remain eligible.
+            continue
+        require(linear and bool(((p>=0)&(p<limit)).all()),'POSITION_NOT_LINEAR_TEXT')
         if rule.mode=='offset_wraparound':
             donor=offset_rows(p,limit,stride,rule.gain)
         elif rule.mode=='position_clip':
@@ -70,6 +71,8 @@ def rotary_operand(prepared, cache, positions, spans, mode):
     mapped=prepared.clone()
     for s in spans:
         sl=slice(s.start,s.stop)
+        if positions.ndim==2 and torch.equal(positions[...,sl],donors[...,sl]):
+            continue
         correct=cache[positions[...,sl].long()].to(prepared.dtype)
         require(torch.equal(prepared[...,sl,:],correct),'POSITION_SOURCE')
         mapped[...,sl,:]=cache[donors[...,sl].long()].to(prepared.dtype)

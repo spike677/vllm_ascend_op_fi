@@ -225,13 +225,20 @@ class Paged:
         diag.update(partition=part, replicas=part['replicas'],
                     num_actual_tokens=int(meta.num_actual_tokens),
                     attn_state=getattr(meta.attn_state,'name',None),sliding_window=a.sliding_window)
-        if (diag['num_actual_tokens'] != 1 or len(self.frame[1]) != 1
-                or diag['attn_state'] != 'DecodeOnly'):
+        n = len(self.frame[1])
+        if (not n or diag['num_actual_tokens'] != n or diag['attn_state'] != 'DecodeOnly'
+                or any(t != 1 for t in self.frame[1].values())):
             return None
+        # A single logical target per decode invocation. Rows are in prepared
+        # order, which need not be the order of scheduler dictionary keys.
+        spans = self.spans(n)
+        require(len(spans)==n, 'PAGED_DECODE')
+        if n > 1 and (spans[0].start,spans[0].stop) != (0,1):
+            return None
+        diag['requests'] = n
         snapshot(a,meta,diag,tokens)
         require(meta.causal and not getattr(meta,'uses_pcp_sharded_layout',False)
-                and self.reader is None and self.source is not None and self.source[0] == path
-                and len(self.spans(1)) == 1,'PAGED_DECODE')
+                and self.reader is None and self.source is not None and self.source[0] == path,'PAGED_DECODE')
         k,v = pages(a)
         length,slot = diag['seq_len'],diag['slot']
         size = k.shape[1]
@@ -243,8 +250,18 @@ class Paged:
         require(all(same(x,y[0].reshape_as(x)) for x,y in zip(current,self.source[1:])), 'PAGED_PUBLISH')
         # Physical block IDs are local. Compare the logical request, time and
         # visibility. Cross-rank activation distances are telemetry only.
-        req = next(iter(self.frame[1]))
-        packet['identity'] += (sha256(str(req).encode()).hexdigest(),length,start,size,a.sliding_window)
+        if n>1 and mode!='first_key_mass':
+            # Prefix sharing must not expose a transient write to a peer.
+            lengths=getattr(meta,diag['length_source'])
+            require(len(lengths)>=n and len(meta.block_tables)>=n, 'PAGED_PEERS')
+            lens=[int(t) for t in lengths[1:n]]
+            if any(t<=0 or t>size*meta.block_tables.shape[1] for t in lens):
+                return None
+            peers=meta.block_tables[1:n,:(max(lens)+size-1)//size].detach().cpu().tolist()
+            if any(b in row[:(t+size-1)//size] for row,t in zip(peers,lens)):
+                return None
+        req = spans[0].sequence if n>1 else next(iter(self.frame[1]))
+        packet['identity'] += (sha256(str(req).encode()).hexdigest(),n,length,start,size,a.sliding_window)
         packet['replicas'] = part['replicas']
         mass = mode == 'first_key_mass'
         if mode == 'misdirect_kv':
@@ -360,6 +377,7 @@ class Paged:
             return result if called else native()
         previous = self.details.get(path,{})
         self.details[path] = detail = dict(reader=f['read'],size=f['size'],slot=diag['slot'],
+            requests=diag['requests'],max_requests=max(diag['requests'],previous.get('max_requests',0)),
             source=diag['length_source'],lengths=diag['lengths'],mirror_drift=diag['mirror_drift'],
             drift_steps=previous.get('drift_steps',0)+int(bool(diag['mirror_drift'])),
             length=f['length'],first=f['start'],visible=f['length']-f['start'],window=a.sliding_window,

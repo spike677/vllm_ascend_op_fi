@@ -34,7 +34,7 @@ def locations(swa, spans, cache, *, window, proof):
     require(count==len(spans) and type(n) is int and n>0 and type(size) is int and size>0
             and swa.replay_block_table is None and cache.ndim==4
             and cache.shape[1]==size and (packed or
-            cache.dtype==torch.bfloat16 and tuple(cache.shape[1:])==(size,1,512)),
+            cache.dtype==torch.bfloat16 and cache.shape[2]==1 and cache.shape[3]>0),
             'TEXT_SWA_LAYOUT_OR_REPLAY')
     if packed:
         require(type(window) is int and window>0 and swa.replay_seq_lens is None,'TEXT_SWA_CAUSAL_BAND')
@@ -112,7 +112,7 @@ def operands(full_pair, live_pair, positions, spans, rule):
     """Read each donor from the full registered table, including outside this prefill chunk."""
     full_cos,full_sin=full_pair
     cos,sin=live_pair
-    require(positions.ndim==1 and cos.shape==sin.shape==(len(positions),1,1,64)
+    require(positions.ndim==1 and cos.ndim==4 and cos.shape==sin.shape and cos.shape[:3]==(len(positions),1,1) and cos.size(-1)>0
             and full_cos.shape==full_sin.shape and full_cos.shape[1:]==cos.shape[1:]
             and all(t.dtype==cos.dtype and t.device==positions.device
                     for t in (full_cos,full_sin,cos,sin)), 'TEXT_SWA_TABLE')

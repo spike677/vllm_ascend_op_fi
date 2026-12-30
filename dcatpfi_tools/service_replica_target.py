@@ -24,25 +24,25 @@ class VisualTarget:
     digest: str
 
     def validate(self, census):
-        roster = tuple((r, census['boots'][r], i) for i in (0, 1) for r in census['tp'][i])
+        roster = tuple((r, census['boots'][r], i) for i in sorted(census['tp']) for r in census['tp'][i])
         require(self.name in PATCH_NAMES and self.model == census['profile']
                 and self.launch == census['operation'] and self.ep == tuple(census['ep'])
                 and self.workers == roster, 'STALE_VISUAL_TARGET')
 
 
 def visual_target(census, identity, sites, name, *, software):
-    """Resolve the actual two groups independently before comparing both replicas."""
+    """Resolve the actual groups independently before comparing replicas."""
     from fault_injection.b3.service_visual_site import validate_group, visual_dispatch
     require(name in PATCH_NAMES and type(software) is str and len(software) == 64, 'VISUAL_SCOPE')
     spec = CONTRACTS[name]
     model = census['profile']
     tp = census['tp']
-    ranks = tuple(tp[0]) + tuple(tp[1])
+    ranks = tuple(r for i in sorted(tp) for r in tp[i])
     require(type(identity) is dict and type(sites) is dict
             and all(type(k) is int for k in (*identity, *sites))
             and set(sites) == set(identity) == set(ranks), 'VISUAL_WORKERS')
     groups = {i: [dict(rank=r, identity=identity[r], boot=census['boots'][r]) for r in tp[i]]
-              for i in (0, 1)}
+              for i in sorted(tp)}
     require(verify_identity(census, groups, software) == tp, 'VISUAL_TP')
     require(census['ep'] == identity[ranks[0]]['ep'], 'VISUAL_EP')
     site = ('visual' if model == 'q4' else 'vision') + '.patch_embed.proj'
@@ -51,7 +51,7 @@ def visual_target(census, identity, sites, name, *, software):
     first = sites[ranks[0]]
     common = dict(visual_dispatch(first['dispatch']), group=[])
     workers, witnesses = [], []
-    for engine in (0, 1):
+    for engine in sorted(tp):
         validate_group([sites[r] for r in tp[engine]], tp[engine], spec)
         for r in tp[engine]:
             record, x = sites[r], identity[r]
@@ -90,7 +90,7 @@ def tp_inventory(census, identities, rows):
     spec = CONTRACTS[TP_NAME]
     model = census['profile']
     groups = census['tp']
-    order = list(groups[0]) + list(groups[1])
+    order = [r for i in sorted(groups) for r in groups[i]]
     ids = {x['rank']: x for x in identities}
     require(len(ids) == len(identities) == len(order) and set(order) == set(ids)
             and [r['rank'] for r in rows] == order and set(census['boots']) == set(order),
@@ -98,7 +98,7 @@ def tp_inventory(census, identities, rows):
     workers = {r['rank']:r for r in rows}
     software = ids[order[0]]['software']['sha256']
     require(verify_identity(census, {e:[dict(identity=ids[r],rank=r,boot=census['boots'][r])
-                                       for r in groups[e]] for e in (0,1)}, software) == groups
+                                       for r in groups[e]] for e in sorted(groups)}, software) == groups
             and ids[order[0]]['ep'] == census['ep'], 'TP_CENSUS')
     records, rejected = {}, []
     for r in order:
@@ -114,15 +114,15 @@ def tp_inventory(census, identities, rows):
         else:
             require(record['reason'] == 'DP2_READ_ONLY', 'TP_CANDIDATE')
             records[r] = record
-    result = dict(engines=[dict(engine=e, members=groups[e]) for e in (0,1)],
+    result = dict(engines=[dict(engine=e, members=groups[e]) for e in sorted(groups)],
                   rejected=rejected, control_enabled=False, calls_observed=False,
                   qualification_granted=False, candidate_only=False)
     if rejected:
         return result
     first = records[order[0]]
     witness = []
-    check_replica_sites(records,(groups[0],groups[1]),ids,spec,model)
-    for engine in (0,1):
+    check_replica_sites(records,tuple(groups[i] for i in sorted(groups)),ids,spec,model)
+    for engine in sorted(groups):
         members = groups[engine]
         for r in members:
             x, record = ids[r], records[r]
@@ -139,7 +139,7 @@ def tp_inventory(census, identities, rows):
         result['engines'][engine]['group_name'] = records[members[0]]['dispatch']['group_name']
     return dict(result, candidate_only=True, site=first['site'], target=fingerprint(dict(
         run=census['run'], profile=model, api_count=census['api_count'], ep=census['ep'],
-        groups=[groups[0],groups[1]], witnesses=witness, name=TP_NAME, version=spec.version,
+        groups=[groups[i] for i in sorted(groups)], witnesses=witness, name=TP_NAME, version=spec.version,
         mode=spec.mode, gain=spec.gain)))
 
 
@@ -309,9 +309,9 @@ def _query_budgets(rows, cfg, heads):
 
 
 def query_inventory(census, identities, rows):
-    """Read-only per-layer intersection of the two actual TP groups.
+    """Read-only per-layer intersection of all observed TP groups.
 
-    The binding and link digests are local to one Worker boot. The two
+    The binding and link digests are local to one Worker boot. All
     engines compare logical rows, never allocator addresses or tensor bytes.
     """
     from fault_injection.b3.service_projection_plan import installed
@@ -320,10 +320,10 @@ def query_inventory(census, identities, rows):
     cfg = plan['geometry']
     roles = sorted((r['role'], i) for r in plan['families'] for i in r['layers'])
     groups = census['tp']
-    members = groups[0] + groups[1]
+    members = [r for i in sorted(groups) for r in groups[i]]
     width = census['width']
     require(census['profile']=='v41' and len(members)==len(set(members))==len(identities)==len(rows)
-            and len(groups[0])==len(groups[1])==width and set(census['boots'])==set(members),
+            and groups and all(len(g)==width for g in groups.values()) and set(census['boots'])==set(members),
             'V41_ROSTER')
     heads, edges = _attention_edges(plan, width)
     errors, bound, witnesses = {}, {}, []
@@ -379,7 +379,7 @@ def _whole_layer(data,rank,engine,tp,ep):
     width=fact['sp_size']
     sp=data['sp']
     require(fingerprint(fact)==fingerprint(dict(service_tp=list(tp[engine]),
-            source_dp=[g[column] for g in (tp[0],tp[1])],expert_tp=1,expert_tp_rank=0,
+            source_dp=[g[column] for g in (tp[i] for i in range(len(tp)))],expert_tp=1,expert_tp_rank=0,
             ep_rank=ep.index(rank),ep_size=len(ep),sp=sp,sp_size=width))
             and (width is None or natural(width) and width>0),'EP_LAYER_TOPOLOGY')
     return width if type(sp) is bool and width==(len(tp[engine]) if sp else 1) else None
@@ -420,7 +420,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
             'EP_ROSTER')
     teams=tuple(tp[i] for i in range(len(tp)))
     members = [rank for team in teams for rank in team]
-    require(len(tp)==2 and len(tp[0])==len(tp[1]) and len(set(ep))==len(ep)==len(members)
+    require(teams and all(len(g)==len(teams[0])>0 for g in teams) and len(set(ep))==len(ep)==len(members)
             and all(map(natural,members)) and all(map(natural,ep))
             and set(ep)==set(members),'EP_ROSTER')
     engines={rank:engine for engine,team in enumerate(teams) for rank in team}
@@ -533,7 +533,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
                 by_owner=[dict(rank=r,**storage[r]) for r in ep] if fields_checked else [],
                 actual_writes=None,actual_consumption=None)
     return dict(workers=roots,manifest=manifest,encoding=encoding,declared=len(layers),operands=fields,
-                ordered_tp=[list(tp[0]),list(tp[1])],ordered_ep=list(ep),
+                ordered_tp=[list(g) for g in teams],ordered_ep=list(ep),
                 checked=checked,unresolved=unresolved,complete=not unresolved,
                 physical_slots=[dict(rank=r,physical_ids=list(expected[r])) for r in ep] if checked else [],
                 actual_dispatch=None,consumption_proven=False,recovery_proven=False,
@@ -712,7 +712,7 @@ class ExpertWriteGroup:
         # A tensor proposal can be valid on more topologies than this
         # reader. Never infer AllGather from EP membership or group size.
         gather=None
-        if (len(owners)==2 and census['profile']=='q4'
+        if (owners and census['width']==1 and census['profile']=='q4'
                 and proposals[0]['encoding']=='W4A8_DYNAMIC'
                 and all(row['sp'] is False for site in rows
                         for row in site['projection_inventory']['expert_slots']['layers']
@@ -727,7 +727,7 @@ class ExpertWriteGroup:
                     UNITS[proposals[0]['mode']],targets)
         from fault_injection.b3.service_projection_plan import installed
         geometry=installed()[1]['models'][census['profile']]['geometry']
-        tp=tuple(tuple(census['tp'][i]) for i in (0,1))
+        tp=tuple(tuple(census['tp'][i]) for i in range(len(census['tp'])))
         routing=(tp,tuple(census['ep']),rows[0]['projection_inventory']['expert_slots']['expert_count'],
                  geometry['num_experts_per_tok'],tuple(report['routing_layers']))
         from fault_injection.b3.service_expert_ownership import writer_layout
@@ -825,7 +825,7 @@ class ExpertWriteGroup:
                 and not ctx.external and ctx.ranks==tuple(x[0] for x in self.bindings)
                 and ctx.service==self.service and self.restart_key is None,
                 'EP_RESTART_SCOPE')
-        if len(self.bindings)==4:
+        if self.gather is None:
             self.column_placement()
         else:
             self.gather_placement()
@@ -871,15 +871,15 @@ class ExpertWriteGroup:
                     release_allowed=False)
 
     def column_placement(self):
-        """Non-SP W4 sites on two TP pairs. This does not establish a call."""
+        """Non-SP W4 sites on the observed TP grid. This does not establish a call."""
         from fault_injection.b3.service_expert_ownership import Placement, natural
         require(self.routing is not None and self.encoding=='W4A8_DYNAMIC' and self.gather is None
-                and len(self.bindings)==len(self.writers)==4,'EP_COLUMN_SCOPE')
+                and len(self.bindings)==len(self.writers)>0,'EP_COLUMN_SCOPE')
         tp,ep,count,k,layouts=self.routing
         members=tuple(x[0] for x in self.bindings)
         layers=tuple(x[0] for x in self.bindings[0][-1])
-        require(len(tp)==2 and all(len(team)==2 for team in tp)
-                and members==tp[0]+tp[1] and set(ep)==set(members) and len(ep)==len(set(ep))==4
+        require(tp and all(len(team)==len(tp[0])>1 for team in tp)
+                and members==tuple(r for g in tp for r in g) and set(ep)==set(members) and len(ep)==len(set(ep))==len(members)
                 and all(map(natural,ep+members)) and natural(k) and 0<k<=count
                 and layers and len(set(layers))==len(layers) and all(map(natural,layers))
                 and all(tuple(x[0] for x in b[-1])==layers for b in self.bindings)

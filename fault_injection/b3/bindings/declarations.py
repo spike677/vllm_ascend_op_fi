@@ -75,7 +75,7 @@ def validate(doc):
     roots=doc['paths']['roots']
     n=g['num_hidden_layers']
     check(_name(plan['model'])
-          and cfg['root'] in roots and set(cfg)=={'root','roles','layer_types'}
+          and cfg['root'] in roots and set(cfg)-{'pcp'}=={'root','roles','layer_types'}
           and set(rules)=={r.key for r in ROLES}, 'ROLE_SET')
     check(set(plan)-{'metadata_policy'}=={'geometry','model','scope','binding_groups','families','metadata','weight_target'}
           and isinstance(plan['scope'],str) and plan['scope'].strip() and
@@ -105,8 +105,6 @@ def validate(doc):
     fmt=plan['families'][0]['format']
     check(fmt in (DYNAMIC,'BF16',*FLOAT_FORMATS) and all(group['formats']==[fmt] for group in plan['binding_groups']),
           'LINEAR_FORMAT')
-    if fmt!='BF16':
-        check(not rules['matmul_inputs'] or 'status' in rules['matmul_inputs'],'MATMUL_OPERAND_BUDGET')
     for f in plan['families']:
         role=f['role']
         check(f['partition'] in PARTS,'PARTITION')
@@ -129,7 +127,15 @@ def validate(doc):
               'PROJECTION_BRANCHES')
 
 
-def applicability(doc, name):
+def applicability(doc, name, *, pcp_size=1):
+    if name==PCP_NAME:
+        from .topology import restore_rule
+        if restore_rule(doc) is None:
+            return 'not_applicable','ROLE_ABSENT'
+        return ('candidate',None) if pcp_size>1 else ('not_applicable','PCP_NOT_ENABLED')
+    if pcp_size>1:
+        # These readers need the original, unpartitioned token-to-request map.
+        return 'not_applicable','PCP_LOCAL_ROWS'
     c=CONTRACTS[name]
     rule=doc['layer_roles']['roles'][c.role.key]
     if rule is None:
@@ -157,10 +163,10 @@ def applicability(doc, name):
     return 'candidate',None
 
 
-def catalogue(doc):
+def catalogue(doc, *, pcp_size=1):
     return {n:dict(status=state,reason=reason,role=c.role.key)
-            for n,c in CONTRACTS.items() if n not in (PREVIOUS_SEED,PCP_NAME)
-            for state,reason in (applicability(doc,n),)}
+            for n,c in CONTRACTS.items() if n!=PREVIOUS_SEED
+            for state,reason in (applicability(doc,n,pcp_size=pcp_size),)}
 
 
 def projection_paths(doc):
@@ -216,7 +222,7 @@ def explain(result,c):
         'residual_destination': ('在标准残差加法前代理注意力目的行错误','只改私有残差的可容纳前缀'),
         'projection_output': ('本地词表投影首列写正无穷，核对汇聚与声明的最终输出','保留权重及其他词表列'),
         'norm': (c.relation,'只修改声明的归一化输出副本，保留权重、其他读者和残差'),
-        'matmul_inputs': ('在行并行输出投影的 BF16 矩阵乘前构造抵消输入','只改私有的乘法实参'),
+        'matmul_inputs': ('在目标 BF16 矩阵乘前分块构造抵消输入','只改私有的乘法实参'),
     }
     if c.role.key in descriptions and c.mode!='fp16_overflow':
         result['relation'],result['invariant']=descriptions[c.role.key]

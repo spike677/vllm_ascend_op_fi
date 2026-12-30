@@ -78,7 +78,8 @@ class TransientHead(HeadProjection):
                 changed=self.collect(facts)
                 if sample:
                     self.examples[key]=dict(step=self.steps,read=facts)
-                self.stats.record('CHANGED' if changed else 'SAME_VALUE')
+                self.max_consumed_reqs=max(self.max_consumed_reqs,len(valid))
+                self.stats.record('CHANGED' if changed else facts.get('skip','SAME_VALUE'))
             else:
                 self.stats.record('NO_OUTPUT')
             return result

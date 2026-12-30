@@ -89,7 +89,7 @@ class Compute(unittest.TestCase):
         native=((q.float()@w.float())*ts*ws.float()).bfloat16()
         original=[t.clone() for t in (x,q,w,ts,ws,native)]
         mod=NS(weight=w,weight_scale=ws,weight_offset=torch.ones_like(ws))
-        for mode in ('early_dequant','input_fp16_cast'):
+        for mode in ('early_dequant',):
             calls=[]
             def operator(*a,**kw):
                 calls.append(1)
@@ -101,7 +101,7 @@ class Compute(unittest.TestCase):
             self.assertEqual(calls,[1])
             self.assertEqual(stats.counts['hits'],1)
             self.assertGreater(stats.history[-1]['metrics']['changed_elements'],0)
-            a=(q.float()*ts).bfloat16() if mode=='early_dequant' else x.half()
+            a=(q.float()*ts).bfloat16()
             b=(w.float()*ws.float()).to(a.dtype)
             want=native.clone()
             for s in self.spans:
@@ -109,6 +109,99 @@ class Compute(unittest.TestCase):
                 want[sl,:1030]=(a[sl]@b[:,:1030]).bfloat16()
             self.assertTrue(torch.equal(result,want))
             self.assertTrue(all(torch.equal(t,ref) for t,ref in zip((x,q,w,ts,ws,native),original)))
+
+    def test_dynamic_cast_feeds_quantized_consumer(self):
+        x=torch.tensor([[2.,1e-9],[1.,2.],[3.,4.],[4.,5.],[6.,7.]]).bfloat16()
+        q=torch.arange(10,dtype=torch.int8).reshape(5,2)
+        ts=torch.ones(5)
+        w=torch.tensor([[1,2],[3,4]],dtype=torch.int8)
+        ws=torch.tensor([.25,.5])
+        zero=torch.tensor([1.,2.])
+        bias=torch.tensor([-3.,1.])
+        before=x.clone(),q.clone(),ts.clone()
+        mod=NS(weight=w,weight_scale=ws)
+        seen=[]
+        def dq(a):
+            seen.append(a.clone())
+            return (a*2).to(torch.int8),torch.full((len(a),),.5)
+        def qmm(a,b,s,*,pertoken_scale,x2_offset,bias):
+            self.assertEqual(a.dtype,torch.int8)
+            self.assertIs(x2_offset,zero)
+            self.assertIs(b,w)
+            self.assertIs(s,ws)
+            return ((a.float()*pertoken_scale[:,None])@((w.float()-zero)*s)+bias).bfloat16()
+        stats=SqueezeCounters()
+        extras=dict(pertoken_scale=ts,x2_offset=zero,bias=bias)
+        got=invoke_qmm(qmm,(q,w,ws),extras,module=mod,source=x,produced=(q,ts),
+                       spans=self.spans,spec=Projection('input_fp16_cast'),stats=stats,requantize=dq)
+        self.assertEqual(len(seen),2)
+        self.assertEqual(float(seen[0][0,1]),0)
+        self.assertEqual(stats.history[-1]['metrics']['product'],'npu_quant_matmul')
+        valid=[0,1,3]
+        want=qmm(q,w,ws,**extras)
+        want[valid]=(x[valid].half().float()@((w.float()-zero)*ws)+bias).bfloat16()
+        self.assertTrue(torch.equal(want,got))
+        self.assertTrue(all(torch.equal(a,b)for a,b in zip((x,q,ts),before)))
+        # Ordinary BF16 values can survive the FP16 round trip exactly.
+        stats=SqueezeCounters()
+        x=q.bfloat16()
+        invoke_qmm(qmm,(q,w,ws),extras,module=mod,source=x,produced=(q,ts),
+                   spans=self.spans,spec=Projection('input_fp16_cast'),stats=stats,
+                   requantize=lambda a:(a.to(torch.int8),torch.ones(len(a))))
+        self.assertEqual(stats.skipped['NO_NUMERICAL_CHANGE'],1)
+
+    def test_guarded_native_producer_reencodes_only_private_rows(self):
+        from fault_injection.b3.bindings.execution import LinearBinding
+        import threading
+        seen=[]
+        def produce(x,*,dst_type=None):
+            seen.append((x.clone(),dst_type))
+            return x.to(torch.int8),torch.ones(len(x))
+        ops=NS(npu_dynamic_quant=produce)
+        o=object.__new__(LinearBinding)
+        o._init_schedule(None,NS(),ops,Projection('input_fp16_cast'),False)
+        o.a5_producer=None
+        x=torch.tensor([[1e-9,2],[1,2],[2,3],[3,4],[4,5]]).bfloat16()
+        o.thread=threading.get_ident()
+        o.frame=({}, {})
+        o.reader=('role',None,x,self.spans)
+        o._bind(ops,'npu_dynamic_quant',o.quantize)
+        try:
+            q,s=ops.npu_dynamic_quant(x,dst_type=torch.int8)
+            self.assertIs(o.pending[0],q)
+            from fault_injection.b3.service_projection import narrowed_packet
+            narrowed_packet(x,q,s,self.spans,o.requantize)
+            self.assertEqual([(len(a),t) for a,t in seen],[(5,torch.int8),(2,torch.int8),(1,torch.int8)])
+            self.assertEqual(float(seen[1][0][0,0]),0)
+            self.assertEqual(o.rejected,0)
+        finally:
+            o.reader=o.source=o.history=o.thread=o.pending=o.frame=None
+            o.detach()
+        self.assertIs(ops.npu_dynamic_quant,produce)
+
+    def test_offset_and_bias(self):
+        x=torch.randn(5,8,generator=self.g).bfloat16()
+        q=(x*40).to(torch.int8)
+        w=torch.randint(-100,100,(8,24),dtype=torch.int8,generator=self.g)
+        ws=torch.rand(24,generator=self.g)*.02
+        off=torch.arange(24).float()-3
+        ts=torch.rand(5,generator=self.g)
+        add=torch.randn(24,generator=self.g)
+        a=q.float()*ts[:,None]
+        b=(w.float()-off)*ws
+        wide=a@b
+        native=(wide+add).bfloat16()
+        kwargs=dict(q=q,scales=ts,channels=ws,x2_offset=off,bias=add)
+        got,_=linear_compute(native,x,w,self.spans,'early_dequant',**kwargs)
+        want=((a.bfloat16()@b.bfloat16()).float()+add).bfloat16()
+        self.assertTrue(torch.equal(got[[0,1,3]],want[[0,1,3]]))
+        got,proof=linear_compute(native,x,w,self.spans,'fused_cast_boundary',**kwargs)
+        diff=(got.view(torch.int16).int()-native.view(torch.int16).int()).abs()
+        self.assertEqual(int(diff.max()),1)
+        self.assertIsNone(proof['split_k'])
+        changed=got!=native
+        self.assertTrue(torch.equal(got[changed],(wide.bfloat16().float()+add).bfloat16()[changed]))
+        self.assertTrue(torch.equal(got[[2,4]],native[[2,4]]))
 
     def test_float_projection(self):
         x=torch.randn((5,64),generator=self.g).bfloat16()
@@ -128,7 +221,7 @@ class Compute(unittest.TestCase):
             with self.assertRaises(StopIteration):
                 linear_compute(x.new_empty(5,32768),x,w,self.spans,'input_fp16_cast')
             self.assertEqual(gemm.call_args.args[1].shape,(8192,1024))
-        with self.assertRaisesRegex(ValueError,'SYMMETRIC_W8'):
+        with self.assertRaisesRegex(ValueError,'LINEAR_W8'):
             linear_compute(x.new_empty(5,32768),x,w.int(),self.spans,'early_dequant',
                            q=x.to(torch.int8),scales=x.new_empty(5).float(),channels=w[0])
 

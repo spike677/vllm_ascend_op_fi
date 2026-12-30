@@ -113,6 +113,13 @@ def publish(config, discovery, records, names):
     from dcatpfi_tools.b3_public_names import service_public_names
     from ..service_catalogue import SAMPLING_NAME
     from .adapters import sampling_key
+    from .topology import pcp_size,restore_rule
+    from ..service_model_manifest import service
+    from ..service_catalogue import PCP_NAME
+    cp=pcp_size()
+    if cp>1:
+        with (config.directory()/'pcp_size').open('x',encoding='ascii') as stream:
+            stream.write(str(cp))
     if SAMPLING_NAME in names:
         entries = [row['sites'][SAMPLING_NAME] for row in records]
         if any(s.get('branch') for s in entries):
@@ -123,11 +130,25 @@ def publish(config, discovery, records, names):
                 stream.write(branch)
     table = {k: v['internal_name'] for k, v in
              service_public_names(model=sampling_family()).items() if v['internal_name'] in names}
-    check(set(config.permit) <= set(table), 'PERMIT_NAME')
+    # A single allowlist may be shared across the two disjoint deployment
+    # modes. A grant still requires this boot's complete per-rank witnesses.
+    inactive=set()
+    if config.permit:
+        doc=service().release.native_document
+        if cp>1:
+            from .declarations import catalogue
+            state=catalogue(doc)
+            inactive={k for k,v in service_public_names(model=sampling_family()).items()
+                      if state.get(v['internal_name'],{}).get('status')=='candidate'}
+        elif restore_rule(doc) is not None:
+            inactive={'pcp.restore_padding'}
+    check(set(config.permit) <= set(table)|inactive, 'PERMIT_NAME')
     targets = {}
     from ..service_catalogue import ALIAS_NAME
     deferred = False
     for key in config.permit:
+        if key not in table:
+            continue
         name = table[key]
         found = {str(row['rank']): row['sites'][name] for row in records}
         check(set(found) == set(discovery.boots), 'GROUP')

@@ -40,7 +40,7 @@ def projection_start(worker, identity):
         return
     try:
         load_config=getattr(worker.model_runner.vllm_config,'load_config',None)
-        if getattr(load_config,'load_format',None)=='dummy':
+        if not identity.get('model_release') and getattr(load_config,'load_format',None)=='dummy':
             cache = bind(worker.model_runner,identity,identity['boot'],development_dummy=True)
         else:
             cache = bind(worker.model_runner,identity,identity['boot'])

@@ -490,7 +490,7 @@ class Cache(unittest.TestCase):
 
     def test_manager_boundaries_shared_prefix_and_unverified_checkpoint(self):
         # The earlier TP1 geometry has 1,269 kernel pages in 141 manager blocks.
-        axes={'q':(0,9,'index'),'g':(2,1,None)}
+        axes={'q':(0,9,'index',128),'g':(2,1,None,None)}
         lengths=torch.tensor([128,129,1152,1153])
         table=torch.tensor([list(range(9,18))+[18] for _ in lengths])
         # Invalid padding is not another live manager ID.

@@ -32,6 +32,9 @@ class TPSum:
         require(not measure and spec.mode=='local_int8_sum' and spec.gain==8, 'TP_PROTOCOL')
         self._init_schedule(runner, module, ops, spec, measure)
         self.q4 = self.model == 'q4'
+        if self.q4 and site is None:
+            from .service_qsa_input import declared_path
+            site=declared_path(spec.role,None)
         self.site_path = site
         self.objects = local_objects(runner, self.q4, site) if site else local_objects(runner,self.q4)
         _, self.layer, self.projector, linear, self.reader = self.objects

@@ -50,9 +50,13 @@ class JointWrite:
         n=state['shape']
         proof=state['proof']
         coords=state['coords']
-        require(cache.ndim==4 and cache.shape[1:]==(128,1,512)
-                and cache.dtype==normal.dtype==torch.bfloat16 and normal.shape==(n,512)
-                and cache.stride(-1)==1 and cache.stride(1)==512 and cache.stride(0)>=128*512
+        width=normal.size(-1)
+        page_size=cache.size(1)
+        self.first=state.get('rotary_start')
+        require(not self.quant or type(self.first) is int and 0<=self.first<width,'TEXT_JOINT_ROTARY')
+        require(cache.ndim==4 and page_size>0 and cache.shape[2:]==(1,width)
+                and cache.dtype==normal.dtype==torch.bfloat16 and normal.shape==(n,width)
+                and cache.stride(-1)==1 and cache.stride(1)==width and cache.stride(0)>=page_size*width
                 and indices.shape==(n,2) and indices.cpu().tolist()==coords
                 and normal.untyped_storage().data_ptr()!=cache.untyped_storage().data_ptr()
                 and proof['left']>=2 and len(prompt_lengths)==len(spans),'TEXT_JOINT_ARGUMENTS')
@@ -76,9 +80,9 @@ class JointWrite:
                 self.counts['prefill']+=1
                 continue
             page,offset=coords[q]
-            block=pos//128
+            block=pos//page_size
             first,pages=proof['live'][i]
-            require(pos%128==offset and first<=block<first+len(pages)
+            require(pos%page_size==offset and first<=block<first+len(pages)
                     and pages[block-first]==page,'TEXT_JOINT_PAGE')
             src=normal[q].clone()
             require(bool(torch.isfinite(src).all()),'TEXT_JOINT_NONFINITE')
@@ -100,17 +104,17 @@ class JointWrite:
                 if self.payload is normal:
                     self.expected=self.payload=normal.clone()
                 lattice={} if measure else None
-                tail,finite=key_quant(src[None,None,448:],granularity='token',format='integer',
+                tail,finite=key_quant(src[None,None,self.first:],granularity='token',format='integer',
                                       gain=spec.gain,witness=lattice)
                 require(bool(finite),'TEXT_JOINT_ENCODING')
-                self.payload[q,448:].copy_(tail[0,0])
+                self.payload[q,self.first:].copy_(tail[0,0])
                 dst=self.payload[q].clone()
-                require(equal_bits(src[:448],dst[:448]),'TEXT_JOINT_PREFIX')
+                require(equal_bits(src[:self.first],dst[:self.first]),'TEXT_JOINT_PREFIX')
                 self.records[seq]=JointRow(pos,page,offset,src,dst,lattice=lattice)
                 self.counts['changed']+=int(not equal_bits(src,dst))
             elif self.full_address:
                 self.route_joint(seq,q,pos,page,offset,prev,src,touched,indices,normal)
-            elif prev is not None and prev.moved is None and offset!=127 and not equal_bits(prev.written,src):
+            elif prev is not None and prev.moved is None and offset!=page_size-1 and not equal_bits(prev.written,src):
                 target=(page,prev.offset)
                 require(target not in touched,'TEXT_JOINT_COLLISION')
                 touched.add(target)
@@ -134,7 +138,7 @@ class JointWrite:
             require(prev.sequence==seq,'TEXT_JOINT_SEQUENCE')
             older=JointRow(prev.position,page,prev.offset,prev.normal,prev.written,sequence=seq)
         self.records[seq]=JointRow(pos,page,offset,src,src,anchor=older,sequence=seq)
-        if older is None or prev.anchor is None or offset==127:
+        if older is None or prev.anchor is None or offset==self.pool.size(1)-1:
             return
         original=prev.anchor
         require(original.sequence==seq and original.previous(prev.position,page,prev.offset) and original.moved is None
@@ -142,7 +146,7 @@ class JointWrite:
                 'TEXT_JOINT_HISTORY')
         original.verify(self.pool)
         wrong=adjacent_write((original.written,),(prev.written,),(src,),
-                             source=offset,destination=prev.offset,seed=original.offset,page_size=128)
+                             source=offset,destination=prev.offset,seed=original.offset,page_size=self.pool.size(1))
         if wrong is None:
             self.counts['indistinct_address_control']+=1
             return
@@ -179,9 +183,9 @@ class JointWrite:
                 row=prev.evidence()
                 row.update(query=query,next_position=prev.position+1,next_offset=prev.offset+1)
                 if self.quant:
-                    ref=key_reference(prev.normal,prev.written,self.gain,first=448,lattice=prev.lattice)
-                    row.update(reference=ref['key'],prefix=_hash(prev.normal[:448]),proof=ref,
-                               saved_prefix=_hash(prev.written[:448]),scale=ref['scale'],
+                    ref=key_reference(prev.normal,prev.written,self.gain,first=self.first,lattice=prev.lattice)
+                    row.update(reference=ref['key'],prefix=_hash(prev.normal[:self.first]),proof=ref,
+                               saved_prefix=_hash(prev.written[:self.first]),scale=ref['scale'],
                                changed=ref['changed'])
                 else:
                     row['destination']=prev.moved.evidence()

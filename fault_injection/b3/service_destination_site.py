@@ -16,8 +16,10 @@ Q_RESIDUAL={AMD:Q4_SOURCES[AMD],HC:Q4_SOURCES[HC],
             HC_IMPL:'19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1'}
 
 
-def owners(runner,q4,site=OWNER):
+def owners(runner,q4,site=None):
     if q4:
+        from .service_qsa_input import attention_owner
+        site=site or attention_owner()
         path=site.rsplit('.',1)[0]
         layer=runner.model.get_submodule(path)
         return path,layer,layer.self_attn.impl,layer.mlp_hyper_connection
@@ -34,7 +36,7 @@ def sources(table,evidence=None):
     return observe_modules(table,evidence)
 
 
-def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
+def candidate(runner,identity,spec,*,site=None,evidence=None,aliases=None):
     from vllm.distributed.parallel_state import get_tp_group
     from .service_destination import Q4Destination, V41Destination
     from .service_qsa_cache import GBSA, DISPATCH, SOURCES as CACHE
@@ -47,6 +49,9 @@ def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
     members=list(group.ranks)
     require(members==identity['tp'] and len(members)==group.world_size
             and members[group.rank_in_group]==identity['rank'],'DESTINATION_TP_ORDER')
+    if q4 and site is None:
+        from .service_qsa_input import declared_path
+        site=declared_path(spec.role,OWNER)
     path,layer,impl,reader=owners(runner,q4,site)
     site=path+'.self_attn'
     module=layer.self_attn

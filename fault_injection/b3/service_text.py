@@ -9,7 +9,7 @@ from .service_admission import identify, location_identity, runner_api
 from .service_catalogue import NORM, ROTARY
 from .service_prepared_text import PreparedText, select
 from .service_profiles import Q4, V41
-from .service_qsa_input import OWNER, PATHS, QSA, SOURCES, capability_state, observe_source, observe_modules
+from .service_qsa_input import OWNER, declared_path, PATHS, QSA, SOURCES, capability_state, observe_source, observe_modules
 
 PREPARED = 'vllm_ascend.models.qwen4_exp.input_adapter'
 UPSTREAM = 'vllm.model_executor.models.qwen3_next'
@@ -140,7 +140,7 @@ def q4_heads(runner, owner, identity):
     require(world == runner.vllm_config.parallel_config.tensor_parallel_size and
             rank in tp and len(set(tp)) == world and heads > 0 and kv > 0 and
             heads % world == 0 and (kv % world == 0 or world % kv == 0) and
-            owner.head_dim == cfg.head_dim == 256 and
+            owner.head_dim == cfg.head_dim > 0 and
             owner.num_heads == heads//world and owner.num_kv_heads == max(1, kv//world),
             'TEXT_HEAD_LAYOUT')
     index = tp.index(rank)
@@ -191,7 +191,8 @@ class Q4Text(SqueezeV2):
 
     def __init__(self, runner, module, ops, spec, *, measure=False):
         self._init_schedule(runner, module, ops, spec, measure)
-        self.owner = runner.model.get_submodule(OWNER)
+        self.site=declared_path(spec.role,OWNER+'.child').rsplit('.',1)[0]
+        self.owner = runner.model.get_submodule(self.site)
         self.path = PreparedText(self, self.owner)
         self.tensor = self._operand(module)
         self.inside = self.fused = False
@@ -211,7 +212,7 @@ class Q4Text(SqueezeV2):
                     epsilon=getattr(module, 'variance_epsilon', None))
 
     def bound(self):
-        return (self.runner.model.get_submodule(OWNER) is self.owner
+        return (self.runner.model.get_submodule(self.site) is self.owner
                 and self.owner.rotary_emb is self.path.rot
                 and (self.spec.role == ROTARY and self.module is self.path.rot
                      or self.spec.role == NORM and self.owner.q_norm is self.path.norm is self.module)
@@ -323,13 +324,14 @@ def text_candidate(runner, identity, role):
         from .service_v41_text import norm_candidate
         return norm_candidate(runner,identity)
     require(model is Q4 and api=='v2', 'TEXT_ADAPTER_UNAVAILABLE')
-    owner = select(runner, OWNER, 'norm_output' if role==NORM else 'previous_position')
+    parent=declared_path(role,OWNER+'.child').rsplit('.',1)[0]
+    owner = select(runner, parent, 'norm_output' if role==NORM else 'previous_position')
     plan = dispatch(owner, role)
     evidence = plan.pop('upstream', {})
     require(plan['parent_fused'] is False, 'TEXT_PARENT_FUSED')
     ownership = q4_heads(runner, owner, identity)
     child = 'q_norm' if role == NORM else 'rotary_emb'
-    site = OWNER+'.'+child
+    site = parent+'.'+child
     target = runner.model.get_submodule(site)
     require(target is getattr(owner,child), 'TEXT_CHILD_DRIFT')
     adapter = Q4Text

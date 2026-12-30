@@ -264,7 +264,11 @@ def export(directory,names,*,resident_task=None):
         if release.request[-1] == 'native':
             doc['profile'] = release.release.profile
             from fault_injection.b3.bindings.declarations import catalogue
-            doc['applicability']=catalogue(release.release.native_document)
+            from fault_injection.b3.bindings.topology import pcp_size,pcp_declared
+            size=pcp_size()
+            if pcp_declared() and size==1:  # legacy offline PCP-only manifest
+                size=2
+            doc['applicability']=catalogue(release.release.native_document,pcp_size=size)
     destination=Path(directory)
     destination.mkdir(mode=0o700,parents=True,exist_ok=False)
     with (destination/'commands.json').open('xb') as f:

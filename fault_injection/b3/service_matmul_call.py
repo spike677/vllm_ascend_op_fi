@@ -74,6 +74,7 @@ class OperandCall(TorchDispatchMode):
                             live_rows=self.valid,available_bytes=available-2*layout.tokens*columns)
         self.facts=verify_pair(*pair,plan,grouped=False)
         self.facts.update(dispatch=str(self.op),valid_rows=layout.tokens,columns=layout.columns,
+                          tile_columns=columns,tiles=(layout.columns+columns-1)//columns,
                           input_backing=layout.input_backing,weight_backing=layout.weight_backing,
                           accumulator_proven=False,output_replaced=False)
         return pair+args[2:]

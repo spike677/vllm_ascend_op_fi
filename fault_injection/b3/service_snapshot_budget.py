@@ -162,7 +162,7 @@ def transient(mode,largest,readback=0):
     This is the journal's work budget, not a guarantee against external OOM.
     """
     if (mode not in ('weight','weight_scale') or not _count(largest)
-            or type(readback) is not int or not 0<=readback<=512<<20):
+            or type(readback) is not int or readback<0):
         raise ValueError('QMM_BUDGET_TRANSIENT')
     # PhysicalStorageWitness.read() materializes buffer.raw while its ACL
     # destination is still live. This also covers unmodified weights in a

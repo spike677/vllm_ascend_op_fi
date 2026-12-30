@@ -21,10 +21,10 @@ def confirm_objects(attention,mode):
     norm=attention.q_norm if mode in NORMALIZATION else None
     require(type(rot).__name__=='_Qwen4ExpPreparedRotaryEmbedding' and
             callable(rot._forward_prepared) and callable(rot.forward) and
-            rot.cos_sin_cache.ndim==2 and rot.cos_sin_cache.shape[-1]==64,'TEXT_PREPARED')
+            rot.cos_sin_cache.ndim==2 and 0<rot.cos_sin_cache.shape[-1]==getattr(rot,'rotary_dim',rot.cos_sin_cache.shape[-1]),'TEXT_PREPARED')
     if mode in NORMALIZATION:
         require(type(norm).__name__=='AscendGemmaRMSNorm' and callable(norm.forward) and
-                norm.weight.dtype==torch.bfloat16 and norm.weight.shape==(256,) and
+                norm.weight.dtype==torch.bfloat16 and norm.weight.ndim==1 and 0<len(norm.weight)==getattr(attention,'head_dim',len(norm.weight)) and
                 norm.weight.device==rot.cos_sin_cache.device and
                 type(norm.variance_epsilon) is float and 0<norm.variance_epsilon<1,'TEXT_NORM')
     return norm,rot
@@ -199,10 +199,10 @@ class PreparedText(TextOperand):
                     if self.mode=='offset_wraparound':
                         cache=self.rot.cos_sin_cache
                         stride=cache.stride(0)*cache.element_size()
-                        boundary=(1<<(boundary-1))//stride
+                        boundary=((1<<(boundary-1))+stride-1)//stride
                         delta.update(stride_bytes=stride,first_wrap=boundary)
                     for i in (boundary-1,boundary,boundary+1) if self.mode!='previous_position' else (int(p[-1]),):
-                        if int(p[0])<=i<=int(p[-1]):
+                        if int(p[0])<=i<=int(p[-1]) and i-int(p[0])<len(d) and int(p[i-int(p[0])])==i:
                             delta['mapping'].append([i,int(d[i-int(p[0])])])
         except Exception as exc:
             self.failure(exc)

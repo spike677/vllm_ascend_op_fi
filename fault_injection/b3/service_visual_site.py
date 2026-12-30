@@ -86,8 +86,9 @@ def inspect_tower(root, model):
         patch = tower.patch_embed
         require(module._forward_method==module.forward_oot
                 and module._forward_conv.__func__ is sys.modules[QBASE].Conv3dLayer._forward_conv
-                and w.ndim==5 and tuple(w.shape[1:])==(3,2,16,16)
-                and (patch.hidden_size,patch.temporal_patch_size,patch.patch_size)==(len(w),2,16)
+                and w.ndim==5 and tuple(w.shape[1:])==(getattr(patch,'in_channels',w.shape[1]),
+                    patch.temporal_patch_size,patch.patch_size,patch.patch_size)
+                and patch.hidden_size==len(w)
                 and tuple(module.stride)==tuple(w.shape[2:])
                 and tuple(module.padding)==(0,0,0) and tuple(module.dilation)==(1,1,1)
                 and module.groups==1,'PATCH_CONV_LAYOUT')
@@ -97,7 +98,7 @@ def inspect_tower(root, model):
                 and type(tower) is cls.DeepseekV41ViT
                 and type(tower.patch_embed) is cls.DeepseekV41PatchEmbed
                 and type(module) is torch.nn.Linear and len(tower.blocks)>0
-                and w.ndim==2 and w.shape[1]==3*root.config.vision_patch_size**2
+                and w.ndim==2 and w.shape[1]==getattr(root.config,'vision_num_channels',w.shape[1]//root.config.vision_patch_size**2)*root.config.vision_patch_size**2
                 and w.shape[0]==root.config.vision_dim, 'PATCH_LINEAR_LAYOUT')
         _call(root,'_encode_image',3)
         _call(tower,'forward',3)
@@ -233,7 +234,7 @@ def linear_patch(tower,projection):
     from .bindings.linear import calls
     edges=calls(type(tower).forward)
     require(isinstance(projection,torch.nn.Linear) and tower.conv1_linear is projection
-            and projection.bias is None and projection.weight.shape==(1536,1176)
+            and projection.bias is None and projection.weight.shape==(projection.out_features,projection.in_features)
             and projection.weight.dtype==torch.bfloat16 and not projection.training
-            and tuple(tower.ln_pre.normalized_shape)==(1536,)
+            and tuple(tower.ln_pre.normalized_shape)==(projection.out_features,)
             and {'self.conv1_linear','self.ln_pre'}<=set(edges),'PATCH_LINEAR_SITE')

@@ -5,7 +5,7 @@ import torch
 
 from .quant import same
 from .quant_squeeze_v2 import _hash, require
-from .service_nonfinite_ops import confirm, substitute
+from .service_nonfinite_ops import confirm, substitute, peak_columns, features
 from .service_nonfinite_rows import terminal_rows
 
 
@@ -125,7 +125,7 @@ class SharedRead:
                 local_rows = [i-start for i in selected if start <= i < start+len(y)]
                 if local_rows:
                     require(bool(torch.isfinite(step['scales'].reshape(-1)[local_rows]).all().item())
-                            and bool(torch.isfinite(y[local_rows,0]).all().item()),
+                            and bool(torch.isfinite(y[local_rows] if self.live.spec.mode=='fp16_overflow' else y[local_rows,0]).all().item()),
                             'NONFINITE_QMM_VALUE')
                 step.update(shared=result, valid=valid, rows=selected, original=original,
                             offset=start, local_rows=local_rows)
@@ -143,7 +143,9 @@ class SharedRead:
                         'NONFINITE_REDUCTION_INPUT')
                 require(result.shape==shared_output.shape and result.dtype==shared_output.dtype,
                         'NONFINITE_REDUCTION_SHAPE')
-                step['reduced'] = result[list(step['rows']),0].clone()
+                step['columns']=(peak_columns(result,step['rows'])
+                                 if self.live.spec.mode=='fp16_overflow' else None)
+                step['reduced']=features(result,step['rows'],step['columns']).clone()
                 step.update(operand=result, same_address=same(result,shared_output))
             except Exception as exc:
                 self.reject(exc)
@@ -181,9 +183,9 @@ class SharedRead:
         try:
             require(len(args)==2 and not kwargs and len(args[1])==1
                     and args[1][0].shape==source.shape and args[1][0].dtype==source.dtype
-                    and bool(torch.isfinite(args[1][0][list(rows),0]).all().item()),
+                    and bool(torch.isfinite(features(args[1][0],rows,step['columns'])).all().item()),
                     'NONFINITE_ADD_CONTRACT')
-            require(torch.equal(source[list(rows),0].view(torch.int16),step['reduced'].view(torch.int16)),
+            require(torch.equal(features(source,rows,step['columns']).view(torch.int16),step['reduced'].view(torch.int16)),
                     'NONFINITE_POST_REDUCTION_SCALE')
             self.live.arithmetic={} if self.live.spec.mode=='fp16_overflow' else None
             private = substitute(source, rows, arithmetic=self.live.arithmetic)
@@ -194,9 +196,10 @@ class SharedRead:
         # failed observation and must not repeat the computation or collective.
         result = base([private],args[1])
         try:
-            require(len(result)==1 and result[0].shape==source.shape
-                    and bool(torch.isposinf(result[0][list(rows),0]).all().item()),
-                    'NONFINITE_ADD_RESULT')
+            require(len(result)==1 and result[0].shape==source.shape,'NONFINITE_ADD_RESULT')
+            sent=features(private,rows,step['columns'])
+            read=features(result[0],rows,step['columns'])
+            require(bool((~torch.isinf(sent) | (read==sent)).all()),'NONFINITE_ADD_RESULT')
             self.record(step,source,private,result[0])
             step['read'] = True
         except Exception as exc:
@@ -208,12 +211,12 @@ class SharedRead:
         n = len(step['rows'])
         key = (str(n) if n<=8 else '9+') + ('-single' if sum(live.frame[1].values())==n else '-multi')
         sample = live.measure and key not in live.examples
-        facts = confirm(source, private, step['rows'], sample=sample)
+        facts = confirm(source, private, step['rows'], sample=sample, arithmetic=live.arithmetic)
         if sample:
             facts.update(logical=list(step['original']), local=step['local_rows'], offset=step['offset'],
                          shard_rows=len(step['local']), active=step['valid'], same_address=step['same_address'],
                          qmm=_hash(step['local']), codes=_hash(step['codes']), scale=_hash(step['scales']),
-                         output=_hash(output), output_inf=True, finite_operands=True)
+                         output=_hash(output), output_inf=bool(facts['changed']), finite_operands=True)
             live.examples[key] = dict(step=live.steps, read=facts)
         origin = step.get('origin')
         if origin is not None:
@@ -230,4 +233,4 @@ class SharedRead:
         live.changed += facts['changed']
         live.padding += len(source)-step['valid']
         live.joins += 1
-        live.stats.record('CHANGED')
+        live.stats.record('CHANGED' if facts['changed'] else 'NO_OVERFLOW')

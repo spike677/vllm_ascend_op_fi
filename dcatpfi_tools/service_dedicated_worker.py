@@ -39,11 +39,11 @@ def checked_replica(identity, expected):
         require(False,'PAIRED_WORKER_LAYOUT_V41_V2_READ_ONLY')
     require(replica_shape(model,width) and identity['profile']==group['profile']==model
             and len(group['tp'])==runtime['tp_size']==width
-            and len(group['world'])==len(group['ep'])==2*width
+            and len(group['world'])==len(group['ep'])==len(group['dp'])*width
             and set(group['world'])==set(group['ep'])
             and group['tp']==identity['tp'] and group['ep']==identity['ep']
             and group['rank']==identity['rank'] and group['rank'] in group['tp']
-            and runtime['dp']==len(group['dp'])==2 and runtime['ep_enabled'] is True
+            and runtime['dp']==len(group['dp'])>0 and runtime['ep_enabled'] is True
             and runtime['runner']==('v2' if model=='q4' else 'v1')
             and runtime['eager'] is identity['eager'] is True
             and runtime['prefix'] is identity['prefix'] is True
@@ -57,8 +57,7 @@ def checked_replica(identity, expected):
 
 def single_engine():
     if settings():
-        from fault_injection.b3.bindings.topology import pcp_declared
-        return pcp_declared()
+        return False
     return os.environ.get('DCAT_DEDICATED_DP') in ('isolated-v41-1x2','isolated-q4-1x2')
 
 
@@ -336,8 +335,11 @@ def scope():
         from fault_injection.b3.service_catalogue import PCP_NAME
         from fault_injection.b3.bindings.topology import pcp_declared
         extra = EXPERT_BIT in names
-        require(not extra or v41() and not pcp_declared(), 'EXPERT_CODE_SCOPE')
-        require(len(names) == len(set(names)) == 44 + int(extra) and PCP_NAME in names, 'PRECISION_LEDGER')
+        require(not extra or v41(), 'EXPERT_CODE_SCOPE')
+        expected=set(CONTRACTS)-{PREVIOUS_SEED}
+        if not extra:
+            expected.discard(EXPERT_BIT)
+        require(len(names)==len(set(names)) and set(names)==expected, 'PRECISION_LEDGER')
         if pcp_declared():
             return (PCP_NAME,)
         names = tuple(n for n in names if n != PCP_NAME)
@@ -932,7 +934,7 @@ def dcat_visual_step(self, stage, data):
     expected=paired_layout()
     if expected:
         checked_replica(x,expected)
-    require(len(members)==(pc.tensor_parallel_size*len(group['dp']) if settings() and not single_engine() else
+    require(len(members)==(pc.tensor_parallel_size*pc.prefill_context_parallel_size*len(group['dp']) if settings() else
                           2*expected[1] if expected else 2) and rank == x['rank']
             and data['boots'][str(rank)] == x['boot'] and set(data['boots']) == set(map(str,members))
             and x['runtime'] == sw.deployment(runner) and not x['plugin'] and not x['measure']

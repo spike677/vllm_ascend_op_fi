@@ -69,7 +69,7 @@
       "name": "b3.row20.input_fp16_cast",
       "public": "projection.input_fp16_cast",
       "unit": "linear_compute",
-      "version": "1.0.0"
+      "version": "2.0.0"
     },
     {
       "adapter": "projection.1",
@@ -112,6 +112,14 @@
       "0": "window",
       "1": "joint",
       "2": "compressed"
+    },
+    "pcp": {
+      "adapters": [
+        "pcp_restore"
+      ],
+      "path": "pcp_manager",
+      "reader": "pcp.restore_hidden_states",
+      "scope": "runner"
     },
     "roles": {
       "alias": {

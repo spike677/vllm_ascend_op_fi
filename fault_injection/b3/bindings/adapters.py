@@ -215,10 +215,14 @@ def inventory(doc, runner):
     result = {}
     for role in ROLES:
         rule = doc['layer_roles']['roles'][role.key]
+        if role.key=='residual_destination' and getattr(getattr(getattr(runner,'vllm_config',None),
+                'parallel_config',None),'prefill_context_parallel_size',1)>1:
+            from .topology import restore_rule
+            rule = restore_rule(doc)
         if not rule or 'status' in rule:
             result[role.key]=dict(rule or dict(status='not_applicable',reason='ROLE_ABSENT'),paths=(),adapters=())
             continue
-        paths = points(doc, role)
+        paths = (rule['path'],) if rule['scope']=='runner' else points(doc, role)
         if not paths:
             result[role.key]=dict(status='not_applicable',reason='NO_LAYER',paths=(),adapters=())
             continue

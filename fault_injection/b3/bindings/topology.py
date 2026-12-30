@@ -5,12 +5,36 @@ from ..service_snapshot_budget import Region, inventory, OBJECT, BUDGET
 _layout = None
 
 
+def restore_rule(doc):
+    cfg=doc['layer_roles']
+    role=cfg['roles']['residual_destination'] or {}
+    return cfg.get('pcp') or (role if role.get('adapters')==['pcp_restore'] else None)
+
+
+def pcp_size():
+    # API and Workers pin the actual dimensions. CLI processes use only the
+    # current service epoch, never the previous owner's deployment.
+    cfg=settings()
+    if not cfg:
+        return 1
+    if _layout is not None and _layout[0]==cfg:
+        return _layout[4]
+    if cfg.current.is_file():
+        path=cfg.directory()/'pcp_size'
+        if path.is_file():
+            size=int(path.read_text(encoding='ascii'))
+            check(size>0,'PCP_SIZE')
+            return size
+    return 1
+
+
 def pcp_declared():
     if not settings():
         return False
     from ..service_model_manifest import service
-    rule = service().release.native_document['layer_roles']['roles']['residual_destination']
-    return (rule or {}).get('adapters') == ['pcp_restore']
+    doc=service().release.native_document
+    rule=restore_rule(doc)
+    return bool(rule and (pcp_size()>1 or rule==doc['layer_roles']['roles']['residual_destination']))
 
 
 def geometry(plan, tp, ep_width):
@@ -35,15 +59,17 @@ def pin(pc):
     from .adapters import probe
     adapter = probe(service().release.native_document)
     dp, tp, ep = pc.data_parallel_size, pc.tensor_parallel_size, pc.enable_expert_parallel
-    cp = pcp_declared()
-    check(not cp or (adapter.cache == 'separate' and (dp,tp,ep) == (1,1,False)), 'PCP_LAYOUT')
-    check(type(ep) is bool and all(type(i) is int and i > 0 for i in (dp, tp))
-          and pc.pipeline_parallel_size == pc.decode_context_parallel_size == 1
-          and (pc.prefill_context_parallel_size>1 if cp else pc.prefill_context_parallel_size==1), 'PARALLEL_AXES')
-    geometry(service().release.native_document['projection'], tp, dp * tp if ep else None)
+    cp = pc.prefill_context_parallel_size
+    doc=service().release.native_document
+    rule=restore_rule(doc)
+    check((cp==1 and not (rule and rule==doc['layer_roles']['roles']['residual_destination']))
+          or (cp>1 and rule is not None), 'PCP_LAYOUT')
+    check(type(ep) is bool and all(type(i) is int and i > 0 for i in (dp, tp, cp))
+          and pc.pipeline_parallel_size == pc.decode_context_parallel_size == 1, 'PARALLEL_AXES')
+    geometry(service().release.native_document['projection'], tp, dp * tp * cp if ep else None)
     across = adapter.cache == 'separate' and ep and dp > 1
     routes = adapter.cache == 'joint' and ep and dp > 1
-    value = (cfg, dp, tp, ep, routes, across)
+    value = (cfg, dp, tp, ep, cp, routes, across)
     check(_layout in (None, value), 'PARALLEL_DRIFT')
     _layout = value
 

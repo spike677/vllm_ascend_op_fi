@@ -8,19 +8,19 @@ from fault_injection.b3.service_replay_pages import (
 
 class GBSAKeys(unittest.TestCase):
     def test_standard_explicit_order_and_tail(self):
-        self.assertEqual(standard_keys([2,0],14),[8,9,10,11,0,1,2,3,12,13])
-        self.assertEqual(standard_keys([],3),[0,1,2])
+        self.assertEqual(standard_keys([2,0],14,4),[8,9,10,11,0,1,2,3,12,13])
+        self.assertEqual(standard_keys([],3,4),[0,1,2])
         for wrong in ([1,1],[3],[-1]):
             with self.assertRaisesRegex(ValueError,'GROUPS'):
-                standard_keys(wrong,14)
+                standard_keys(wrong,14,4)
 
     def test_padded_lanes_do_not_belong_to_next_request(self):
         self.assertEqual(locate([0,9,15],9,8),(1,2,0))
         self.assertEqual(locate([0,9,15],13,8),(1,2,4))
         self.assertEqual(locate([0,9,15],13,1),(1,13,0))
-        self.assertEqual(union_keys([0,1],[128]*4+[129,1,0,0],7,5),list(range(5)))
+        self.assertEqual(union_keys([0,1],[128]*4+[129,1,0,0],7,5,4),list(range(5)))
         with self.assertRaisesRegex(ValueError,'UNION_KEYS'):
-            union_keys([0,1],[128]*8,7,5)
+            union_keys([0,1],[128]*8,7,5,4)
 
     def test_real_mask_only_and_all_heads_agree(self):
         kw=dict(layout_q='TND',layout_kv='PA_BBND',layout_sparse_pattern=4,mask_mode=3,

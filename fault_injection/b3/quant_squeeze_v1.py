@@ -36,8 +36,7 @@ def index_projection(model, config, get_format):
     parent = model.get_submodule(name.rsplit('.', 1)[0])
     require(model.get_submodule(name) is obj and parent.wq_b is obj
             and type(parent).__name__ == profile.parent
-            and (parent.n_heads, parent.width) == (heads, width)
-            and getattr(obj, 'bias', None) is None, 'D032_INDEX_OWNER')
+            and (parent.n_heads, parent.width) == (heads, width), 'D032_INDEX_OWNER')
     scheme = getattr(getattr(obj, 'quant_method', None), 'quant_method', None)
     require(type(scheme).__name__ == profile.method
             and scheme.act_quant_type == torch.int8

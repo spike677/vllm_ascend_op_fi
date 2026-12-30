@@ -311,7 +311,7 @@ class LinearScaleRestart:
                     codes[name] = bytes_of(t)
                     if propose and self.weight:
                         offset = Offset(self.spec.linear.bits, self.spec.linear.gain)
-                        value = inspect_allocation(t, offset, maximum_bytes=512 << 20)
+                        value = inspect_allocation(t, offset, maximum_bytes=t.untyped_storage().nbytes())
                         require(value.before == codes[name]['sha256'] and value.nbytes == codes[name]['nbytes'],
                                 'LINEAR_RESTART_CODE_STORAGE')
                         targets[name] = dict(codes[name], sha256=value.target)

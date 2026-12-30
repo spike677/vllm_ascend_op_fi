@@ -26,6 +26,7 @@ PREVIOUS_SCALE_DIGEST='e483052ff7e35186ef74cef7663cba22a25fbfdd331dad6e5360e75d1
 
 
 # August public rows and two additional single-linear reference contracts.
+NATIVE_PROJECTION_DIGEST='458a2bc31bb56e14b124b19c28a54f794848d12f04a25122959b219d37d49938'
 TILING_DIGEST='755cec1be7e6434c110b3dbbec202fe49833304b154beb3fa52f99d2a210a23f'
 AUGUST_DIGEST='c25c1da833e221c523daf77c7c0020d4ba9a7cadd790b9ae946058065b869d23'
 
@@ -64,7 +65,7 @@ def selected_map(wheel, selection):
 def model_map(wheel):
     raw=wheel.read(TARGET_PATH)
     measured=sha256(raw).hexdigest()
-    need(measured in (TARGET_DIGEST,BINDING_DIGEST,GROUP_DIGEST,JOINT_DIGEST,PREVIOUS_SCALE_DIGEST,AUGUST_DIGEST,TILING_DIGEST),'REVIEW_PREBOUND_MAP')
+    need(measured in (TARGET_DIGEST,BINDING_DIGEST,GROUP_DIGEST,JOINT_DIGEST,PREVIOUS_SCALE_DIGEST,AUGUST_DIGEST,TILING_DIGEST,NATIVE_PROJECTION_DIGEST),'REVIEW_PREBOUND_MAP')
     families=json.loads(raw)['models']['q4']['families']
     by_role=unique(families,lambda item:item['role'],'DUPLICATE_FAMILY')
     need(set(by_role)=={'qkv','qsa_index','experts'} and

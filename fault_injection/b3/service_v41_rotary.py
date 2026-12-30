@@ -112,9 +112,9 @@ class SWAReader(TextOperand):
             return base(value,cos,sin,*a,**kw)
         try:
             # The first SWA projection is K; the Q and inverse calls must pass unchanged.
-            require(value.shape==(state['shape'],1,1,512) and
+            require(value.shape==(state['shape'],1,1,self.live.module.head_dim) and
                     value.dtype==torch.bfloat16 and not a and not kw.get('negate_sin') and
-                    kw.get('rotary_mode')=='interleave' and list(kw.get('partial_slice',()))==[448,512] and
+                    kw.get('rotary_mode')=='interleave' and list(kw.get('partial_slice',()))==[self.live.module.nope_head_dim,self.live.module.head_dim] and
                     same(cos,state['original'][0]) and same(sin,state['original'][1]),
                     'TEXT_SWA_ROTARY_OPERAND')
             co,si=state['pair']
@@ -268,9 +268,9 @@ def rotary_candidate(runner,identity):
     packed=backend(attn)
     require(impl.role.compress_ratio==0 and not impl.role.has_long_context
             and
-            (attn.nope_head_dim,attn.head_dim)==(448,512) and cache.ndim==4 and
+            0<=attn.nope_head_dim<attn.head_dim and cache.ndim==4 and
             (plane(cache) is not None if packed is not None else
-             tuple(cache.shape[-2:])==(1,512) and cache.dtype==torch.bfloat16),
+             tuple(cache.shape[-2:])==(1,attn.head_dim) and cache.dtype==torch.bfloat16),
             'TEXT_SWA_UNPROVEN_LAYOUT')
     ops=torch.ops._C_ascend
     require(callable(ops.inplace_partial_rotary_mul) and (

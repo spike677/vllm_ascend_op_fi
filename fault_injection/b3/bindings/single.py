@@ -51,11 +51,12 @@ def model_identity(runner):
         meta = metadata_observed(model.model, plan['metadata'])
     from ..service_admission import runner_api
     from .adapters import sampling_key
+    cp=getattr(getattr(runner.vllm_config,'parallel_config',None),'prefill_context_parallel_size',1)
     return dict(model_release=active.receipt, roles=inventory(release.native_document, runner),
                 sampling_adapter=sampling_key('categorical' if runner_api(runner) == 'v2' else 'exponential_noise'),
                 metadata=meta, metadata_audit=metadata_audit(plan['metadata'],meta),
                 metadata_drift=sorted(k for k in meta if k in plan['metadata'] and meta[k]!=plan['metadata'][k]),
-                **({'operations':catalogue(release.document)} if release.family=='dense' else {}))
+                **({'operations':catalogue(release.document,pcp_size=cp)} if release.family=='dense' else {}))
 
 
 def policy_for(mode, regions):
@@ -156,6 +157,9 @@ def select(name, binding, identity, facts, run, *, restart=False):
     role = NATIVE_CONTRACTS[name].role
     active = service(check_request=True)
     rule = active.roles['roles'][role.key]
+    if facts.get('branch')=='pcp_restore':
+        from .topology import restore_rule
+        rule=restore_rule(active.release.native_document)
     require(binding.role is role and identity['model_release'] == active.receipt
             and binding.site == facts['site'], 'SELECTED_ROLE')
     branch = facts.get('branch', rule['adapters'][0])

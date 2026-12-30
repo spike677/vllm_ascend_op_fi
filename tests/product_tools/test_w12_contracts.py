@@ -177,7 +177,7 @@ class Acceptance(unittest.TestCase):
         rows=declarations.catalogue(doc)
         skipped=[r for r in rows.values() if r['status']!='candidate']
         self.assertEqual(len(rows)-len(skipped),31)
-        self.assertEqual(len(skipped),12)
+        self.assertEqual(len(skipped),13)
         self.assertEqual(sum(r['reason']=='INTEGER_PROJECTION_REQUIRED' for r in skipped),10)
         self.assertTrue(all(rows[n]['status']=='not_applicable' for n in cat.TILING_NAMES))
         cls=type('AscendUnquantizedFusedMoEMethod',(),{})

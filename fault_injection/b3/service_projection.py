@@ -48,7 +48,31 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, channels=None, columns=None):
+def narrowed_packet(x, q, scales, spans, quantize):
+    """Re-encode the narrowed valid rows with the actual producer, keeping padding verbatim."""
+    _layout(x,q,scales)
+    validate_spans(spans,len(x))
+    codes,steps=q.clone(),scales.clone()
+    changed=rounded=changed_requests=0
+    for span in spans:
+        sl=slice(span.start,span.stop)
+        source=x[sl]
+        narrow=source.half().to(source.dtype)
+        new,scale=quantize(narrow)
+        _layout(narrow,new,scale)
+        codes[sl].copy_(new)
+        steps[sl].copy_(scale.reshape_as(steps[sl]))
+        rounded+=int((narrow!=source).sum())
+        count=int((codes[sl]!=q[sl]).sum())+int((steps[sl]!=scales[sl]).sum())
+        changed+=count
+        changed_requests+=int(count>0)
+    return codes,steps,dict(rows=sum(t.stop-t.start for t in spans),dynamic=True,
+            rounded_elements=rounded,changed_elements=changed,changed_requests=changed_requests,
+            product='npu_quant_matmul',producer='npu_dynamic_quant',cast='float16',unit='codes_and_scales')
+
+
+def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, channels=None, columns=None,
+                   bias=None, x2_offset=None):
     """Replace valid rows at a single linear consumer. Never unpack a packed kernel."""
     require(mode in COMPUTE_MODES and isinstance(native, torch.Tensor) and
             x.ndim==weight.ndim==native.ndim==2 and x.dtype==torch.bfloat16 and
@@ -60,14 +84,24 @@ def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, chann
     require(type(cols) is int and 0<cols<=n and k>0,'LINEAR_COLUMNS')
     dynamic=q is not None
     if dynamic:
+        require(mode!='input_fp16_cast','LINEAR_REQUIRES_NATIVE_QMM')
         _layout(x,q,scales)
         require(weight.shape==(k,n) and weight.dtype==torch.int8 and
                 isinstance(channels,torch.Tensor) and channels.shape in ((n,),(1,n),(n,1)) and
                 channels.device==x.device and channels.dtype in (torch.float32,torch.bfloat16,torch.float16),
-                'LINEAR_SYMMETRIC_W8')
+                'LINEAR_W8')
     else:
         require(mode in FLOAT_COMPUTE and weight.dtype==torch.bfloat16 and weight.shape==(n,k)
                 and scales is channels is None, 'LINEAR_BF16_ONLY')
+    if bias is not None:
+        require(isinstance(bias,torch.Tensor) and bias.device==x.device and
+                bias.shape in ((n,), (1,n), (len(x),n)),'LINEAR_ADDEND_LAYOUT')
+        if bias.numel()==n:
+            bias=bias.reshape(n)
+    if x2_offset is not None:
+        require(dynamic and isinstance(x2_offset,torch.Tensor) and x2_offset.device==x.device and
+                x2_offset.numel() in (1,n),'LINEAR_ZERO_POINT_LAYOUT')
+        x2_offset=x2_offset.reshape(-1).expand(n)
     # Keep conversions local to a column tile, including NZ views.
     rows=max(s.stop-s.start for s in spans)
     boundary=mode=='fused_cast_boundary'
@@ -106,24 +140,33 @@ def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, chann
             if not dynamic:
                 right=right.t()
             if dynamic:
-                right=right.float()*ws[part]
+                right=right.float()
+                if x2_offset is not None:
+                    right=right-x2_offset[part].float()
+                right=right*ws[part]
+            add=None if bias is None else bias[part] if bias.ndim==1 else bias[sl,part]
+            if add is not None and dynamic and not add.is_floating_point():
+                # An INT32 accumulator bias is in the same units as the dot product.
+                add=add.float()*ws[part]*ts
             if boundary:
                 from .service_matmul_ops import fused_cast
-                product,anchored=fused_cast(native[sl,part],left,right.float())
+                product,anchored=fused_cast(native[sl,part],left,right.float(),bias=add)
                 matched+=anchored
                 result[sl,part].copy_(product)
                 continue
             product=torch.mm(left,right.to(dtype).contiguous())
             require(product.dtype==dtype,'LINEAR_PRODUCT_DTYPE')
+            if add is not None:
+                product=product.float()+add.float()
             result[sl,part].copy_(product)
         active=result[sl,:cols]
         require(bool(torch.isfinite(active).all().item()),'LINEAR_PRODUCT_NONFINITE')
         counts.append(int((active!=native[sl,:cols]).sum().item()))
     facts=dict(changed_elements=sum(counts),changed_requests=sum(c>0 for c in counts),
                        rows=sum(s.stop-s.start for s in spans),columns=cols,estimate_bytes=estimate,
-                       product=str(dtype),dynamic=dynamic)
+                       product=str(dtype),dynamic=dynamic,bias=bias is not None,x2_offset=x2_offset is not None)
     if boundary:
-        facts.update(split_k=k//2,late_matched=matched,early_cast='torch.bfloat16',
+        facts.update(split_k=k//2 if bias is None else None,late_matched=matched,early_cast='torch.bfloat16',
                      max_ulp=int(any(counts)),control='native_equals_late')
     return result,facts
 

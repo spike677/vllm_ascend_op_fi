@@ -19,7 +19,7 @@ VB={k:VSTACK[k] for k in (DSA,MODEL)}
 VB[DEVICE]='2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d'
 
 
-def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
+def candidate(runner,identity,spec,*,site=None,evidence=None,aliases=None):
     from .service_replay import Q4Replay,V41Replay
     from vllm.distributed.parallel_state import get_tp_group
     group=get_tp_group()
@@ -30,6 +30,8 @@ def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
     cfg=runner.vllm_config.model_config.hf_text_config
     if profile is Q4:
         require(runner_api(runner)=='v2','MASS_QSA_RUNNER')
+        from .service_qsa_input import declared_path
+        site=site or declared_path(spec.role,OWNER)
         module=runner.model.get_submodule(site)
         impl=module.impl
         route=dispatch(module,spec.role,cache_evidence=evidence)
@@ -37,7 +39,7 @@ def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
         qsa,gbsa,native,plan,union=(sys.modules[m] for m in (QSA,GBSA,NATIVE,DISPATCH,UNION))
         layer=runner.model.get_submodule(site.rsplit('.',1)[0])
         require(type(impl) is qsa.AscendQSAImpl and not module.indexer.skip_topk and
-                module.indexer.compress_ratio==4 and not layer.use_hc_sequence_parallel
+                module.indexer.compress_ratio>0 and not layer.use_hc_sequence_parallel
                 and module.attn_output_gate and qsa.dispatch_qsa_attention is plan.dispatch_qsa_attention
                 and qsa.qsa_gbsa_attention is plan.qsa_gbsa_attention is gbsa.qsa_gbsa_attention
                 and plan.qsa_union_gbsa_attention is union.qsa_union_gbsa_attention

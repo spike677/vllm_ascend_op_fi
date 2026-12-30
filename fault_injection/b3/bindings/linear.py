@@ -56,7 +56,7 @@ def layout(module, shape, dynamic, fmt=None):
             require(list(module.output_partition_sizes) in (list(parts),[n]),'LINEAR_PARTITIONS')
         return
     w=module.weight
-    require(getattr(module,'bias',None) is None and not w.requires_grad and
+    require(not w.requires_grad and
             tuple(w.shape)==((k,n) if dynamic else (n,k)) and
             w.dtype==(torch.int8 if dynamic else torch.bfloat16), 'LINEAR_LAYOUT')
     if dynamic:
@@ -243,11 +243,18 @@ def decoder_checks(runner,items,rule,g,heads,*,role=None):
         if branch=='patch_linear':
             from ..service_visual_site import linear_patch
             linear_patch(parent,m)
-        if branch in ('independent_head','softcap','nonfinite_head'):
+        if branch in ('independent_head','softcap','nonfinite_head','head_gemm'):
             model=runner.model
             edges=calls(method(model,'compute_logits',('hidden_states',)))
             require(m is model.lm_head and 'self.logits_processor' in edges,
                     'HEAD_READER')
+            if branch=='head_gemm':
+                from ..service_matmul_layout import backing
+                from ..service_matmul_call import reference
+                w=m.weight
+                require(w.ndim==2 and w.shape[1]==g['hidden_size'] and backing(w)>0,
+                        'RANGE_HEAD_GEOMETRY')
+                reference(w.shape[1],1)
             if branch=='softcap':
                 require(getattr(model,'output_multiplier',None)==g.get('output_multiplier')
                         and model.final_logit_softcapping==g['final_logit_softcapping']
@@ -289,6 +296,11 @@ def candidate(runner,identity,name):
     require(identity['model_release']==release.reference() and identity['operations'][name]['status']=='candidate',
             'UNDECLARED_CONTRACT')
     config=identity['runtime']
+    from ..service_catalogue import PCP_NAME
+    if name==PCP_NAME:
+        from ..service_worker import candidate as restore
+        require(config['pcp']>1 and config['eager'],'PCP_NOT_ENABLED')
+        return restore(runner,identity,CONTRACTS[name].role)
     require((config['runner']=='v2' or (name==SAMPLING_NAME and config['runner']=='v1'))
             and config['eager'] and config['pp']==config['pcp']==config['dcp']==1
             and not any(config[k] for k in ('dbo','lora','external_kv','speculative')) and
@@ -305,7 +317,7 @@ def candidate(runner,identity,name):
     member=tp.index(native['rank'])
     heads=kv_partition(g['num_attention_heads'],g['num_key_value_heads'],len(tp),member)
     fmt=doc['projection']['families'][0]['format']
-    dynamic=fmt!='BF16'
+    dynamic=key=='projection' and fmt!='BF16'
     if key=='projection':
         items=projection_set(runner,doc,name,identity)
     else:
@@ -353,7 +365,7 @@ def candidate(runner,identity,name):
         check_unique(runner.model,head,ids,audit=facts['dispatch'])
         facts['dispatch']['tokens']=list(ids)
         facts['budget']=dict(snapshot_bytes=0,block_bytes=65536,within_scope=True,recovery='NATIVE_RELOAD')
-    if key in ('projection_output','vocabulary','head_reduction'):
+    if key in ('projection_output','vocabulary','head_reduction') or branch=='head_gemm':
         from ..service_reduction_site import local_partition
         facts['ownership']['partition']=local_partition(items[0][1],tp,member)
     facts['witness']=location_identity(identity,paths[0],branch,facts,target.pointers)

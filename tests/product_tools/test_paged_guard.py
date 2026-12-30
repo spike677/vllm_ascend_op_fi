@@ -116,6 +116,37 @@ class PageProtocol(unittest.TestCase):
             self.assertEqual(info['k']['strides'],[32,4,4,1])
             self.assertEqual(info['partition']['replicas'],info['replicas'])
 
+    def test_batch_target_independent_of_scheduler_order_and_prefix(self):
+        from fault_injection.b3.quant_squeeze import Span
+        for mode in ('key_post_int4','tail_column','misdirect_kv'):
+            group=self.pair(mode)
+            for a in group:
+                a.spans=lambda n:[Span('a',0,1),Span('b',1,2)]
+                a.frame=({},dict(b=1,a=1))
+                a.query=a.query.repeat(2,1,1)
+                a.meta.num_actual_tokens=2
+                a.meta.block_tables=torch.tensor([[0,a.block,3],[0,3,1]],dtype=torch.int32)
+            for idx in range(3,6):
+                snapshots=[]
+                for a in group:
+                    a.at(idx)
+                    a.meta.seq_lens_list.append(13)
+                    a.meta.slot_mapping=torch.tensor([8*a.block+idx,29])
+                    a.source=(a.path,*(torch.stack((t[a.block,idx],t[3,5])) for t in (a.k,a.v)))
+                    snapshots.append(paged.digest((a.k,a.v)))
+                run_all(group)
+                for a,h in zip(group,snapshots):
+                    self.assertEqual(paged.digest((a.k,a.v)),h)
+            for a in group:
+                self.assertEqual(a.rejected,0)
+                self.assertGreater(a.hits,0)
+                self.assertEqual(a.details[a.path]['max_requests'],2)
+                a.meta.block_tables[1,1]=a.block
+            before=[a.hits for a in group]
+            run_all(group)
+            self.assertEqual([a.hits for a in group],before)
+            self.assertFalse(any(a.rejected for a in group))
+
     def test_stale_cpu_length(self):
         group=self.pair()
         meta=group[0].meta

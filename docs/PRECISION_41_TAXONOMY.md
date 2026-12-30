@@ -63,10 +63,10 @@
 | 17 | 代码实现逻辑错误：padding策略实现错误 | 5c | 计算几何参数错误 | 算子边界等价近似 | `image_patches` | `vision.spatial_padding` | Conv3d 非对称补边，仅限实测几何 |
 | 18 | 确定性计算未实现 | 2 | 归一化计算错误 | 算子边界等价近似 | `norm` | `norm.output_gain`、`norm.split_reduce` | 真实 RMS 输入分块 BF16 归约与分立逆平方根。固定顺序不承诺随机性，旧增益操作仅为输出效果代理 |
 | 19 | 浮点数累加序不当 | 5a | 归约与分区错误 | 算子边界等价近似 | `head_reduction` | `lm_head.accumulation_precision` | 逆序合并 BF16 部分积，词表或门控 |
-| 20 | 硬件导致算子不支持未拦截 | 1 / 5c | 输入来源错误 | 算子边界等价近似 | `image_patches`、`projection` | `projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` | 缺少类型拦截时以 FP16 操作数执行线性乘法。文本和图像前驱替换均为传播代理 |
+| 20 | 硬件导致算子不支持未拦截 | 1 / 5c | 输入来源错误 | 算子边界等价近似 | `image_patches`、`projection` | `projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` | 浮点层执行 FP16 乘法，W8A8 层窄化激活后重新动态量化送原生 QMM。文本和图像前驱替换均为传播代理 |
 | 21 | NPU适配引入额外参数 | 1 | 尺度损坏与传递错误 | 原机理一致 | `projection` | `weight.scale_corruption` | 适配新增的 weight_scale 及已物化的 weight_scale_fp32 直接参与反量化，原址损坏并逐副本按字节恢复 |
 | 22 | tensor下标超出数值范围 | 2 | 索引与映射错误 | 算子边界等价近似 | `rotary` | `rope.offset_wraparound`、`rope.position_row_swap` | 按实际表行字节步长模拟有符号 16 位乘法翻转，负偏移重定位到表内。小下标不变。未分配超过 2 GiB 的相位表，旧错行仍为输出效果代理 |
-| 23 | 精度溢出：数值格式精度不够导致精度溢出 | 5a | 中间精度与溢出 | 算子边界等价近似 | `projection_output` | `projection.fp16_overflow`、`projection.nonfinite` | R20 有限因子与有效投影加数做真实 FP16 baddbmm，FP32 对照有限，窄结果上溢。旧手填正无穷为输出效果代理，softcap 可能截断 |
+| 23 | 精度溢出：数值格式精度不够导致精度溢出 | 5a | 中间精度与溢出 | 算子边界等价近似 | `projection_output` | `projection.fp16_overflow`、`projection.nonfinite` | R20 按每行真实绝对峰值与符号构造有限因子，做真实 FP16 baddbmm，FP32 对照有限，窄结果上溢。核验同号无穷或软截断后的 ±cap。旧首列代理保留 |
 | 24 | 算子实现精度不一致：指数函数精度实现错误 | 5a | 采样随机性错误 | 算子边界等价近似 | `sampler` | `sampling.exponential_noise`、`sampling.repeat_counter` | 指数噪声除数改变为边界近似，复用计数器仅代理采样后果，均未重写指数核 |
 | 25 | 确定性计算未实现 | 范围 | 归约与分区错误 | 配置或部署范围外 | — | — | CANN V19 R22 的 ReduceScatter 在三卡及以上因 (a+b)+c ≠ a+(b+c) 出现跨卡求和次序差异。案例中 HCCL 支持确定性计算，LCCL 不支持，归独立 HCCL 集合通信工具 |
 | 26 | 越界读写：内存踩踏覆盖 | 5b | 写入目的错误 | 输出效果代理 | `residual_destination` | `attention.destination_misdirect` | 私有残差实参错位，未写越界地址 |
@@ -77,7 +77,7 @@
 | 31 | 融合算子反量化位置不当 | 1 | 尺度损坏与传递错误 | 原机理一致 | `projection` | `quant.early_dequant`、`quant.previous_token_scale`、`quant.scale_transfer_corruption` | 31-A 提前解码两路 INT8，BF16 乘积进入真实读者。等级仅指算术路径，未更改图优化器 |
 | 32 | 输入数据类型强转低精丢失 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.input_quant` | 视觉补丁输入低精度往返 |
 | 33 | tiling切分策略不同分支处理精度不一致 | 5b | 归约与分区错误 | 算子边界等价近似 | `attention_key_mass` | `attention.paged_blocksize_tiling` | R30 原生 FIA 按请求解码，私有原页宽与 192 页宽保留相同历史，只传递对照与服务逐位相同的真实差值 |
-| 34 | 矩阵乘加融合后数据格式转换精度丢失 | 5a | 中间精度与溢出 | 算子边界等价近似 | `projection` | `matmul.fused_cast_boundary` | R31 投影按 K 维分两段，尾段作加数。仅当 FP32 相加晚转吻合原生、首段早转恰差 1 BF16 ULP 才交付，不推断图融合已开启 |
+| 34 | 矩阵乘加融合后数据格式转换精度丢失 | 5a | 中间精度与溢出 | 算子边界等价近似 | `projection` | `matmul.fused_cast_boundary` | R31 有偏置时用实际偏置作加数，无偏置时按 K 分段取尾段乘积。仅当 FP32 相加晚转吻合原生、首段早转恰差 1 BF16 ULP 才交付，不推断图融合已开启 |
 | 35 | 浮点数累加序不当 | 5b | 归约与分区错误 | 算子边界等价近似 | `attention_key_mass` | `attention.query_shape_tiling` | R32 原生 FIA 或无压缩滑窗 MLA 连续因果预填按至多 91 行分段，保持逐行可见前缀。与整段同值时跳过，未观测核内指令顺序 |
 | 36 | 跨机器通信故障 | 范围 | 通信数据错误 | 配置或部署范围外 | — | — | 跨机通信由独立工具验证，38 的本地精度误差不替代 |
 | 37 | 浮点 round 舍入方式处理与GPU不一致 | 1 | 数值编码与重量化 | 原机理一致 | `projection` | `quant.rounding_bias` | 保留真实动态尺度，将可复算的最近舍入换为 floor，原 QMM 消费新码。未声称所有 GPU 按 floor 舍入 |

@@ -2,7 +2,7 @@
 from .quant_squeeze_v2 import require
 from .service_admission import identify, location_identity, runner_api
 from .service_profiles import Q4,V41
-from .service_catalogue import CONTRACTS, ORDER_NAME, NONFINITE_NAME, NONFINITE, ORDER, RANGE_NAME, RANGE
+from .service_catalogue import CONTRACTS, ORDER_NAME, NONFINITE_NAME, FP16_RANGE, NONFINITE, ORDER, RANGE_NAME, RANGE
 from .service_vocabulary_site import check_path,SITE,delivery
 from .vocabulary_contract import describe,review
 
@@ -49,10 +49,10 @@ def validate_group(sites,members,spec):
             require(s['site']==SITE and s['method']=='Q4Range'
                     and d['pattern']==plan.pattern and d['exponent']==plan.exponent
                     and d['operator']=='aten.linear.default'
-                    and d['weight_backing']==p['weight_rows']*d['hidden']*2,
+                    and d['weight_backing']>=p['weight_rows']*d['hidden']*2,
                     'RANGE_HEAD_SITE')
         elif output:
-            require(d['feature']==0 and d['columns']==spec.gain==1 and
+            require(d['feature']==('row_abs_argmax' if spec.mode=='fp16_overflow' else 0) and d['columns']==spec.gain==1 and
                     s['site']==SITE and s['method']=='Q4Nonfinite','NONFINITE_HEAD_SITE')
         else:
             require(d['groups']==spec.gain and d['hidden']%spec.gain==0
@@ -65,7 +65,7 @@ def candidate(runner,identity,*,name=ORDER_NAME):
     import torch
     from .service_reduction import Q4Reduction,V41Reduction
 
-    require(name in (ORDER_NAME,NONFINITE_NAME,RANGE_NAME),'HEAD_CONTRACT')
+    require(name in (ORDER_NAME,NONFINITE_NAME,FP16_RANGE,RANGE_NAME),'HEAD_CONTRACT')
     spec=CONTRACTS[name]
     model=identify(runner)
     q4=model is Q4
@@ -75,7 +75,7 @@ def candidate(runner,identity,*,name=ORDER_NAME):
         from .service_matmul_head import Q4Range
         require(q4,'RANGE_HEAD_MODEL')
         adapter=Q4Range
-    elif name==NONFINITE_NAME:
+    elif spec.role==NONFINITE:
         from .service_nonfinite_head import Q4Nonfinite
         require(q4,'NONFINITE_HEAD_MODEL')
         adapter=Q4Nonfinite
@@ -92,7 +92,7 @@ def candidate(runner,identity,*,name=ORDER_NAME):
     width=runner.vllm_config.model_config.hf_text_config.hidden_size
     w=head.weight
     require(w.dtype==torch.bfloat16 and w.is_contiguous() and w.shape==(p['weight_rows'],width)
-            and width>0 and get_npu_format(w)==2 and (name==NONFINITE_NAME or
+            and width>0 and get_npu_format(w)==2 and (spec.role==NONFINITE or
             (width%spec.gain==0 and width//spec.gain>=16)),
             'ORDER_OPERAND_LAYOUT')
     # Read-only access does not require an untied embedding or independent backing.
@@ -104,11 +104,11 @@ def candidate(runner,identity,*,name=ORDER_NAME):
         from .service_matmul_call import reference
         from .service_matmul_layout import backing
         plan=reference(width,spec.gain)
-        require(w.storage_offset()==0 and backing(w)==w.numel()*w.element_size(),'RANGE_HEAD_BACKING')
         facts.update(pattern=plan.pattern,exponent=plan.exponent,operator='aten.linear.default',
                      weight_backing=backing(w))
     else:
-        facts.update(dict(feature=0,columns=spec.gain) if name==NONFINITE_NAME else dict(groups=spec.gain))
+        facts.update(dict(feature='row_abs_argmax' if name==FP16_RANGE else 0,
+                          columns=spec.gain) if spec.role==NONFINITE else dict(groups=spec.gain))
     authority=proof
     if 'roles' in identity:
         from .bindings.single import head_authority

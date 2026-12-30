@@ -36,9 +36,8 @@ def deployment_key():
     if settings():
         from .bindings.adapters import probe
         from .service_model_manifest import service
-        from .bindings.topology import pcp_declared
         adapter = probe(service().release.native_document)
-        return adapter.tp_profile if pcp_declared() or adapter.cache == 'independent' else adapter.key
+        return adapter.tp_profile if adapter.cache == 'independent' else adapter.key
     return os.environ.get('DCAT_SERVICE_PROFILE')
 
 
@@ -105,8 +104,7 @@ def choose(runner):
         return site,obj,LinearBinding
     scheme = getattr(obj.quant_method,'quant_method',None)
     require(scheme is not None and type(scheme).__name__ == profile.method and scheme.act_quant_type == torch.int8
-            and not getattr(obj, '_fused_preprocess_managed', False)
-            and getattr(obj, 'bias', None) is None, 'D032_METHOD')
+            and not getattr(obj, '_fused_preprocess_managed', False), 'D032_METHOD')
     w, s = obj.weight, obj.weight_scale
     require(w.dtype == torch.int8 and torch_npu.get_npu_format(w) == profile.storage_format
             and s.dtype == torch.bfloat16 and w.device == s.device
@@ -297,12 +295,12 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
     ep_match = profile.ep in (None, config['ep_enabled'])
     if settings() and config['ep_enabled']:
         world = identity.get('replica', {}).get('world', identity['tp'])
-        ep_match = (len(world) == config['dp'] * config['tp_size']
+        ep_match = (len(world) == config['dp'] * config['tp_size'] * config['pcp']
                     and len(identity['ep']) == len(world) and set(identity['ep']) == set(world))
     if name == PCP_NAME:
         from .bindings.topology import pcp_declared
         require(pcp_declared() and len(identity['pcp_group'])==config['pcp'] and identify(runner) is profile.model
-                and config['tp_size']==1 and config['pcp']>1 and config['runner']=='v2',
+                and config['tp_size']==len(identity['tp']) and config['pcp']>1,
                 'PCP_DEPLOYMENT')
     require(identify(runner) is profile.model and (name==PCP_NAME or profile.tp in (None, config['tp_size']))
             and ep_match, 'SERVICE_PROFILE_MISMATCH')
@@ -435,17 +433,19 @@ def for_operation(runner, identity, name):
     spec=CONTRACTS[name]
     if spec.mode=='query_shape_tiling':
         return candidate(runner, identity, spec.role, query_tiling=True)
+    if spec.role == NONFINITE:
+        return candidate(runner, identity, spec.role, output_name=name)
     return candidate(runner, identity, spec.role)
 
 
-def candidate(runner, identity, role=PROJECTION, *, query_tiling=False):
+def candidate(runner, identity, role=PROJECTION, *, query_tiling=False, output_name=None):
     if query_tiling:
         from .service_catalogue import QUERY_TILING
         from .service_replay_site import candidate as replay_site
         require(role==KEY_MASS,'TILING_ROLE')
         facts, target, cls = replay_site(runner,identity,CONTRACTS[QUERY_TILING])
     else:
-        facts, target, cls = _candidate(runner, identity, role)
+        facts, target, cls = _candidate(runner, identity, role, output_name=output_name)
     if 'roles' in identity:
         from .bindings.adapters import check_branch
         rule = identity['roles'][role.key]
@@ -483,7 +483,7 @@ def candidate(runner, identity, role=PROJECTION, *, query_tiling=False):
     return facts, target, cls
 
 
-def _candidate(runner, identity, role=PROJECTION):
+def _candidate(runner, identity, role=PROJECTION, *, output_name=None):
     if role == PROJECTION:
         return projection_candidate(runner, identity)
     if role in (OVERFLOW, ROUTING) or (role is ORDER and 'router_reduction' in
@@ -497,7 +497,7 @@ def _candidate(runner, identity, role=PROJECTION):
         if identify(runner) is Q4:
             from .service_reduction_site import candidate as head_candidate
             from .service_catalogue import NONFINITE_NAME
-            return head_candidate(runner,identity,name=NONFINITE_NAME)
+            return head_candidate(runner,identity,name=output_name or NONFINITE_NAME)
         from .service_nonfinite_shared import candidate as shared_candidate
         return shared_candidate(runner,identity)
     if role == PATCH:
@@ -583,7 +583,7 @@ def resolve_sites(runner, profile, names, identity, boots):
                 from .bindings.expert_codes import candidate as expert_candidate
                 facts, target, adapter = expert_candidate(runner,identity)
             else:
-                key = name if role==KEY_MASS else role
+                key = name if role in (KEY_MASS,NONFINITE) else role
                 if key not in chosen:
                     chosen[key] = for_operation(runner, identity, name)
                 facts, target, adapter = chosen[key]
@@ -632,7 +632,7 @@ class ServiceExtension:
                 if getattr(pc,'prefill_context_parallel_size',1)>1:
                     from vllm.distributed.parallel_state import get_pcp_group
                     from .bindings.topology import pcp_declared
-                    require(pcp_declared() and group==[rank] and not pc.enable_expert_parallel,'PCP_MODE')
+                    require(pcp_declared(),'PCP_MODE')
                     cp=group_members(get_pcp_group(),rank,pc.prefill_context_parallel_size)
                 ep = None
                 if pc.enable_expert_parallel:

@@ -69,7 +69,7 @@
       "name": "b3.row20.input_fp16_cast",
       "public": "projection.input_fp16_cast",
       "unit": "linear_compute",
-      "version": "1.0.0"
+      "version": "2.0.0"
     },
     {
       "adapter": "projection.1",
@@ -105,6 +105,14 @@
     "layer_types": {
       "full_attention": "global_nope",
       "sliding_attention": "rotary"
+    },
+    "pcp": {
+      "adapters": [
+        "pcp_restore"
+      ],
+      "path": "pcp_manager",
+      "reader": "pcp.restore_hidden_states",
+      "scope": "runner"
     },
     "roles": {
       "alias": null,
@@ -148,8 +156,12 @@
         "scope": "decoder"
       },
       "matmul_inputs": {
-        "reason": "MATMUL_OPERAND_BUDGET",
-        "status": "not_applicable"
+        "adapters": [
+          "head_gemm"
+        ],
+        "path": "lm_head",
+        "reader": "logits_processor._gather_logits",
+        "scope": "model"
       },
       "mlp_output": {
         "adapters": [
@@ -763,6 +775,7 @@
     "choose_random_token": "categorical_sample",
     "gather_vocab_shards": "logits_processor._gather_logits",
     "quantized_product": "npu_quant_matmul",
+    "read_accumulated_product": "logits_processor._gather_logits",
     "read_attention_residual": "residual.add",
     "read_expert_output": "residual.add",
     "read_gate_up": "SiluAndMul.forward",

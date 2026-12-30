@@ -468,23 +468,23 @@ CONTRACTS[SPLIT_NORM] = Contract('split_reduce',63,'1.0.0',
     '保留原 epsilon、权重偏移、残差及填充，固定分块不代表随机抖动',
     '原生归一化对照、有效元素变化及实际首读',NORM)
 TEXT_MODES['split_reduce'] = CONTRACTS[SPLIT_NORM]
-CONTRACTS[FP16_CAST] = Contract('input_fp16_cast',1,'1.0.0',
-    '目标层实际浮点输入和浮点权重静默转入 FP16 线性计算，结果回到原输出类型',
-    '只替换目标层有效行，量化权重按原尺度解码，不改旁读、持久权重或填充',
-    '核对窄化与乘法类型、原生对照、改变元素和有限输出')
+CONTRACTS[FP16_CAST] = Contract('input_fp16_cast',1,'2.0.0',
+    '输入静默窄化为 FP16。W8A8 转回原类型后重新动态量化送原生整数矩阵乘，浮点层执行 FP16 矩阵乘',
+    '保留原始量化投影读边、偏移和偏置，不改旁读、持久权重或填充',
+    '核对窄化、真实生产者与消费算子，量化包同值时不计差值命中')
 CONTRACTS[EARLY_DEQUANT] = Contract('early_dequant',1,'1.0.0',
     '真实 INT8 激活与权重按逐行和逐列尺度提前反量化至 BF16，执行浮点矩阵乘',
-    '仅限单目标对称 W8A8 线性层，保留原码、尺度、填充和其他读者',
+    '单目标 W8A8 线性层按实际权重偏移和偏置计算，保留原码、尺度、填充和其他读者',
     '对照原生 QMM，核对算子输出变化和浮点读边')
-CONTRACTS[WRAP] = Contract('offset_wraparound',16,'1.0.0',
+CONTRACTS[WRAP] = Contract('offset_wraparound',16,'1.1.0',
     '以真实表行步长模拟有符号 {gain} 位字节偏移，溢出后折回可寻址行',
     '仅合法行，保留原始位置、阈值内查表、填充和共享缓存',
     '核对实际步长、补码符号翻转、供体与旋转读者',ROTARY)
 TEXT_MODES['offset_wraparound'] = CONTRACTS[WRAP]
-CONTRACTS[FP16_RANGE] = Contract('fp16_overflow',1,'1.0.0',
-    '取有效投影首列作加数，有限操作数在 FP16 baddbmm 中自然上溢',
+CONTRACTS[FP16_RANGE] = Contract('fp16_overflow',1,'2.0.0',
+    '每行选取绝对值最大的真实投影特征，按原符号构造有限 FP16 乘加并自然上溢',
     '有效行仅改一列，FP32 对照有限，保持其他列、填充和原始权重',
-    '核对乘加输入、FP32 对照、FP16 正无穷及真实下游消费',NONFINITE)
+    '核对选列、FP32 对照、FP16 正负无穷与下游消费，全零行记 NO_OVERFLOW',NONFINITE)
 CONTRACTS[PAGE_TILING] = Contract('paged_blocksize_tiling',192,'1.0.0',
     '单步解码同一逻辑历史在原生 FIA 内以 128 和 {gain} 两种页宽配对',
     '私有重分页，不改引擎页表或缓存。仅传递对照与服务逐位相同且替代不同的元素',
@@ -494,9 +494,9 @@ CONTRACTS[QUERY_TILING] = Contract('query_shape_tiling',91,'1.0.0',
     '相同位置使用相同键值、比例与掩码，单行或同值保持原输出',
     '完整调用与分段复算、实际首读和真实差异',KEY_MASS)
 CONTRACTS[CAST_BOUNDARY] = Contract('fused_cast_boundary',1,'1.0.0',
-    '真实线性投影沿 K 拆成宽乘积与末段加数，比较乘积先转 BF16 再加和加后再转',
+    '线性投影以真实偏置为加数，无偏置则沿 K 拆出末段，比较先转 BF16 再加和加后再转',
     '仅替换晚转与原生逐位相同且早转相差 1 ULP 的元素，保持其他位及旁读',
-    '核两路 FP32 部分积、舍入时机、原生锚点与 BF16 相邻编码')
+    '核 FP32 乘积与加数、舍入时机、原生锚点与 BF16 相邻编码')
 CONTRACTS[PCP_NAME] = Contract('pcp_padding',1,'1.0.0',
     'PCP 汇聚后将一个有效预填末行的恢复索引指向已初始化的真实填充行',
     '仅私有索引和填充行副本，其他有效行、原始通信结果与索引不变',

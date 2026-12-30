@@ -1,4 +1,4 @@
-"""Read-only census for the ordered DP × TP layouts. No scheduling or write RPC."""
+"""Read-only census for the ordered DP × PCP × TP layouts. No scheduling or write RPC."""
 import asyncio
 from hashlib import sha256
 import json
@@ -34,13 +34,13 @@ def layout(pc):
     require((settings() or replica_shape(profile,width))
             and natural(width) and width > 0 and type(pc.enable_expert_parallel) is bool
             and natural(pc.data_parallel_size) and pc.data_parallel_size > 0
-            and pc.pipeline_parallel_size == pc.prefill_context_parallel_size
-            == pc.decode_context_parallel_size == 1 and pc.enable_dbo is False
+            and pc.pipeline_parallel_size == pc.decode_context_parallel_size == 1
+            and natural(pc.prefill_context_parallel_size) and pc.prefill_context_parallel_size>0 and pc.enable_dbo is False
             and pc.enable_elastic_ep is False, 'UNREVIEWED_GROUP')
     return profile, width
 
 
-def observed_groups(worker_rank, pc, world, tp, dp, ep):
+def observed_groups(worker_rank, pc, world, tp, dp, ep, *, pcp=None):
     """Keep the executor label separate from the distributed rank."""
     profile, width = layout(pc)
     rank = world.rank
@@ -49,8 +49,15 @@ def observed_groups(worker_rank, pc, world, tp, dp, ep):
     n = pc.data_parallel_size
     require((ep is not None) is pc.enable_expert_parallel, 'EP_MODE')
     groups = {'ep': None}
-    for name, group, size in (('world', world, n*width), ('tp', tp, width),
-                              ('dp', dp, n), ('ep', ep, n*width)):
+    cp=getattr(pc,'prefill_context_parallel_size',1)
+    if cp>1:
+        if pcp is None:
+            from vllm.distributed.parallel_state import get_pcp_group
+            pcp=get_pcp_group()
+        require(pcp.rank==rank and pcp.world_size==cp,'PCP_COORDINATOR')
+        groups['pcp_group']=group_members(pcp,rank,cp)
+    for name, group, size in (('world', world, n*width*cp), ('tp', tp, width),
+                              ('dp', dp, n), ('ep', ep, n*width*cp)):
         if name == 'ep' and ep is None:
             continue
         require(group.rank == rank and natural(group.rank) and group.world_size == size,
@@ -64,17 +71,22 @@ def observed_groups(worker_rank, pc, world, tp, dp, ep):
 
 def _logical(local, index, count):
     """Label independent engine replies. This is NOT an HCCL process group."""
-    width = len(local['tp'])
+    width = len(local['world'])
     rank = local['rank']
     require(natural(count) and count > 1 and natural(index) and index < count
             and natural(rank) and rank < width and local['engine'] == 0
             and type(local['engine']) is int and local['dp'] == [rank]
-            and local['world'] == local['tp'] == list(range(width))
+            and local['world']==list(range(width))
+            and (local['tp']==local['world'] if 'pcp_group' not in local else
+                 len(local['tp'])*len(local['pcp_group'])==width and
+                 set(local['tp']) & set(local['pcp_group'])=={rank} and
+                 all(natural(v) and v<width for v in local['tp']+local['pcp_group']))
             and all(natural(i) for k in ('tp', 'dp', 'world') for i in local[k]),
             'INDEPENDENT_LAYOUT')
     base = index * width
     return dict(engine=index, rank=base+rank, world=list(range(count*width)),
-                tp=list(range(base, base+width)), dp=list(range(rank, count*width, width)))
+                tp=[base+r for r in local['tp']], dp=list(range(rank, count*width, width)),
+                **({'pcp_group':[base+r for r in local['pcp_group']]} if 'pcp_group' in local else {}))
 
 
 def control_groups(config, groups, count):
@@ -87,6 +99,8 @@ def control_groups(config, groups, count):
             and pc.data_parallel_size == 1 and pc.data_parallel_rank == 0
             and groups.get('ep') is None, 'INDEPENDENT_MODEL')
     local = {k:groups[k] for k in ('engine','rank','world','dp','tp')}
+    if 'pcp_group' in groups:
+        local['pcp_group']=groups['pcp_group']
     logical = _logical(local, getattr(pc, 'data_parallel_index', None), count)
     return dict(groups, physical=local, **logical)
 
@@ -112,6 +126,8 @@ def observe(worker, stage, data, *, independent=None):
             require(stage == 'identity', 'NO_IDENTITY')
             identity = sw.worker_identity(runner, rank, groups['tp'], groups['ep'], False, False)
             identity['replica'] = groups
+            if 'pcp_group' in groups:
+                identity['pcp_group']=groups['pcp_group']
             from fault_injection.b3.service_model_manifest import service
             active=service(check_request=True)
             if active is not None:
@@ -155,17 +171,54 @@ def frontend(engine, args):
     independent = (pc.data_parallel_size > 1 and not pc.enable_expert_parallel
                    and getattr(getattr(engine.vllm_config, 'model_config', None), 'is_moe', None) is False
                    and callable(getattr(pc, 'reconfigure_for_independent_dp_rank', None)))
-    return dict(profile=profile, width=width, run=launch(), port=args.port, api_count=count,
+    cp=getattr(pc,'prefill_context_parallel_size',1)
+    return dict(profile=profile, width=width*cp, run=launch(), port=args.port, api_count=count,
+                **({'pcp':cp} if cp>1 else {}),
                 **({'independent': True} if independent else {}),
                 api_index=index, engines=ids, client=type(client).__name__,
                 dp=pc.data_parallel_size, ep_enabled=pc.enable_expert_parallel,
                 lb='external' if flags[0] else 'hybrid' if flags[1] else 'internal')
 
 
+def engine_grid(rows, width, cp):
+    """Order the engine by (PCP ordinal, TP ordinal), never by numeric rank."""
+    coords={}
+    for row in rows:
+        x=row['identity']
+        rank=row['rank']
+        team=x['tp']
+        peers=x.get('pcp_group',[rank])
+        require(isinstance(peers,list) and all(map(natural,peers)) and
+                len(peers)==len(set(peers))==cp and len(team)==len(set(team))==width
+                and set(team).intersection(peers)=={rank}
+                and x['replica'].get('pcp_group',[rank])==peers, 'TP_PCP_MEMBERS')
+        index=(peers.index(rank),team.index(rank))
+        require(index not in coords,'TP_PCP_DUPLICATE')
+        coords[index]=rank
+    require(len(coords)==width*cp,'TP_PCP_COUNT')
+    ordered=[coords[i,j] for i in range(cp) for j in range(width)]
+    for row in rows:
+        x=row['identity']
+        check_grid(x,ordered,cp)
+    return ordered
+
+
+def check_grid(x,ordered,cp):
+    rank=x['rank']
+    require(rank in ordered and cp and len(ordered)%cp==0,'TP_PCP_RANK')
+    width=len(ordered)//cp
+    i,j=divmod(ordered.index(rank),width)
+    require(x['tp']==x['replica']['tp']==list(ordered[i*width:(i+1)*width]) and
+            x.get('pcp_group',[rank])==x['replica'].get('pcp_group',[rank])==list(ordered[j::width]),
+            'TP_PCP_ORDER')
+
+
 def verify_identity(front, by_engine, package):
     """Check each measured ordered group, including the cross-replica DP columns."""
     size = front['width']
-    n = front.get('dp',len(front.get('engines',(0,1))))
+    n = front.get('dp',len(front.get('engines',by_engine)))
+    cp=front.get('pcp',1)
+    require(natural(cp) and cp and natural(size) and size%cp==0,'PCP_WIDTH')
     enabled = front.get('ep_enabled',True)
     require(natural(n) and n and natural(size) and size and type(enabled) is bool
             and ('dp' in front or replica_shape(front.get('profile'),size)), 'UNREVIEWED_GROUP')
@@ -177,9 +230,7 @@ def verify_identity(front, by_engine, package):
             for e, rows in by_engine.items()), 'ENGINE_SET')
     first = by_engine[0][0]['identity']
     for engine, rows in by_engine.items():
-        tp = rows[0]['identity']['tp']
-        require(len(tp) == size and set(tp) == {r['rank'] for r in rows}, 'TP')
-        groups[engine] = tp
+        groups[engine]=engine_grid(rows,size//cp,cp)
         labels = set()
         for row in rows:
             rank = row['rank']
@@ -199,7 +250,7 @@ def verify_identity(front, by_engine, package):
                         for seq in (r['tp'], r['world'], r['dp'], x['tp']))
                     and ((type(r['ep']) is list and type(x['ep']) is list and all(map(natural,r['ep']+x['ep'])))
                          if enabled else r['ep'] is x['ep'] is None)
-                    and r['tp'] == x['tp'] == tp and r['ep'] == x['ep'] == first['ep']
+                    and r['tp'] == x['tp'] and r['ep'] == x['ep'] == first['ep']
                     and r['world'] == first['replica']['world'], 'GROUP_ORDER')
             require(x['software']['sha256'] == package and x['plugin'] is x['measure'] is False
                     and x['profile'] == r['profile'] == front['profile'] and x['eager'] is True
@@ -208,7 +259,7 @@ def verify_identity(front, by_engine, package):
                     and x['runtime']['model_role'] and x['runtime']['model_role'] ==
                         {'q4':'qkv','v41':'index_query'}.get(x['profile'],first['runtime']['model_role'])
                     and natural(x['runtime']['dp']) and natural(x['runtime']['tp_size'])
-                    and x['runtime']['dp'] == (1 if independent else n) and x['runtime']['tp_size'] == size
+                    and x['runtime']['dp'] == (1 if independent else n) and x['runtime']['tp_size'] == size//cp and x['runtime'].get('pcp',1)==cp
                     and x['runtime']['ep_enabled'] is enabled
                     and isinstance(x['versions'],dict)
                     and (x['profile']=='q4' or x['versions']==first['versions'])
@@ -373,7 +424,7 @@ def merge_views(records, *, startup=None):
     first = records[0]
     front = first['frontend']
     count = front['api_count']
-    n = front.get('dp',len(front.get('engines',(0,1))))
+    n = front.get('dp',len(front.get('engines',first['tp_groups'])))
     require(natural(count) and (1 <= count and len(records)==1 and front['api_index']==0
                                 if settings() else count == len(records)), 'API_COUNT')
     phase = first.get('phase')
@@ -442,6 +493,7 @@ def merge_views(records, *, startup=None):
             and {str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
             and members == [r for i in range(n) for r in groups[i]], 'TP_ORDER')
     result = dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
+                **{k:front[k] for k in ('dp','pcp','independent','ep_enabled') if k in front},
                 api_roster=roster, phase=phase, operation=operation, api_count=count,
                 profile=front['profile'], width=front['width'], lb=front['lb'],
                 development_only=front['width']==1,

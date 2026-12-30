@@ -55,7 +55,7 @@ def _heads(geometry,width,i,plan):
     shape=geometry['shape']
     require(_ints((q,k)) and q%width==0 and (k%width==0 or width%k==0)
             and len(shape)==4 and _ints(shape) and shape[0]>1
-            and shape[1:]==[128,max(1,k//width),256] and geometry['dtype']=='torch.bfloat16',
+            and shape[2]==max(1,k//width) and shape[1]==plan.get('page_size',shape[1]) and geometry['dtype']=='torch.bfloat16',
             'CACHE_HEAD_LAYOUT')
     for axis in ('key','value'):
         stride=geometry[axis]
@@ -63,13 +63,13 @@ def _heads(geometry,width,i,plan):
                 and stride[1]>=shape[2]*shape[3] and stride[0]>=shape[1]*stride[1],'CACHE_STRIDE')
     start=i*k//width
     return dict(layout='q_k_heads',q=[i*q//width,(i+1)*q//width],
-                kv=[start,start+shape[2]],dim=256)
+                kv=[start,start+shape[2]],dim=shape[3])
 
 
 def verify_sites(rows,owners,identities,name):
     owners.verify_identities(identities)
     width=len(owners.tp[0])
-    require(name in NAMES and width in (1,2) and len(rows)==len(owners.members)==width*2,
+    require(name in NAMES and width>0 and len(rows)==len(owners.members)==width*len(owners.tp),
             'CACHE_REPLICA_COUNT')
     spec=CONTRACTS[name]
     role=spec.role
@@ -94,7 +94,7 @@ def verify_sites(rows,owners,identities,name):
                         'CACHE_GDN_SCOPE')
             else:
                 require(point['interface']==kv.CACHE_INTERFACE and
-                        point['compress_ratio']==4 and point['page_size']==128 and
+                        _ints((point['compress_ratio'],point['page_size'])) and
                         point['consumer']==role.reader('q4') and
                         point['writers']==['independent','lightning_v2'] and
                         all(type(point[k]) is bool for k in ('hot','parent_fused','fuse_indexer')),
@@ -110,8 +110,7 @@ def verify_sites(rows,owners,identities,name):
         # issues only a complete, manifest-bound witness for main pages.
         require((ref.get('interface')==kv.CACHE_INTERFACE or
                  ref['qsa'] in text.PATHS and ref['sources']==text.COMMON and
-                 ref['cache_sources']==kv.SOURCES) and ref['compress_ratio']==4 and
-                ref['page_size']==128 and ref['consumer']==role.reader('q4') and
+                 ref['cache_sources']==kv.SOURCES) and _ints((ref['compress_ratio'],ref['page_size'])) and ref['consumer']==role.reader('q4') and
                 ref['writers']==['independent','lightning_v2'] and
                 all(type(ref[k]) is bool for k in ('hot','parent_fused','fuse_indexer')),'CACHE_QSA_PROVIDER')
     for i,(r,x) in enumerate(zip(rows,identities,strict=True)):
@@ -126,7 +125,8 @@ def verify_sites(rows,owners,identities,name):
             require(len(views)==len(paths),'CACHE_LAYERS')
             shard=_columns if alias else _heads
             partition=shard(views[0],width,i%width,ref)
-            require(all(shard(v,width,i%width,ref)==partition for v in views),'CACHE_HEAD_DRIFT')
+            require(all(shard(v,width,i%width,ref)==partition and (alias or v['shape'][1]==p['page_size'])
+                        for v,p in zip(views,ref['points'],strict=True)),'CACHE_HEAD_DRIFT')
         else:
             partition=(_columns if alias else _heads)(r['replica'],width,i%width,ref)
         require(r['ownership']==partition and r['witness']==_proof(x,r),'CACHE_REPLICA_SHARD')
@@ -227,7 +227,7 @@ class Inventory:
                     group,slot,ratio=self.slab[name]
                     side=None if role==ALIAS else obj.indexer.raw_key_cache.prefix
                     self.peers[name]=(role,path,obj,refs,pool)
-                    self.bindings[name]=(group,ratio,side)
+                    self.bindings[name]=(group,ratio,side,refs[0].shape[1] if side else None)
         require(self.peers.keys()==self.slab.keys(),'CACHE_SLAB_INCOMPLETE')
 
     def _shared_current(self):
@@ -677,7 +677,7 @@ class CacheSession(_Frame,SqueezeV2):
             p.live_pages=None
             name=p.module.prefix if self.spec.role==ALIAS else p.module.layer_name
             if name in self.ops.bindings:
-                group,ratio,_=self.ops.bindings[name]
+                group,ratio,_,_=self.ops.bindings[name]
                 p.live_pages=(set(self.axis['blocks'][str(group)]),ratio)
             p.thread,p.frame,p.fresh,p.steps=self.thread,self.frame,self.fresh,self.steps
             p.seen=False

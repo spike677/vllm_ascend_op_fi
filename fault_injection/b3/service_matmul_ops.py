@@ -37,7 +37,7 @@ def cast_boundary(product, bias, *, dtype, rowwise=False):
     return late, early
 
 
-def fused_cast(native, left, right):
+def fused_cast(native, left, right, *, bias=None):
     """The trailing K slice supplies the actual addend for a bias-free GEMM.
 
     Use the same wide partials twice. Cancellation can span many output ULPs.
@@ -45,13 +45,17 @@ def fused_cast(native, left, right):
     original producer bit for bit. Never approximate an unavailable partial.
     """
     require(left.ndim==right.ndim==2 and left.dtype==right.dtype==torch.float32
-            and left.shape[1]==right.shape[0]>=2 and native.dtype==torch.bfloat16
+            and left.shape[1]==right.shape[0]>=(2 if bias is None else 1) and native.dtype==torch.bfloat16
             and native.shape==(len(left),right.shape[1]) and
             native.device==left.device==right.device,'CAST_GEOMETRY')
-    split=left.shape[1]//2
-    a=torch.mm(left[:,:split].contiguous(),right[:split].contiguous())
-    b=torch.mm(left[:,split:].contiguous(),right[split:].contiguous())
-    late,early=cast_boundary(a,b,dtype=native.dtype,rowwise=True)
+    if bias is not None:
+        product=torch.mm(left,right.contiguous())
+        late,early=cast_boundary(product,bias.float(),dtype=native.dtype,rowwise=bias.ndim==2)
+    else:
+        split=left.shape[1]//2
+        a=torch.mm(left[:,:split].contiguous(),right[:split].contiguous())
+        b=torch.mm(left[:,split:].contiguous(),right[split:].contiguous())
+        late,early=cast_boundary(a,b,dtype=native.dtype,rowwise=True)
     start=late.contiguous().view(torch.int16).int()
     end=early.contiguous().view(torch.int16).int()
     anchor=start==native.contiguous().view(torch.int16).int()

@@ -4,7 +4,7 @@ from fault_injection.b3.bindings.config import settings
 import secrets
 import time
 
-from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, SAMPLING_NAME, RANGE_NAME, DESTINATION_NAME, MASS_NAME, QUERY_TILING, PATCH_NAMES, TP_NAME
+from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, FP16_RANGE, SAMPLING_NAME, RANGE_NAME, DESTINATION_NAME, MASS_NAME, QUERY_TILING, PATCH_NAMES, TP_NAME
 from fault_injection.b3.target_filter import select
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_worker import RECIPES, software
@@ -46,7 +46,13 @@ def bound_recipes(controller):
     # Dedicated packed codes are never selectable on a general controller.
     if settings():
         from .service_dedicated_worker import scope
-        return scope()
+        from fault_injection.b3.service_catalogue import PCP_NAME
+        from fault_injection.b3.bindings.topology import restore_rule
+        from fault_injection.b3.service_model_manifest import service
+        names=scope()
+        if PCP_NAME not in names and restore_rule(service().release.native_document):
+            return (*names,PCP_NAME)
+        return names
     return controller.resident_names if getattr(controller,'resident',False) else RECIPES
 
 
@@ -327,14 +333,14 @@ class Controller:
                     except (KeyError,TypeError,IndexError,AttributeError,ValueError,RuntimeError) as exc:
                         result[name] = dict(reason='IMAGE_ADMISSION:'+str(exc)[:144], discovery=group)
                         continue
-                if name in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,SAMPLING_NAME,RANGE_NAME,DESTINATION_NAME,MASS_NAME,QUERY_TILING,TP_NAME):
+                if name in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,FP16_RANGE,SAMPLING_NAME,RANGE_NAME,DESTINATION_NAME,MASS_NAME,QUERY_TILING,TP_NAME):
                     if name==ORDER_NAME and sites[0].get('branch')=='router_reduction':
                         from fault_injection.b3.bindings.router import verify_group as validate_group
                     elif name==VOCAB_NAME:
                         from fault_injection.b3.service_vocabulary_group import validate_group
                     elif name==SAMPLING_NAME:
                         from fault_injection.b3.service_sampling_site import validate_group
-                    elif name==NONFINITE_NAME:
+                    elif name in (NONFINITE_NAME,FP16_RANGE):
                         from fault_injection.b3.service_nonfinite_group import validate_group
                     elif name==TP_NAME:
                         from fault_injection.b3.service_tp_site import validate_group
@@ -358,7 +364,7 @@ class Controller:
                         else:
                             validate_group(sites,self.members,RECIPES[name])
                     except (KeyError, TypeError, IndexError, ValueError, RuntimeError) as exc:
-                        reason={VOCAB_NAME:'VOCAB_ADMISSION:',NONFINITE_NAME:'NONFINITE_ADMISSION:',
+                        reason={VOCAB_NAME:'VOCAB_ADMISSION:',NONFINITE_NAME:'NONFINITE_ADMISSION:',FP16_RANGE:'NONFINITE_ADMISSION:',
                                 TP_NAME:'TP_ADMISSION:',MASS_NAME:'MASS_ADMISSION:',QUERY_TILING:'TILING_ADMISSION:',DESTINATION_NAME:'DESTINATION_ADMISSION:',RANGE_NAME:'RANGE_ADMISSION:',ORDER_NAME:'ORDER_ADMISSION:',SAMPLING_NAME:'SAMPLER_ADMISSION:'}[name]
                         result[name] = dict(reason=reason+str(exc)[:144], discovery=group)
                         continue

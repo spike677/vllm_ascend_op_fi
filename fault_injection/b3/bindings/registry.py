@@ -150,7 +150,12 @@ def validate_rules(doc):
     cfg = doc['layer_roles']
     rules = cfg['roles']
     check(set(rules) == {r.key for r in ROLES} and cfg['root'] in doc['paths']['roots']
-          and set(cfg)-{'branches'} == {'root','roles','layer_types'}, 'ROLE_SET')
+          and set(cfg)-{'branches','pcp'} == {'root','roles','layer_types'}, 'ROLE_SET')
+    if 'pcp' in cfg:
+        rule=cfg['pcp']
+        check(set(rule)=={'scope','path','reader','adapters'} and rule['path']=='pcp_manager'
+              and rule['adapters']==['pcp_restore'] and registered('residual_destination',rule),
+              'PCP_RESTORE_RULE')
     readers = {}
     for role in ROLES:
         rule = rules[role.key]

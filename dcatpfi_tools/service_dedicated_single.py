@@ -1,7 +1,6 @@
 """Dedicated single-engine TP2 cases. The client and all Workers must agree."""
 import os
 from fault_injection.b3.bindings.config import settings
-from fault_injection.b3.bindings.topology import pcp_declared
 import secrets
 
 from .service_control import Controller
@@ -103,14 +102,6 @@ class SingleDiscovery(Controller):
 def worker_group(worker, identity, pc, world, tp, dp, ep):
     from fault_injection.b3.service_profiles import group_members
     rank=int(worker.rank)
-    if pcp_declared():
-        from vllm.distributed.parallel_state import get_pcp_group
-        width=pc.prefill_context_parallel_size
-        members=group_members(get_pcp_group(),rank,width)
-        require(identity['pcp_group']==members==group_members(world,rank,width)
-                and group_members(tp,rank,1)==identity['tp']==[rank] and ep is None
-                and group_members(dp,rank,1)==[rank], 'PCP_GROUP_DRIFT')
-        return dict(rank=rank,world=members,run=launch(),engine=0)
     members=group_members(tp,rank,2)
     q4=q4_tp()
     enabled = ep_enabled(pc.enable_expert_parallel, q4)

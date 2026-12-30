@@ -8,7 +8,7 @@ from .bindings.branches import QSA_BRANCHES
 from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import SqueezeV2, require, _hash
 from .service_admission import location_identity
-from .service_qsa_input import QSA, OWNER, observe_modules, observe_source, _digest
+from .service_qsa_input import QSA, OWNER, declared_path, observe_modules, observe_source, _digest
 from .service_qsa_pages import geometry, main_rows, gbsa_read
 from .service_qsa_state import MainWrite
 from .service_text import dispatch, q4_heads, _method
@@ -46,17 +46,16 @@ def _signature(fn, positional, keywords=()):
         raise ValueError('CACHE_CALL') from None
 
 
-def cache_candidate(runner,identity,role,*,site=OWNER,evidence=None):
+def cache_candidate(runner,identity,role,*,site=None,evidence=None):
+    site=site or declared_path(role,OWNER)
     owner=runner.model.get_submodule(site)
-    if evidence is None:
-        require(site==OWNER,'QSA_LEGACY_SITE')
     audit=observe_modules(SOURCES,evidence,reader=_digest,observer=observe_source)
     path=dispatch(owner,role,cache_evidence=audit)
     path.update(interface=CACHE_INTERFACE,owner=site)
     qsa,gbsa,li,plan=(sys.modules[n] for n in (QSA,GBSA,LI,DISPATCH))
     require(owner.layer_name==site+'.attn' and type(owner.impl) is qsa.AscendQSAImpl and
             type(owner.indexer) is qsa.AscendQSAIndexer and not owner.indexer.skip_topk and
-            owner.indexer.compress_ratio==4 and
+            type(owner.indexer.compress_ratio) is int and owner.indexer.compress_ratio>0 and
             qsa.qsa_select_paged_tokens_lightning_v2 is li.qsa_select_paged_tokens_lightning_v2 and
             li.pack_qsa_group_indices_npu is sys.modules[STORE].pack_qsa_group_indices_npu and
             qsa.qsa_store_cache_rows_fused is sys.modules[STORE].qsa_store_cache_rows and
@@ -77,7 +76,7 @@ def cache_candidate(runner,identity,role,*,site=OWNER,evidence=None):
     state=QsaCache.operands(owner)
     require(state['shape'][2:]==[owner.num_kv_heads,owner.head_dim],'QSA_LOCAL_KV')
     path.update(writers=list(QSA_BRANCHES.names),
-                fuse_indexer=owner.fuse_indexer_projection,page_size=128,compress_ratio=4)
+                fuse_indexer=owner.fuse_indexer_projection,page_size=state['shape'][1],compress_ratio=owner.indexer.compress_ratio)
     witness=location_identity(identity,site,QsaCache.__name__,ownership,
                               dict(operands=state,role=role.version,dispatch=path))
     return (dict(site=site,method=QsaCache.__name__,role=role.key,dispatch=path,ownership=ownership,
@@ -98,6 +97,7 @@ def same_views(caches,actual):
 class QsaCache(SqueezeV2):
     def __init__(self,runner,module,ops,spec,*,measure=False):
         self._init_schedule(runner,module,ops,spec,measure)
+        self.site=declared_path(spec.role,OWNER)
         self.caches=tuple(module.kv_cache)
         self.impl=module.impl
         self.previous={}
@@ -116,7 +116,7 @@ class QsaCache(SqueezeV2):
         return geometry(layer.kv_cache)
 
     def bound(self):
-        return (self.runner.model.get_submodule(OWNER) is self.module and self.module.impl is self.impl and
+        return (self.runner.model.get_submodule(self.site) is self.module and self.module.impl is self.impl and
                 len(self.module.kv_cache)==2 and
                 all(a is b for a,b in zip(self.caches,self.module.kv_cache,strict=True)))
 
@@ -254,6 +254,7 @@ class QsaCache(SqueezeV2):
             batch=self.rows if n==len(self.rows) else pending[:n]
             require(len(batch)==n and all(y.query==x.query+1 for x,y in zip(batch,batch[1:])),
                     'QSA_GBSA_SPAN')
+            require(len(blocks)==2 and int(blocks[1])==getattr(getattr(self.module,'indexer',None),'compress_ratio',int(blocks[1])),'QSA_GBSA_RATIO')
             visible=gbsa_read(batch,indices,counts,blocks,kw)
             rows=[r for r in batch if not r.prefill]
             change.before_read(rows)

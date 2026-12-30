@@ -72,7 +72,7 @@ def ordered_projection(identity, model):
             and type(cfg['tp_size']) is int and cfg['tp_size'] == width, 'TP_MEMBERS')
     require(width > 1, 'TP1_NO_BUSINESS_SUM')
     if 'replica' not in identity:
-        require(type(cfg['dp']) is int and cfg['dp'] == 1 and width == 2, 'TP_DEDICATED_ONLY')
+        require(type(cfg['dp']) is int and cfg['dp'] >= 1, 'TP_DEDICATED_ONLY')
         return width
     r = identity['replica']
     eng = r['engine']
@@ -157,7 +157,8 @@ def candidate(runner, identity, spec):
     # Native manifests carry both the measured replica and the declared role.
     # The all-layer inventory below is discovery-only and has no live adapter.
     if 'roles' in identity or 'replica' not in identity or identity['profile']!='q4':
-        point,target,adapter=_point(runner,identity,spec,None,evidence)
+        paths=identity.get('roles',{}).get(spec.role.key,{}).get('paths')
+        point,target,adapter=_point(runner,identity,spec,paths[0] if paths else None,evidence)
         return dict(point,upstream=evidence),target,adapter
     from . import service_layer_roles as roles
     ordered_projection(identity,'q4')

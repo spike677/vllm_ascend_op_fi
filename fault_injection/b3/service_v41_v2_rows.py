@@ -232,7 +232,7 @@ class V2ReplayRows:
                 'V2_REPLACED')
         require(p.prefill_context_parallel_size == p.decode_context_parallel_size
                 == p.pipeline_parallel_size == 1 and not p.use_ubatching
-                and p.data_parallel_size == self.replicas and self.replicas in (1, 2)
+                and p.data_parallel_size == self.replicas and type(self.replicas) is int and self.replicas > 0
                 and not body.use_sequence_parallel and not layers.sequence_parallel
                 and layers.num_padded_rows is None, 'V2_LAYOUT')
         if self.start == self.cut:

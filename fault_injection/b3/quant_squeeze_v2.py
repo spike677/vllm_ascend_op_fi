@@ -53,6 +53,7 @@ class SqueezeV2:
         self.spec = spec
         self.measure = measure
         self.stats = SqueezeCounters()
+        self.max_consumed_reqs = 0
         self.pins = []
         self.thread = self.pending = self.frame = None
         self.steps = self.missing = self.completed = self.padding = 0
@@ -72,6 +73,10 @@ class SqueezeV2:
 
         from .bindings.interfaces import identity_guard
         verify = identity_guard(obj, name, base, owned)
+        if name == 'npu_dynamic_quant' and self.spec.mode == 'input_fp16_cast':
+            # An independent producer for private rows. Never retain or replay
+            # the single-use guard of the completed activation call.
+            self._encode_rows = base
         from .bindings.guards import observe, reject
         from .bindings.config import settings
         native = settings() is not None
@@ -100,9 +105,21 @@ class SqueezeV2:
             if skip:
                 self.idle_calls = getattr(self,'idle_calls',0) + 1
                 return base(*args,**kwargs)
+            # Match a consumed (changed or conditionally skipped) attempt to
+            # this exact scheduled forward. Never infer a batch from HTTP concurrency.
+            scheduled = None
+            if name == 'execute_model':
+                output = args[0] if args else kwargs.get('scheduler_output')
+                scheduled = getattr(output, 'num_scheduled_tokens', None)
+            prior = self.stats.counts['consumed'] if isinstance(scheduled,dict) else None
             if checked is not None:
-                return checked(name,call,base,lambda:None,args,kwargs)
-            return observe(self,name,call,base,args,kwargs)
+                result = checked(name,call,base,lambda:None,args,kwargs)
+            else:
+                result = observe(self,name,call,base,args,kwargs)
+            if prior is not None and self.stats.counts['consumed'] > prior:
+                self.max_consumed_reqs = max(self.max_consumed_reqs,
+                    sum(1 for n in scheduled.values() if isinstance(n,int) and n>0))
+            return result
         dispatch._d032_v2 = True
         setattr(obj, name, dispatch)
         self.pins.append((obj, name, dispatch, base, owned))
@@ -168,6 +185,9 @@ class SqueezeV2:
             if isinstance(x,torch.Tensor) and x.ndim == 2 and x.shape[1] == self.weight.shape[0]:
                 # Never reinterpret a smooth, group-indexed or multi-scale activation as raw.
                 if not args and not any(v is not None for k,v in kwargs.items() if k!='dst_type'):
+                    if self.spec.mode=='input_fp16_cast':
+                        from functools import partial
+                        self.requantize=partial(self._encode_rows,**kwargs)
                     self.pending = (x,pair)
         return pair
 
@@ -220,7 +240,7 @@ class SqueezeV2:
         result = invoke_qmm(base,args,kwargs,module=self.module,source=source,
                      produced=produced,spans=spans,spec=self.spec,stats=self.stats,sample=sample,
                      persistent=self.persistent,scale_read=self.scale_read(kwargs,spans),
-                     columns=getattr(self,"main_columns",None))
+                     columns=getattr(self,"main_columns",None),requantize=getattr(self,"requantize",None))
         self.batches[label] += 1
         self.padding += source.shape[0]-valid
         self.completed += grouped
@@ -232,7 +252,8 @@ class SqueezeV2:
         return result
 
     def report(self):
-        return dict(compute=self.stats.history[-1].get('metrics') if self.stats.history and
+        return dict(max_consumed_reqs=self.max_consumed_reqs,
+                    compute=self.stats.history[-1].get('metrics') if self.stats.history and
                     self.spec.mode in COMPUTE_MODES else None,
                     mode=self.spec.mode,gain=self.spec.gain,steps=self.steps,attempts=dict(self.stats.counts),
                     persistent_writes=int(bool(self.persistent and self.persistent.sealed)),

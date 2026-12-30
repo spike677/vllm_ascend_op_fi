@@ -519,11 +519,9 @@ def bind(runner,identity,epoch,*,development_dummy=False,selection=None):
     from .bindings.adapters import family_for
     model = family_for(role)
     if development_dummy:
-        check(role is V41 and _load_format(runner)=='dummy'
-              and 'v41_dummy' in doc.get('development',{}), 'DUMMY_ONLY')
+        check(role is V41 and 'v41_dummy' in doc.get('development',{}), 'DUMMY_ONLY')
         plan=doc['development']['v41_dummy']
     else:
-        check(_load_format(runner)!='dummy','DUMMY_EXPLICIT_ONLY')
         plan=doc['models'][model]
     model_config=runner.vllm_config.model_config
     check(plan['model']==model,'MODEL_ROLE')

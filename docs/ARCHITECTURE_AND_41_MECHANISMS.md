@@ -114,7 +114,7 @@ Muse 完整几何为 32Q / 2KV。若 TP4，每秩 8Q 与 1KV，kv_partition() �
 
 | 遇到的架构 | 失效的假设 | 最小增量与必测反例 |
 | --- | --- | --- |
-| 线性层带 bias | 如 Qwen2.5 的 qkv_bias。矩阵乘后仍可能加偏置。 | 显式绑定偏置和加法次序，核非目标切片与首读。拒绝偏置漏加或重复。 |
+| 线性层带 bias | 如 Qwen2.5 的 qkv_bias。矩阵乘后仍可能加偏置。 | 显式绑定偏置和加法次序，核非目标切片与首读。确认偏置恰好加一次。 |
 | 共享词表头 | tie_word_embeddings=True 时 #12 可能影响输入嵌入。 | 核实真实存储、偏移与共享回执。同时验证输入端传播。 |
 | 标准 GQA + 普通 MoE | Mixtral、Qwen3-MoE 的路由及合并布局不同。 | 补专家域、权重回溯和首读适配。空载侧和远端贡献单测。 |
 | 非 DSA 的 V3/R1 | 现有 V4.1 索引与窗口契约不能外推。 | 独立审查 MLA 源、页布局、分区及真实读者。 |
@@ -131,7 +131,7 @@ W9 解除二卡组合白名单，允许任意 DP ≥ 1 × TP ≥ 1 与可选 EP�
 
 | 对象 | 验证式 | 例子与拒绝情形 |
 | --- | --- | --- |
-| DP 与 TP | 均为正整数。常规 PP、DCP、PCP 为 1。Q 头数须能被 TP 整除。 | DP2×TP4 需要 8 名成员。PCP 恢复读边使用独立清单和 DP1×TP1、无 EP 的进程组，宽度取自运行态。 |
+| DP、TP 与 PCP | 三者均取实际正整数，PP、DCP 为 1。每个引擎覆盖 TP×PCP 名成员。 | DP2×TP4×PCP2 需 16 名成员。按每个 PCP 组的有序成员做恢复共识。 |
 | K/V 头 | KV 能被 TP 整除时分片。否则 TP 必须能被 KV 整除并按头复制。 | KV2/TP4 产生两对。KV3/TP4 拒绝 TP_HEAD_PARTITION。 |
 | 投影与专家 | 检查前馈宽度整除。EP 打开时按 DP×TP 核专家总数，核对真实所有者。 | 不整除报 TP_PARTITION 或 EP_PARTITION。Dense 不强取 EP 组。 |
 | 组与身份 | service_replicas.observed_groups 取物理成员，control_groups 可给独立 Dense 引擎编号。 | 逻辑标签仅作控制对账。张量通信必须用本地真实组，不拼接虚拟通信组。 |
@@ -250,7 +250,7 @@ W9 已核验 W4A8 W13 快照。这一变体独立于 weight.scale_corruption，�
 
 源码按 [fault_injection/b3](../fault_injection/b3/) 定位。W6 统计为四模型同包历史核验，31 个在线主行、36 个槽位、117 个适用格，260 代。W10 以新包和实际实例重新发现。
 
-[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W16 新增路径。
+[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W17 新增路径。
 
 <a id="row-2"></a>
 
@@ -418,22 +418,22 @@ W6 双入口共 16 代，两秩消费 900 次。恢复文本与基线相同 14 �
 
 ### 注入方法与保持量
 
-仅 Qwen4 的独立清单启用 TP1×PCP2。真实汇聚后复制恢复索引和缓冲。84 行中有 81 行有效时，把索引 80 的源行从 38 改为 39。
+五份标准清单均在 `layer_roles.pcp` 声明 #8，与 #26 复用 `residual_destination` 角色。`ReplicaDiscovery` 按 DP 引擎、TP 与 PCP 实际有序成员核验二维分组，组内独立验证汇聚和恢复索引。`PCP=1` 显示 `PCP_NOT_ENABLED`。`PCP≥2` 时自动选择恢复读边，依赖未分割行映射的操作显示 `PCP_LOCAL_ROWS`。有真实 padding 时，使用私有索引把最后一个有效输出指向已初始化的填充行。
 
 ### 四模型绑定与首读
 
 | 模型 | W6 注入位置或限制 | 实际读者或契约读者 | 124 结果与窗口 |
 | --- | --- | --- | --- |
 | Qwen4 | pcp_manager | pcp.restore_hidden_states | 通过<br>q860 |
-| Muse W8A8 | 未核验 PCP2 恢复读边 | 无在线读者 | 阻断 |
-| Muse BF16 | 未核验 PCP2 恢复读边 | 无在线读者 | 阻断 |
-| V4.1 | 未核验 PCP2 恢复读边 | 无在线读者 | 阻断 |
+| Muse W8A8 | pcp_manager | pcp.restore_hidden_states | 需现场核验 |
+| Muse BF16 | pcp_manager | pcp.restore_hidden_states | 需现场核验 |
+| V4.1 | pcp_manager | pcp.restore_hidden_states | 需现场核验 |
 
 ### 实现位置与可选注入点
 
 [`bindings/pcp.py:101`](../fault_injection/b3/bindings/pcp.py#L101)  PCP.restore   /   [`bindings/pcp.py:23`](../fault_injection/b3/bindings/pcp.py#L23)  redirect   /   [`service_restore_index.py:59`](../fault_injection/b3/service_restore_index.py#L59)  substitute_index
 
-以 Qwen4 的 TP1×PCP2 清单为例。切回第 26 行必须恢复解码器残差绑定，不能同名互换。
+例如 Qwen4 用 TP1×PCP2 验证 #8。恢复普通拓扑时沿用原清单，#26 仍解析解码器的残差读者。
 
 ### 清理与验收
 
@@ -730,7 +730,7 @@ W6 双入口共 10 代，两秩消费 60 次。恢复文本与基线相同 9 代
 
 > 批次 1 / 5c　/　输入来源错误　/　算子边界等价近似　/　3 个操作
 
-R17 的 `projection.input_fp16_cast` 在目标线性层将实际浮点激活与权重转为 FP16，执行真实 FP16 矩阵乘，结果回到原输出类型。FP16 最大有限值为 65504，小值可能下溢。BF16 的普通数值往返常可精确保持，故同时核对乘积差异。W8 路径先按原尺度解码权重，使用量化前激活，包含绕过激活量化的影响。出现非有限结果时软拒绝。
+R17 的 `projection.input_fp16_cast` 模拟未拦截的输入窄化。W8A8 层对有效行执行 `BF16 → FP16 → BF16`，沿用原动态量化参数重编码码值和尺度，保留原生 `npu_quant_matmul`。BF16 线性层直接执行 FP16 矩阵乘。常见 BF16 值可在 FP16 中精确往返。整数码和尺度未变时记录 `NO_NUMERICAL_CHANGE`，保留原生首读，不计命中。
 
 `projection.input_buffer_swap` 复用同一请求的合法前驱，`vision.image_previous` 只在同一图像段复用前一补丁。两条旧操作均为来源错误传播代理，不能代替 FP16 对照。参见 [linear_compute](../fault_injection/b3/service_projection.py)、[线性绑定](../fault_injection/b3/bindings/projections.py) 与 [视觉读者](../fault_injection/b3/service_visual_read.py)。
 
@@ -779,7 +779,7 @@ W6 双入口共 8 代，两秩消费 504 次。恢复文本与基线相同 8 代
 
 > 批次 2　/　索引与映射错误　/　算子边界等价近似　/　2 个操作
 
-`rope.offset_wraparound` 在有效位置上按相位表行字节步长 d 计算 p×d。以 16 位有符号偏移缩小 INT32 门槛，32768 之前不改下标，翻转后负偏移加 32768 再除以 d，映射到合法半窗内。实际 d 必须整除 32768。只用已有表，不访问负地址。#6 是上界钳位，旧 `rope.position_row_swap` 是固定前驱行代理。
+`rope.offset_wraparound` 用相位表实际行字节步长 `d` 计算有符号 16 位偏移。在 `p × d < 32768` 时原样查表。负偏移重定位后按步长向下整除，再裁入合法表行。支持 `0 < d <= 32768`，M-RoPE 的图像坐标和非递增请求段保持原值，同行批次中独立的连续文本照常处理。#6 使用上界钳位。
 
 `rope.position_row_swap` 仅在合法相位表行之间替换。示例表约 10 MiB，真实 INT32 正偏移上界接近 2 GiB。离线单测用标量 INT32 乘 1024 验证 2²¹ 行的符号翻转与 2²²+3 行绕回 3072。未构造越界指针、未分配超大表，在线仅观察错误相位的传播。见 [logical_rows](../fault_injection/b3/service_position_ops.py) 与 [离线标量对照](../tests/product_tools/test_w16_precision.py)。
 
@@ -789,7 +789,7 @@ W6 双入口共 8 代，两秩消费 504 次。恢复文本与基线相同 8 代
 
 > 批次 5a　/　中间精度与溢出　/　算子边界等价近似　/　2 个操作
 
-`projection.fp16_overflow` 选取真实有效输出首列为加数，以有限因子 384 与 256 构造 R20 的 baddbmm。FP32 结果保持有限，真实 FP16 结果超出 65504 自然上溢。该受控输入不证明原负载本来就会溢出。保留汇聚、softcap 或共享专家加法首读。#39 另测 FP32 累加器。以下旧入口仅为输出效果代理。
+`projection.fp16_overflow` 逐有效行取投影输出绝对值最大的列，按该峰值的符号和有效数构造有限乘加因子。必要时仅平移输入二进制指数。真实 `baddbmm` 的 FP32 对照须有限且幅度超过 65504，FP16 输出须为同号无穷。核验实际列的汇聚、加法或 `tanh` 软截断后的 `±cap`。零行保留，整批无溢出记 `NO_OVERFLOW`。这是受控输入下的范围实验。旧 `projection.nonfinite` 仍把第 0 列改为正无穷。 #39 单独验证 FP32 累加器。
 
 `projection.nonfinite`     Role  `projection_output`
 
@@ -1132,6 +1132,8 @@ W6 双入口共 8 代，两秩消费 120 次。恢复文本与基线相同 8 代
 
 `matmul.accumulation_range` 构造全有限 BF16 对冲操作数，数学目标保持有限而放大中间部分和，以真实 NPU Cube 矩阵乘触发 FP32 累加范围异常。核对两侧操作数全有限、完整 K、真实矩阵乘的非有限结果和下一个读者。由输入及算术结果推断溢出，不声称已定位首个溢出的内部寄存器。该操作按算子边界等价近似验收。见 [OperandCall](../fault_injection/b3/service_matmul_call.py)。
 
+按目标子模块自身的 dtype、布局与读者判定 #39。Muse W8A8 可绑定未量化 BF16 `lm_head`，按行分块寻列并保持完整 K 维，无整块权重体积上限。
+
 <a id="row-40"></a>
 
 ## #40  KV Cache 更新路径中的物理线性地址精度丢失
@@ -1224,7 +1226,7 @@ R30 的对照变量是 Decode 页宽。选择无滑窗、无 sink 的标准全�
 
 > 批次 5a　/　中间精度与溢出　/　算子边界等价近似
 
-R31 只改变乘加中的转换位置。在一个已声明的 BF16 或W8 投影上，用真实有效行和权重沿 K 维分两段。将后半段 FP32 乘积当作逐行加数 B，前半段乘积为 A。比较 BF16(A+B) 和 BF16(FP32(BF16(A))+B)。[fused_cast](../fault_injection/b3/service_matmul_ops.py) 仅向原下游传递晚转与原生逐位相同、早转结果同号且相邻的元素，抵消产生的大 ULP 差不纳入。无偏置投影可使用此构造。没有改变编译图或证明 MatmulAtomicAddUbFusion 已启用。命令 `matmul.fused_cast_boundary`，宿主 `pfi_matmul_fused_cast`。
+R31 只改变乘加中的转换位置。在声明的 BF16 或 W8 投影上，用真实有效行计算。带偏置时把乘积作为 A，偏置作为 B。无偏置时沿 K 分两段，前后 FP32 乘积分别作为 A 和 B。量化投影按实际 x2_offset 减去零点后乘通道尺度。比较 BF16(A+B) 和 BF16(FP32(BF16(A))+B)。[fused_cast](../fault_injection/b3/service_matmul_ops.py) 仅向原下游传递晚转与原生逐位相同、早转结果同号且相邻的元素，抵消产生的大 ULP 差不纳入。没有改变编译图或证明 MatmulAtomicAddUbFusion 已启用。命令 `matmul.fused_cast_boundary`，宿主 `pfi_matmul_fused_cast`。
 
 <a id="row-35"></a>
 
@@ -1395,7 +1397,7 @@ W8 另有 16 代双开分页实测，832 对通过。124 的四层单对可复�
 
 精准 168 代均有实际首读，失败、拒绝均为零。两入口分别验证 V4.1 0.35 的 TP2 适用 31 项与双 DP 适用 29 项，均含单独授权的专家码字变体。TP1 不计真实 TP 归约。另有 6 代通用验证，两场景各自核回执。
 
-50 个本地快照合计 67,588,096 字节，含 12 份 W4A8 W13。停注的 hooks、leases、bindings、owners 均归零。153/168 代恢复同文。V4.1 双 DP 有 7 代、Qwen4 有 8 代文本不同，独立对照只解释了部分现象。
+历史窗口已核对四类资源归零，153/168 代恢复同文。V4.1 双 DP 有 7 代、Qwen4 有 8 代文本不同。当前持久操作以本秩重载后的字节回读为据。
 
 ### 可以迁移哪些结论
 

@@ -34,10 +34,10 @@ class TailLease:
         require(isinstance(pool,torch.Tensor) and pool.ndim==4 and
                 type(width) is int and 0<width<pool.size(-1),'TAIL_WIDTH')
         require(pool.ndim==4 and pool.dtype==torch.bfloat16 and not pool.requires_grad and
-                pool.shape[1]==128 and pool.shape[2]>0 and pool.stride(-1)==1 and
+                pool.shape[1]>0 and pool.shape[2]>0 and pool.stride(-1)==1 and
                 (pool.size(2)==1 or pool.stride(2)==pool.size(3)) and
                 pool.stride(1)>=pool.size(2)*pool.size(3) and
-                pool.stride(0)>=128*pool.stride(1),'TAIL_LAYOUT')
+                pool.stride(0)>=pool.shape[1]*pool.stride(1),'TAIL_LAYOUT')
         if key_pool is not None:
             from .service_qsa_pages import geometry
             geometry((key_pool,pool))
@@ -54,8 +54,8 @@ class TailLease:
         queries=set()
         for t in targets:
             require(all(type(k) is int for k in (t.page,t.offset,t.position,t.query)) and
-                    0<t.page<len(pool) and 0<=t.offset<128 and t.position>=0
-                    and t.position%128==t.offset and t.query>=0 and t.query not in queries
+                    0<t.page<len(pool) and 0<=t.offset<pool.shape[1] and t.position>=0
+                    and t.position%pool.shape[1]==t.offset and t.query>=0 and t.query not in queries
                     and (t.page,t.offset) not in occupied,'TAIL_ADDRESS')
             occupied.add((t.page,t.offset))
             queries.add(t.query)

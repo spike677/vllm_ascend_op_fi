@@ -62,7 +62,10 @@ def _baseline():
 def builtin(profile, *, revision=1):
     if revision == 2:
         from .bindings.adapters import upgrade
-        return upgrade(builtin(profile))
+        result=upgrade(builtin(profile))
+        result['layer_roles']['pcp']=dict(scope='runner',path='pcp_manager',
+                adapters=['pcp_restore'],reader='pcp.restore_hidden_states')
+        return result
     _check(revision == 1, "REVISION")
     from .service_projection_binding import ROOTS, SUFFIX
     _,package=_baseline()
@@ -177,7 +180,11 @@ def _validate(doc,profile):
     legacy=[r for r in refs if r['unit']!='linear_compute']
     from .service_catalogue import CAST_BOUNDARY
     previous=[r for r in refs if r['name']!=CAST_BOUNDARY]
-    _check(encode(doc['contracts']) in (encode(refs),encode(previous),encode(legacy)),'CONTRACTS')
+    from .service_catalogue import FP16_CAST
+    accepted=[refs,previous,legacy]
+    for items in (refs,previous):
+        accepted.append([dict(r,version='1.0.0') if r['name']==FP16_CAST else r for r in items])
+    _check(encode(doc['contracts']) in map(encode,accepted),'CONTRACTS')
     paths=doc['paths']
     _check(set(paths)=={'roots','suffixes','capabilities'} and type(paths['roots']) is list
            and paths['roots'] and all(map(_module,paths['roots']))

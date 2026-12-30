@@ -1,4 +1,4 @@
-"""Full-K cancellation at the real unbiased Qwen4 vocabulary operation."""
+"""Full-K cancellation at the real unbiased vocabulary operation."""
 from collections import Counter
 
 import torch
@@ -36,7 +36,7 @@ class RangeRead(OperandCall):
         return self.joined
 
     def review(self,joined,head,*,sample):
-        require((self.gathers,self.local_reads)==((0,1) if getattr(head,'tp_size',None)==1 else (1,0))
+        require((self.gathers,self.local_reads) in ([(1,0),(0,1)] if getattr(head,'tp_size',None)==1 else [(1,0)])
                 and same(joined,self.joined) and same(head.weight,self.weight),
                 'RANGE_GATHER_COUNT')
         facts=self.confirm(self.sent)

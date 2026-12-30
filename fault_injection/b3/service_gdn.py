@@ -15,7 +15,8 @@ from .service_alias import decode_slots, private_window, confirm_shift, equal_bi
 from .service_catalogue import ALIAS
 from .service_qsa_input import observe_modules, _digest
 
-SITE = 'language_model.model.layers.0.linear_attn'
+from .service_profiles import REFERENCE_ALIAS as SITE
+
 GDN = 'vllm_ascend.attention.gdn'
 BUILDER = 'vllm_ascend.attention.gdn_attn_builder'
 FLA = 'fla_npu.ops.ascendc'
@@ -128,11 +129,13 @@ def core_identity(runner, layer, gdn, loaded, *, site=SITE):
                 core=GDN+'.AscendGatedDeltaNetAttention._forward_core')
 
 
-def select_gdn(runner, identity, *, site=SITE, evidence=None, verified_native=None):
+def select_gdn(runner, identity, *, site=None, evidence=None, verified_native=None):
+    from .service_qsa_input import declared_path
+    site=site or declared_path(ALIAS,SITE)
     layer = runner.model.get_submodule(site)
     loaded = sys.modules
     if evidence is None:
-        require(site==SITE and verified_native is None,'ALIAS_SITE')
+        require(verified_native is None,'ALIAS_SITE')
     audit=observe_modules(SOURCES,evidence,reader=_digest)
     gdn, fla, stable = loaded[GDN], loaded[FLA], loaded[STABLE]
     core = core_identity(runner,layer,gdn,loaded,site=site)
@@ -201,6 +204,8 @@ class Q4Alias(SqueezeV2):
     """Redirect only this layer's decode writer. The recurrence and prefill remain native."""
     def __init__(self, runner, module, ops, spec, *, measure=False):
         self._init_schedule(runner,module,ops,spec,measure)
+        from .service_qsa_input import declared_path
+        self.site=declared_path(ALIAS,SITE)
         self.conv,self.ssm = module.kv_cache[:2]
         self.gdn = sys.modules[GDN]
         self.entry = self.gdn.causal_conv1d_update
@@ -219,7 +224,7 @@ class Q4Alias(SqueezeV2):
                     conv_dtype=str(conv.dtype),ssm_dtype=str(ssm.dtype))
 
     def bound(self):
-        return (self.runner.model.get_submodule(SITE) is self.module and
+        return (self.runner.model.get_submodule(self.site) is self.module and
                 self.module.kv_cache[0] is self.conv and self.module.kv_cache[1] is self.ssm)
 
     def attach(self):

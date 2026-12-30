@@ -7,9 +7,6 @@ from .quant_squeeze import validate_spans
 from .quant_squeeze_v2 import require
 from .service_alias import Owner
 
-PAGE = 128
-GROUP = 4
-
 
 def integers(t):
     require(isinstance(t,torch.Tensor) and t.dtype in (torch.int32,torch.int64),'QSA_PAGE_TYPE')
@@ -18,7 +15,7 @@ def integers(t):
 
 def geometry(caches):
     key,value=caches
-    require(key.ndim==4 and key.shape==value.shape and key.shape[1]==PAGE and
+    require(key.ndim==4 and key.shape==value.shape and key.shape[1]>0 and
             key.shape[0]>1 and key.shape[2]>0 and key.shape[3]>0 and
             key.dtype==value.dtype==torch.bfloat16 and key.device==value.device,
             'QSA_MAIN_LAYOUT')
@@ -26,7 +23,7 @@ def geometry(caches):
     for cache in caches:
         require(not cache.requires_grad and cache.stride(-1)==1 and
                 (heads==1 or cache.stride(2)==width) and cache.stride(1)>=heads*width and
-                cache.stride(0)>=PAGE*cache.stride(1),'QSA_MAIN_STRIDE')
+                cache.stride(0)>=cache.shape[1]*cache.stride(1),'QSA_MAIN_STRIDE')
     # Physical pool pages may be packed with unrelated owners. Check the byte
     # intervals of the actual K and V descriptors, without reading the pool.
     if key.untyped_storage().data_ptr()==value.untyped_storage().data_ptr():
@@ -34,7 +31,7 @@ def geometry(caches):
         pitch=key.stride(0)
         delta=(value.storage_offset()-key.storage_offset())%pitch
         def extent(t):
-            return (PAGE-1)*t.stride(1)+heads*width
+            return (t.shape[1]-1)*t.stride(1)+heads*width
         require(extent(key)<=delta and delta+extent(value)<=pitch,'QSA_MAIN_OVERLAP')
     return dict(shape=list(key.shape),key=list(key.stride()),value=list(value.stride()),
                 dtype=str(key.dtype))
@@ -45,7 +42,7 @@ def _lanes(pair,recurrent):
         unit=t.element_size()
         start=t.data_ptr()
         pitch=t.stride(0)*unit
-        size=(t[0].numel() if recurrent else (PAGE-1)*t.stride(1)+t.shape[2]*t.shape[3])*unit
+        size=(t[0].numel() if recurrent else (t.shape[1]-1)*t.stride(1)+t.shape[2]*t.shape[3])*unit
         stop=start+(t.shape[0]-1)*pitch+size
         require(start and pitch>0 and stop<=t.untyped_storage().data_ptr()+t.untyped_storage().nbytes(),
                 'CACHE_OUTSIDE_POOL')
@@ -121,7 +118,7 @@ def slab_partition(layout,groups,blocks,pools):
                     second.data_ptr()-start==ssm.offset,'CACHE_SLAB_STATE')
         else:
             geometry(pair)
-            require(owner.role=='qsa_main' and owner.spec.block_size==PAGE*ratio and
+            require(owner.role=='qsa_main' and owner.spec.block_size==first.shape[1]*ratio and
                     a[3]==b[3]==a[4]+b[4] and ratio*a[3]==stride and
                     second.data_ptr()-start==a[4],'CACHE_SLAB_MAIN')
         base=(first.device,start)
@@ -138,10 +135,10 @@ def live_blocks(meta,bindings,blocks,counts):
     seen={}
     groups={}
     total=sum(counts)
-    for name,(group,ratio,side) in bindings.items():
+    for name,(group,ratio,side,page_size) in bindings.items():
         main=meta[name]
         aux=meta[side] if side else None
-        key=(id(main),id(aux),ratio)
+        key=(id(main),id(aux),ratio,page_size)
         if key not in seen:
             require(main.num_actual_tokens==total,'CACHE_SLAB_ROWS')
             if side:
@@ -150,7 +147,7 @@ def live_blocks(meta,bindings,blocks,counts):
                 table=integers(main.block_table[:len(counts)])
                 pages=[]
                 for row,length,n in zip(table,lengths,counts,strict=True):
-                    end=(length+PAGE-1)//PAGE
+                    end=(length+page_size-1)//page_size
                     require(length>=n and len(row)>=end and all(0<p<blocks*ratio for p in row[:end]),
                             'CACHE_SLAB_TABLE')
                     pages.extend(p//ratio for p in row[:end])
@@ -181,17 +178,19 @@ class Row:
     request: int
     owner: Owner
     prefill: bool
+    page_size: int
 
     def slot(self):
         return self.owner.cache_slot
 
     def page(self):
-        return self.slot()//PAGE
+        return self.slot()//self.page_size
 
 
 def main_rows(main,side,spans,state_slots,caches):
     """Only current request suffixes may be written. Prefix-only pages may be shared."""
     geometry(caches)
+    page_size=caches[0].shape[1]
     n=main.num_actual_tokens
     require(type(n) is int and n>0 and side.num_actual_tokens==n and
             getattr(side,'pcp_context',None) is None and not getattr(main,'pcp_full_graph',False),
@@ -220,7 +219,7 @@ def main_rows(main,side,spans,state_slots,caches):
         start=length-(span.stop-span.start)
         require(start>=0 and pos[span.start:span.stop]==list(range(start,length))
                 and seq[span.start:span.stop]==[i]*(length-start),'QSA_MAIN_POSITION')
-        live=(length+PAGE-1)//PAGE
+        live=(length+page_size-1)//page_size
         require(len(table[i])>=live,'QSA_SHORT_TABLE')
         for col,page in enumerate(table[i][:live]):
             require(0<page<len(caches[0]),'QSA_PAGE_RANGE')
@@ -234,23 +233,25 @@ def main_rows(main,side,spans,state_slots,caches):
             require(span.stop==span.start+1,'QSA_PHASE_UNKNOWN')
             prefill=False
         for q in range(span.start,span.stop):
-            block,offset=divmod(pos[q],PAGE)
-            require(slots[q]==table[i][block]*PAGE+offset,'QSA_MAIN_DESTINATION')
+            block,offset=divmod(pos[q],page_size)
+            require(slots[q]==table[i][block]*page_size+offset,'QSA_MAIN_DESTINATION')
             owner=Owner(span.sequence,state_slots[span.sequence],slots[q],pos[q])
-            result.append(Row(q,i,owner,prefill))
+            result.append(Row(q,i,owner,prefill,page_size))
     for r in result:
-        require(pages[r.page()]==[(r.request,r.owner.position//PAGE)],'QSA_SHARED_WRITER')
+        require(pages[r.page()]==[(r.request,r.owner.position//page_size)],'QSA_SHARED_WRITER')
     return tuple(result)
 
 
 def gbsa_read(rows,indices,counts,block_shape,kw):
     """Check the packed call itself. Only a one-query decoded suffix is handled here."""
     n=len(rows)
+    require(len(block_shape)==2 and int(block_shape[1])>0,'QSA_GBSA_BLOCK')
+    group=int(block_shape[1])
     require(n>0 and any(not row.prefill for row in rows) and
             kw.get('layout_q')=='TND' and kw.get('layout_kv')=='PA_BBND' and
             kw.get('layout_sparse_pattern')==4 and kw.get('mask_mode')==1 and
             kw.get('residual_block_mode')==1 and kw.get('quant_mode')==0 and
-            list(block_shape)==[1,GROUP] and indices.ndim==3 and indices.shape[1]==n and
+            int(block_shape[0])==1 and indices.ndim==3 and indices.shape[1]==n and
             indices.shape[:2]==counts.shape and indices.shape[0]>0,'QSA_GBSA_LAYOUT')
     table=integers(kw['block_table'])
     visible=integers(kw['seqused_kv'])
@@ -265,9 +266,10 @@ def gbsa_read(rows,indices,counts,block_shape,kw):
             # Only the latter are the subject of this contract.
             continue
         require(visible[i]==row.owner.position+1,'QSA_GBSA_LENGTH')
-        block=row.owner.position//PAGE
+        page_size=row.page_size
+        block=row.owner.position//page_size
         require(len(table[i])>block and table[i][block]==row.page(),'QSA_GBSA_PAGE')
-        completed=visible[i]//GROUP
+        completed=visible[i]//group
         # Only the newest page is eligible. The partial group is implicit
         # in mode 1. Full groups require explicit selection on every KV head.
         common=None
@@ -277,6 +279,6 @@ def gbsa_read(rows,indices,counts,block_shape,kw):
                     all(0<=g<completed for g in heads[i][:size]),'QSA_GBSA_GROUPS')
             index=set(heads[i][:size])
             common=index if common is None else common.intersection(index)
-        selected.append(frozenset(pos for pos in range(block*PAGE,visible[i])
-                                  if pos//GROUP==completed or pos//GROUP in common))
+        selected.append(frozenset(pos for pos in range(block*page_size,visible[i])
+                                  if pos//group==completed or pos//group in common))
     return selected

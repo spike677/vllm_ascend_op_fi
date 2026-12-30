@@ -46,8 +46,8 @@ def validate_group(sites, members, spec):
             and d['pattern'] == plan.pattern and d['exponent'] == plan.exponent
             and d['global_k'] == size*k == d['groups']*d['o_rank']
             and d['groups'] % size == 0 and d['heads'] % size == 0
-            and d['weight_backing'] == 2*h*k and min(h,k,d['heads'])>0
-            and first['site'].endswith('layers.0.self_attn.wo_b'), 'RANGE_ROW_TP')
+            and d['weight_backing'] >= 2*h*k and min(h,k,d['heads'])>0
+            and first['site'].endswith('.self_attn.wo_b'), 'RANGE_ROW_TP')
     for i,s in enumerate(sites):
         require(s['dispatch'] == d and s['site'] == first['site'] and s['replica'] is None
                 and s['method'] == 'V41Range' and s['role'] == RANGE.key
@@ -103,8 +103,7 @@ def candidate(runner, identity):
     require(heads['reader_heads']==owner['reader_heads'] and cfg.o_groups==attn.n_groups
             and attn.n_local_groups*size==cfg.o_groups and total==k*size, 'RANGE_ROW_SLICE')
     w = module.weight
-    require(w.shape==(h,k) and get_npu_format(w)==2 and w.storage_offset()==0
-            and backing(w)==w.numel()*2, 'RANGE_ROW_LAYOUT')
+    require(w.shape==(h,k) and get_npu_format(w)==2 and backing(w)>=w.numel()*2, 'RANGE_ROW_LAYOUT')
     plan = reference(k,CONTRACTS[RANGE_NAME].gain)
     dispatch = dict(group=members, sources=sorted(SOURCES), operator=LINEAR_OP, reduction=REDUCE, post=POST,
                     consumer=RANGE.reader('v41'), storage_format=2, weight_backing=backing(w),

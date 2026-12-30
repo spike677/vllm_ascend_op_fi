@@ -206,7 +206,7 @@ class NativePlans(unittest.TestCase):
             c.check_precision_ledger(rows[1:],revision=2,unavailable=(c.PAGE_TILING,*c.PATCH_NAMES))
 
     def test_all_four_use_one_resolver(self):
-        for profile, count in [('q4',41), ('muse15_w8a8',37), ('muse15_bf16',28), ('v41',42)]:
+        for profile, count in [('q4',41), ('muse15_w8a8',38), ('muse15_bf16',28), ('v41',42)]:
             with self.subTest(profile=profile):
                 doc = json.loads((ROOT/(profile+'.model.json')).read_bytes())
                 release = self.choose(doc)

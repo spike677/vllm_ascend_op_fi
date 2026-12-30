@@ -7,19 +7,18 @@ from .quant_squeeze_v2 import require
 from .service_qsa_pages import integers
 
 
-def standard_keys(groups, visible):
+def standard_keys(groups, visible, ratio):
     # GBSA residual_block_mode 1 appends the incomplete group implicitly.
-    full = visible // 4
+    full = visible // ratio
     require(all(type(g) is int and 0 <= g < full for g in groups)
             and len(set(groups)) == len(groups), 'MASS_STANDARD_GROUPS')
-    return [4*g+i for g in groups for i in range(4)] + list(range(full*4, visible))
+    return [ratio*g+i for g in groups for i in range(ratio)] + list(range(full*ratio, visible))
 
 
-def union_keys(groups, bits, lane, visible):
-    # Union masks pack a bit per request-local query lane, not per KV head.
-    require(0 <= lane < 8 and len(bits) == len(groups)*4, 'MASS_UNION_MASK')
-    out = [4*g+i for j,g in enumerate(groups) for i in range(4)
-           if int(bits[4*j+i]) & (1 << lane)]
+def union_keys(groups, bits, lane, visible, ratio):
+    require(0 <= lane and len(bits) == len(groups)*ratio, 'MASS_UNION_MASK')
+    out = [ratio*g+i for j,g in enumerate(groups) for i in range(ratio)
+           if int(bits[ratio*j+i]) & (1 << lane)]
     require(all(0 <= k < visible for k in out) and len(set(out)) == len(out),
             'MASS_UNION_KEYS')
     return out
@@ -35,9 +34,9 @@ def locate(cu, row, lanes):
 
 
 def gbsa_support(indices,counts,blocks,kw,local,position):
-    union = list(blocks) == [8,4]
-    lanes = 8 if union else 1
-    require((union or list(blocks)==[1,4]) and kw['layout_sparse_pattern']==4
+    lanes,ratio=map(int,blocks)
+    union=lanes>1
+    require(lanes>0 and ratio>0 and kw['layout_sparse_pattern']==4
             and kw['layout_q']=='TND' and kw['layout_kv']=='PA_BBND'
             and kw['quant_mode']==0 and kw['mask_mode']==(3 if union else 1)
             and kw['residual_block_mode']==(0 if union else 1)
@@ -56,11 +55,11 @@ def gbsa_support(indices,counts,blocks,kw,local,position):
         used = integers(indices[head,group,:size])
         if union:
             mask = kw['attn_mask']
-            require(mask.ndim==3 and mask.shape[:2]==counts.shape and mask.shape[-1]>=size*4
+            require(mask.ndim==3 and mask.shape[:2]==counts.shape and mask.shape[-1]>=size*ratio and lanes<=mask.element_size()*8
                     and mask.dtype in (torch.int8, torch.uint8, torch.int32), 'MASS_EXACT_MASK')
-            keys = union_keys(used,mask[head,group,:size*4].detach().cpu().tolist(),lane,position+1)
+            keys = union_keys(used,mask[head,group,:size*ratio].detach().cpu().tolist(),lane,position+1,ratio)
         else:
-            keys = standard_keys(used,position+1)
+            keys = standard_keys(used,position+1,ratio)
         require(result is None or result==keys,'MASS_HEAD_SELECTION')
         result = keys
     return seq, result, 'gbsa_union' if union else 'gbsa'

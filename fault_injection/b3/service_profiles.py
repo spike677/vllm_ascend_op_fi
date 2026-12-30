@@ -37,11 +37,37 @@ class ProjectionProfile:
         return layer
 
 
-Q4 = ProjectionProfile('qkv', 'reviewed-layer', 'language_model.model.layers.{layer}.self_attn.qkv_proj',
-                       'Q,K,V column partitions', 'field18/q4', hidden=2048, tp2_width=4608, layer=3)
-V41 = ProjectionProfile('index_query', 'first-index-source', 'layers.{layer}.self_attn.indexer.wq_b',
-                        'replicated index projection', 'field18/v41', hidden=1280, ratio=2,
-                        heads=32, head_dim=128, parent='DeepseekV41Indexer')
+def _reference_profiles():
+    """Defaults for archived, pre-manifest calls, from the shipped role and geometry documents.
+
+    Native workers resolve their selected manifest independently at boot.
+    Do not import the service discovery layer while creating these descriptors.
+    """
+    import json
+    from importlib.resources import files
+    def models(name):
+        return json.loads(files(__package__).joinpath(name).read_bytes())['models']
+    plans=models('projection_targets.json')
+    axes=models('layer_roles.json')['q4']
+    plan=plans['q4']
+    g=plan['geometry']
+    role=axes['roles']['alias']
+    linear=next(i for i,t in enumerate(g['layer_types']) if axes['layer_types'].get(t)==role['family'])
+    alias=f"{axes['root']}.{linear}.{role['path']}"
+    projection=next(f for f in plan['families'] if f['role']=='qkv')
+    q=ProjectionProfile('qkv','reviewed-layer',axes['root']+'.{layer}.self_attn.qkv_proj',
+                        'Q,K,V column partitions','field18/q4',hidden=g['hidden_size'],
+                        tp2_width=(g['num_attention_heads']+g['num_key_value_heads'])*g['head_dim'],
+                        layer=projection['layers'][0])
+    g=plans['v41']['geometry']
+    v=ProjectionProfile('index_query','first-index-source','layers.{layer}.self_attn.indexer.wq_b',
+                        'replicated index projection','field18/v41',hidden=g['q_lora_rank'],
+                        ratio=g['compress_ratios'][g['index_source_layer_ids'][0]],
+                        heads=g['index_n_heads'],head_dim=g['index_head_dim'],parent='DeepseekV41Indexer')
+    return q,v,alias
+
+
+Q4,V41,REFERENCE_ALIAS = _reference_profiles()
 
 QWEN4_VLLM_VERSION = '0.1.dev1+g65ada0c40.empty'
 V41_VLLM_VERSION = '0.32.0'

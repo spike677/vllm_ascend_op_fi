@@ -8,12 +8,13 @@
 
 <a id="w14"></a>
 <a id="w16"></a>
+<a id="w17"></a>
 
-## W16 现场复验
+## W17 现场复验
 
-普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。 CLI 操作名与宿主短名沿用既有拼写。静态候选按量化 Q4、Q4 BF16、V4.1、Muse BF16、Muse W8A8 顺序分别为 41、31、42、28、37。V4.1 纯语言部署另排除 4 个图像入口，余 38 项。现场以实测清单与本轮许可为准。
+普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。 CLI 操作名与宿主短名沿用既有拼写。静态候选按量化 Q4、Q4 BF16、V4.1、Muse BF16、Muse W8A8 顺序分别为 41、31、42、28、38。V4.1 纯语言部署另排除 4 个图像入口，余 38 项。现场以实测清单与本轮许可为准。
 
-### W16 新命令的触发条件
+### 实卡触发条件与读者回执
 
 先在隔离的 eager 实例按同包清单和实际能力授权，再对单项执行 `dcat "show <操作名>"`、`dcat "inject <操作名>"`、业务请求、`dcat "query <操作名>"`、`dcat "clean <操作名>"`。对照同一输入的基线与停注结果。四类资源 hooks、owners、leases、bindings 都应归零，要求全员恢复回执。输出文本相同也可能存在内部精度差。
 
@@ -21,11 +22,21 @@
 |---|---|---|
 | `attention.paged_blocksize_tiling` | 标准全局 FIA，单请求 3107 token，再生成至少 2 token | 真实解码历史超过 192。保持因果历史，私有页宽 128 与 192 稳定复算，控制与服务一致的元素出现差异并实收 |
 | `attention.query_shape_tiling` | 标准全局 FIA，单请求 4096 token 连续因果预填 | 每段至多 91 行，每一行仍可见相同前缀，核对真实整段与分段输出及首读 |
-| `matmul.fused_cast_boundary` | BF16 或可对称解码的单目标 W8 投影 | FP32 两段乘积晚转吻合原生输出，早转后相差恰 1 BF16 ULP。无图融合开关 |
+| `matmul.fused_cast_boundary` | BF16 或 W8A8 单目标投影 | 晚转与原生输出相同，早转相差恰 1 BF16 ULP。可使用真实偏置 |
 | `rope.offset_wraparound` | 连续文本 1025 token，按真实行步长复核阈值 | 字节偏移首次到达 32768 时出现补码符号翻转。阈值内不改变，供体始终在表内 |
-| `projection.fp16_overflow` | 隔离实例短请求，不依赖文本判断 | 有限操作数的 FP16 乘加上溢，FP32 对照有限。汇聚或加法实际消费，softcap 可能消除非有限值 |
+| `projection.fp16_overflow` | 短请求，按行核对选列 | 正负峰值同号上溢，FP32 对照有限，软截断核对 ±cap。零行跳过 |
 
 两条 Tiling 命令均覆盖已审的标准全局 FIA。第 35 行还支持未压缩的滑窗 MLA，沿用原始 sink。QSA 仅接受 128 页宽，联合稀疏预填探针同值。MLA 多页宽解码未观察到差值。A5 量化分页未认证。单页或同值记 `NO_TILING_DELTA`。有效步未达条件时不要把 HTTP 200 当作命中。条件满足且无拒绝、失败时，以实际差值和首读记录验收。短请求、批量和不同执行布局可能没有可见差异。
+
+W8A8 层对有效行执行 `BF16 → FP16 → BF16`，沿用原动态量化参数重编码码值和尺度，保留原生 `npu_quant_matmul`。BF16 线性层直接执行 FP16 矩阵乘。 W8A8 的整数码及尺度未改变时，`NO_NUMERICAL_CHANGE` 表示已消费但不计命中。
+
+线性投影按实际调用解释 `x2_offset` 和偏置。反量化使用 `(w.float() - offset) * weight_scale`，按原输出语义加一次偏置。#34 有浮点偏置时比较乘积与偏置相加前后的 BF16 转换，无偏置时用分段乘积。只交付晚转对齐原值、早转相差 1 ULP 的结果。
+
+`rope.offset_wraparound` 用相位表实际行字节步长 `d` 计算有符号 16 位偏移。在 `p × d < 32768` 时原样查表。负偏移重定位后按步长向下整除，再裁入合法表行。支持 `0 < d <= 32768`，M-RoPE 的图像坐标和非递增请求段保持原值，同行批次中独立的连续文本照常处理。 对整除步长，首次翻转位置从零计为 `32768 // stride_bytes`。非整除时要向上取整，例如 192 字节在位置 171 翻转。常见 32–512 字节行对应 64–1024 token 阈值，从位置 0 发送 `>= 1025` 个连续文本 token 可跨过这组阈值。
+
+五份标准清单均在 `layer_roles.pcp` 声明 #8，与 #26 复用 `residual_destination` 角色。`ReplicaDiscovery` 按 DP 引擎、TP 与 PCP 实际有序成员核验二维分组，组内独立验证汇聚和恢复索引。`PCP=1` 显示 `PCP_NOT_ENABLED`。`PCP≥2` 时自动选择恢复读边，依赖未分割行映射的操作显示 `PCP_LOCAL_ROWS`。
+
+按目标子模块自身的 dtype、布局与读者判定 #39。Muse W8A8 可绑定未量化 BF16 `lm_head`，按行分块寻列并保持完整 K 维，无整块权重体积上限。
 
 ### 按 8 月母表核验
 
@@ -38,7 +49,7 @@
 | #15 大Batch下推理精度偏差 | 同一步至少两个有效请求真实共享 amax/127，重编 INT8 送入 QMM。`quant.batch_scale_crowding` |
 | #16 低精度误差累积 | 卷积操作数截尾后参与真实多项乘加，局部误差沿视觉塔累积，未修改硬件内部累加器。`vision.compute_precision` |
 | #18 确定性计算未实现 | 真实 RMS 输入分块 BF16 归约与分立逆平方根。固定顺序不承诺随机性，旧增益操作仅为输出效果代理。`norm.output_gain`、`norm.split_reduce` |
-| #20 硬件导致算子不支持未拦截 | 缺少类型拦截时以 FP16 操作数执行线性乘法。文本和图像前驱替换均为传播代理。`projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` |
+| #20 硬件导致算子不支持未拦截 | 浮点层执行 FP16 乘法，W8A8 层窄化激活后重新动态量化送原生 QMM。文本和图像前驱替换均为传播代理。`projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` |
 | #21 NPU适配引入额外参数 | 适配器新增的逐列尺度及派生副本影响每次反量化。损坏实参并恢复两个副本，未添加网络层。`weight.scale_corruption` |
 | #22 tensor下标超出数值范围 | 主操作按真实步长做补码回绕。旧 `rope.position_row_swap` 仍是输出效果代理。 |
 | #27 竞品实现不一致：特定私有数据排列格式 | 私有布局转视图后别名断开，副本写入未回到同代原状态。未重造 NC1HWC0 或 NZ 布局。`attention.alias_write_loss` |
@@ -67,7 +78,7 @@ dcat clean norm.split_reduce
 
 Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 没有业务求和。#7 根据清单和后继读边选择有真实下游的 MLP。#39 按可用空间分列构造完整 K 维对冲向量，不以词表存储体积限制准入。
 
-本节适用于 `0.5.0.dev2026123003`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
+本节适用于 `0.5.0.dev2026123004`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
 
 场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count N`（N 为框架支持的正整数）。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 
@@ -110,7 +121,7 @@ Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 �
 
 ### 怎样引用验收证据
 
-黄区本轮按 W16 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
+黄区本轮按 W17 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
 
 <a id="install"></a>
 
@@ -120,7 +131,7 @@ Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 �
 
 第 39 行会产生非有限结果。用标准生成请求观察文本或 token ID，省略 logprobs。部分 vLLM 版本无法序列化 NaN，会返回 HTTP 400。此时先查询命中与停注回执，再复核原生请求。停注按本秩存储摘要与资源核验。原生续写本身可能波动，应另列首词和整段变化。
 
-### 校验 W16 解压目录
+### 校验 W17 解压目录
 
 ```bash
 umask 077
@@ -134,15 +145,15 @@ python -I -B reconcile.py || exit 1
 ### 安装并核实实际加载版本
 
 ```bash
-WHL=demoncatpfi-0.5.0.dev2026123003-py3-none-any.whl
-WSHA='b085960a2391365979098f19e3efac9db5c3c036af0d93a356877d9f7cc2bee2'
+WHL=demoncatpfi-0.5.0.dev2026123004-py3-none-any.whl
+WSHA='e15a31198f66c8899e7608d9321b31cbb2f0dc3f76c7f8133580ac33db400ef5'
 printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 command -v vllm dcat dcatpfi-registry
 python - <<'PY'
 from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import DemonCATWorkerExtension
-assert version("demoncatpfi") == "0.5.0.dev2026123003"
+assert version("demoncatpfi") == "0.5.0.dev2026123004"
 print(DemonCATWorkerExtension.__module__, DemonCATWorkerExtension.__name__)
 PY
 printf 'PKG=%s\n' "$PKG"
@@ -157,7 +168,7 @@ printf 'PKG=%s\n' "$PKG"
 在空的私有 HOME 内选一份完整清单。例中授权归一化增益和局部重量化。只读发现时删除 permit 键，确认实际分支后，在新的私有目录按批准范围重建配置并重启。不得直接用缩模清单加载完整权重。
 
 ```bash
-unset VLLM_SERVER_DEV_MODE DCAT_CONFIG
+unset DCAT_CONFIG
 HOME=$(mktemp -d) || exit 1
 export HOME
 export PROFILE=q4
@@ -204,13 +215,13 @@ MODEL_DIR 必须换成容器内的实际路径。用相同 UID、HOME 和对应�
 
 | PROFILE | 加载与可选授权 | 必须核验 |
 | --- | --- | --- |
-| q4_bf16 | BF16 直接加载，许可浮点输入替换、归一化或专家操作。 | SHA256 `b17f5d85cf4401101a4a3fa7ce1833e02ecfb0bbac2bb4ee6881e87f27afa9d8` |
+| q4_bf16 | BF16 直接加载，许可浮点输入替换、归一化或专家操作。 | SHA256 `3b799874e75d762f5644dc3c593de507b61c6491490422f15fa3a4dd10ac34b6` |
 | q4 | W4A8，原生 ascend 量化。示例授权 norm.output_gain 和 weight.requant_bias。 | QSA、线性注意力及 MoE 的实际分支。持久写默认选择首个受审 W8 投影。 |
-| muse15_w8a8 | 保留原生量化参数。可审查 weight.requant_bias。 | 52 层，动态投影码和尺度。#21 先查所有尺度合计，不可套用四层预算。 |
+| muse15_w8a8 | 保留原生量化参数。可审查 weight.requant_bias。 | 52 层，动态投影码和尺度。#21 需要核实每秩所有尺度和副本的重载摘要。 |
 | muse15_bf16 | 去掉 --quantization ascend，保留原生 BF16 模型参数。 | 可选 norm.output_gain 和 projection.input_buffer_swap。无整数量化生产者。 |
 | v41 | 使用匹配的 V4.1 镜像及原生量化选项。先做只读发现。 | 40 层完整几何，MLA 索引、联合缓存、专家和真实采样器。禁止将语言缩模结果外推。 |
 
-### 核对 W16 清单原始字节
+### 核对 W17 清单原始字节
 
 ```bash
 sha256sum models/*.model.json
@@ -218,20 +229,20 @@ sha256sum models/*.model.json
 
 ```text
 q4.model.json
-7cdef4ddb94d6d8f18fce837d075253e939b68a74a56a49eed42d86544b67b58
+57e116b02d846aea61987e4f3d1615b079d3a41d1fca4f66fa7a99ee91236f4d
 q4_bf16.model.json
-b17f5d85cf4401101a4a3fa7ce1833e02ecfb0bbac2bb4ee6881e87f27afa9d8
+3b799874e75d762f5644dc3c593de507b61c6491490422f15fa3a4dd10ac34b6
 muse15_bf16.model.json
-185c3b528ec2bad5995183ae62c1199275b559b30922c458a17c1efa6a7833d5
+b2c483b3c6cc8ff398c587f9a43452f2cd43ed9588a59bdca1c24080b0d2dbad
 muse15_w8a8.model.json
-7bc99000e741ddfb99c440c8775931caadb4c425743b70c836975739ef23d5ac
+c3abee647e3aba137d9f0bd7f9b424a8d49506ea1369030ecac2151536f1c1f9
 v41.model.json
-b31c385f8b2963984866761fc84b6530f8735eb7cadb41585c1b2dd5e79135a5
+223f5b2bcc1aed23cd56ec514ae8c50ed613f3526c7b0629374b28fa88a3f4cc
 ```
 
 核对 model_sha256、身份、形状、分片、首读和许可。audit_only 只适用于模型目录元数据。重新排版 JSON 会改变原始字节。只移动文件不改变摘要，仍要修改配置路径。
 
-> Qwen4 W4A8 普通 TP2 清单导出 41 项。#8 必须单独审查 PCP2 清单。#19 门控分支需同步更换角色与读者，沿用原公开名。
+> Qwen4 W4A8 普通 TP2 清单导出 41 项。#8 使用原清单在 PCP≥2 时自动激活。#19 门控分支需同步更换角色与读者，沿用原公开名。
 
 ## 04  场景 1 的服务启动与发现
 
@@ -263,7 +274,7 @@ vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
 export HOME=/replace/with/printed/home
 PKG=/replace/with/printed/package
 cd "$PKG" || exit 1
-unset DCAT_CONFIG VLLM_SERVER_DEV_MODE
+unset DCAT_CONFIG
 stat -c '%a %U %n' "$HOME/.config/dcat/precision/control.sock"
 curl -fsS http://127.0.0.1:19869/v1/models
 dcat list
@@ -474,7 +485,7 @@ Muse softcap=20 仍可能出现很大领先差距。高档 MRv2 复读和文字�
 
 ## 10  持久操作的授权、重载和隔离
 
-第 2、12、21 行会在多个请求间持续影响真实存储。启用前核对模型路径、可读的磁盘权重和启动参数。只有本次启动的 `permit` 可以授权实际写入。`--allow-restart` 仅作为旧脚本的兼容参数，既不扩大许可，也不改变恢复路径。
+持久操作从本次启动的 `permit` 取得授权。此前脚本的 `--allow-restart` 仍可解析，恢复流程相同。
 
 | 目标 | 现场应核实的内容 |
 | --- | --- |
@@ -542,7 +553,7 @@ dcat clean weight.requant_bias
 
 4. 退出窗口时停止本方服务，核对容器、端口、Socket 与本方资源释放。完整保留试验凭据。共享模型目录保持原状。
 
-历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W16 verification.json、cycles.csv 与本次现场同代回执为准。
+历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W17 verification.json、cycles.csv 与本次现场同代回执为准。
 
 ## 13  三种黄区实例的验收矩阵
 
@@ -590,7 +601,7 @@ vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
 TP2 基线见第 04 节。若新候选回执已开放本拓扑，停止旧实例，按第 02 节配置全新私有 HOME、q4.model.json 和许可。重新定义上面的 EXT 和 PAR，不执行场景 3 启动命令。
 
 ```bash
-unset VLLM_SERVER_DEV_MODE
+# 场景 1 允许保留 VLLM_SERVER_DEV_MODE
 vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
   --served-model-name native "${PAR[@]}" --enforce-eager \
   --dtype bfloat16 --quantization ascend --reasoning-parser qwen4 \
@@ -612,7 +623,7 @@ vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
 ### 场景 1　双开主验窗口
 
 ```bash
-unset VLLM_SERVER_DEV_MODE
+# 场景 1 允许保留 VLLM_SERVER_DEV_MODE
 vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
   --port 19869 --tensor-parallel-size 4 --api-server-count 1 \
   --enforce-eager --dtype bfloat16 --block-size 128 \
@@ -662,7 +673,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 | 观察 | 取证与处理 |
 | --- | --- |
 | PAGED_SLOT | 查 FIA 的 seq_lens_list 或 PA 的 seq_lens，核物理块表和 (L−1) mod 128。保留所有镜像值，不靠关闭特性掩盖漂移。 |
-| 跨秩浮点差异 | W16 按同一逻辑步、布局与有限性表决。差异仅记录到 agreement。若出现旧码 PAGED_REPLICA_BYTES，先核各秩安装版本与实现摘要。 |
+| 跨秩浮点差异 | W17 按同一逻辑步、布局与有限性表决。差异仅记录到 agreement。若出现旧码 PAGED_REPLICA_BYTES，先核各秩安装版本与实现摘要。 |
 | PAGED_RESTORE | 同一秩写前和还原必须逐字节相同。失败即保持隔离，不准放宽为浮点近似。 |
 | GuardedBinding 拒绝 | 核原生调用恰好一次。不存在首读改动时不能记为注入成功。保存拒绝码和两对复制信息。 |
 
@@ -692,7 +703,7 @@ vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
 重新准备 HOME 和审核过的 v41 配置。保留上面的 EXT 与 PAR，另建 V41_EAGER 数组，仅含匹配权重加载和基础模型选项，剔除图、投机与外接 KV。不要复用场景 3 的配置文件。
 
 ```bash
-unset VLLM_SERVER_DEV_MODE
+# 场景 1 允许保留 VLLM_SERVER_DEV_MODE
 : "${V41_EAGER[0]:?need reviewed eager model arguments}"
 vllm serve "$MODEL_DIR" --host 127.0.0.1 --port 19869 \
   --served-model-name native "${PAR[@]}" "${V41_EAGER[@]}" --enforce-eager \
@@ -777,7 +788,7 @@ Ascend950 可识别为 A5。社区 0.32 和 0.35 的无卡 ModelSlim 核对均�
 
 精准 168 代均有实际首读，失败、拒绝均为零。两入口分别验证 V4.1 0.35 的 TP2 适用 31 项与双 DP 适用 29 项，均含单独授权的专家码字变体。TP1 不计真实 TP 归约。另有 6 代通用验证，两场景各自核回执。
 
-50 个本地快照合计 67,588,096 字节，含 12 份 W4A8 W13。停注的 hooks、leases、bindings、owners 均归零。153/168 代恢复同文。V4.1 双 DP 有 7 代、Qwen4 有 8 代文本不同，独立对照只解释了部分现象。
+历史窗口已核对四类资源归零，153/168 代恢复同文。V4.1 双 DP 有 7 代、Qwen4 有 8 代文本不同。当前持久操作以本秩重载后的字节回读为据。
 
 ### 可以迁移哪些结论
 
@@ -933,7 +944,7 @@ W11 验证时，FusedMC2、0.35 DeepGemmFusedMC2 以及 split_qkv_rmsnorm_rope�
 
 | 遇到的架构 | 失效的假设 | 最小增量与必测反例 |
 | --- | --- | --- |
-| 线性层带 bias | 如 Qwen2.5 的 qkv_bias。矩阵乘后仍可能加偏置。 | 显式绑定偏置和加法次序，核非目标切片与首读。拒绝偏置漏加或重复。 |
+| 线性层带 bias | 如 Qwen2.5 的 qkv_bias。矩阵乘后仍可能加偏置。 | 显式绑定偏置和加法次序，核非目标切片与首读。确认偏置恰好加一次。 |
 | 共享词表头 | tie_word_embeddings=True 时 #12 可能影响输入嵌入。 | 核实真实存储、偏移与共享回执。同时验证输入端传播。 |
 | 标准 GQA + 普通 MoE | Mixtral、Qwen3-MoE 的路由及合并布局不同。 | 补专家域、权重回溯和首读适配。空载侧和远端贡献单测。 |
 | 非 DSA 的 V3/R1 | 现有 V4.1 索引与窗口契约不能外推。 | 独立审查 MLA 源、页布局、分区及真实读者。 |
@@ -999,4 +1010,4 @@ python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026122904-py3
 sha256sum models/*.model.json cfe/cfe.cnf cfe/pfi_aliases.json
 ```
 
-按第 02 节用 W16 清单原始字节重新生成配置。摘要必须对应现场使用的清单。宿主详见[52 个短名](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。硬件签认见 [A5 复验清单](docs/A5_ADAPTATION.md)。
+按第 02 节用 W17 清单原始字节重新生成配置。摘要必须对应现场使用的清单。宿主详见[52 个短名](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。硬件签认见 [A5 复验清单](docs/A5_ADAPTATION.md)。

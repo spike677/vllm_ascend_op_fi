@@ -25,7 +25,10 @@ class Ledger(unittest.TestCase):
         for path in sorted((Path(__file__).resolve().parents[2]/'models').glob('*.model.json')):
             doc = json.loads(path.read_bytes())
             rows = catalogue(doc)
-            self.assertEqual(len(rows),43)
+            self.assertEqual(len(rows),44)
+            self.assertEqual(rows[cat.PCP_NAME]['reason'],'PCP_NOT_ENABLED')
+            self.assertEqual([n for n,r in catalogue(doc,pcp_size=4).items() if r['status']=='candidate'],
+                             [cat.PCP_NAME])
             for n in cat.ONLINE_ADDITIONS:
                 self.assertIn(n,rows)
                 if rows[n]['status']!='candidate':
@@ -92,32 +95,67 @@ class Arithmetic(unittest.TestCase):
             self.assertTrue(torch.equal(before,positions))
 
     def test_wrap_guard(self):
-        for stride in (None,0,96,65536):
+        for stride in (None,0,-1,32769,65536):
             with self.assertRaisesRegex(ValueError,'POSITION_STRIDE'):
                 logical_rows(torch.arange(4),[Span('one',0,4)],10,'offset_wraparound',stride=stride)
         with self.assertRaisesRegex(ValueError,'POSITION_NOT_LINEAR_TEXT'):
             logical_rows(torch.tensor([15,16]),[Span('one',0,2)],16,'offset_wraparound',stride=128)
 
+    def test_stride_and_mrope(self):
+        for stride in (31,96,160,192,320,384,32768):
+            n=32768//stride+4
+            x=torch.arange(n)
+            pos=x.repeat(3,3)
+            pos[1,1]+=3
+            pos[:,n+2]=pos[:,n]
+            spans=[Span(str(i),n*i,n*i+n)for i in range(3)]
+            got=logical_rows(pos,spans,n,'offset_wraparound',stride=stride)
+            self.assertTrue(torch.equal(got[:,:2*n],pos[:,:2*n]))
+            want=((x*stride)%32768)//stride
+            self.assertTrue(torch.equal(got[:,2*n:],want.expand(3,n)))
+            self.assertEqual(int((want!=x).nonzero()[0]),(32768+stride-1)//stride)
+
     def test_narrow_range(self):
-        x = torch.tensor([[4.,5.],[1.,0.],[-7.,6.]]).bfloat16()
-        proof = {}
-        y = substitute(x,(0,2),arithmetic=proof)
-        self.assertTrue(torch.isposinf(y[[0,2],0]).all())
+        x=torch.tensor([[4.,5.],[1.,0.],[-7.,6.],[0.,0.]]).bfloat16()
+        proof={}
+        rows=(0,2,3)
+        y=substitute(x,rows,arithmetic=proof)
+        self.assertTrue(torch.isposinf(y[0,1]) and torch.isneginf(y[2,0]))
         self.assertTrue(torch.isfinite(x).all())
-        self.assertGreater(proof['wide_min'],65504)
+        self.assertGreater(proof['wide_abs_min'],65504)
         self.assertEqual(proof['operation'],'baddbmm')
-        self.assertTrue(confirm(x,y,(0,2))['changed'])
-        self.assertTrue(torch.equal(y[1],x[1]))
-        self.assertTrue(torch.equal(y[:,1],x[:,1]))
+        self.assertEqual(confirm(x,y,rows,arithmetic=proof)['changed'],2)
+        self.assertTrue(torch.equal(y[[1,3]],x[[1,3]]))
+        self.assertEqual((y[0,0],y[2,1]),(4.,6.))
+        for i,j in ((0,1),(2,0),(1,0)):
+            z=y.clone()
+            z[i,j].neg_()
+            with self.assertRaisesRegex(ValueError,'RECEIVER_DELTA'):
+                confirm(x,z,rows,arithmetic=proof)
+
+    def test_signed_gather(self):
+        from fault_injection.b3.bindings.outputs import check_softcap
+        x=torch.tensor([[1.,-3.,2.],[6.,4.,5.],[0.,0.,0.]]).bfloat16()
+        proof={}
+        y=substitute(x,(0,1,2),arithmetic=proof)
+        raw=torch.cat((y.flip(1),y),dim=1)
+        for cap in (None,20.):
+            final=raw.clone() if cap is None else 20*torch.tanh(raw/20)
+            def check():
+                return check_softcap(y,raw,final,[0,1,2],2,cap,member=1,original=x,arithmetic=proof)
+            self.assertEqual(check()['raw_logits'],4)
+            final[0,4].neg_()
+            with self.assertRaises(ValueError):check()
 
     def test_tiled_overflow(self):
         from fault_injection.b3.service_nonfinite_ops import natural_overflow
         source=torch.linspace(-19000,28000,4099).bfloat16()
         proof={}
-        self.assertTrue(torch.isposinf(natural_overflow(source,proof)).all())
-        self.assertEqual(proof['overflow_rows'],len(source))
-        self.assertEqual(proof['wide_max'],384*256+float(source.max()))
-        self.assertEqual(proof['wide_min'],384*256+float(source.min()))
+        y=natural_overflow(source,proof)
+        self.assertTrue(torch.equal(torch.isinf(y),source!=0))
+        self.assertTrue(torch.equal(y<0,source<0))
+        self.assertEqual(proof['overflow_rows'],int((source!=0).sum()))
+        self.assertGreater(proof['wide_abs_max'],proof['wide_abs_min'])
 
     def test_split_norm_capacity_is_not_a_shape_gate(self):
         from fault_injection.b3.service_position_ops import split_reduce
@@ -142,9 +180,17 @@ class Arithmetic(unittest.TestCase):
                 for attr in ('original_sha256','send_sha256','step_fp32','changed'):
                     self.assertEqual(getattr(streamed,attr),getattr(baseline,attr))
 
-    def test_range_reject(self):
-        with self.assertRaisesRegex(ValueError,'NONFINITE_ADDEND'):
-            substitute(torch.tensor([[1.e6]]).bfloat16(),(0,),arithmetic={})
+    def test_range_extremes_and_zeros(self):
+        x=torch.tensor([[-1.e6],[1.e-37],[-32800.],[-0.],[1.e34]]).bfloat16()
+        rows=tuple(range(len(x)))
+        proof={}
+        y=substitute(x,rows,arithmetic=proof)
+        self.assertEqual(confirm(x,y,rows,arithmetic=proof)['changed'],4)
+        self.assertTrue(torch.equal(y<0,x<0))
+        a={}
+        self.assertIs(substitute(x,(3,),arithmetic=a),x)
+        self.assertEqual(a['skip'],'NO_OVERFLOW')
+        self.assertEqual(confirm(x,x,(3,),arithmetic=a)['changed'],0)
 
     def test_cast(self):
         gen = torch.Generator().manual_seed(6)
@@ -269,6 +315,58 @@ class PairedFIA(unittest.TestCase):
         self.assertEqual(calls,[dict(published=1,consumed=1,gated=1,direct=0)])
         self.assertIsNone(owner.reader)
         self.assertEqual(owner.details['layer']['reader'],'o_proj')
+
+
+class DynamicLayout(unittest.TestCase):
+    def test_nonfinite_selects_distinct_columns(self):
+        from unittest.mock import patch
+        from fault_injection.b3 import service_worker as worker, service_reduction_site as site
+        with patch.object(worker,'identify',return_value=worker.Q4), \
+                patch.object(site,'candidate',return_value=({},None,None)) as select:
+            for name in (cat.FP16_RANGE,cat.NONFINITE_NAME):
+                worker.for_operation(None,{},name)
+                select.assert_called_with(None,{},name=name)
+
+    def test_cartesian_replicas(self):
+        from dcatpfi_tools.service_replicas import verify_identity
+        from fault_injection.b3.service_snapshot_ownership import Owners
+        for dp,tp,cp in ((1,1,1),(3,4,2),(2,2,3)):
+            width=tp*cp
+            world=list(range(9,9+dp*width*7,7))
+            order=[world[i::dp][::-1] for i in range(dp)]
+            front=dict(dp=dp,width=width,pcp=cp,run='r',ep_enabled=False,profile='q4')
+            workers={i:[] for i in range(dp)}
+            ids=[]
+            for d,team in enumerate(order):
+                for k,r in enumerate(team):
+                    a,b=divmod(k,tp)
+                    groups=dict(tp=team[a*tp:a*tp+tp],pcp_group=team[b::tp],ep=None,rank=r,profile='q4')
+                    g=dict(**groups,run='r',dp=[row[k] for row in order],world=world,engine=d,worker_rank=k)
+                    x=dict(**groups,replica=g,boot=str(r),software=dict(sha256='wheel'),
+                           plugin=False,measure=False,eager=True,prefix=True,async_scheduling=True,
+                           hardware='mock',capacity=1,versions={},
+                           runtime=dict(model_role='qkv',tp_size=tp,pcp=cp,dp=dp,ep_enabled=False))
+                    ids.append(x)
+                    workers[d].insert(0,dict(rank=r,identity=x,boot=str(r)))
+            actual=verify_identity(front,workers,'wheel')
+            self.assertEqual(list(actual.values()),order)
+            census=dict(**front,apis=[0],api_count=1,lb='internal',phase='startup',
+                        tp=actual,ep=None,boots={r:str(r) for r in world})
+            self.assertEqual(Owners.bind(census,ids).members,tuple(r for row in order for r in row))
+            if cp>1:
+                ids[-1]['pcp_group']=ids[0]['pcp_group']
+                with self.assertRaisesRegex(ValueError,'TP_PCP'):
+                    verify_identity(front,workers,'wheel')
+
+    def test_qsa_page_and_sparse_granularity(self):
+        from fault_injection.b3.service_qsa_pages import gbsa_read, Row, Owner
+        row=Row(0,0,Owner('s',0,7*12+4,16),False,12)
+        kw=dict(layout_q='TND',layout_kv='PA_BBND',layout_sparse_pattern=4,mask_mode=1,
+                residual_block_mode=1,quant_mode=0,block_table=torch.tensor([[1,7]]),
+                seqused_kv=torch.tensor([17]),cu_seqlens_q=torch.tensor([0,1]))
+        self.assertEqual(row.page(),7)
+        self.assertEqual(gbsa_read([row],torch.tensor([[[4]]]),torch.tensor([[1]]),(1,3),kw),
+                         [frozenset(range(12,17))])
 
 
 class Streaming(unittest.TestCase):

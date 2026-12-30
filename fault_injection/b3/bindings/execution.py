@@ -43,8 +43,8 @@ class LinearBinding(Projections, Decoder, Outputs, Paged, GuardedBinding):
     def bound(self):
         return self.module.owns(self.runner)
 
-    def record(self,path,changed=True,**fields):
-        self.stats.record('CHANGED' if changed else 'SAME_VALUE')
+    def record(self,path,changed=True,*,skip='SAME_VALUE',**fields):
+        self.stats.record('CHANGED' if changed else skip)
         self.completed+=1
         self.per_path[path]+=1
         self.counts.update(fields)
@@ -58,7 +58,7 @@ class LinearBinding(Projections, Decoder, Outputs, Paged, GuardedBinding):
     def attach(self):
         require(self.bound() and not self.pins,'LINEAR_ATTACH')
         try:
-            if self.role in ('vocabulary','head_reduction','projection_output'):
+            if self.role in ('vocabulary','head_reduction','projection_output') or self.module.branch=='head_gemm':
                 self.head_hooks()
                 return
             if self.role=='image_patches':

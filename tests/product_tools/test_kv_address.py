@@ -23,7 +23,7 @@ class AddressProof(unittest.TestCase):
         rows=[]
         for i,name in enumerate(seqs):
             page=1+int(name=='b')
-            rows.append(Row(i,i,Owner(name,page,128*page+n,n),False))
+            rows.append(Row(i,i,Owner(name,page,self.pool[0].size(1)*page+n,n),False,self.pool[0].size(1)))
         slots=torch.tensor([r.slot() for r in rows]+[-1])
         data=[normal if normal is not None else n]
         data=[data[0]+20*r.page() for r in rows]+[0]

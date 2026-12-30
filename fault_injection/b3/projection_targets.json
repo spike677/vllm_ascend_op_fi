@@ -120,20 +120,20 @@
     {
       "adapter": "projection.1",
       "gain": 1,
-      "invariant": "只替换目标层有效行，量化权重按原尺度解码，不改旁读、持久权重或填充",
+      "invariant": "保留原始量化投影读边、偏移和偏置，不改旁读、持久权重或填充",
       "mode": "input_fp16_cast",
       "name": "b3.row20.input_fp16_cast",
       "public": "projection.input_fp16_cast",
       "recovery": "release_private",
-      "relation": "目标层实际浮点输入和浮点权重静默转入 FP16 线性计算，结果回到原输出类型",
+      "relation": "输入静默窄化为 FP16。W8A8 转回原类型后重新动态量化送原生整数矩阵乘，浮点层执行 FP16 矩阵乘",
       "row": 20,
       "unit": "linear_compute",
-      "version": "1.0.0"
+      "version": "2.0.0"
     },
     {
       "adapter": "projection.1",
       "gain": 1,
-      "invariant": "仅限单目标对称 W8A8 线性层，保留原码、尺度、填充和其他读者",
+      "invariant": "单目标 W8A8 线性层按实际权重偏移和偏置计算，保留原码、尺度、填充和其他读者",
       "mode": "early_dequant",
       "name": "b3.row31.early_dequant",
       "public": "quant.early_dequant",
@@ -151,7 +151,7 @@
       "name": "b3.row34.fused_cast_boundary",
       "public": "matmul.fused_cast_boundary",
       "recovery": "release_private",
-      "relation": "真实线性投影沿 K 拆成宽乘积与末段加数，比较乘积先转 BF16 再加和加后再转",
+      "relation": "线性投影以真实偏置为加数，无偏置则沿 K 拆出末段，比较先转 BF16 再加和加后再转",
       "row": 34,
       "unit": "linear_compute",
       "version": "1.0.0"

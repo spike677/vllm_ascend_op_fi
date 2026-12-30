@@ -58,8 +58,7 @@ def local_controls(x,weight,local,actual,*,linear_op,storage_format,live_rows,fr
         op=linear_op
     baseline=boundary_counts(local)
     require(not baseline['nonfinite'],'RANGE_BASELINE_NONFINITE')
-    # Independent 2 GiB reserve and separate output allowance. Original storage
-    # limits (512 MiB each) still apply. Only one pair is live at a time.
+    # Reserve workspace and output separately. Only one pair is live at a time.
     reserve=(2<<30)+layout.output_elements*local.element_size()
     require(type(free_bytes) is int and free_bytes>reserve, 'RANGE_PROBE_SPACE')
     rows=[_one(x,weight,plan,available=free_bytes-reserve,actual=actual,op=op,

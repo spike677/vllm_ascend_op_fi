@@ -72,11 +72,11 @@ def _restore_rows(q, saved):
         raise RuntimeError('QMM_INPUT_RESTORATION') from failure
 
 
-def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None, scale_read=None, columns=None):
+def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None, scale_read=None, columns=None, requantize=None):
     """Use on the selected projection only, after binding and schedule verification.
 
     Match both DQ operands and layer parameters at the consumer, then call it
-    exactly once. A precondition failure is propagated to the runtime guard.
+    once per required packet. A precondition failure reaches the runtime guard.
     """
     try:
         if type(spec) not in (Projection, Squeeze) or not isinstance(produced, (list,tuple)) or len(produced)!=2:
@@ -97,14 +97,33 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
             raise ValueError('D032_FOREIGN_SCALE')
         from .service_projection import COMPUTE_MODES, linear_compute
         if spec.mode in COMPUTE_MODES:
-            if (persistent is not None or values.get('bias') is not None or
-                    any(values.get(k) is not None for k in ('x1_offset','x2_offset','pertoken_offset'))):
-                raise ValueError('LINEAR_SYMMETRIC_ONLY')
-            # The observed QMM invocation carries no weight zero-point. Metadata
-            # on the module cannot change the actual kernel's arithmetic.
-            native=base(*args,**kwargs)
-            result,facts=linear_compute(native,source,module.weight,spans,spec.mode,q=q,
-                    scales=scale,channels=module.weight_scale,columns=columns)
+            if persistent is not None:
+                raise ValueError('D032_PERSISTENT_COMPUTE')
+            if spec.mode=='input_fp16_cast':
+                from .service_projection import narrowed_packet
+                if requantize is None:
+                    import torch_npu
+                    requantize=torch_npu.npu_dynamic_quant
+                nq,ns,facts=narrowed_packet(source,q,scale,spans,requantize)
+                packet=dict(kwargs,pertoken_scale=ns)
+                if not args:
+                    packet['x1']=nq
+                # A joint QSA projection has a second, independent index reader.
+                # Compute its unchanged columns only if the new packet differs.
+                split=columns is not None and columns<module.weight.shape[1] and facts['changed_elements']
+                original=base(*args,**kwargs) if split else None
+                result=base(*((nq,*args[1:]) if args else ()),**packet)
+                if original is not None:
+                    private=original.clone()
+                    private[:,:columns].copy_(result[:,:columns])
+                    result=private
+                facts.update(columns=columns or result.shape[1],bias=values.get('bias') is not None,
+                             x2_offset=values.get('x2_offset') is not None)
+            else:
+                native=base(*args,**kwargs)
+                result,facts=linear_compute(native,source,module.weight,spans,spec.mode,q=q,
+                        scales=scale,channels=module.weight_scale,columns=columns,
+                        bias=values.get('bias'),x2_offset=values.get('x2_offset'))
             stats.record('CHANGED' if facts['changed_elements'] else 'NO_NUMERICAL_CHANGE',
                          mode=spec.mode,requests=len(spans),tokens=facts['rows'],
                          changed_requests=facts['changed_requests'],metrics=facts)

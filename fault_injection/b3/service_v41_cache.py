@@ -19,7 +19,7 @@ class JointReader(AliasReader):
         try:
             require(same(value,state['producer']) and not a and not kw.get('negate_sin')
                     and kw.get('rotary_mode')=='interleave'
-                    and list(kw.get('partial_slice',()))==[448,512]
+                    and list(kw.get('partial_slice',()))==[state['rotary_start'],value.size(-1)]
                     and same(cos,state['original'][0]) and same(sin,state['original'][1]),
                     'TEXT_JOINT_ROTATION')
         except Exception as exc:
@@ -66,7 +66,7 @@ class JointReader(AliasReader):
             if state['info'][-1]:
                 state['source']=_hash(updates)
             write.seed()
-            state.update(write=write,value=write.expected.view(-1,1,1,512))
+            state.update(write=write,value=write.expected.view(-1,1,1,updates.shape[-1]))
         except Exception as exc:
             self.failure(exc)
             return base(cache,idx,updates)
@@ -185,7 +185,7 @@ class V41Cache(V41Rotary):
 def joint_candidate(runner,identity):
     facts,attn,_=alias_candidate(runner,identity)
     dispatch=dict(facts['dispatch'],consumer=MAIN_CACHE.reader('v41'),joint_kv=True,
-                  partial_slice=[448,512],replay=False)
+                  partial_slice=[attn.nope_head_dim,attn.head_dim],replay=False)
     method=V41Cache.__name__
     proof=location_identity(identity,facts['site'],method,facts['ownership'],
                             dict(operands=facts['replica'],role=MAIN_CACHE.version,dispatch=dispatch))

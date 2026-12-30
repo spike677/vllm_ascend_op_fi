@@ -44,7 +44,7 @@ def verify_sites(rows,owners,identities,name):
     """Validate both TP partitions independently, then compare equal DP columns."""
     owners.verify_identities(identities)
     width=len(owners.tp[0])
-    require(name in NAMES and width in (1,2) and len(rows)==len(owners.members)==width*2,
+    require(name in NAMES and width>0 and len(rows)==len(owners.members)==width*len(owners.tp),
             'TEXT_GROUP')
     spec=TEXT_CONTRACTS[name]
     role=spec.role
@@ -67,7 +67,7 @@ def verify_sites(rows,owners,identities,name):
         shard=i%width
         start=shard*kv//width
         expect=dict(layout='q_k_heads',q=[shard*heads//width,(shard+1)*heads//width],
-                    kv=[start,start+max(1,kv//width)],dim=256)
+                    kv=[start,start+max(1,kv//width)],dim=first['ownership']['dim'])
         require(tuple(local_group(identity))==owners.world and identity['runtime']==identities[0]['runtime']
                 and identity['software']['sha256']==identities[0]['software']['sha256']
                 and row['rank']==rank and row['boot']==owners.boots[i] and row['method']==METHOD
@@ -89,10 +89,10 @@ def _point(plan,operand,role,path):
     require(len(operand['sha256'])==64 and all(c in '0123456789abcdef' for c in operand['sha256']),
             'TEXT_DIGEST')
     if role==NORM:
-        require(operand['shape']==[256] and operand['dtype']=='torch.bfloat16'
+        require(len(operand['shape'])==1 and operand['shape'][0]>0 and operand['dtype']=='torch.bfloat16'
                 and type(operand['epsilon']) is float and 0<operand['epsilon']<1,'TEXT_WEIGHT')
     else:
-        require(len(operand['shape'])==2 and operand['shape'][1]==64 and operand['shape'][0]>0
+        require(len(operand['shape'])==2 and operand['shape'][1]>0 and operand['shape'][0]>0
                 and operand['dtype'] in ('torch.float32','torch.bfloat16'),'TEXT_TABLE')
 
 
@@ -247,6 +247,7 @@ class _Operand(PreparedText):
         return live.info
 
     def record_mapping(self,positions,donors,spans):
+        import torch
         # Keep actual table read coordinates at the boundary and both span
         # ends, even when the original request crosses scheduler chunks.
         self.pending_clip=None
@@ -273,7 +274,10 @@ class _Operand(PreparedText):
             if self.mode=='position_clip':
                 edge=self.live.spec.gain
                 selected.update(k for k in (edge-1,edge,edge+1) if first<=k<=last)
-            rows.append([[k,int(d[k-first])] for k in sorted(selected)])
+            if positions.ndim==2 and torch.equal(positions[...,sl],donors[...,sl]):
+                rows.append([[first,int(d[0])],[last,int(d[-1])]])
+            else:
+                rows.append([[k,int(d[k-first])] for k in sorted(selected)])
         axis=self.live.axis
         if retained:
             require(axis.get('mapped',rows)==rows,'TEXT_POSITION_DISAGREEMENT')

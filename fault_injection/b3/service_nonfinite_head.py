@@ -46,8 +46,11 @@ class NonfiniteRead(HeadRead):
         actual = self.received[:, start:start + width]
         require(torch.equal(actual.view(torch.int16), self.sent.view(torch.int16)),
                 'NONFINITE_GATHER_MISMATCH')
-        facts = confirm(self.local, actual, self.valid, sample=sample)
+        facts = confirm(self.local, actual, self.valid, sample=sample, arithmetic=self.arithmetic)
         if facts is not None:
+            if self.arithmetic is not None:
+                facts.update(global_columns=[start+c for c in facts['peak_columns']])
+                return facts
             facts.update(global_column=start, finite_operands=True)
             if sample:
                 x = self.x[list(self.valid)].detach().cpu().double()
@@ -65,6 +68,7 @@ class Q4Nonfinite(TransientHead):
         return NonfiniteRead(hidden, self.weight, valid=valid, member=self.member, arithmetic=self.arithmetic)
 
     def collect(self, facts):
+        self.changes=getattr(self,'changes',0)+facts['changed']
         return facts['changed']
 
     def report(self):
@@ -72,5 +76,6 @@ class Q4Nonfinite(TransientHead):
                     reader=self.spec.role.reader(self.model),
                     nonfinite=dict(arithmetic=getattr(self,'arithmetic',None),member=self.member, partition=self.partition,
                                    joined=self.joins, received_rows=self.confirmed_rows,
-                                   changed=self.confirmed_rows, stage='projection_output',
-                                   global_column=self.member*self.partition['weight_rows']))
+                                   changed=getattr(self,'changes',0), stage='projection_output',
+                                   global_column=(self.member*self.partition['weight_rows']
+                                                  if self.spec.mode!='fp16_overflow' else None)))

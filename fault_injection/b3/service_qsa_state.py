@@ -8,7 +8,7 @@ from .primitives import key_quant
 from .service_key_reference import key_reference
 from .quant_squeeze_v2 import require, _hash
 from .service_alias import equal_bits
-from .service_qsa_pages import PAGE, Row
+from .service_qsa_pages import Row
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class Stored:
 
     def prove(self, caches):
         for ref,cache in zip((self.key,self.value),caches,strict=True):
-            live=cache[self.row.page(),self.row.slot()%PAGE]
+            live=cache[self.row.page(),self.row.slot()%self.row.page_size]
             require(equal_bits(ref,live),'QSA_STORED_ROW_CHANGED')
 
     def edge(self, following):
@@ -50,6 +50,7 @@ class MainWrite:
     """Plan before touching memory. Leave prefill, padding and the index stream intact."""
     def __init__(self, spec, caches, rows, key, value, mapping, prior, fresh, *, measure=False):
         self.caches=caches
+        require(all(r.page_size==caches[0].shape[1] for r in rows),'QSA_PAGE_DRIFT')
         self.decoded=tuple(row for row in rows if not row.prefill)
         require(len({row.request for row in self.decoded})==len(self.decoded)>0,'QSA_DECODE_COUNT')
         n=len(rows)
@@ -126,7 +127,7 @@ class MainWrite:
             # sequence's previous decode only. Never expose uninitialised or recycled bytes.
             # Require another clean decode before choosing a new destination.
             if (prev is None or prev.displaced or equal_bits(prev.key,k) or
-                    row.slot()%PAGE==PAGE-1):
+                    row.slot()%row.page_size==row.page_size-1):
                 self.writes[seq]=Stored(row,k,v,k)
                 continue
             require(prev.row.slot() not in targets,'QSA_DUPLICATE_DESTINATION')
@@ -152,7 +153,7 @@ class MainWrite:
         if prev is not None and not prev.displaced:
             older=Stored(prev.row,prev.key,prev.value,prev.operand)
         self.writes[seq]=Stored(row,k,v,k,anchor=older)
-        if older is None or prev.anchor is None or row.slot()%PAGE==PAGE-1:
+        if older is None or prev.anchor is None or row.slot()%row.page_size==row.page_size-1:
             return
         original=prev.anchor
         require(original.precedes(prev.row,fresh) and original.displaced is None
@@ -161,7 +162,7 @@ class MainWrite:
         original.prove(self.caches)
         wrong=adjacent_write((original.key,original.value),(prev.key,prev.value),(k,v),
                              source=row.slot(),destination=prev.row.slot(),
-                             seed=original.row.slot(),page_size=PAGE)
+                             seed=original.row.slot(),page_size=row.page_size)
         if wrong is None:
             self.counters['indistinct_address_control']+=1
             return
@@ -180,7 +181,7 @@ class MainWrite:
 
     def seed(self):
         for record in self.seeds:
-            pos=record.row.slot()%PAGE
+            pos=record.row.slot()%record.row.page_size
             self.caches[0][record.row.page(),pos].copy_(record.key)
             self.caches[1][record.row.page(),pos].copy_(record.value)
             record.prove(self.caches)
@@ -208,7 +209,7 @@ class MainWrite:
         for row,positions in zip(rows,visible,strict=True):
             if row.owner.position in positions:
                 r=self.writes[row.owner.sequence]
-                targets.append(Target(row.page(),row.slot()%PAGE,row.owner.position,row.query,r.value,r.key))
+                targets.append(Target(row.page(),row.slot()%row.page_size,row.owner.position,row.query,r.value,r.key))
         return TailLease(self.caches[1],targets,self.gain,key_pool=self.caches[0],measure=sample)
 
     def consumed(self, rows, visible, *, sample):

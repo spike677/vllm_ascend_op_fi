@@ -222,8 +222,9 @@ class DenseReference(unittest.TestCase):
         self.assertIsNone(result['effective_quantized_sites'])
 
     def test_layer_swap_and_unreviewed_head_partition(self):
+        self.assertEqual(self.run_review(4)['local_kv_heads'],1)
         with self.assertRaisesRegex(ValueError,'MUSE_PARTITION'):
-            self.run_review(4)
+            self.run_review(3)
         self.text['layer_types'].reverse()
         self.text['layer_rope_theta'].reverse()
         with self.assertRaisesRegex(ValueError,'MUSE_AXIS'):

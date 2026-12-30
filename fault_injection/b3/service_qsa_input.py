@@ -15,6 +15,23 @@ from .quant_squeeze_v2 import SqueezeV2, require
 from .service_profiles import Q4
 
 OWNER = Q4.path.format(layer=Q4.layer).rsplit('.', 1)[0]
+def declared_path(role, fallback):
+    """Use the selected role's first declared path, including custom layer axes."""
+    from .bindings.config import settings
+    if not settings():
+        return fallback
+    from .service_model_manifest import service
+    from .bindings.adapters import points
+    paths=points(service().release.native_document,role)
+    require(paths,'NO_LAYER')
+    return paths[0]
+
+
+def attention_owner():
+    from .service_catalogue import MAIN_CACHE
+    return declared_path(MAIN_CACHE,OWNER)
+
+
 QSA = 'vllm_ascend.models.qwen4_exp.qsa'
 PATHS = {
     '41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f': 'direct_apply',
@@ -424,7 +441,7 @@ def _joint_pins(owner, main, reviewed, *, wrapped=False):
     require(hot and owner.fuse_indexer_projection is True and owner.attn_output_gate is True
             and owner.qkv_proj is main and getattr(indexer, 'index_qk_proj', None) is None
             and main.custom_op is None and main.gather_output is False and main.return_bias is True
-            and main.bias is None and scheme.act_quant_type == torch.int8
+            and scheme.act_quant_type == torch.int8
             and qsa.upstream_qsa is upstream and qsa.torch is torch
             and qsa.can_share_qsa_quant_input is prep.can_share_qsa_quant_input,
             'QSA_JOINT_DISPATCH')

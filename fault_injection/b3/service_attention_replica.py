@@ -86,7 +86,7 @@ def _pins(r,m,name,identity,site):
     if name==DESTINATION_NAME:
         return common+(layer.attn_hyper_connection.combine_and_mix,reader.combine_and_mix,reader.combine,
                       *(getattr(sys.modules[destination.HC],k) for k in destination.COMBINE))
-    require(not m.indexer.skip_topk and m.indexer.compress_ratio==4,'PAIRED_MASS_INDEXER')
+    require(not m.indexer.skip_topk and m.indexer.compress_ratio>0,'PAIRED_MASS_INDEXER')
     return common+(m.o_proj.forward,sys.modules[replay.GBSA].generic_block_sparse_attention,
                    sys.modules[replay.NATIVE].generic_block_sparse_attention)
 

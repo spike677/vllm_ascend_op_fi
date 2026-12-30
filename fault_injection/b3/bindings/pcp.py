@@ -62,14 +62,16 @@ def validate(manager):
 def candidate(runner,identity,role):
     m = runner.pcp_manager
     validate(m)
-    require(identity['tp'] == [identity['rank']] and len(set(identity['pcp_group'])) == m.pcp_world_size
-            and identity['rank'] in identity['pcp_group'],
+    tp=identity['tp']
+    cp=identity['pcp_group']
+    require(len(tp)==len(set(tp)) and len(cp)==len(set(cp))==m.pcp_world_size
+            and set(tp).intersection(cp)=={identity['rank']},
             'PCP_GROUP_DRIFT')
     site = 'pcp_manager'
     facts = PCP.operands(m)
-    witness = location_identity(identity,site,PCP.__name__,dict(pcp=identity['pcp_group']),facts)
+    witness = location_identity(identity,site,PCP.__name__,dict(pcp=cp,tp=tp),facts)
     return dict(site=site,method=PCP.__name__,role=role.key,branch='pcp_restore',
-                dispatch=dict(reader='gathered[restore_idx]',pp=1,pcp=m.pcp_world_size,tp=1),witness=witness),m,PCP
+                dispatch=dict(reader='gathered[restore_idx]',pp=1,pcp=m.pcp_world_size,tp=len(tp)),witness=witness),m,PCP
 
 
 class PCP(GuardedBinding):
@@ -77,7 +79,7 @@ class PCP(GuardedBinding):
 
     def __init__(self,runner,module,ops,spec,*,measure=False):
         self._init_schedule(runner,module,ops,spec,measure)
-        self.last = None
+        self.last = self.largest = None
 
     @staticmethod
     def operands(module):
@@ -113,7 +115,7 @@ class PCP(GuardedBinding):
             backup = index.clone()
             mask = local.is_padding
             require(mask.ndim==1 and mask.dtype==torch.bool,'PCP_PADDING_LAYOUT')
-            return g.num_tokens,len(hidden_states),len(mask)
+            return g.num_tokens,len(hidden_states),len(mask),g.num_reqs
         plan = consensus(self.group,stage,'PCP_PLAN')[0]
         if plan is None:
             return base(hidden_states)
@@ -127,9 +129,10 @@ class PCP(GuardedBinding):
             if 'private' in f:
                 require(m._hidden_restore_idx is f['private'] and torch.equal(out[:f['n']],f['expected']),
                         'PCP_RESTORE_CONSUMER')
+                self.max_consumed_reqs=max(self.max_consumed_reqs,plan[3])
                 self.stats.record('CHANGED' if f['changed'] else 'SAME_VALUE')
                 self.completed += 1
-                self.last = dict(valid=f['n'],destination=f['n']-1,source=int(index[f['n']-1]),
+                self.last = dict(num_reqs=plan[3],valid=f['n'],destination=f['n']-1,source=int(index[f['n']-1]),
                                  padding=f['pad'],bitmap=f['bitmap'],rows=f['rows'],
                                  initialized=True,consumed=True,restored=False)
             return out
@@ -139,6 +142,8 @@ class PCP(GuardedBinding):
             require(torch.equal(index,backup),'PCP_RESTORE_DRIFT')
             if self.last:
                 self.last['restored'] = True
+                if not self.largest or self.last['num_reqs']>self.largest['num_reqs']:
+                    self.largest=self.last.copy()
 
     def gather(self,base,*args,**kwargs):
         rows = base(*args,**kwargs)
@@ -177,4 +182,4 @@ class PCP(GuardedBinding):
         return buffer
 
     def report(self):
-        return dict(super().report(),pcp=self.last)
+        return dict(super().report(),pcp=self.last,pcp_largest=self.largest)

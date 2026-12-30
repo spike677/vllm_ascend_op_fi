@@ -68,6 +68,8 @@ class Owners:
         for i,(x,rank,boot) in enumerate(zip(identities,self.members,self.boots,strict=True)):
             engine,shard=divmod(i,width)
             r=x['replica']
+            from dcatpfi_tools.service_replicas import check_grid
+            check_grid(x,self.tp[engine],x.get('runtime',{}).get('pcp',1))
             require(natural(x['rank']) and natural(r['rank']) and natural(r['engine'])
                     and all(natural(v) for g in ('tp','dp','world') for v in r[g])
                     and all(natural(v) for v in x['tp'])
@@ -75,7 +77,6 @@ class Owners:
                     and r['worker_rank']==self.workers[i]
                     and x['boot']==boot and r['run']==self.service and x['rank']==r['rank']==rank
                     and r['engine']==engine and tuple(r['dp'])==tuple(g[shard] for g in self.tp)
-                    and tuple(r['tp'])==tuple(x['tp'])==self.tp[engine]
                     and ((r['ep'] is x['ep'] is None) if self.ep is None else
                          (r['ep'] is not None and x['ep'] is not None and all(map(natural,(*r['ep'],*x['ep'])))
                           and tuple(r['ep'])==tuple(x['ep'])==self.ep)),'SNAPSHOT_OWNERSHIP')

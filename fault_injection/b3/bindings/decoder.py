@@ -147,7 +147,7 @@ class Decoder(CarriedResidual):
             stride=table.stride(0)*table.element_size()
             limit=min(limit,len(table))
             require(stride>0,'POSITION_STRIDE')
-            self.details['offset']=dict(stride_bytes=stride,first_wrap=(1<<(self.spec.gain-1))//stride)
+            self.details['offset']=dict(stride_bytes=stride,first_wrap=((1<<(self.spec.gain-1))+stride-1)//stride)
         mapped=logical_rows(positions,f['spans'],limit,self.spec,stride=stride)
         f.update(index=1,changed=not torch.equal(positions,mapped))
         return base(mapped,*args,**kwargs)

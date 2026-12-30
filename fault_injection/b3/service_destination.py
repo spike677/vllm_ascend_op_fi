@@ -22,12 +22,15 @@ def positions(spans, pos, lengths, ids=None):
 
 
 class Destination:
-    def __init__(self,runner,module,ops,spec,*,measure=False,site=OWNER):
+    def __init__(self,runner,module,ops,spec,*,measure=False,site=None):
         from vllm.distributed.parallel_state import get_tp_group
         self._init_schedule(runner,module,ops,spec,measure)
         self.tp=get_tp_group()
         self.group=(tuple(self.tp.ranks),self.tp.rank_in_group)
         self.q4=self.model=='q4'
+        if self.q4 and site is None:
+            from .service_qsa_input import declared_path
+            site=declared_path(spec.role,OWNER)
         self.site,self.layer,self.impl,self.reader=owners(runner,self.q4,site)
         self.width=runner.vllm_config.model_config.hf_text_config.hidden_size
         self.channels=hc_channels(self.reader,self.q4,self.width)

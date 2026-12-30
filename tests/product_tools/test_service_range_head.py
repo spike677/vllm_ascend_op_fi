@@ -107,6 +107,18 @@ class HeadRange(TestCase):
                 with self.assertRaisesRegex(ValueError,'RANGE_'):
                     event.review(joined,self.head,sample=False)
 
+    @torch.inference_mode()
+    def test_tiled_sliced_head(self):
+        w=torch.ones(11,512,dtype=self.x.dtype)[2:10]
+        event=read(self.x,w,(0,1),space=8200)
+        with event:
+            y=torch.nn.functional.linear(self.x,w)
+        head=NS(weight=w,num_embeddings=8,org_vocab_size=8,tp_size=1)
+        facts=event.review(event.gather(lambda out:out,y),head,sample=False)
+        self.assertGreater(facts['tiles'],1)
+        self.assertTrue(facts['bits_verified'] and facts['operands_verified'])
+        self.assertTrue(bool((w==1).all()))
+
     def test_group(self):
         for ids in ((0,1),(7,4,2,1,3,5,6,0)):
             sites=[]
@@ -119,7 +131,10 @@ class HeadRange(TestCase):
                     gather='all_gather',weight_backing=8192,operator='aten.linear.default',
                     pattern='half',exponent=reference(512,1).exponent)))
             validate_group(sites,ids,SPEC)
-            for key,v in [('exponent',58),('operator','aten.mm.default'),('weight_backing',513<<20)]:
+            for site in sites:
+                site['dispatch']['weight_backing']=513<<20
+            validate_group(sites,ids,SPEC)
+            for key,v in [('exponent',58),('operator','aten.mm.default'),('weight_backing',8191)]:
                 altered=deepcopy(sites)
                 for site in altered:
                     site['dispatch'][key]=v

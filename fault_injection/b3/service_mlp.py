@@ -36,7 +36,21 @@ def owners(runner, model, *, index=None):
         # A point binding consumes the next decoder's HC input. Preserve the
         # reviewed production site whenever it has a real successor.
         require(len(layers)>=2,'MLP_Q4_FOLLOWING')
-        index=min(Q4.layer,len(layers)-2)
+        from .service_model_manifest import service
+        selection=service()
+        preferred=Q4.layer
+        if selection is not None:
+            from .bindings.adapters import points
+            doc=selection.release.native_document
+            paths=points(doc,MLP)
+            require(paths,'MLP_ROLE_PATH')
+            eligible=[int(p[len(cfg['root'])+1:].split('.')[0]) for p in paths]
+            # Prefer the attention span when it has a live next-layer reader.
+            attention=set(f['layers'][0]
+                          for f in doc['projection']['families'] if f['role']=='qkv' and f['layers'])
+            preferred=next((i for i in eligible if i in attention and i+1<len(layers)),
+                           next((i for i in eligible if i+1<len(layers)),eligible[-1]))
+        index=preferred if selection is not None else min(preferred,len(layers)-2)
     layer=layers[index]
     require(layer.layer_idx==index,'MLP_LAYER')
     if index+1<len(layers):

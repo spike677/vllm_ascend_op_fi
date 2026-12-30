@@ -29,7 +29,11 @@ python -I -B tools/model_manifest --site /review/site check /review/fifth.model.
 1. 核实 `identity` 的外层、文本类型、架构和配置类。复核 `projection.geometry` 的层数、维度、头数、逐层数组及索引共享。按清单的 `layer_roles.layer_types` 解释层型。同名 `full_attention` 在 Muse 是全局 NoPE，在 Qwen4 是索引注意力。
 2. 核对 `families`、`binding_groups`、分片顺序、路径后缀、实际 dtype 和权重伴随字段。打包 QKV 必须分查 Q/K/V 描述及各自 weight、scale、offset。检查副本和真实零偏移。索引只列键，不能证明张量值。`paths.capabilities` 始终引用物理投影族。
 3. 声明全部 18 个 Role 的位置和状态。可用项指定 scope、path、reader、adapters 及适用层族，读者须与 `readers` 一致。缺结构用 `null` 或带原因的 `not_applicable`，证据不足用 `blocked`。检查 MoE、视觉、旋转、共享权重的实际存在性。对合成混合架构，不能从专家数量推断真实通信分支。
-4. 标准 Dense 如无滑窗、QK 特殊倍率、输出倍率或 softcap，可以省略对应的可选几何值或写 null。全局 RoPE 的层类型映射为 `full_attention → rotary`。无门控的四个投影族选择 `direct_attention_denominator`，单次带权归一化选择 `weighted_rms_norm`，残差由后续 RMSNorm 合并时选 `fused_residual_norm`。独立词表的无截断首读选 `nonfinite_head`。共享词表不能作为独立输出头授权。真实模型与草稿不符时应改清单或补经审核的分支。
+4. 标准 Dense 如无滑窗、QK 特殊倍率、输出倍率或 softcap，可以省略对应的可选几何值或写 null。全局 RoPE 的层类型映射为 `full_attention → rotary`。无门控的四个投影族选择 `direct_attention_denominator`，单次带权归一化选择 `weighted_rms_norm`，残差由后续 RMSNorm 合并时选 `fused_residual_norm`。独立词表的无截断首读选 `nonfinite_head`。共享词表记录真实同存储引用，核验输入与输出两侧的传播。真实模型与草稿不符时应改清单或补经审核的分支。
+
+五份标准清单均在 `layer_roles.pcp` 声明 #8，与 #26 复用 `residual_destination` 角色。`ReplicaDiscovery` 按 DP 引擎、TP 与 PCP 实际有序成员核验二维分组，组内独立验证汇聚和恢复索引。`PCP=1` 显示 `PCP_NOT_ENABLED`。`PCP≥2` 时自动选择恢复读边，依赖未分割行映射的操作显示 `PCP_LOCAL_ROWS`。
+
+线性投影按实际调用解释 `x2_offset` 和偏置。反量化使用 `(w.float() - offset) * weight_scale`，按原输出语义加一次偏置。#34 有浮点偏置时比较乘积与偏置相加前后的 BF16 转换，无偏置时用分段乘积。只交付晚转对齐原值、早转相差 1 ULP 的结果。
 5. 保留 `dcat.model.1`、`revision=2` 和 `projection.metadata_policy="audit_only"`。`metadata_audit` 的 matched、diff、missing 只作溯源。身份、几何、真实张量、清单自身摘要、安装归属、许可和恢复字节仍强校验。外置文件经审核后用其原始字节摘要配置 `model_sha256`。
 
 按[原生服务配置](../models/README.md)用 `~/.config/dcat/accuracy_injection_precision.json` 选清单。先省略 `permit` 做只读发现，通过后只授权评审过的操作。并发实例用 `DCAT_CONFIG` 和独立私有 socket。沿用原生 `vllm serve`、eager、DedicatedWorker 与 Middleware，不写框架的 `--additional-config`。当前精准线阻断投机和外部共享 KV。
@@ -40,7 +44,7 @@ python -I -B tools/model_manifest --site /review/site check /review/fifth.model.
 
 1. **定义契约**　在 [service_catalogue.py](../fault_injection/b3/service_catalogue.py) 描述行号、对象、数学扰动、保持量、消费和恢复，复用唯一匹配的语义 Role。同步[公开名称](../dcatpfi_tools/b3_public_names.py)、版本与台账不变量。新增变体先判断是否共用行号。批次、标签或扫描槽不能派生第 19 个 Role。
 2. **绑定与实证**　在注册表复用或新增受审分支。四维分别核对模型制品、镜像签名和 AST（含 [patch 覆写链](../tools/framework_analysis/patches.py)及 MRv1/MRv2）、HardwareProfile 与运行时算子、ReplicaDiscovery 的有序并行组及复制关系。启动时可共绑多分支，首调核实真实 callable、形状、首读和旁读。按实际分支计数，未暴露融合源报 `FUSED_SOURCE_UNEXPOSED`。由 `CompositePlan.resolve()` 去重，单个 `CompositeSession` 负责全员启停与回滚。
-3. **声明与验收**　更新适用的 `models/*.model.json`，重审引用、摘要和许可。复核两套 CLI 与 CFE 导出。用独立入口分代跑无注入对照、注入、真实消费、清理、恢复和自然波动对照。核实全员卸钩、缓存重置和原址字节，含派生副本。超预算默认拒绝，仅经显式 `--allow-restart` 进入终止式隔离。测试覆盖缺成员、超时、分支漂移、恢复失败与跨代隔离。
+3. **声明与验收**　更新清单、引用、摘要和许可。复核两套 CLI 与 CFE 导出。用独立入口分代跑基线、注入、消费、停注、恢复和自然波动对照。持久操作获本轮许可后按 64 KiB 分块原址写入，`snapshot_bytes=0`。停注在当前 vLLM 配置中调用 `reload_weights()`，按本秩流式 SHA256 核对原始字段及派生副本。全部恢复后重新开流。原生重载失败、无盘 dummy 或还原未证实时保持全前端 HTTP 503 隔离，按 `RESTART_REQUIRED` 重新拉起实例。
 4. **溯源与构建**　对齐 [contract_trace.product](../tools/service_validation/contract_trace.py) 与 [implementation_map](../tools/service_validation/implementation_map.py) 的 PRIMARY、SECONDARY、`locations()`、绑定输入和入口读者。核对实际实现符号，更新分类表、正反例与动态导入清单。对已提交代码运行以下门禁。
 
 ```sh

@@ -4,15 +4,15 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [部署手册](MANUAL.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [架构与 41 条机理](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主 CFE](docs/TOOLREPOSITORY_INTEGRATION.md) · [Ascend950](docs/A5_ADAPTATION.md)
 
-> **W16　35 条推理算子行在线覆盖**　[下载 dev3003](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3003/release/unified-dev3003) · [现场复验](MANUAL.md#w16) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。
+> **W17　35 条推理算子行在线覆盖**　[下载 dev3004](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3004/release/unified-dev3004) · [现场复验](MANUAL.md#w17) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。
 
 > **版本沿革**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
 
 ## 下载与查阅
 
-[W16 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3003/release/unified-dev3003) · [版本与摘要](MANUAL.md#versions)
+[W17 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3004/release/unified-dev3004) · [版本与摘要](MANUAL.md#versions)
 
-[宿主配置](cfe/cfe.cnf) 和 [52 项别名表](cfe/pfi_aliases.json) 均从已安装 wheel 导出。W16 保留旧 47 项，新增分页、预填分段、乘加转换、偏移回绕和 FP16 乘加上溢。使用时按交付包核对配置、别名和清单摘要。
+[宿主配置](cfe/cfe.cnf)和 [52 项别名表](cfe/pfi_aliases.json)均由已安装的 wheel 导出。W17 保持所有 CLI 名及别名兼容。五份标准清单按运行中的 PCP 拓扑选择第 8 行。请按交付包核对配置、别名和清单摘要。
 
 下列 12 月演示材料按生成时版本归档。当前行号、原名与操作映射以 [8 月母表](docs/PRECISION_41_TAXONOMY.md) 和同包别名表为准。
 
@@ -43,13 +43,13 @@ flowchart TD
 
 ## 快速上手
 
-准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W16 和量化 Qwen4 TP2 为例。
+准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W17 和量化 Qwen4 TP2 为例。
 
 ```bash
 umask 077
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123003-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123004-py3-none-any.whl
 export MODEL_DIR=/models/Qwen4-35B-A3B
 export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 ```
@@ -59,7 +59,7 @@ export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 在同一终端先按[最小授权示例](MANUAL.md#precision)准备私有 HOME、外置 `q4.model.json`、清单 SHA256 和 `permit`。API 数可取默认值或指定框架支持的正整数，PP=1，关闭图、投机和共享外部 KV。业务监听与控制面分离，不需要开发模式。
 
 ```bash
-unset VLLM_SERVER_DEV_MODE
+# 场景 1 允许保留 VLLM_SERVER_DEV_MODE
 vllm serve "$MODEL_DIR" --served-model-name native --host 127.0.0.1 \
   --port 19869 --tensor-parallel-size 2 --api-server-count 1 \
   --enforce-eager --dtype bfloat16 --quantization ascend --reasoning-parser qwen4 \
@@ -87,7 +87,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 
 | 模型与布局 | 有哪些证据 | 哪些仍须核实 |
 | --- | --- | --- |
-| [Qwen4 BF16](models/q4_bf16.model.json) | 31 个常规候选，排除 10 个整数操作和 2 个标准 FIA 操作。#8 单独审查 PCP2 | 86 全尺寸 DP2×TP2/EP4 复验 |
+| [Qwen4 BF16](models/q4_bf16.model.json) | 31 个常规候选，排除 10 个整数操作和 2 个标准 FIA 操作。#8 由实测 PCP 拓扑激活 | 86 全尺寸 DP2×TP2/EP4 复验 |
 | [Qwen4 W4A8](models/q4.model.json) | 124 真权重。W10 单 API、DP2×TP1/EP2 两代跨线，六次动作均返回 0 | 86 的 DP2×TP2/EP4 精准全量、真实 ELF 转发 |
 | [Muse 1.5 W8A8](models/muse15_w8a8.model.json) | W6 四层 29/36 个适用操作通过。动态量化投影按生产者和首读配对 | 52 层权重的原生重载与本秩布局 |
 | [Muse 1.5 BF16](models/muse15_bf16.model.json) | W6 四层 21/36。87 完整 52 层 TP4 首轮 17/21，分页另有双卡复制对复验 | 87 双对复制头与修复后的全量结果 |
@@ -97,7 +97,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 
 通用现象不依赖特定模型层名，仍需可识别的采样边界。支持受审图模式和 MRv2 线性 MTP、DFlash、DSpark。投机 `effect.nan` 默认只读预检，服务端可显式设置 `allow_speculative_nan`。非线性草稿树和 Watermark 并用须另核读边。显式正文范围需要可判定的协议。
 
-精准机理按实际并行组及头、投影、专家分区接入合法的 DP ≥ 1 × TP ≥ 1 和可选 EP。单实例串行互斥。当前登记的边来自四类骨架和 q4、0.32、0.35 栈。共享词表记录实际同存储引用。带偏置、普通 GQA 加 MoE、非 DSA 的 V3/R1、ALiBi、sinks、注意力 softcap、GELU、GeGLU、LayerNorm 都需要针对受影响的读者补适配或独立证明。见[能力边界](docs/ARCHITECTURE_AND_41_MECHANISMS.md#limits)。
+精准机理按实际并行组及头、投影、专家分区接入合法的 DP ≥ 1 × TP ≥ 1 × PCP ≥ 1 和可选 EP。单实例串行互斥。当前登记的边来自四类骨架和 q4、0.32、0.35 栈。共享词表记录实际同存储引用。投影支持偏置及非对称偏移。普通 GQA 加 MoE、非 DSA 的 V3/R1、ALiBi、sinks、注意力 softcap、GELU、GeGLU、LayerNorm 都需要针对受影响的读者补适配或独立证明。见[能力边界](docs/ARCHITECTURE_AND_41_MECHANISMS.md#limits)。
 
 ## CLI 与宿主短名
 

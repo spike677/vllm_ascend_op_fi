@@ -15,11 +15,40 @@ from ..service_vocabulary_ops import VocabularyPatch
 from ..service_vocabulary_site import describe_local, tokens_for
 
 
-def check_softcap(local,raw,final,valid,shards,cap):
+def check_softcap(local,raw,final,valid,shards,cap,*,member=None,original=None,arithmetic=None):
     n=local.shape[-1]
     require(raw.shape[0]==len(local)==len(final) and raw.shape[1]>=final.shape[1]
             and n*shards==raw.shape[1] and n*(shards-1)<final.shape[1],'LOGIT_SHARDS')
     rows=list(valid)
+    if arithmetic is not None:
+        from ..service_nonfinite_ops import confirm
+        require(type(member) is int and 0<=member<shards,'LOGIT_MEMBER')
+        received=raw[:,member*n:(member+1)*n]
+        require(torch.equal(local,received),'GATHER_PEAK')
+        proof=confirm(original,local,tuple(valid),arithmetic=arithmetic)
+        total=0
+        # Remote shards select their own independent peaks. Inspect the real
+        # gathered columns, never assume the same column or sign across ranks.
+        for shard in range(shards):
+            start=shard*n
+            stop=min(start+n,final.shape[1])
+            for first in range(0,len(rows),max(1,(1<<20)//n)):
+                group=rows[first:first+max(1,(1<<20)//n)]
+                inputs=raw[group,start:stop]
+                outputs=final[group,start:stop]
+                hits=torch.isinf(inputs)
+                require(bool((hits.sum(1)<=1).all()),'GATHER_PEAK_COUNT')
+                total+=int(hits.sum())
+                if cap is None:
+                    require(bool((~hits | (outputs==inputs)).all()),'LOGIT_DIRECT_INF')
+                else:
+                    expected=(inputs.sign()*cap).to(outputs.dtype)
+                    require(recomputed(torch.where(hits,outputs,0),
+                                       torch.where(hits,expected,0),rounds=1),'LOGIT_SIGNED_CAP')
+        facts=dict(local_projection=proof['changed'],raw_logits=total)
+        if cap is None:
+            return dict(facts,final_inf=total)
+        return dict(facts,after_softcap=total,cap=cap)
     columns=slice(0,n*shards,n)
     require(bool(torch.isposinf(local[rows,0]).all()),'LOCAL_INF')
     require(bool(torch.isposinf(raw[rows,columns]).all()),'GATHER_INF')
@@ -93,15 +122,24 @@ class Outputs:
             out=base(hidden_states,*args,**kwargs)
             require('raw' in f and 'local' in f,'HEAD_READ')
             if valid and self.role=='projection_output':
-                info=check_softcap(f['local'],f['raw'],out,valid,len(self.module.tp),self.g.get('final_logit_softcapping'))
+                info=check_softcap(f['local'],f['raw'],out,valid,len(self.module.tp),
+                                   self.g.get('final_logit_softcapping'),member=self.module.member,
+                                   original=f.get('original'),arithmetic=f.get('arithmetic'))
                 self.details['softcap' if 'cap' in info else 'nonfinite_head']=info
                 self.counts.update({k:v for k,v in info.items() if k!='cap'})
+            if self.role=='matmul_inputs':
+                info=f['read'].review(f['raw'],self.items[0][1],sample=False)
+                if info:
+                    self.details['matmul']=info
+                    self.counts['operand_rows']+=info['valid_rows']
+                    f['changed']=True
             if self.role=='vocabulary':
                 read=f['read']
                 self.details['head']=read.review(f['raw'][:,:self.g['vocab_size']],self.persistent,
                                                  valid=valid,sample=False)
                 f['changed']=bool(valid and self.persistent.owner)
-            self.record(path,f['changed'],gathers=1)
+            self.max_consumed_reqs=max(self.max_consumed_reqs,len(valid))
+            self.record(path,f['changed'],skip=(f.get('arithmetic')or{}).get('skip','SAME_VALUE'),gathers=1)
             return out
         finally:
             self.reader=None
@@ -112,28 +150,32 @@ class Outputs:
             return base(layer,x,bias=bias)
         require(bias is None and 'local' not in f,'HEAD_OWNER')
         rows=list(f['valid'])
-        if self.role=='vocabulary':
-            f['read']=HeadRead(x,layer.weight)
+        if self.role in ('vocabulary','matmul_inputs'):
+            if self.role=='matmul_inputs':
+                from ..service_matmul_head import RangeRead
+                valid=tuple(rows) if len(rows)==len(x) else ()
+                f['read']=RangeRead(x,layer.weight,member=self.module.member,valid=valid,gain=self.spec.gain)
+            else:
+                f['read']=HeadRead(x,layer.weight)
             with f['read']:
                 local=base(layer,x,bias=bias)
         else:
             local=base(layer,x,bias=bias)
             if rows:
                 require(bool(torch.isfinite(local[rows]).all()),'HEAD_NONFINITE')
-                local=local.clone()
                 if self.role=='head_reduction':
+                    local=local.clone()
                     forward,reverse,tree=reduce_vocab(x[rows],head.weight,groups=self.spec.gain)
                     local[rows]=reverse
                     f['changed']=not torch.equal(forward,reverse)
                     self.counts['order_differences']+=int((forward!=reverse).sum())
                 else:
+                    from ..service_nonfinite_ops import substitute
                     if self.spec.mode=='fp16_overflow':
-                        from ..service_nonfinite_ops import natural_overflow
-                        self.details['arithmetic']=proof={}
-                        local[rows,0]=natural_overflow(local[rows,0],proof)
-                    else:
-                        local[rows,0]=float('inf')
-                    f['changed']=True
+                        f['original']=local
+                        self.details['arithmetic']=f['arithmetic']={}
+                    local=substitute(local,tuple(rows),arithmetic=f.get('arithmetic'))
+                    f['changed']=bool(f.get('arithmetic',{}).get('overflow_rows',len(rows)))
         f['local']=local
         return local
 

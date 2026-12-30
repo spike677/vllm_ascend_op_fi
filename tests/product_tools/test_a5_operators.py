@@ -135,7 +135,7 @@ class A5(unittest.TestCase):
         original=cache.clone()
         for mode,gain,target in [('key_post_int4',16,rows[-1:]),('tail_column',32,rows[-1:]),
                                  ('misdirect_kv',1,rows)]:
-            update=a5_cache.mutation(mode,gain,target)
+            update=a5_cache.mutation(mode,gain,target,first=data.size(-1)-64)
             report={}
             with self.assertRaisesRegex(RuntimeError,'native'):
                 with a5_cache.replace(target,update,report) as changed:

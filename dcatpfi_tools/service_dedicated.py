@@ -116,7 +116,7 @@ def validate(args):
                 and getattr(args,'data_parallel_size_local',None) in (None,args.data_parallel_size),
                 'NATIVE_LAYOUT')
     elif single.q4_tp():
-        require(args.tensor_parallel_size==(1 if pcp_declared() else 2) and args.data_parallel_size==1
+        require(args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
                 and (settings() or scope() in ((TP_NAME,),(ADDRESS_NAME,)) or single_head() or rehearsal() or producers()), 'Q4_TP_LAYOUT')
     elif single_engine():
@@ -730,7 +730,9 @@ class PairedControl:
 
     async def resolve(self,names,*,catalogue=False):
         from fault_injection.b3.service_catalogue import CONTRACTS
-        sites={name:dict(reason='DEDICATED_TASK_ONLY') for name in names}
+        from fault_injection.b3.service_catalogue import PCP_NAME
+        sites={name:dict(reason='PCP_NOT_ENABLED' if settings() and name==PCP_NAME and not pcp_declared()
+                         else 'DEDICATED_TASK_ONLY') for name in names}
         for n, summary in getattr(self, 'combined_by_name', {}).items():
             if n in sites and summary.get('execution_scope') in ('joint_scales', 'joint_codes'):
                 sites[n] = dict(reason=summary['reason'], recovery=summary['recovery'],

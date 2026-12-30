@@ -212,13 +212,13 @@ class Projections:
                 self.reader=self.pending=None
         if self.spec.mode in FLOAT_COMPUTE:
             from ..service_projection import linear_compute
-            require(getattr(layer,'bias',None) is None and all(a is None for a in args)
-                    and not any(v is not None for v in kwargs.values()),'LINEAR_BIAS')
+            # A row-parallel layer may defer its stored bias until after the sum.
+            bias=args[0] if args else kwargs.get('bias')
             if p in self.gated_paths:
                 require(self.source is None,'BF16_GATE_MISSING')
                 self.source=(x,x.clone())
             native=base(layer,x,*args,**kwargs)
-            out,detail=linear_compute(native,x,layer.weight,spans,self.spec.mode)
+            out,detail=linear_compute(native,x,layer.weight,spans,self.spec.mode,bias=bias)
             self.details['compute']=detail
             self.record(p,detail['changed_elements']>0,unchanged_inputs=1)
             return out
@@ -256,6 +256,8 @@ class Projections:
                 return produced
             require(not args and not any(v is not None for k,v in kwargs.items() if k!='dst_type')
                     and self.pending is None and same(x,self.reader[2]),'LINEAR_PRODUCER')
+            if self.spec.mode=='input_fp16_cast':
+                self.requantize=partial(self._encode_rows,**kwargs)
             self.pending=produced
         return produced
 
@@ -293,7 +295,8 @@ class Projections:
         if self.a5_producer:
             return a5.consume(self,path,layer,x,spans,consumer if part else base,args,kwargs,lease)
         result=invoke_qmm(consumer if part else base,args,kwargs,module=layer,source=x,produced=self.pending,spans=spans,
-                          spec=self.spec,stats=self.stats,scale_read=read,persistent=lease)
+                          spec=self.spec,stats=self.stats,scale_read=read,persistent=lease,
+                          requantize=getattr(self,'requantize',None))
         if self.spec.mode in COMPUTE_MODES:
             self.details['compute']=self.stats.history[-1]['metrics']
         self.completed+=1
