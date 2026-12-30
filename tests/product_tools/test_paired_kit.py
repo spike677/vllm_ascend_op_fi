@@ -25,7 +25,7 @@ class ModelKit(unittest.TestCase):
         history=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'/'paired-binding-dev179.json'
         data=kit.loads(kit.read(history,'d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf'))
         outcome=kit.declared_delta(data,rows)
-        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(33,28,5))
+        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(33,29,5))
         self.assertFalse(outcome['permission'] or outcome['device_test'])
         self.assertEqual(sum(len(row['origins']) for row in outcome['entries'].values()),39)
         self.assertNotIn(21,outcome['primary_rows'])
@@ -35,7 +35,7 @@ class ModelKit(unittest.TestCase):
         for entry in outcome['entries'].values():
             by_row.setdefault(entry['primary'],set()).add((entry['public'],entry['operation']['primitive_id'],
                              entry['operation']['semantic_version'],entry['protocol']))
-        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,10,20,30,31})
+        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,20,30,31})
         self.assertEqual(sum(map(len,by_row.values())),33)
         self.assertEqual(outcome['entries']['b3.row16.visual_compute_precision']['primary'],16)
         for mutate in (lambda v:v.pop(),lambda v:v.append(deepcopy(v[0])),
@@ -115,9 +115,9 @@ class ModelKit(unittest.TestCase):
         self.assertIn('qprod225bfix31',table[31][6])
         self.assertEqual([r['旧版双入口窗'] for r in operations if r['公开名']=='quant.previous_token_scale'],['无该序列记录'])
         self.assertEqual(sum(r[-3]=='缺少 TP 多成员边界' for r in table[1:]),5)
-        self.assertEqual(sum(r[2]=='静态可导出' for r in table),28)
+        self.assertEqual(sum(r[2]=='静态可导出' for r in table),29)
         self.assertEqual([int(r[0]) for r in table if r[2]=='联合只读'],[2,21])
-        self.assertEqual(sum(r[2]=='未开放' for r in table),11)
+        self.assertEqual(sum(r[2]=='未开放' for r in table),10)
         self.assertEqual(len(names),33)
         self.assertEqual(names[:4],['quant.saturation','norm.output_gain','projection.input_buffer_swap',
                                    'quant.activation_requant'])

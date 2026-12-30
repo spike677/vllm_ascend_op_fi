@@ -307,7 +307,10 @@ def check_local_variant(runner, profile, name, target, config, selection):
         require(settings() and selection['budget']['within_scope'], 'EXPERT_BITS_BUDGET')
         return
     if settings() and selection.get('dispatch',{}).get('reader')=='AscendUnquantizedLinearMethod.apply':
-        require(spec.mode=='previous' and name==target.name, 'INTEGER_PROJECTION_REQUIRED')
+        require((spec.mode=='previous' and name==target.name) or
+                (spec.mode=='input_fp16_cast' and NATIVE_RECIPES[target.name].mode=='previous'),
+                'INTEGER_PROJECTION_REQUIRED')
+        selection['dispatch']=dict(selection['dispatch'],mode=spec.mode)
         return
     if settings() and spec.mode in ('weight','weight_scale'):
         from .bindings.single import budget

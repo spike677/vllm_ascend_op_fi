@@ -66,6 +66,20 @@
     },
     {
       "adapter": "projection.1",
+      "name": "b3.row20.input_fp16_cast",
+      "public": "projection.input_fp16_cast",
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row31.early_dequant",
+      "public": "quant.early_dequant",
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
       "name": "b3.row31.previous_token_scale",
       "public": "quant.previous_token_scale",
       "unit": "adjacent_scale",
@@ -492,10 +506,10 @@
       "num_key_value_heads": 2
     },
     "metadata": {},
+    "metadata_policy": "audit_only",
     "model": "q4",
     "scope": "blue_reference",
-    "sharing": null,
-    "metadata_policy": "audit_only"
+    "sharing": null
   },
   "readers": {
     "choose_random_token": "categorical_sample",

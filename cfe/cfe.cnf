@@ -136,6 +136,12 @@ mechanism = norm.output_gain
 ? = ../precision_fi/dcatpfi-registry status norm.output_gain
 - = ../precision_fi/dcatpfi-registry disable norm.output_gain
 
+[pfi_norm_split_reduce]
+mechanism = norm.split_reduce
++ = ../precision_fi/dcatpfi-registry enable norm.split_reduce
+? = ../precision_fi/dcatpfi-registry status norm.split_reduce
+- = ../precision_fi/dcatpfi-registry disable norm.split_reduce
+
 [pfi_norm_variance_over]
 mechanism = norm.variance_over
 + = ../precision_fi/dcatpfi-registry enable norm.variance_over
@@ -160,6 +166,12 @@ mechanism = projection.input_buffer_swap
 ? = ../precision_fi/dcatpfi-registry status projection.input_buffer_swap
 - = ../precision_fi/dcatpfi-registry disable projection.input_buffer_swap
 
+[pfi_proj_in_fp16_cast]
+mechanism = projection.input_fp16_cast
++ = ../precision_fi/dcatpfi-registry enable projection.input_fp16_cast
+? = ../precision_fi/dcatpfi-registry status projection.input_fp16_cast
+- = ../precision_fi/dcatpfi-registry disable projection.input_fp16_cast
+
 [pfi_projection_nonfinite]
 mechanism = projection.nonfinite
 + = ../precision_fi/dcatpfi-registry enable projection.nonfinite
@@ -177,6 +189,12 @@ mechanism = quant.batch_scale_crowding
 + = ../precision_fi/dcatpfi-registry enable quant.batch_scale_crowding
 ? = ../precision_fi/dcatpfi-registry status quant.batch_scale_crowding
 - = ../precision_fi/dcatpfi-registry disable quant.batch_scale_crowding
+
+[pfi_quant_early_dequant]
+mechanism = quant.early_dequant
++ = ../precision_fi/dcatpfi-registry enable quant.early_dequant
+? = ../precision_fi/dcatpfi-registry status quant.early_dequant
+- = ../precision_fi/dcatpfi-registry disable quant.early_dequant
 
 [pfi_quant_previous_t_61a16aae]
 mechanism = quant.previous_token_scale

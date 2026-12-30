@@ -23,9 +23,9 @@ from .target_filter import select
 
 FILTER = {'module_glob':producer_binding('q4')['model']['module_glob']}
 NAMES = tuple(k for k,spec in CONTRACTS.items()
-              if spec.role==PROJECTION and adapter(spec)[0] is ProductionStep)
+              if spec.role==PROJECTION and spec.mode not in ('early_dequant','input_fp16_cast') and adapter(spec)[0] is ProductionStep)
 READERS = tuple(k for k,spec in CONTRACTS.items()
-                if spec.role==PROJECTION and adapter(spec)[0] is ReaderStep)
+                if spec.role==PROJECTION and spec.mode not in ('early_dequant','input_fp16_cast') and adapter(spec)[0] is ReaderStep)
 PERSISTENT = tuple(k for k,spec in CONTRACTS.items() if spec.role==PROJECTION and spec.persistent)
 METHOD = 'QsaProduction'
 

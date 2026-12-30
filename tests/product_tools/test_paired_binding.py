@@ -17,7 +17,7 @@ class Binding(unittest.TestCase):
 
     def test_cover(self):
         result=starts(self.docs.values())
-        for name,n,k in (('rows',30,10),('public',35,11),('combinations',44,14)):
+        for name,n,k in (('rows',31,10),('public',35,11),('combinations',44,14)):
             self.assertEqual((result[name]['items'],result[name]['minimum_profiles']),(n,k))
         self.assertEqual(len(result['repeated']),8)
         self.assertEqual(len(result['restart_profiles']),2)

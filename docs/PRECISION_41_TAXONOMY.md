@@ -1,6 +1,6 @@
-# 41 条精度故障分类体系与保真度权威口径说明
+# 8 月精度故障母表与算子保真度
 
-范围为 Precision 的 41 条需求。行号来自[原始台账](v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json)。对外汇报先说行号和实际分支，再给保真度及证据范围。Effects 不进入这套计数。
+8 月母表的 41 个编号和原名逐字保存在 [AUGUST_TITLES](../fault_injection/b3/catalogue.py)。原名不随推理实现、硬件能力或验收结果改变。11–12 月归档只用于追溯历史证据。
 
 ## 四个独立问题
 
@@ -21,61 +21,70 @@
 
 | 等级 | 主行数 | 可以作出的声明 |
 |---|---:|---|
-| 原机理一致 | 9 | 实际受损对象、错误关系和首读时序与目标一致。仍须独立证明本次绑定及恢复。 |
-| 算子边界等价近似 | 18 | 在可见算子边界构造受控的操作数或选择错误，保留对应读者。不能据此推断核内实现或现场根因。 |
-| 输出效果代理 | 4 | 23、26、28、39 仅证明可见效果或替代关系，分别不证明核内溢出、越界写、softmax 内核故障或累加器损坏。 |
+| 原机理一致 | 7 | 实际受损对象、错误关系和首读时序与目标一致。仍须独立证明本次绑定及恢复。 |
+| 算子边界等价近似 | 20 | 在可见算子边界构造受控的操作数或选择错误，保留对应读者。不能据此推断核内实现或现场根因。 |
+| 输出效果代理 | 5 | 22、23、26、28、41 仅复现传播后果或受控替代关系。 |
 | 核内离线诊断 | 3 | 33、34、35。另关联 31-C 独立算子案例，零新增主行、零在线命令。 |
-| 配置或部署范围外 | 7 | 1、4、5、25、27、29、36。保留历史引用，禁止替代计功。 |
+| 配置或部署范围外 | 6 | 1、4、5、25、29、36。保留独立编号，不计在线操作。 |
 
-**验收分母**　9 + 18 + 4 + 3 + 7 = 41。前三档合计 31 个具有运行时变体的主行。7、10、20、30、31 各多一个操作，合计 36 个公开操作槽位。普通清单 30 行、35 操作，第 8 行需独立 PCP2 声明。第 24 行两个名称随实际算法择一，第 19 行词表与门控复用同一名称。历史 `previous_seed` 不再加一。早期 `RUNTIME_ROWS` 的 28 行分母仍供旧归档使用，当前用 `NATIVE_RUNTIME_ROWS`、`TOPOLOGY_RUNTIME_ROWS` 对账。各模型按适用性与实测范围单列。
+**分母**　普通清单并集 31 行、38 个操作。PCP2 单列第 8 行，合计 32 行、39 个精准操作。7、18、30 各两种操作，20、31 各三种操作。第 24 行按实际采样实现择一，兼容入口和历史变体不加数。加上 8 个通用现象，宿主共 47 个别名、141 个动作。旧版配对模式 33 个操作按 8 月行号重排为 29 行。
+
+## 过渡编号对照
+
+| 11–12 月 B.3 标记 | 8 月行号与原名 | 公开操作与沿革 |
+|---|---|---|
+| #10a 批内挤压 | #15 大Batch下推理精度偏差 | `quant.batch_scale_crowding`，8 月 `fault15_scale_granularity`，10 月 `batch_shared_scale_v2_bf_statistics` |
+| #10b 单行尺度高估 | #10 离群值数值挤压 | `quant.scale_overestimate` |
+| #15 别名写丢失、#27 曾列重复 | #27 竞品实现不一致：特定私有数据排列格式 | `attention.alias_write_loss`，`fault27_alias_detach`，历史 NC1HWC0/NZ as_strided |
+| #25 通信、#36 BIOS | #36 跨机器通信故障 | 旧说明撤回。#25 保留第二条确定性计算需求。 |
+
+内部路由键保留旧拼写。公共报表按主行去重，不能从键中的数字推断主行。每行按最接近原始机理的可用变体定级，各操作另在导出中给出各自等级。
 
 ## 41 行主表
 
-同一单元格内按对应顺序列出变体。破折号表示没有运行时 Role 或公开命令。主行类别不代表某镜像、模型或拓扑已通过实测。
-
-| 行 | 批次 | 主标签 | 机理保真度等级 | Role | 公开操作 | 首错与边界 |
-|---:|---|---|---|---|---|---|
-| 1 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 配置 rope_scaling，需重新部署 |
-| 2 | 1 | 数值编码与重量化 | 原机理一致 | `projection` | `weight.requant_bias` | 整数权重持久错码，按物理分配恢复 |
-| 3 | 5a | 操作数精度损失 | 算子边界等价近似 | `shared_gate` | `activation.swiglu_precision` | SwiGLU 仅降低 Gate 精度，保留 Up |
-| 4 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 校准分布不符，离线制品问题 |
-| 5 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 缺失所需 RoPE 形态 |
-| 6 | 2 | 索引与映射错误 | 原机理一致 | `rotary` | `rope.position_clip` | 旋转读取位置截断至既定上界 |
-| 7 | 4 | 专家与路由错误 | 算子边界等价近似 | `mlp_output` / `expert_capacity` | `mlp.contribution_loss` / `moe.expert_overflow` | 有效 MLP 行贡献丢失或超容量专家贡献丢失 |
-| 8 | 5b | 索引与映射错误 | 原机理一致 | `residual_destination` | `pcp.restore_padding` | PCP2 恢复索引错读已初始化的填充行 |
-| 9 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.saturation` | 缩小编码步长，引入饱和 |
-| 10 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.batch_scale_crowding` / `quant.scale_overestimate` | 同批共享尺度或逐行高估后重编码 |
-| 11 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.activation_requant` | 仅目标读者实收错误激活码 |
-| 12 | 5a | 数值编码与重量化 | 算子边界等价近似 | `vocabulary` | `lm_head.vocabulary_collapse` | 词表行量化坍塌，验证分片及汇聚 |
-| 13 | 4 | 专家与路由错误 | 算子边界等价近似 | `expert_routing` | `moe.router_round` | 选择前舍入路由分数，TopK 可能不变 |
-| 14 | 3 | 操作数精度损失 | 原机理一致 | `main_cache` | `kv.key_quant.int4.token_post` | 旋转后 K 降精度，MLA 按联合布局 |
-| 15 | 3 | 存储别名错误 | 原机理一致 | `alias` | `attention.alias_write_loss` | 原状态别名更新丢失 |
-| 16 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.compute_precision` | 卷积操作数精度降低 |
-| 17 | 5c | 计算几何参数错误 | 算子边界等价近似 | `image_patches` | `vision.spatial_padding` | Conv3d 非对称补边，仅限实测几何 |
-| 18 | 2 | 归一化计算错误 | 原机理一致 | `norm` | `norm.output_gain` | 归一化输出缩放错误 |
-| 19 | 5a | 归约与分区错误 | 算子边界等价近似 | `head_reduction` | `lm_head.accumulation_precision` | 逆序合并 BF16 部分积，词表或门控 |
-| 20 | 1 / 5c | 输入来源错误 | 算子边界等价近似 | `projection` / `image_patches` | `projection.input_buffer_swap` / `vision.image_previous` | 同请求文本行或同图像补丁错用前驱输入 |
-| 21 | 1 | 尺度损坏与传递错误 | 原机理一致 | `projection` | `weight.scale_corruption` | 权重尺度损坏，连同派生 FP32 恢复 |
-| 22 | 2 | 索引与映射错误 | 原机理一致 | `rotary` | `rope.position_row_swap` | 旋转位置读错行 |
-| 23 | 5a | 中间精度与溢出 | 输出效果代理 | `projection_output` | `projection.nonfinite` | 投影输出写正无穷，可能被 softcap 截断 |
-| 24 | 5a | 采样随机性错误 | 算子边界等价近似 | `sampler` | `sampling.repeat_counter` / `sampling.exponential_noise` | 采样计数器复用或指数噪声变化 |
-| 25 | 范围 | 通信数据错误 | 配置或部署范围外 | — | — | 独立 HCCL 工具范围，不以 38 替代 |
-| 26 | 5b | 写入目的错误 | 输出效果代理 | `residual_destination` | `attention.destination_misdirect` | 私有残差实参错位，未写越界地址 |
-| 27 | 范围 | 存储别名错误 | 配置或部署范围外 | — | — | 重复第 15 行，不再导出 |
-| 28 | 5b | 归约与分区错误 | 输出效果代理 | `attention_key_mass` | `attention.denominator_proxy` | 重算可见键质量并替换门控前结果 |
-| 29 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 特定硬件条件，未开放 |
-| 30 | 2 | 归一化计算错误 | 算子边界等价近似 | `norm` | `norm.variance_over` / `norm.variance_under` | 归一化方差上偏或下偏 |
-| 31 | 1 | 尺度损坏与传递错误 | 算子边界等价近似 | `projection` | `quant.previous_token_scale` / `quant.scale_transfer_corruption` | 尺度传递错误，固定倍率与前驱错配分列 |
-| 32 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.input_quant` | 视觉补丁输入低精度往返 |
-| 33 | 5b | 归约与分区错误 | 核内离线诊断 | — | — | 分页解码核内累加 |
-| 34 | 5a | 中间精度与溢出 | 核内离线诊断 | — | — | 图融合内部精度差异 |
-| 35 | 5b | 归约与分区错误 | 核内离线诊断 | — | — | 注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序 |
-| 36 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | BIOS 部署配置 |
-| 37 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.rounding_bias` | 固定尺度，修改编码舍入方向 |
-| 38 | 5c | 通信数据错误 | 算子边界等价近似 | `tp_local_quant_sum` | `comm.allreduce_quant.entry` | TP SUM 前本地量化往返 |
-| 39 | 5a | 中间精度与溢出 | 输出效果代理 | `matmul_inputs` | `matmul.accumulation_range` | 有限部分积抵消输入，未改累加寄存器 |
-| 40 | 3 | 写入目的错误 | 算子边界等价近似 | `main_cache` | `kv.misdirect.in_block` | 同页写错槽，按真实地址对核读 |
-| 41 | 4 后补验 | 存储内容损坏 | 原机理一致 | `main_cache` | `kv.tail_corruption` | 发布后缓存尾列破坏，读后恢复 |
+| 行 | 8 月原名 | 批次 | 主标签 | 机理保真度等级 | Role | 公开操作 | 首错与边界 |
+|---:|---|---|---|---|---|---|---|
+| 1 | 预设配置与实际需求不匹配 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 预设参数无法满足目标长度或运行需求，属部署配置 |
+| 2 | 权重量化错误 | 1 | 数值编码与重量化 | 原机理一致 | `projection` | `weight.requant_bias` | 整数权重持久错码，按物理分配恢复 |
+| 3 | 优化器配置与标杆不一致 | 5a | 操作数精度损失 | 算子边界等价近似 | `shared_gate` | `activation.swiglu_precision` | 训练优化器与标杆不一致可能改变门控有效精度。推理侧仅窄化 SwiGLU 的 Gate，Up 保持原值，未重训 |
+| 4 | 量化矫正数据集分布与实际使用不一致 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 校准分布不符，离线制品问题 |
+| 5 | 竞品相关功能未实现未适配 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 架构缺失能力需适配，无法靠在途注入补齐 |
+| 6 | 代码实现逻辑错误：未考虑长序列适配 | 2 | 索引与映射错误 | 原机理一致 | `rotary` | `rope.position_clip` | 旋转读取位置截断至既定上界 |
+| 7 | 参数配置错误 | 4 | 专家与路由错误 | 算子边界等价近似 | `expert_capacity`、`mlp_output` | `mlp.contribution_loss`、`moe.expert_overflow` | 容量或筛选参数错误导致专家或 MLP 行贡献缺失，分别核实派发和合并 |
+| 8 | padding策略错误 | 5b | 索引与映射错误 | 原机理一致 | `residual_destination` | `pcp.restore_padding` | PCP2 恢复索引错读已初始化的填充行 |
+| 9 | 离群值饱和 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.saturation` | 缩小编码步长，引入饱和 |
+| 10 | 离群值数值挤压 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.scale_overestimate` | 逐行高估动态尺度后重编码，零码比例上升 |
+| 11 | 关键层/敏感算子精度坍塌 | 1 | 数值编码与重量化 | 算子边界等价近似 | `projection` | `quant.activation_requant` | 仅目标读者实收错误激活码 |
+| 12 | token词表映射坍塌 | 5a | 数值编码与重量化 | 算子边界等价近似 | `vocabulary` | `lm_head.vocabulary_collapse` | 本地词表动态选行，INT8 残差量化碰撞。核对分片、汇聚和逐字节恢复 |
+| 13 | MoE 专家路由偏移 | 4 | 专家与路由错误 | 算子边界等价近似 | `expert_routing` | `moe.router_round` | 选择前舍入路由分数，TopK 可能不变 |
+| 14 | KV Cache量化位置编码信息丢失 | 3 | 操作数精度损失 | 原机理一致 | `main_cache` | `kv.key_quant.int4.token_post` | 旋转后 K 降精度，MLA 按联合布局 |
+| 15 | 大Batch下推理精度偏差 | 1 | 数值编码与重量化 | 原机理一致 | `projection` | `quant.batch_scale_crowding` | 同一步至少两个有效请求真实共享 amax/127，重编 INT8 送入 QMM |
+| 16 | 低精度误差累积 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.compute_precision` | 卷积操作数截尾后参与真实多项乘加，局部误差沿视觉塔累积，未修改硬件内部累加器 |
+| 17 | 代码实现逻辑错误：padding策略实现错误 | 5c | 计算几何参数错误 | 算子边界等价近似 | `image_patches` | `vision.spatial_padding` | Conv3d 非对称补边，仅限实测几何 |
+| 18 | 确定性计算未实现 | 2 | 归一化计算错误 | 算子边界等价近似 | `norm` | `norm.output_gain`、`norm.split_reduce` | 真实 RMS 输入分块 BF16 归约与分立逆平方根。固定顺序不承诺随机性，旧增益操作仅为输出效果代理 |
+| 19 | 浮点数累加序不当 | 5a | 归约与分区错误 | 算子边界等价近似 | `head_reduction` | `lm_head.accumulation_precision` | 逆序合并 BF16 部分积，词表或门控 |
+| 20 | 硬件导致算子不支持未拦截 | 1 / 5c | 输入来源错误 | 算子边界等价近似 | `image_patches`、`projection` | `projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` | 缺少类型拦截时以 FP16 操作数执行线性乘法。文本和图像前驱替换均为传播代理 |
+| 21 | NPU适配引入额外参数 | 1 | 尺度损坏与传递错误 | 算子边界等价近似 | `projection` | `weight.scale_corruption` | 适配器新增的逐列尺度及派生副本影响每次反量化。损坏实参并恢复两个副本，未添加网络层 |
+| 22 | tensor下标超出数值范围 | 2 | 索引与映射错误 | 输出效果代理 | `rotary` | `rope.position_row_swap` | 只有错读合法 RoPE 源行的后果。约 10 MiB 相位表无法触发超过 2 GiB 的 INT32 字节偏移回绕 |
+| 23 | 精度溢出：数值格式精度不够导致精度溢出 | 5a | 中间精度与溢出 | 输出效果代理 | `projection_output` | `projection.nonfinite` | 投影输出写正无穷，可能被 softcap 截断 |
+| 24 | 算子实现精度不一致：指数函数精度实现错误 | 5a | 采样随机性错误 | 算子边界等价近似 | `sampler` | `sampling.exponential_noise`、`sampling.repeat_counter` | 指数噪声除数改变为边界近似，复用计数器仅代理采样后果，均未重写指数核 |
+| 25 | 确定性计算未实现 | 范围 | 归约与分区错误 | 配置或部署范围外 | — | — | 与 18 同名但原始条目独立，缺少本行专用触发条件 |
+| 26 | 越界读写：内存踩踏覆盖 | 5b | 写入目的错误 | 输出效果代理 | `residual_destination` | `attention.destination_misdirect` | 私有残差实参错位，未写越界地址 |
+| 27 | 竞品实现不一致：特定私有数据排列格式 | 3 | 存储别名错误 | 算子边界等价近似 | `alias` | `attention.alias_write_loss` | 私有布局转视图后别名断开，副本写入未回到同代原状态。未重造 NC1HWC0 或 NZ 布局 |
+| 28 | tiling切分策略的逻辑异常 | 5b | 归约与分区错误 | 输出效果代理 | `attention_key_mass` | `attention.denominator_proxy` | 重算可见键质量并替换门控前结果 |
+| 29 | 精度溢出：特定硬件数值格式导致精度溢出 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 特定硬件条件，未开放 |
+| 30 | 边界值异常 | 2 | 归一化计算错误 | 算子边界等价近似 | `norm` | `norm.variance_over`、`norm.variance_under` | 归一化方差上偏或下偏 |
+| 31 | 融合算子反量化位置不当 | 1 | 尺度损坏与传递错误 | 原机理一致 | `projection` | `quant.early_dequant`、`quant.previous_token_scale`、`quant.scale_transfer_corruption` | 31-A 提前解码两路 INT8，BF16 乘积进入真实读者。等级仅指算术路径，未更改图优化器 |
+| 32 | 输入数据类型强转低精丢失 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.input_quant` | 视觉补丁输入低精度往返 |
+| 33 | tiling切分策略不同分支处理精度不一致 | 5b | 归约与分区错误 | 核内离线诊断 | — | — | 分页解码核内累加 |
+| 34 | 矩阵乘加融合后数据格式转换精度丢失 | 5a | 中间精度与溢出 | 核内离线诊断 | — | — | 图融合内部精度差异 |
+| 35 | 浮点数累加序不当 | 5b | 归约与分区错误 | 核内离线诊断 | — | — | 注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序 |
+| 36 | 跨机器通信故障 | 范围 | 通信数据错误 | 配置或部署范围外 | — | — | 跨机通信由独立工具验证，38 的本地精度误差不替代 |
+| 37 | 浮点 round 舍入方式处理与GPU不一致 | 1 | 数值编码与重量化 | 原机理一致 | `projection` | `quant.rounding_bias` | 保留真实动态尺度，将可复算的最近舍入换为 floor，原 QMM 消费新码。未声称所有 GPU 按 floor 舍入 |
+| 38 | 通信算子精度误差 | 5c | 通信数据错误 | 算子边界等价近似 | `tp_local_quant_sum` | `comm.allreduce_quant.entry` | TP SUM 前本地量化往返 |
+| 39 | 累加器溢出 | 5a | 中间精度与溢出 | 算子边界等价近似 | `matmul_inputs` | `matmul.accumulation_range` | 有限 BF16 对冲操作数触发实际矩阵乘的非有限中间累加。核内寄存器位置和微指令顺序不可见 |
+| 40 | KV Cache 更新路径中的物理线性地址精度丢失 | 3 | 写入目的错误 | 算子边界等价近似 | `main_cache` | `kv.misdirect.in_block` | 物理线性地址有效位不足可使两个更新槽混叠。受控地写入同页另一合法槽，未截断硬件指针 |
+| 41 | 算子内存越界 | 4 后补验 | 存储内容损坏 | 输出效果代理 | `main_cache` | `kv.tail_corruption` | 模拟相邻算子越界踩踏后的尾列损坏。仅清零本次已发布的合法 KV 尾列，读后原址恢复，无野地址访问 |
 
 ## 第 31 行的四个证据对象
 
@@ -83,7 +92,7 @@
 
 | 变体 | 被破坏的关系 | Role、入口与保真边界 |
 |---|---|---|
-| 31-A | 提前反量化导致整数乘路径退化 | 目标为 `projection`。独立定义，尚无独立公开实现，不以倍率对照代验。 |
+| 31-A | 提前反量化导致纯整数乘路径退化 | `projection`，`quant.early_dequant`。取同一目标有效行的原 INT8 码和逐行、逐列尺度，先解码成 BF16 再矩阵乘。只选对称 W8 线性层，不解包 W4 专家。 |
 | 31-B | 同请求相邻位置的真实尺度误归属 | `projection`，`quant.previous_token_scale`，算子边界等价近似。核实生产者、位置、原码和旁读。MRv1 索引投影限本步连续行。 |
 | 31-C | W13 融合量化中，SwiGLU 写回与逐行归约之间同步缺失 | 核内离线诊断。首读是同一行绝对值归约，无独立 Role 或在线命令。只取得隔离原生算子对照。 |
 | F36 固定倍率对照 | 仅改变送入读者的尺度乘数 | `projection`，`quant.scale_transfer_corruption`，算子边界等价近似。源尺度和整数码保持，不能证明 31-A/B/C。 |

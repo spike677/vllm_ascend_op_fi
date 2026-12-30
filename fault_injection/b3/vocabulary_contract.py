@@ -17,7 +17,7 @@ def describe(module, *, rank, members):
         weight_rows=module.weight.shape[0],shard={name:getattr(shard,name) for name in FIELDS})
 
 
-def review(rows,members,token_ids):
+def review(rows,members,token_ids,*,sparse=False):
     require(members and len(set(members))==len(members) and all(type(r) is int and r>=0 for r in members),
             'VOCAB_ACTUAL_MEMBERS_REQUIRED')
     require(len(rows)==len(members) and {r['rank'] for r in rows}==set(members),'VOCAB_ALL_RANKS_REQUIRED')
@@ -47,7 +47,7 @@ def review(rows,members,token_ids):
         require(type(row['weight_rows']) is int and row['weight_rows']==po+pa,'VOCAB_PHYSICAL_ROWS_OR_PADDING')
         local_rows=sorted(t-s['org_vocab_start_index'] for t in token_ids
                           if s['org_vocab_start_index']<=t<s['org_vocab_end_index'])
-        require(not local_rows or local_rows==list(range(local_rows[0],local_rows[-1]+1)),
+        require(sparse or not local_rows or local_rows[-1]-local_rows[0]+1==len(local_rows),
                 'VOCAB_NONCONTIGUOUS_HANDLER_REGION')
         for t in token_ids:
             if s['org_vocab_start_index']<=t<s['org_vocab_end_index']:covered[t].append(rank)

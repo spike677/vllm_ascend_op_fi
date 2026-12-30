@@ -25,13 +25,13 @@
 
 ### 按问题选择章节
 
-先读第 01–03 节定位包、运行 CPU 夹具和理解四级判定。第 04–08 节走读四条调用链，第 09–14 节给出配置、扩展与排障方法。之后是 8 个现象、41 个主行、36 个操作槽位的实现索引及跨版本证据。
+先读第 01–03 节定位包、运行 CPU 夹具和理解四级判定。第 04–08 节走读四条调用链，第 09–14 节给出配置、扩展与排障方法。之后是 8 个现象、41 个主行、39 个操作槽位的实现索引及跨版本证据。
 
 ### 代码定位约定
 
 路径从本仓库根目录起算。源码索引中的 .py 后数字为生成时的定义起始行。每个入口用 AST 确认定义存在，后续变更请按类与函数重定位。静态找到函数不构成真实命中。
 
-黄区用 W10 复验 44 段宿主配置，A5 以 W11 的镜像模拟为限。W9 实卡窗口和宿主验收见配套文档。下文索引以仓库代码定位，运行时以已安装版本为准。
+黄区用 W15 复验 47 段宿主配置，A5 仅有镜像模拟，W15 的三镜像回执见交付包 checks/a5.json。W9 实卡窗口和宿主验收见配套文档。下文索引以仓库代码定位，运行时以已安装版本为准。
 
 ## 01  从入口识别实际运行的代码
 
@@ -165,7 +165,7 @@ effect_distribution.Distribution._repeat_id 寻找最近可延续片段，_ranke
 
 ## 06  走读二　量化饱和与尺度拥挤
 
-入口为 #9 quant.saturation 与 #10a quant.batch_scale_crowding。以 W8 Dense 的动态线性分支为例。QSA 共享生产和 V4.1 索引投影需另看各自读者。
+入口为 #9 quant.saturation 与 #15 quant.batch_scale_crowding。以 W8 Dense 的动态线性分支为例。QSA 共享生产和 V4.1 索引投影需另看各自读者。
 
 ### 1　只在当前请求帧挂接
 
@@ -184,7 +184,7 @@ W : actual shard   weight_scale : output channels
 
 Projections.linear_apply 确定 path、layer、x、spans。quantize 先运行 npu_dynamic_quant，确认来源与 pending 唯一。product 在 npu_quant_matmul 前取同一包。quant_squeeze_join.invoke_qmm 核整数码、逐词尺度与层权重来源，交真实消费者执行。
 
-9 取 s′=s/256，重算 sat8(round(x/s′))。#10a 对同批多个请求的有效行取 max(abs(x))/127，再重编码。把第 7 行设为极大填充值必须不影响结果。只有一个请求时不能把多个 token 冒充批次。
+9 取 s′=s/256，重算 sat8(round(x/s′))。#15 对同批多个请求的有效行取 max(abs(x))/127，再重编码。把第 7 行设为极大填充值必须不影响结果。只有一个请求时不能把多个 token 冒充批次。
 
 ### 3　异常与停注
 
@@ -451,7 +451,7 @@ Qwen4、Muse 两种精度和普通 Llama 在 MRv2 常规或线性验证时，有
 
 ## 16  如何读实现索引
 
-后续逐行列出 31 个在线主行，共 36 个操作槽位。两个变体用 ①、② 对齐对应命令、表格与源码。其余 10 行单列，避免把无公开命令的项目写成可运行示例。
+普通清单并集覆盖 31 个主行、38 个精准操作。PCP2 另加第 8 行，合计 32 行、39 个精准操作。加上 8 个通用现象，宿主共 47 个别名、141 个动作。静态候选、现场授权、真实消费和恢复分别核验。
 
 ### 使用路径还原真实对象
 
@@ -472,60 +472,64 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 
 > 在 W6 的 V4.1 语言缩模中，视觉第 20 图像与第 32 行仅有镜像和 CPU 核验。W9 的多 DP、MRv2 与 W4A8 按新窗口计数。
 
-| 主行 | 公开名与变体 | 宿主短名 | 定位 |
-| --- | --- | --- | --- |
-| [#1](#row-1) | 无运行时命令 | — | 离线或范围外 |
-| [#2](#row-2) | weight.requant_bias | pfi_weight_rq_bias | projection |
-| [#3](#row-3) | activation.swiglu_precision | pfi_activation_swigl_614edeaf | shared_gate |
-| [#4](#row-4) | 无运行时命令 | — | 离线或范围外 |
-| [#5](#row-5) | 无运行时命令 | — | 离线或范围外 |
-| [#6](#row-6) | rope.position_clip | pfi_rope_position_clip | rotary |
-| [#7](#row-7) | mlp.contribution_loss | pfi_mlp_contribution_loss | mlp_output |
-| [#7](#row-7) | moe.expert_overflow | pfi_moe_expert_overflow | expert_capacity |
-| [#8](#row-8) | pcp.restore_padding | pfi_pcp_restore_padding | residual_destination |
-| [#9](#row-9) | quant.saturation | pfi_quant_saturation | projection |
-| [#10](#row-10) | quant.batch_scale_crowding | pfi_quant_batch_scal_8de01d8b | projection |
-| [#10](#row-10) | quant.scale_overestimate | pfi_quant_scale_overestimate | projection |
-| [#11](#row-11) | quant.activation_requant | pfi_quant_activation_requant | projection |
-| [#12](#row-12) | lm_head.vocabulary_collapse | pfi_lm_head_vocabula_b585f578 | vocabulary |
-| [#13](#row-13) | moe.router_round | pfi_moe_router_round | expert_routing |
-| [#14](#row-14) | kv.key_quant.int4.token_post | pfi_kv_key_quant_int4_8e7b7d | main_cache |
-| [#15](#row-15) | attention.alias_write_loss | pfi_attn_alias_write_loss | alias |
-| [#16](#row-16) | vision.compute_precision | pfi_vision_compute_precision | image_patches |
-| [#17](#row-17) | vision.spatial_padding | pfi_vision_spatial_padding | image_patches |
-| [#18](#row-18) | norm.output_gain | pfi_norm_output_gain | norm |
-| [#19](#row-19) | lm_head.accumulation_precision | pfi_lm_head_accumula_be1655f3 | head_reduction |
-| [#20](#row-20) | projection.input_buffer_swap | pfi_proj_in_buffer_swap | projection |
-| [#20](#row-20) | vision.image_previous | pfi_vision_image_previous | image_patches |
-| [#21](#row-21) | weight.scale_corruption | pfi_weight_scale_corruption | projection |
-| [#22](#row-22) | rope.position_row_swap | pfi_rope_position_row_swap | rotary |
-| [#23](#row-23) | projection.nonfinite | pfi_projection_nonfinite | projection_output |
-| [#24](#row-24) | sampling.repeat_counter / sampling.exponential_noise | pfi_sampling_repeat_counter | sampler |
-| [#25](#row-25) | 无运行时命令 | — | 离线或范围外 |
-| [#26](#row-26) | attention.destination_misdirect | pfi_attention_destin_fdc252f5 | residual_destination |
-| [#27](#row-27) | 无运行时命令 | — | 离线或范围外 |
-| [#28](#row-28) | attention.denominator_proxy | pfi_attn_denom_proxy | attention_key_mass |
-| [#29](#row-29) | 无运行时命令 | — | 离线或范围外 |
-| [#30](#row-30) | norm.variance_over | pfi_norm_variance_over | norm |
-| [#30](#row-30) | norm.variance_under | pfi_norm_variance_under | norm |
-| [#31](#row-31) | quant.previous_token_scale | pfi_quant_previous_t_61a16aae | projection |
-| [#31](#row-31) | quant.scale_transfer_corruption | pfi_quant_scale_tran_3e4f6207 | projection |
-| [#32](#row-32) | vision.input_quant | pfi_vision_input_quant | image_patches |
-| [#33](#row-33) | 无运行时命令 | — | 离线或范围外 |
-| [#34](#row-34) | 无运行时命令 | — | 离线或范围外 |
-| [#35](#row-35) | 无运行时命令 | — | 离线或范围外 |
-| [#36](#row-36) | 无运行时命令 | — | 离线或范围外 |
-| [#37](#row-37) | quant.rounding_bias | pfi_quant_rounding_bias | projection |
-| [#38](#row-38) | comm.allreduce_quant.entry | pfi_comm_allreduce_q_fbda6ca2 | tp_local_quant_sum |
-| [#39](#row-39) | matmul.accumulation_range | pfi_matmul_accumulation_range | matmul_inputs |
-| [#40](#row-40) | kv.misdirect.in_block | pfi_kv_misdirect_in_block | main_cache |
-| [#41](#row-41) | kv.tail_corruption | pfi_kv_tail_corrupt | main_cache |
+| 主行 | 8 月原名 | 公开名与变体 | 宿主短名 | 定位 |
+| --- | --- | --- | --- | --- |
+| [#1](#row-1) | 预设配置与实际需求不匹配 | 无运行时命令 | — | 离线或范围外 |
+| [#2](#row-2) | 权重量化错误 | weight.requant_bias | pfi_weight_rq_bias | projection |
+| [#3](#row-3) | 优化器配置与标杆不一致 | activation.swiglu_precision | pfi_activation_swigl_614edeaf | shared_gate |
+| [#4](#row-4) | 量化矫正数据集分布与实际使用不一致 | 无运行时命令 | — | 离线或范围外 |
+| [#5](#row-5) | 竞品相关功能未实现未适配 | 无运行时命令 | — | 离线或范围外 |
+| [#6](#row-6) | 代码实现逻辑错误：未考虑长序列适配 | rope.position_clip | pfi_rope_position_clip | rotary |
+| [#7](#row-7) | 参数配置错误 | mlp.contribution_loss | pfi_mlp_contribution_loss | mlp_output |
+| [#7](#row-7) | 参数配置错误 | moe.expert_overflow | pfi_moe_expert_overflow | expert_capacity |
+| [#8](#row-8) | padding策略错误 | pcp.restore_padding | pfi_pcp_restore_padding | residual_destination |
+| [#9](#row-9) | 离群值饱和 | quant.saturation | pfi_quant_saturation | projection |
+| [#10](#row-10) | 离群值数值挤压 | quant.scale_overestimate | pfi_quant_scale_overestimate | projection |
+| [#11](#row-11) | 关键层/敏感算子精度坍塌 | quant.activation_requant | pfi_quant_activation_requant | projection |
+| [#12](#row-12) | token词表映射坍塌 | lm_head.vocabulary_collapse | pfi_lm_head_vocabula_b585f578 | vocabulary |
+| [#13](#row-13) | MoE 专家路由偏移 | moe.router_round | pfi_moe_router_round | expert_routing |
+| [#14](#row-14) | KV Cache量化位置编码信息丢失 | kv.key_quant.int4.token_post | pfi_kv_key_quant_int4_8e7b7d | main_cache |
+| [#15](#row-15) | 大Batch下推理精度偏差 | quant.batch_scale_crowding | pfi_quant_batch_scal_8de01d8b | projection |
+| [#16](#row-16) | 低精度误差累积 | vision.compute_precision | pfi_vision_compute_precision | image_patches |
+| [#17](#row-17) | 代码实现逻辑错误：padding策略实现错误 | vision.spatial_padding | pfi_vision_spatial_padding | image_patches |
+| [#18](#row-18) | 确定性计算未实现 | norm.output_gain | pfi_norm_output_gain | norm |
+| [#18](#row-18) | 确定性计算未实现 | norm.split_reduce | pfi_norm_split_reduce | norm |
+| [#19](#row-19) | 浮点数累加序不当 | lm_head.accumulation_precision | pfi_lm_head_accumula_be1655f3 | head_reduction |
+| [#20](#row-20) | 硬件导致算子不支持未拦截 | projection.input_buffer_swap | pfi_proj_in_buffer_swap | projection |
+| [#20](#row-20) | 硬件导致算子不支持未拦截 | projection.input_fp16_cast | pfi_proj_in_fp16_cast | projection |
+| [#20](#row-20) | 硬件导致算子不支持未拦截 | vision.image_previous | pfi_vision_image_previous | image_patches |
+| [#21](#row-21) | NPU适配引入额外参数 | weight.scale_corruption | pfi_weight_scale_corruption | projection |
+| [#22](#row-22) | tensor下标超出数值范围 | rope.position_row_swap | pfi_rope_position_row_swap | rotary |
+| [#23](#row-23) | 精度溢出：数值格式精度不够导致精度溢出 | projection.nonfinite | pfi_projection_nonfinite | projection_output |
+| [#24](#row-24) | 算子实现精度不一致：指数函数精度实现错误 | sampling.repeat_counter | pfi_sampling_repeat_counter | sampler |
+| [#25](#row-25) | 确定性计算未实现 | 无运行时命令 | — | 离线或范围外 |
+| [#26](#row-26) | 越界读写：内存踩踏覆盖 | attention.destination_misdirect | pfi_attention_destin_fdc252f5 | residual_destination |
+| [#27](#row-27) | 竞品实现不一致：特定私有数据排列格式 | attention.alias_write_loss | pfi_attn_alias_write_loss | alias |
+| [#28](#row-28) | tiling切分策略的逻辑异常 | attention.denominator_proxy | pfi_attn_denom_proxy | attention_key_mass |
+| [#29](#row-29) | 精度溢出：特定硬件数值格式导致精度溢出 | 无运行时命令 | — | 离线或范围外 |
+| [#30](#row-30) | 边界值异常 | norm.variance_over | pfi_norm_variance_over | norm |
+| [#30](#row-30) | 边界值异常 | norm.variance_under | pfi_norm_variance_under | norm |
+| [#31](#row-31) | 融合算子反量化位置不当 | quant.early_dequant | pfi_quant_early_dequant | projection |
+| [#31](#row-31) | 融合算子反量化位置不当 | quant.previous_token_scale | pfi_quant_previous_t_61a16aae | projection |
+| [#31](#row-31) | 融合算子反量化位置不当 | quant.scale_transfer_corruption | pfi_quant_scale_tran_3e4f6207 | projection |
+| [#32](#row-32) | 输入数据类型强转低精丢失 | vision.input_quant | pfi_vision_input_quant | image_patches |
+| [#33](#row-33) | tiling切分策略不同分支处理精度不一致 | 无运行时命令 | — | 离线或范围外 |
+| [#34](#row-34) | 矩阵乘加融合后数据格式转换精度丢失 | 无运行时命令 | — | 离线或范围外 |
+| [#35](#row-35) | 浮点数累加序不当 | 无运行时命令 | — | 离线或范围外 |
+| [#36](#row-36) | 跨机器通信故障 | 无运行时命令 | — | 离线或范围外 |
+| [#37](#row-37) | 浮点 round 舍入方式处理与GPU不一致 | quant.rounding_bias | pfi_quant_rounding_bias | projection |
+| [#38](#row-38) | 通信算子精度误差 | comm.allreduce_quant.entry | pfi_comm_allreduce_q_fbda6ca2 | tp_local_quant_sum |
+| [#39](#row-39) | 累加器溢出 | matmul.accumulation_range | pfi_matmul_accumulation_range | matmul_inputs |
+| [#40](#row-40) | KV Cache 更新路径中的物理线性地址精度丢失 | kv.misdirect.in_block | pfi_kv_misdirect_in_block | main_cache |
+| [#41](#row-41) | 算子内存越界 | kv.tail_corruption | pfi_kv_tail_corrupt | main_cache |
+
+[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W15 新增路径。
 
 <a id="row-2"></a>
 
-## #2  持久整数权重偏移
+## #2  权重量化错误
 
-> 批次 1    /    原机理一致    /    数值编码与重量化
+> 批次 1　/　数值编码与重量化　/　原机理一致　/　1 个操作
 
 `weight.requant_bias`     Role  `projection`
 
@@ -554,9 +558,11 @@ Dense W8 可改 weight_target 的层与角色。Qwen4 和 V4.1 沿各自受审�
 
 <a id="row-3"></a>
 
-## #3  SwiGLU 门控精度损失
+## #3  优化器配置与标杆不一致
 
-> 批次 5a    /    算子边界等价近似    /    操作数精度损失
+> 批次 5a　/　操作数精度损失　/　算子边界等价近似　/　1 个操作
+
+训练优化器与标杆不一致可能改变门控有效精度。推理侧仅窄化 SwiGLU 的 Gate，Up 保持原值，未重训。
 
 `activation.swiglu_precision`     Role  `shared_gate`
 
@@ -585,9 +591,9 @@ Dense W8 可改 weight_target 的层与角色。Qwen4 和 V4.1 沿各自受审�
 
 <a id="row-6"></a>
 
-## #6  旋转位置超过上限后截断
+## #6  代码实现逻辑错误：未考虑长序列适配
 
-> 批次 2    /    原机理一致    /    索引与映射错误
+> 批次 2　/　索引与映射错误　/　原机理一致　/　1 个操作
 
 `rope.position_clip`     Role  `rotary`
 
@@ -616,9 +622,11 @@ Dense W8 可改 weight_target 的层与角色。Qwen4 和 V4.1 沿各自受审�
 
 <a id="row-7"></a>
 
-## #7  MLP 贡献丢失与专家容量溢出
+## #7  参数配置错误
 
-> 批次 4    /    算子边界等价近似    /    专家与路由错误
+> 批次 4　/　专家与路由错误　/　算子边界等价近似　/　2 个操作
+
+容量或筛选参数错误导致专家或 MLP 行贡献缺失，分别核实派发和合并。
 
 ① `mlp.contribution_loss`     Role  `mlp_output`
 
@@ -653,9 +661,9 @@ AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。W12 在 FusedMC2 
 
 <a id="row-8"></a>
 
-## #8  PCP2 恢复索引错读填充行
+## #8  padding策略错误
 
-> 批次 5b    /    原机理一致    /    索引与映射错误
+> 批次 5b　/　索引与映射错误　/　原机理一致　/　1 个操作
 
 `pcp.restore_padding`     Role  `residual_destination`
 
@@ -684,9 +692,9 @@ Qwen4 专用 TP1×PCP2 清单。切回第 26 行必须恢复解码器残差绑�
 
 <a id="row-9"></a>
 
-## #9  重量化饱和
+## #9  离群值饱和
 
-> 批次 1    /    算子边界等价近似    /    数值编码与重量化
+> 批次 1　/　数值编码与重量化　/　算子边界等价近似　/　1 个操作
 
 `quant.saturation`     Role  `projection`
 
@@ -715,46 +723,17 @@ Qwen4 专用 TP1×PCP2 清单。切回第 26 行必须恢复解码器残差绑�
 
 <a id="row-10"></a>
 
-## #10  批次尺度拥挤与单行尺度高估
+## #10  离群值数值挤压
 
-> 批次 1    /    算子边界等价近似    /    数值编码与重量化
+> 批次 1　/　数值编码与重量化　/　算子边界等价近似　/　1 个操作
 
-① `quant.batch_scale_crowding`     Role  `projection`
-
-② `quant.scale_overestimate`     Role  `projection`
-
-同批峰值会挤压小幅值行的分辨率。单行高估也会让细节归零。
-
-① 取当步全部有效行的最大绝对值除以 127，所有行共用该尺度。单行跳过。② 令 s′ = 64s。两个变体都重算 q′ = sat8(round(x / s′))，再一起传入 q′ 和 s′。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | self_attn.qkv_proj | npu_quant_matmul |
-| Muse W8 | 5 族动态投影 | npu_quant_matmul |
-| Muse BF | 不适用 | — |
-| V4.1 | self_attn.indexer.wq_b | npu_quant_matmul |
-| Llama BF | 未列入该夹具 | — |
-| Llama W8 | 4 族线性投影 | npu_quant_matmul |
-
-### 实现位置和允许的切换
-
-① [`quant_squeeze.py:68`](../fault_injection/b3/quant_squeeze.py#L68)  shared_codes   /   [`quant_squeeze.py:110`](../fault_injection/b3/quant_squeeze.py#L110)  transform   /   [`quant_squeeze_join.py:10`](../fault_injection/b3/quant_squeeze_join.py#L10)  local_spans
-
-① 只在同一步的有效行间共享峰值。② 仅在同一投影读者处增大行尺度，二者互为对照。
-
-② [`quant_squeeze.py:79`](../fault_injection/b3/quant_squeeze.py#L79)  _encode   /   [`quant_squeeze_join.py:75`](../fault_injection/b3/quant_squeeze_join.py#L75)  invoke_qmm
-
-W8 动态量化路径。静态权重尺度另见第 21 行。
-
-验收　核实原码未直接配给放大尺度。对比大小幅值两行和单行反例，回收私有实参并移除读边。
+`quant.scale_overestimate` 将目标逐行尺度放大 64 倍，用原激活重新计算饱和 INT8 码。核对步长、零码和原生产者输入。读者为原生 npu_quant_matmul。见 [quant_squeeze._encode](../fault_injection/b3/quant_squeeze.py)。
 
 <a id="row-11"></a>
 
-## #11  激活编码与尺度失配
+## #11  关键层/敏感算子精度坍塌
 
-> 批次 1    /    算子边界等价近似    /    数值编码与重量化
+> 批次 1　/　数值编码与重量化　/　算子边界等价近似　/　1 个操作
 
 `quant.activation_requant`     Role  `projection`
 
@@ -783,40 +762,19 @@ W8 动态量化路径。静态权重尺度另见第 21 行。
 
 <a id="row-12"></a>
 
-## #12  词表权重坍塌
+## #12  token词表映射坍塌
 
-> 批次 5a    /    算子边界等价近似    /    数值编码与重量化
+> 批次 5a　/　数值编码与重量化　/　算子边界等价近似　/　1 个操作
 
-`lm_head.vocabulary_collapse`     Role  `vocabulary`
+`lm_head.vocabulary_collapse` 从本地 tokenizer 对数字、常见中英文词和标点编码，排除特殊符号、停止符、无效字符与分片外 ID。按第一分片、合法词表上界和 4 MiB 快照预算裁剪，最多 512 行。明确跳过 tokenizer 的整数夹具只验证有界行操作。
 
-相邻词向量在粗量化网格上重合，候选得分趋同。
-
-默认选词元 10、11、12。持有分片的秩按特征均值居中，步长放大 256 倍，执行有符号 INT8 重编码和反量化并原址写回。核对线性层与跨卡汇聚。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | language_model.lm_head | torch.nn.functional.linear |
-| Muse W8 | lm_head | lm_head.apply |
-| Muse BF | lm_head | lm_head.apply |
-| V4.1 | language_model.lm_head | torch.nn.functional.linear |
-| Llama BF | lm_head | lm_head.apply |
-| Llama W8 | lm_head | lm_head.apply |
-
-### 实现位置和允许的切换
-
-[`service_vocabulary_ops.py:94`](../fault_injection/b3/service_vocabulary_ops.py#L94)  VocabularyPatch.install   /   [`service_vocabulary_ops.py:116`](../fault_injection/b3/service_vocabulary_ops.py#L116)  VocabularyPatch.restore   /   [`bindings/outputs.py:109`](../fault_injection/b3/bindings/outputs.py#L109)  Outputs.head
-
-模型级独立词表头。只有归属该词表行的秩写入。排查嵌入权重别名，不能改成中间层。
-
-验收　非属主秩零写入。局部快照上限 1 MiB。检查原址、形状与字节 SHA256，不以张量版本计数代替字节校验。
+属主按特征均值居中，将 INT8 步长放大 256 倍，反量化后用一次 index_copy_ 原址写入。核对正确编码可分、错误编码碰撞、实收权重及汇聚列相同。共享嵌入配置或物理存储均拒绝。清理时核对地址与逐字节摘要。参见 [选行](../fault_injection/b3/service_vocabulary_site.py)、[快照](../fault_injection/b3/service_vocabulary_ops.py) 与 [真实词表首读](../fault_injection/b3/service_vocabulary_read.py)。
 
 <a id="row-13"></a>
 
-## #13  专家路由分数舍入
+## #13  MoE 专家路由偏移
 
-> 批次 4    /    算子边界等价近似    /    专家与路由错误
+> 批次 4　/　专家与路由错误　/　算子边界等价近似　/　1 个操作
 
 `moe.router_round`     Role  `expert_routing`
 
@@ -845,9 +803,9 @@ W8 动态量化路径。静态权重尺度另见第 21 行。
 
 <a id="row-14"></a>
 
-## #14  旋转后的 K 缓存精度损失
+## #14  KV Cache量化位置编码信息丢失
 
-> 批次 3    /    原机理一致    /    操作数精度损失
+> 批次 3　/　操作数精度损失　/　原机理一致　/　1 个操作
 
 `kv.key_quant.int4.token_post`     Role  `main_cache`
 
@@ -876,40 +834,19 @@ W8 动态量化路径。静态权重尺度另见第 21 行。
 
 <a id="row-15"></a>
 
-## #15  状态别名写入丢失
+## #15  大Batch下推理精度偏差
 
-> 批次 3    /    原机理一致    /    存储别名错误
+> 批次 1　/　数值编码与重量化　/　原机理一致　/　1 个操作
 
-`attention.alias_write_loss`     Role  `alias`
-
-实际写者更新了临时副本，持久状态保留了旧值。
-
-先完成原生解码预热，再把目标引用指向已初始化的私有克隆。写者执行一次，验证副本发生变化、原槽仍是旧值。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | linear_attn | causal_conv1d_update |
-| Muse W8 | 不适用 | — |
-| Muse BF | 不适用 | — |
-| V4.1 | self_attn | npu_sparse_flash_mla |
-| Llama BF | 未列入该夹具 | — |
-| Llama W8 | 未列入该夹具 | — |
-
-### 实现位置和允许的切换
-
-[`service_gdn.py:287`](../fault_injection/b3/service_gdn.py#L287)  Q4Alias.update   /   [`service_v41_alias.py:90`](../fault_injection/b3/service_v41_alias.py#L90)  AliasReader.scatter   /   [`service_alias.py:77`](../fault_injection/b3/service_alias.py#L77)  private_window
-
-选择 GDN 状态更新或 MLA 的已审别名写者，必须先有旧状态。普通 Dense attention 无此角色。
-
-验收　核对后续状态读取，排空并失效相关缓存。Muse 没有对应递归或联合状态，不能借普通分页槽替代。
+`quant.batch_scale_crowding` 溯源 `fault15_scale_granularity` 与 `batch_shared_scale_v2_bf_statistics`。只在同一调度步、同一生产域有至少两条有效请求时工作。排除填充后取 max(abs(x))/127，以同一步长重编码所有有效行。单请求跳过。核对 [shared_codes](../fault_injection/b3/quant_squeeze.py) 到 [invoke_qmm](../fault_injection/b3/quant_squeeze_join.py) 的真实码与尺度。
 
 <a id="row-16"></a>
 
-## #16  视觉卷积操作数精度下降
+## #16  低精度误差累积
 
-> 批次 5c    /    算子边界等价近似    /    操作数精度损失
+> 批次 5c　/　操作数精度损失　/　算子边界等价近似　/　1 个操作
+
+卷积操作数截尾后参与真实多项乘加，局部误差沿视觉塔累积，未修改硬件内部累加器。
 
 `vision.compute_precision`     Role  `image_patches`
 
@@ -938,9 +875,9 @@ W8 动态量化路径。静态权重尺度另见第 21 行。
 
 <a id="row-17"></a>
 
-## #17  卷积空间补边错位
+## #17  代码实现逻辑错误：padding策略实现错误
 
-> 批次 5c    /    算子边界等价近似    /    计算几何参数错误
+> 批次 5c　/　计算几何参数错误　/　算子边界等价近似　/　1 个操作
 
 `vision.spatial_padding`     Role  `image_patches`
 
@@ -969,40 +906,19 @@ W8 动态量化路径。静态权重尺度另见第 21 行。
 
 <a id="row-18"></a>
 
-## #18  归一化输出增益异常
+## #18  确定性计算未实现
 
-> 批次 2    /    原机理一致    /    归一化计算错误
+> 批次 2　/　归一化计算错误　/　算子边界等价近似　/　2 个操作
 
-`norm.output_gain`     Role  `norm`
+R15 的 `norm.split_reduce` 使用真实 x、gamma、epsilon 与权重偏移。先在 BF16 中平方，以 63 列分块求和，最后一块补零，除数保持原宽。分段和、合并和、均方、加稳定项、逆平方根及乘权重均保留 BF16 舍入点。对照本次原生归一化，保持填充行、旁读和残差不变。固定分块只证明分立与融合路径的精度差，不证明重复运行的随机性。
 
-RMSNorm 或 Q-Norm 的输出增益传参错误，改变下游输入幅值。
-
-正常归一化后将有效行私有输出改成 y′ = 256y。Muse 的共享无权重 qk_norm 先处理 Q，再处理 K，按调用次序与形状只替换 Q。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | self_attn.q_norm | rotary_emb.forward |
-| Muse W8 | self_attn.qk_norm | attn.forward |
-| Muse BF | self_attn.qk_norm | attn.forward |
-| V4.1 | input_layernorm | dsa_v41_forward |
-| Llama BF | input_layernorm | qkv_proj.forward |
-| Llama W8 | input_layernorm | qkv_proj.forward |
-
-### 实现位置和允许的切换
-
-[`service_position_ops.py:63`](../fault_injection/b3/service_position_ops.py#L63)  normalized_operand   /   [`bindings/decoder.py:32`](../fault_injection/b3/bindings/decoder.py#L32)  shared_norm   /   [`bindings/rms.py:82`](../fault_injection/b3/bindings/rms.py#L82)  CarriedResidual.weighted
-
-标准带权重输入或注意力后 RMSNorm，Qwen4 加权 Q，Muse 共享 Q/K 的 Q 次。各自更换 reader。
-
-验收　用 K、残差、原权重和 padding 作保持量。验证下一算子实际读取增益结果。调用后释放副本，停注撤钩。
+`norm.output_gain` 仍只把原输出乘 256，按输出效果代理验收。核对 [normalized_operand](../fault_injection/b3/service_position_ops.py)、[分立读边](../fault_injection/b3/service_prepared_text.py) 与 [残差归一化](../fault_injection/b3/bindings/rms.py)。
 
 <a id="row-19"></a>
 
-## #19  矩阵乘部分积累加顺序改变
+## #19  浮点数累加序不当
 
-> 批次 5a    /    算子边界等价近似    /    归约与分区错误
+> 批次 5a　/　归约与分区错误　/　算子边界等价近似　/　1 个操作
 
 `lm_head.accumulation_precision`     Role  `head_reduction`
 
@@ -1031,46 +947,21 @@ Qwen4 可切 mlp 的 router_reduction，首读改为 router._compute_routing。�
 
 <a id="row-20"></a>
 
-## #20  文本行或图像补丁错用前驱
+## #20  硬件导致算子不支持未拦截
 
-> 批次 1 / 5c    /    算子边界等价近似    /    输入来源错误
+> 批次 1 / 5c　/　输入来源错误　/　算子边界等价近似　/　3 个操作
 
-① `projection.input_buffer_swap`     Role  `projection`
+R17 的 `projection.input_fp16_cast` 在目标线性层将实际浮点激活与权重转为 FP16，执行真实 FP16 矩阵乘，结果回到原输出类型。FP16 最大有限值为 65504，小值可能下溢。BF16 的普通数值往返常可精确保持，故同时核对乘积差异。W8 路径先按原尺度解码权重，使用量化前激活，包含绕过激活量化的影响。出现非有限结果时软拒绝。
 
-② `vision.image_previous`     Role  `image_patches`
-
-双缓冲或步进错误使当前输入误用前一个位置。
-
-① 同一请求的连续有效区间长度至少为 2 时，用倒数第二行替换末行。② 每幅图独立定位，在同一图块内用上一补丁替换末补丁。两者都使用私有副本。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | ① self_attn.qkv_proj<br>② visual.patch_embed.proj | ① npu_quant_matmul<br>② visual.position_add |
-| Muse W8 | ① 5 族动态投影<br>② vision_encoder.conv1_linear | ① npu_quant_matmul<br>② ln_pre |
-| Muse BF | ① 5 族 BF16 投影<br>② vision_encoder.conv1_linear | ① linear<br>② ln_pre |
-| V4.1 | ① self_attn.indexer.wq_b<br>② vision.patch_embed.proj | ① npu_quant_matmul<br>② vision.blocks.0.norm1 |
-| Llama BF | ① 4 族线性投影<br>② 未列入该夹具 | ① linear<br>② — |
-| Llama W8 | ① 4 族线性投影<br>② 未列入该夹具 | ① npu_quant_matmul<br>② — |
-
-### 实现位置和允许的切换
-
-① [`service_projection.py:50`](../fault_injection/b3/service_projection.py#L50)  transform_projection   /   [`bindings/projections.py:95`](../fault_injection/b3/bindings/projections.py#L95)  private_previous   /   [`bindings/projections.py:171`](../fault_injection/b3/bindings/projections.py#L171)  Projections.linear_apply
-
-① 请求内前驱。BF16 用私有连续副本，W8 核对码和行尺度。② 同图内前驱，不能跨图。
-
-② [`service_visual_ops.py:35`](../fault_injection/b3/service_visual_ops.py#L35)  previous_patches   /   [`service_visual.py:65`](../fault_injection/b3/service_visual.py#L65)  Visual.images   /   [`bindings/outputs.py:164`](../fault_injection/b3/bindings/outputs.py#L164)  Outputs.patch
-
-可选卷积或已审线性视觉塔。第一个图块保留，同波多图按独立范围绑定。
-
-验收　单行和跨请求边界跳过。BF16 保留门控、残差和原输入。图像路径按同波真实图像配对，读后释放副本并失效编码器缓存。
+`projection.input_buffer_swap` 复用同一请求的合法前驱，`vision.image_previous` 只在同一图像段复用前一补丁。两条旧操作均为来源错误传播代理，不能代替 FP16 对照。参见 [linear_compute](../fault_injection/b3/service_projection.py)、[线性绑定](../fault_injection/b3/bindings/projections.py) 与 [视觉读者](../fault_injection/b3/service_visual_read.py)。
 
 <a id="row-21"></a>
 
-## #21  持久权重尺度损坏
+## #21  NPU适配引入额外参数
 
-> 批次 1    /    原机理一致    /    尺度损坏与传递错误
+> 批次 1　/　尺度损坏与传递错误　/　算子边界等价近似　/　1 个操作
+
+适配器新增的逐列尺度及派生副本影响每次反量化。损坏实参并恢复两个副本，未添加网络层。
 
 `weight.scale_corruption`     Role  `projection`
 
@@ -1099,40 +990,17 @@ Qwen4 可切 mlp 的 router_reduction，首读改为 router._compute_routing。�
 
 <a id="row-22"></a>
 
-## #22  位置编码读取前一行
+## #22  tensor下标超出数值范围
 
-> 批次 2    /    原机理一致    /    索引与映射错误
+> 批次 2　/　索引与映射错误　/　输出效果代理　/　1 个操作
 
-`rope.position_row_swap`     Role  `rotary`
-
-索引偏移导致下一步沿用上一位置的旋转角。
-
-对实际旋转层的有效位置使用 p′ = max(p − 1, 0)，保留原位置张量与旋转表。仅变更此读者所见索引。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | self_attn.rotary_emb | _forward_prepared |
-| Muse W8 | self_attn.rotary_emb | attn.forward |
-| Muse BF | self_attn.rotary_emb | attn.forward |
-| V4.1 | self_attn | npu_sparse_flash_mla |
-| Llama BF | self_attn.rotary_emb | attn.forward |
-| Llama W8 | self_attn.rotary_emb | attn.forward |
-
-### 实现位置和允许的切换
-
-[`service_position_ops.py:47`](../fault_injection/b3/service_position_ops.py#L47)  rotary_operand   /   [`bindings/decoder.py:138`](../fault_injection/b3/bindings/decoder.py#L138)  Decoder.rope
-
-同第 6 行旋转位置源。前驱是位置值的前一格，不是上一请求或上一物理槽。
-
-验收　位置 0 保持，位置 1 读 0。验证全局 NoPE 层未进入该路径，调用后释放私有索引。
+`rope.position_row_swap` 仅在合法相位表行之间替换。示例表约 10 MiB，真实 INT32 正偏移上界接近 2 GiB。离线单测用标量 INT32 乘 1024 验证 2²¹ 行的符号翻转与 2²²+3 行绕回 3072。未构造越界指针、未分配超大表，在线仅观察错误相位的传播。见 [logical_rows](../fault_injection/b3/service_position_ops.py) 与 [离线标量对照](../tests/product_tools/test_w15_precision.py)。
 
 <a id="row-23"></a>
 
-## #23  投影结果出现正无穷
+## #23  精度溢出：数值格式精度不够导致精度溢出
 
-> 批次 5a    /    输出效果代理    /    中间精度与溢出
+> 批次 5a　/　中间精度与溢出　/　输出效果代理　/　1 个操作
 
 `projection.nonfinite`     Role  `projection_output`
 
@@ -1161,9 +1029,9 @@ Qwen4 可切 mlp 的 router_reduction，首读改为 router._compute_routing。�
 
 <a id="row-24"></a>
 
-## #24  随机采样中的计数或噪声偏差
+## #24  算子实现精度不一致：指数函数精度实现错误
 
-> 批次 5a    /    算子边界等价近似    /    采样随机性错误
+> 批次 5a　/　采样随机性错误　/　算子边界等价近似　/　1 个操作
 
 `sampling.repeat_counter` 或 `sampling.exponential_noise`     Role  `sampler`
 
@@ -1192,9 +1060,9 @@ MRv2 对私有随机位置计数器按 1 取模，复用同一种子下的分位
 
 <a id="row-26"></a>
 
-## #26  注意力输出错入残差通道
+## #26  越界读写：内存踩踏覆盖
 
-> 批次 5b    /    输出效果代理    /    写入目的错误
+> 批次 5b　/　写入目的错误　/　输出效果代理　/　1 个操作
 
 `attention.destination_misdirect`     Role  `residual_destination`
 
@@ -1221,11 +1089,44 @@ MRv2 对私有随机位置计数器按 1 取模，复用同一种子下的分位
 
 验收　保留原地址和无关通道，合并后释放私有实参。该代理仅验证错位传播，不证明发生越界写。
 
+<a id="row-27"></a>
+
+## #27  竞品实现不一致：特定私有数据排列格式
+
+> 批次 3　/　存储别名错误　/　算子边界等价近似　/　1 个操作
+
+私有布局转视图后别名断开，副本写入未回到同代原状态。未重造 NC1HWC0 或 NZ 布局。
+
+`attention.alias_write_loss`     Role  `alias`
+
+实际写者更新了临时副本，持久状态保留了旧值。
+
+先完成原生解码预热，再把目标引用指向已初始化的私有克隆。写者执行一次，验证副本发生变化、原槽仍是旧值。
+
+### 各模型入口与首读者
+
+| 适用清单 | 默认入口或约束 | 对应读边 |
+| --- | --- | --- |
+| Qwen4 | linear_attn | causal_conv1d_update |
+| Muse W8 | 不适用 | — |
+| Muse BF | 不适用 | — |
+| V4.1 | self_attn | npu_sparse_flash_mla |
+| Llama BF | 未列入该夹具 | — |
+| Llama W8 | 未列入该夹具 | — |
+
+### 实现位置和允许的切换
+
+[`service_gdn.py:287`](../fault_injection/b3/service_gdn.py#L287)  Q4Alias.update   /   [`service_v41_alias.py:90`](../fault_injection/b3/service_v41_alias.py#L90)  AliasReader.scatter   /   [`service_alias.py:77`](../fault_injection/b3/service_alias.py#L77)  private_window
+
+选择 GDN 状态更新或 MLA 的已审别名写者，必须先有旧状态。普通 Dense attention 无此角色。
+
+验收　核对后续状态读取，排空并失效相关缓存。Muse 没有对应递归或联合状态，不能借普通分页槽替代。
+
 <a id="row-28"></a>
 
-## #28  注意力归一化分母重复计入
+## #28  tiling切分策略的逻辑异常
 
-> 批次 5b    /    输出效果代理    /    归约与分区错误
+> 批次 5b　/　归约与分区错误　/　输出效果代理　/　1 个操作
 
 `attention.denominator_proxy`     Role  `attention_key_mass`
 
@@ -1254,9 +1155,9 @@ MRv2 对私有随机位置计数器按 1 取模，复用同一种子下的分位
 
 <a id="row-30"></a>
 
-## #30  归一化二阶矩高估与低估
+## #30  边界值异常
 
-> 批次 2    /    算子边界等价近似    /    归一化计算错误
+> 批次 2　/　归一化计算错误　/　算子边界等价近似　/　2 个操作
 
 ① `norm.variance_over`     Role  `norm`
 
@@ -1291,46 +1192,19 @@ MRv2 对私有随机位置计数器按 1 取模，复用同一种子下的分位
 
 <a id="row-31"></a>
 
-## #31  前驱尺度误归属与固定倍率对照
+## #31  融合算子反量化位置不当
 
-> 批次 1    /    算子边界等价近似    /    尺度损坏与传递错误
+> 批次 1　/　尺度损坏与传递错误　/　原机理一致　/　3 个操作
 
-① `quant.previous_token_scale`     Role  `projection`
+31-A 对应 R28。`quant.early_dequant` 取同一 W8A8 线性目标的真实 INT8 激活、逐行尺度、INT8 权重与逐列尺度。分别反量化到 BF16，执行 BF16 矩阵乘并替代原 QMM 有效输出。原 QMM 仅供比较并保留填充及融合旁路列。Q4 用主 QKV，V4.1 用索引查询，普通动态线性用首个声明投影。只选一层，列块至多 1024，工作区估算上限 384 MiB，拒绝非对称、W4 打包和不匹配布局。没有修改图优化器。
 
-② `quant.scale_transfer_corruption`     Role  `projection`
-
-相同整数码可因读取错误尺度而产生不同幅值。四个证据对象必须分开判定。
-
-① 31-B 保持 qₜ，实际 QMM 读取同请求上一有效位置的 sₜ₋₁。MRv1 索引投影仅取本步连续行。② F36 保持 qₜ 与源尺度，仅向目标读者传 sₜ / 256。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | self_attn.qkv_proj | npu_quant_matmul |
-| Muse W8 | 5 族动态投影 | npu_quant_matmul |
-| Muse BF | 不适用 | — |
-| V4.1 | self_attn.indexer.wq_b | npu_quant_matmul |
-| Llama BF | 未列入该夹具 | — |
-| Llama W8 | 4 族线性投影 | npu_quant_matmul |
-
-### 实现位置和允许的切换
-
-① [`service_scale_history.py:23`](../fault_injection/b3/service_scale_history.py#L23)  predecessor   /   [`service_scale_history.py:163`](../fault_injection/b3/service_scale_history.py#L163)  History.commit   /   [`bindings/qsa.py:114`](../fault_injection/b3/bindings/qsa.py#L114)  PreviousScale.prepare
-
-① 同请求已确认的前驱行尺度，换槽必须核身份。② 固定传输损坏独立启用。
-
-② [`service_projection.py:50`](../fault_injection/b3/service_projection.py#L50)  transform_projection   /   [`quant_squeeze_join.py:75`](../fault_injection/b3/quant_squeeze_join.py#L75)  invoke_qmm
-
-A 类提前反量化与 C 类核内同步无可替换在线点。F36 只作固定倍率对照。
-
-验收　请求结束或清理即丢弃 History，禁止串请求。31-A 提前反量化尚无独立公开实现。31-C 是融合核写回与归约同步问题，见独立规范。两者均不能靠 F36 代验。
+31-B `quant.previous_token_scale` 仅借用同请求的前驱尺度。F36 `quant.scale_transfer_corruption` 仅修改消费端倍率。两者为算子边界等价近似。31-C 是融合核写回与归约同步问题，只保留离线证据。参见 [算术](../fault_injection/b3/service_projection.py)、[配对](../fault_injection/b3/quant_squeeze_join.py) 与 [读者历史](../fault_injection/b3/service_scale_history.py)。
 
 <a id="row-32"></a>
 
-## #32  视觉图块输入低精度往返
+## #32  输入数据类型强转低精丢失
 
-> 批次 5c    /    算子边界等价近似    /    操作数精度损失
+> 批次 5c　/　操作数精度损失　/　算子边界等价近似　/　1 个操作
 
 `vision.input_quant`     Role  `image_patches`
 
@@ -1359,9 +1233,11 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-37"></a>
 
-## #37  量化舍入方向偏差
+## #37  浮点 round 舍入方式处理与GPU不一致
 
-> 批次 1    /    算子边界等价近似    /    数值编码与重量化
+> 批次 1　/　数值编码与重量化　/　原机理一致　/　1 个操作
+
+保留真实动态尺度，将可复算的最近舍入换为 floor，原 QMM 消费新码。未声称所有 GPU 按 floor 舍入。
 
 `quant.rounding_bias`     Role  `projection`
 
@@ -1390,9 +1266,9 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-38"></a>
 
-## #38  跨卡求和前的本地量化误差
+## #38  通信算子精度误差
 
-> 批次 5c    /    算子边界等价近似    /    通信数据错误
+> 批次 5c　/　通信数据错误　/　算子边界等价近似　/　1 个操作
 
 `comm.allreduce_quant.entry`     Role  `tp_local_quant_sum`
 
@@ -1421,40 +1297,19 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-39"></a>
 
-## #39  矩阵乘累加范围异常
+## #39  累加器溢出
 
-> 批次 5a    /    输出效果代理    /    中间精度与溢出
+> 批次 5a　/　中间精度与溢出　/　算子边界等价近似　/　1 个操作
 
-`matmul.accumulation_range`     Role  `matmul_inputs`
-
-单项有限且精确和为零的内积，在有限精度累加时仍可能产生非有限值。
-
-全部行有效时为原生 BF16 GEMM 构造全 K 抵消实参，前半段部分积为正、后半段为负。保留真实 GEMM 返回值。Muse BF16 末层 o_proj 样本记录 6,656 个 +inf。
-
-### 各模型入口与首读者
-
-| 适用清单 | 默认入口或约束 | 对应读边 |
-| --- | --- | --- |
-| Qwen4 | language_model.lm_head | logits_processor._gather_logits |
-| Muse W8 | 不适用 | — |
-| Muse BF | self_attn.o_proj | linear |
-| V4.1 | self_attn.wo_b | wo_b.all_reduce |
-| Llama BF | self_attn.o_proj | linear |
-| Llama W8 | 未列入该夹具 | — |
-
-### 实现位置和允许的切换
-
-[`service_matmul_call.py:61`](../fault_injection/b3/service_matmul_call.py#L61)  OperandCall.prepare   /   [`service_matmul_ops.py:73`](../fault_injection/b3/service_matmul_ops.py#L73)  cancellation_vectors   /   [`service_matmul_v41.py:130`](../fault_injection/b3/service_matmul_v41.py#L130)  V41Range.apply   /   [`bindings/projections.py:171`](../fault_injection/b3/bindings/projections.py#L171)  Projections.linear_apply
-
-按模型切换 head_gemm、bf16_gemm 或 output_gemm。必须是可见 BF16 GEMM 并核临时内存。
-
-验收　检查原始输入及持久权重，归还私有实参。该结果不能证明累加寄存器损坏。Muse W8A8 的 o_proj 为 QMM，词表超 512 MiB 运算预算。
+`matmul.accumulation_range` 构造全有限 BF16 对冲操作数，数学目标保持有限而放大中间部分和，以真实 NPU Cube 矩阵乘触发 FP32 累加范围异常。核对两侧操作数全有限、完整 K、真实矩阵乘的非有限结果和下一个读者。由输入及算术结果推断溢出，不声称已定位首个溢出的内部寄存器。该操作按算子边界等价近似验收。见 [OperandCall](../fault_injection/b3/service_matmul_call.py)。
 
 <a id="row-40"></a>
 
-## #40  同页缓存更新错槽
+## #40  KV Cache 更新路径中的物理线性地址精度丢失
 
-> 批次 3    /    算子边界等价近似    /    写入目的错误
+> 批次 3　/　写入目的错误　/　算子边界等价近似　/　1 个操作
+
+物理线性地址有效位不足可使两个更新槽混叠。受控地写入同页另一合法槽，未截断硬件指针。
 
 `kv.misdirect.in_block`     Role  `main_cache`
 
@@ -1483,9 +1338,11 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-41"></a>
 
-## #41  缓存尾列清零
+## #41  算子内存越界
 
-> 批次 4 后补验    /    原机理一致    /    存储内容损坏
+> 批次 4 后补验　/　存储内容损坏　/　输出效果代理　/　1 个操作
+
+模拟相邻算子越界踩踏后的尾列损坏。仅清零本次已发布的合法 KV 尾列，读后原址恢复，无野地址访问。
 
 `kv.tail_corruption`     Role  `main_cache`
 
@@ -1518,9 +1375,9 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-33"></a>
 
-### #33  分页解码内部累加
+### #33  tiling切分策略不同分支处理精度不一致
 
-5b     /     归约与分区错误     /     核内离线诊断
+> 批次 5b　/　归约与分区错误　/　核内离线诊断
 
 分页注意力核跨页块归约时产生累加差异。固定输入和页表，独立比较参考累加与分页内核输出。仅限核内离线诊断。无在线首读或恢复命令。
 
@@ -1528,9 +1385,9 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-34"></a>
 
-### #34  图融合内部精度差异
+### #34  矩阵乘加融合后数据格式转换精度丢失
 
-5a     /     中间精度与溢出     /     核内离线诊断
+> 批次 5a　/　中间精度与溢出　/　核内离线诊断
 
 图编译器融合和重排改变了中间有限精度计算。保留图、编译参数和相同输入，对照融合前后结果。eager 路径不提供该核内读边，离线记录。
 
@@ -1538,9 +1395,9 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 <a id="row-35"></a>
 
-### #35  形状改变分块与浮点累加顺序
+### #35  浮点数累加序不当
 
-5b     /     归约与分区错误     /     核内离线诊断
+> 批次 5b　/　归约与分区错误　/　核内离线诊断
 
 相同数值在不同批量或序列形状下触发不同 tiling 和并行粒度。固定有效值，对照形状、分块计划与核内归约顺序。离线保留对照数据，不能从最终输出直接认定根因。
 
@@ -1554,9 +1411,9 @@ W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能�
 
 <a id="row-1"></a>
 
-### #1  RoPE 伸缩配置错误
+### #1  预设配置与实际需求不匹配
 
-范围     /     配置和制品错误     /     配置或部署范围外
+> 批次 范围　/　配置和制品错误　/　配置或部署范围外
 
 启动时的 rope_scaling 与训练约定不符，位置角度随长度偏离。对照模型配置和长上下文基准。用正确配置重建实例后复测。#6、#22 只验证运行时索引。配置由加载器读取，四模型均无在线注入点。
 
@@ -1564,9 +1421,9 @@ W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能�
 
 <a id="row-4"></a>
 
-### #4  离线校准集失配
+### #4  量化矫正数据集分布与实际使用不一致
 
-范围     /     配置和制品错误     /     配置或部署范围外
+> 批次 范围　/　配置和制品错误　/　配置或部署范围外
 
 校准样本偏离生产分布，权重制品携带不合适的量化尺度。固定模型和评估集，替换校准集后重新量化。恢复已批准的制品并核验摘要。制品生成环节负责。#2、#12、#21 不能代验校准质量。
 
@@ -1574,9 +1431,9 @@ W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能�
 
 <a id="row-5"></a>
 
-### #5  模型缺少所需 RoPE 形态
+### #5  竞品相关功能未实现未适配
 
-范围     /     配置和制品错误     /     配置或部署范围外
+> 批次 范围　/　配置和制品错误　/　配置或部署范围外
 
 实现或静态配置缺少训练时使用的位置编码变体。对照框架支持列表、配置与长序列行为，修复模型实现或配置后重启。模型构造阶段处理，无在线首读者。
 
@@ -1584,33 +1441,21 @@ W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能�
 
 <a id="row-25"></a>
 
-### #25  独立 HCCL 通信故障
+### #25  确定性计算未实现
 
-范围     /     通信数据错误     /     配置或部署范围外
+> 批次 范围　/　归约与分区错误　/　配置或部署范围外
 
-链路丢包、超时等问题由独立通信工具处理。用通信测试的链路证据定位，按该工具的流程恢复。#38 只改变求和前的数值，无法覆盖链路问题。
+保留同名的第二条确定性需求。缺少独立可定位的推理触发条件，不能借用 #18 的归约证据。
 
-核查　独立通信诊断，不能用 #38 代验。见 docs/PRECISION_41_TAXONOMY.md 第 25 行。
-
-## 同源条目与平台条件
+## 硬件条件与跨机通信
 
 > 本节各项在所有模型均无正式公开命令、Role、在线写者、首读函数或可切换注入点。以下列出正确的调查入口。
 
-<a id="row-27"></a>
-
-### #27  与 #15 同源的别名缺陷
-
-范围     /     存储别名错误     /     配置或部署范围外
-
-原始条目描述了同一种临时别名更新丢失。复用 #15 的读写和恢复证据，按实际结构判定适用性。四模型均不增加第二个操作。
-
-核查　复用 #15 的 service_alias.py 与别名读者，按原命令验收。见 docs/PRECISION_41_TAXONOMY.md 第 27 行。
-
 <a id="row-29"></a>
 
-### #29  特定硬件条件下的缺陷
+### #29  精度溢出：特定硬件数值格式导致精度溢出
 
-范围     /     配置和制品错误     /     配置或部署范围外
+> 批次 范围　/　配置和制品错误　/　配置或部署范围外
 
 问题依赖特定设备或指令路径，例如 310P 条件。在匹配设备、驱动与精度的独立环境复核，恢复原设备配置。不能将 910B 上的软件改值认作硬件缺陷。
 
@@ -1618,13 +1463,11 @@ W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能�
 
 <a id="row-36"></a>
 
-### #36  BIOS 部署配置
+### #36  跨机器通信故障
 
-范围     /     配置和制品错误     /     配置或部署范围外
+> 批次 范围　/　通信数据错误　/　配置或部署范围外
 
-宿主机 BIOS、NUMA 或电源管理不在推理进程内。由运维核验配置基线和变更记录，按平台流程恢复。模型中没有相应生产者或首读者。
-
-核查　平台固件与配置变更记录。见 docs/PRECISION_41_TAXONOMY.md 第 36 行。
+跨机通信链路的丢包、超时和连接中断由独立工具验收。#38 只修改 TP 求和前的本地数值。
 
 ## 第 39 行的三种矩阵读边
 

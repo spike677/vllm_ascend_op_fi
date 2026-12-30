@@ -1,10 +1,12 @@
 # 精准注入的原生服务配置
 
+W15 接受原 10 项完整投影引用或同包的 12 项引用，混合清单被拒绝。升级时建议按同包文件重新计算摘要。
+
 五份外置清单均为 `dcat.model.1` revision 2。部署时只选一份，用本机模型文件、源码接口和并行组的实际信息完成绑定。清单的静态候选数不代表授权或实测数量。
 
 | 模型 | 清单 | 主要读者 |
 | --- | --- | --- |
-| Qwen4 BF16 | [q4_bf16](q4_bf16.model.json) | QSA 浮点输入、线性注意力、未量化 MoE。26 个常规候选，9 个整数操作不适用 |
+| Qwen4 BF16 | [q4_bf16](q4_bf16.model.json) | QSA 浮点输入、线性注意力、未量化 MoE。28 个常规候选，10 个整数操作不适用 |
 | Qwen4 W4A8 | [q4](q4.model.json) | QSA、线性注意力、MoE |
 | Muse 1.5 W8A8 | [muse15_w8a8](muse15_w8a8.model.json) | 逐词元动态量化、Dense SwiGLU |
 | Muse 1.5 BF16 | [muse15_bf16](muse15_bf16.model.json) | BF16 私有输入与输出投影 |
@@ -15,7 +17,7 @@
 ```json
 {
   "model": "q4.model.json",
-  "model_sha256": "0eb76b833eae047dc979f6d39061dd5bfad34f6b52f0d606abace3c645f84d0e",
+  "model_sha256": "76a80ebc7c39a1f18ccdf5616979cfd92487724c561b0f2990903839bb4c698d",
   "permit": ["weight.requant_bias", "weight.scale_corruption"]
 }
 ```
@@ -48,7 +50,7 @@ dcat query weight.scale_corruption
 dcat clean weight.scale_corruption
 ```
 
-`commands.json` 给出两套命令，每次使用同一入口完成一代。先确认当前代已清理，再切换操作。在线导出反映实际采样分支，离线导出仅描述候选。冷启动的别名写入算子需先完成原生解码。查看状态时核实两秩读者和命中次数，不能仅凭启用成功认定命中。
+`commands.json` 给出两套命令，每次使用同一入口完成一代。先确认当前代已清理，再切换操作。在线导出反映实际采样分支，离线导出仅描述候选。授权 #27 后，正常解码或按需 show / inject 可完成冷启动加载。查看状态时核实两秩读者和命中次数，不能仅凭启用成功认定命中。
 
 ## 恢复范围
 
@@ -60,8 +62,8 @@ A3 融合投影不得假定存在独立的索引尺度。缺少可验证的专�
 
 | 52 层清单 | 文件 SHA256 | 静态候选 | 投影 |
 |---|---|---:|---|
-| [W8A8](muse15_w8a8.model.json) | `142135c648c064621f9898e2687a31ab6459b7be455bb26065c1f7442758597e` | 29 | 10 个操作 |
-| [BF16](muse15_bf16.model.json) | `4aba0fa60e5b6e2d8737a0cab1c757366a282d6a94a66061e901b35b592449aa` | 21 | 仅第 20 行私有浮点输入 |
+| [W8A8](muse15_w8a8.model.json) | `1e999d187302717f2d9bb6c146f71641f57b95088e353fe7df0a315c36c247a0` | 32 | 12 个投影操作 |
+| [BF16](muse15_bf16.model.json) | `5a26883d0da2f675a7cf01f093c788ac096a84087c2e0eb734f468279b239797` | 23 | 2 个浮点投影操作 |
 
 将配置的 `model` 与 `model_sha256` 换成同一行的值，按导出结果逐项授权。BF16 启动去掉 `--quantization ascend`。清单是外置输入，`profile` 只作标签。52 层有 260 个物理模块，416 个逻辑投影。词表单独绑定。四层合成夹具需另写清单，调整层数、分层数组和投影层号，并重新绑定派生清单摘要。
 
@@ -71,7 +73,7 @@ W8A8 第 2 行按 `projection.weight_target` 选择一个物理模块，默认�
 
 ## Qwen4 的两个可选分支
 
-默认 TP2 清单保留 35 个操作。以下是分别从原清单派生的独立配置。每次替换对应 `layer_roles.roles` 子项和 `readers` 值，重新计算清单摘要并授权所选操作。
+默认 TP2 清单保留 38 个操作。以下是分别从原清单派生的独立配置。每次替换对应 `layer_roles.roles` 子项和 `readers` 值，重新计算清单摘要并授权所选操作。
 
 | 场景 | 角色及完整替换值 | 同步修改的读者 |
 |---|---|---|

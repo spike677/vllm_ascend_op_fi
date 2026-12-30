@@ -77,7 +77,10 @@ def edge_map(model,rows,descriptors,plans,trace,quant):
             stage['edge']=digest(edge)
         by_row[row].append(stage)
     require(set(quant)<=descriptors.keys(),'QUANT_COMMANDS')
-    return [dict(row=r['row'],attributes=[labels[r['row']]],original=digest(r['source']),
+    from fault_injection.b3.catalogue import AUGUST_TITLES
+    # Legacy reference digests identify the frozen B.3 inputs by their original
+    # positions. The August title and the installed variants govern public rows.
+    return [dict(row=r['row'],title=AUGUST_TITLES[r['row']],reference_table='legacy_b3',attributes=[labels[r['row']]],original=digest(r['source']),
                  binding_limits=r['prior_bindings'][model]['limits'],principle=digest(r['principle']),
                  semantic_site=digest(r['semantic_site']),historical_binding=digest(r['prior_bindings'][model]),
                  variants=by_row[r['row']],status='catalogue_only' if by_row[r['row']] else 'no_catalogue_variant')

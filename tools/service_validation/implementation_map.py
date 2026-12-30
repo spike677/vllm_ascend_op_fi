@@ -92,6 +92,9 @@ def locations():
             '!quant_squeeze_v2:SqueezeV2._paired'),
         'transfer':Sources('!primitives:transfer_scale',linear+' '+grouped,packets,v+' shared_inputs:Session._scale'),
         'floor_fixed':Sources('!primitives:fixed_floor projection:transform_projection',linear+' '+grouped,packets,v),
+        'split_reduce':Sources('position_ops:split_reduce '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
+        'input_fp16_cast':Sources('projection:linear_compute','!quant_squeeze_join:invoke_qmm',q,v),
+        'early_dequant':Sources('projection:linear_compute','!quant_squeeze_join:invoke_qmm',q,v),
         'norm_output':Sources('!primitives:norm_output '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
         'variance_over':norm,'variance_under':norm,'previous_position':position,'position_clip':position,
         'key_post_int4':Sources('!primitives:key_quant','',state_q,state_v,'same_computation_distinct_operands'),
@@ -266,20 +269,20 @@ def _check(ok,reason):
 # dispatch, eligibility, or mechanism grades. The historical primary label
 # stays on the requirement even when a variant is only an output proxy.
 PRIMARY = (
-    ('配置和制品错误', (1,4,5,29,36)),
-    ('数值编码与重量化', (2,9,10,11,12,37)),
+    ('配置和制品错误', (1,4,5,29)),
+    ('数值编码与重量化', (2,9,10,11,12,15,37)),
     ('操作数精度损失', (3,14,16,32)),
     ('尺度损坏与传递错误', (21,31)),
     ('索引与映射错误', (6,8,22)),
     ('专家与路由错误', (7,13)),
-    ('存储别名错误', (15,27)),
+    ('存储别名错误', (27,)),
     ('计算几何参数错误', (17,)),
     ('归一化计算错误', (18,30)),
-    ('归约与分区错误', (19,28,33,35)),
+    ('归约与分区错误', (19,25,28,33,35)),
     ('输入来源错误', (20,)),
     ('中间精度与溢出', (23,34,39)),
     ('采样随机性错误', (24,)),
-    ('通信数据错误', (25,38)),
+    ('通信数据错误', (36,38)),
     ('写入目的错误', (26,40)),
     ('存储内容损坏', (41,)),
 )
@@ -376,24 +379,24 @@ def requirement_inputs():
         7:_needs('同一派发域去重的有效路由、容量、目的顺序与合并权重',v,m),
         8:_needs('恢复索引、有效来源与本次已初始化的填充槽',v,m,s),
         9:_needs('每行有效值、码域与自身尺度，饱和不依赖跨请求分组',v),
-        10:_needs('同一编码域内影响公共步长的有效值',v,m),
+        10:_needs('同一行离群值对量化步长和有效码域的挤压',v,m),
         11:_needs('实际重编码前的有效值、因子及量化规则',v),
         12:_needs('已知词表行及其原始可分性，历史身份不完整',m,status='partial'),
         13:_needs('参与选择的有效得分及其逻辑专家映射',v,m),
         14:_needs('旋转后的有效键、发布范围及共享读者',v,m),
-        15:_needs('同代写者和读者应共享的存储区间',m,s),
+        15:_needs('同批至少两个有效请求共享动态编码步长',v,b,i,m),
         16:_needs('真实卷积的有效图块、运算精度及操作数',v,m),
         17:_needs('转置卷积的空间布局与高度补边',m),
-        18:_needs('首读前被缩放的有效结果与指定分量',v),
+        18:_needs('真实输入、权重、稳定项、偏移和低精度归约域',v,m),
         19:_needs('同一有效行的同精度部分积和合并顺序',v),
         20:_needs('目标操作数、允许替代的来源及读者使用区间',m),
         21:_needs('持久尺度、派生副本及每个读者的实际尺度域',m,s),
         22:_needs('有效逻辑位置与实际相位查表行',v,p),
         23:_needs('缩放与加法前的有效乘积及中间表示',v),
         24:_needs('随机选择的有效行及实际噪声',v),
-        25:_needs('通信对象、方向和故障变换未确定',status='unknown'),
+        25:_needs('独立的确定性计算案例缺少具体边界',status='unknown'),
         26:_needs('注意力与残差的有效行、原目的及错误写区',v,m,s),
-        27:_needs('仅在同代别名关系一致时复用第 15 行',m,s,status='reuse'),
+        27:_needs('私有布局的视图别名及同代写者和读者应共享的存储区间',m,s),
         28:_needs('有效可见键分组、统一指数标尺、分子与 sink 质量',v,m),
         29:_needs('仅有芯片条件，缺少可验证的错误关系',status='unknown'),
         30:_needs('同一有效归一化域的二阶矩及原稳定项',v),
@@ -402,7 +405,7 @@ def requirement_inputs():
         33:_needs('分页、有效分区与实际累计路径已知是必要项，错误规则待定',v,m,status='partial'),
         34:_needs('有效乘积、真实加数及融合转换边界',v,m),
         35:_needs('同数学输入、有效掩码、位置和实际归约分区',v,p,m),
-        36:_needs('缺少固件字段与触发条件',status='unknown'),
+        36:_needs('跨机器通信故障由多机工具处理',status='configuration'),
         37:_needs('可复算原舍入的有效值和不变尺度',v),
         38:_needs('各成员完整物理发送区和实际求和组，按本秩全缓冲定标',m),
         39:_needs('完整 K 的有限部分积、累加格式及抵消顺序',v),
@@ -438,6 +441,9 @@ def _binding_inputs(model,mode):
         'alias_lost_update':_needs('GDN 同代解码状态槽的相邻写和读回' if q else '旋转原视图与副本、真实 scatter 和 MLA',*cache),
         'patch_truncate_fp16':_needs('卷积操作数和有效图块，线性塔不能代证',v,m),
         'patch_asymmetric':_needs('图块卷积非对称补边代理，不能代证转置卷积',v,m),
+        'split_reduce':_needs('实际 RMS 输入、分块均方、稳定项与权重',v,m),
+        'input_fp16_cast':_needs('实际有效行、浮点权重或可解码 W8 权重及 FP16 乘积',v,m),
+        'early_dequant':_needs('同一目标实际 W8A8 码与逐行逐列尺度、BF16 乘积',v,m),
         'norm_output':_needs('归一化输出与对应投影的有效行',v,m),
         'reverse_bf16':_needs('同一行同一组 BF16 部分积正逆序与分片汇聚，分段偏差另计',v,m),
         'previous':_needs('同一步同序列相邻有效前驱和末行，路由后须同逻辑专家，核原址、旁读及归还',v,b,m,s),
@@ -467,7 +473,7 @@ def _binding_inputs(model,mode):
 # versions and selectors always come from the installed contracts.
 _ALTERNATIVES = {
     'expert_overflow': ('mlp_rows','different_cause'),
-    'requant_scale': ('shared_int8','different_cause'),
+    'norm_output': ('split_reduce','different_cause'),
     'image_previous': ('previous','different_operand'),
     'variance_under': ('variance_over','parameter_direction'),
     'misdirect_k': ('misdirect_kv','compatibility_variant'),
@@ -502,6 +508,8 @@ def _entry(model,desc):
               historical_names=list(registered['b2_old_names']),historical_names_scope='provenance_only',
               timing=desc['timing'],restore=desc['restore'],reader=desc['consumer'],
               observed_reader=None,default_scope='all_applicable_positions',authorized_scope=None)
+    if mode in ('input_fp16_cast','early_dequant'):
+        info['default_scope']='single_declared_linear'
     if spec.role.key=='projection':
         from fault_injection.b3.service_quant_roles import semantics
         edge=semantics(desc['name'])
@@ -621,7 +629,7 @@ def analysis(model,desc):
     categories=[labels[desc['row']],*SECONDARY.get(desc['mode'],())]
     _check(len(set(categories))==len(categories) and set(categories)<=set(labels.values()),
            'ATTRIBUTE_DRIFT')
-    info=dict(attributes=categories,primitive_id=identity['primitive_id'],entry=_entry(model,desc),
+    info=dict(title=desc['title'],fidelity=desc['fidelity'],attributes=categories,primitive_id=identity['primitive_id'],entry=_entry(model,desc),
               binding_inputs=_binding_inputs(model,desc['mode']))
     if desc['public'] in REVIEW:
         primitive,version,scope,reason=REVIEW[desc['public']][model]

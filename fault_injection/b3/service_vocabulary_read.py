@@ -65,18 +65,17 @@ class HeadRead(TorchFunctionMode):
         if not valid:
             return info
         # Fused gathers and split-vocabulary sampling need their own proof.
-        start = patch.eligible[0]
-        block = result[:,start:start+len(patch.eligible)]
+        block = result.index_select(1,torch.tensor(patch.eligible,device=result.device))
         if valid!=tuple(range(n)):
             block = block[list(valid)]
         require(bool(torch.isfinite(block).all()),'VOCAB_NONFINITE_LOGITS')
         if patch.owner:
-            part = local[:,patch.rows[0]:patch.rows[0]+len(patch.rows)]
+            part = local.index_select(1,torch.tensor(patch.rows,device=local.device))
             if valid!=tuple(range(n)):
                 part = part[list(valid)]
             require(torch.equal(part,block),'VOCAB_GATHER_MISMATCH')
-            for a,b in patch.profile['equal_rows']:
-                require(torch.equal(part[:,a],part[:,b]),'VOCAB_LOGIT_COLLISION_MISSING')
+            a,b=zip(*patch.profile['equal_rows'])
+            require(torch.equal(part[:,list(a)],part[:,list(b)]),'VOCAB_LOGIT_COLLISION_MISSING')
         if sample:
             info.update(valid=list(valid),selected=_hash(block),
                         hidden=_hash(self.x[list(valid)]),columns=block.float().cpu().tolist())

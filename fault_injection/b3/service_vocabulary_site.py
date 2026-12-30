@@ -1,5 +1,6 @@
 """Identify an untied, dense, standard TP LM head and its actual apply path."""
 import sys
+from weakref import WeakKeyDictionary
 
 import torch
 
@@ -80,10 +81,116 @@ def check_path(head, processor, q4):
     return evidence
 
 
+def _bpe_pieces(path, samples):
+    """Read only exact whole UTF-8 pieces from a local tiktoken BPE vocabulary."""
+    from base64 import b64encode
+    pieces={b64encode(text.encode('utf8')):text for text in samples}
+    ranks={}
+    seen=set()
+    with path.open('rb') as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            piece,raw=line.split()
+            require(raw.isdigit() and len(raw)<=10,'VOCAB_BPE_RANK')
+            rank=int(raw)
+            require(rank not in seen,'VOCAB_BPE_DUPLICATE')
+            seen.add(rank)
+            if piece in pieces:
+                text=pieces[piece]
+                require(text not in ranks,'VOCAB_BPE_DUPLICATE')
+                ranks[text]=rank
+    return ranks
+
+
+def select_rows(tokenizer, limit, capacity, protected=(), *, bpe=None):
+    """Choose complete, visible vocabulary entries on one real TP owner."""
+    exclude=set(protected)
+    chosen={}
+    require(min(capacity,limit)>=2,'VOCAB_CAPACITY')
+    if tokenizer is None and bpe is None:
+        # A tokenizer-free integer prompt fixture has no language semantics.
+        for i in range(limit):
+            if i not in exclude:
+                chosen[i]=None
+            if len(chosen)==capacity:
+                break
+    else:
+        if tokenizer is not None:
+            exclude.update(i for i,t in tokenizer.get_added_tokens_decoder().items() if t.special)
+        phrases=('0123456789', '一二三四五六七八九十零百千万', '是的不在了有我和你他这中个为到大上人们来对好说会也能可以要小年时',
+                 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', '+-=.,!?，。！？：')
+        words=('the a to of and in is are it that this for you with be on as by I can have not one two three '
+               'four five six seven eight nine zero answer result equals The It Yes No Hello world Paris China '
+               '你好 世界 中国 北京 上海 首都 答案 结果 等于 计算 因为 所以 数字 我们 可以 今天 天气 很好 谢谢 请问').split()
+        probes=[c for s in phrases for c in s]+words+list(phrases)+[str(i) for i in range(100)]
+        samples=dict.fromkeys(s for text in probes for s in (text,' '+text))
+        ranks=_bpe_pieces(bpe,samples) if bpe is not None else None
+        for sample in samples:
+            if ranks is None:
+                ids=tokenizer.encode(sample,add_special_tokens=False).ids
+            else:
+                ids=(ranks[sample],) if sample in ranks else ()
+            for i in ids:
+                if 0<=i<limit and i not in exclude and i not in chosen:
+                    visible=sample if ranks is not None else tokenizer.decode([i],skip_special_tokens=False)
+                    if visible.strip() and '\ufffd' not in visible and visible.isprintable():
+                        chosen[i]=None
+                if len(chosen)==capacity:
+                    return tuple(sorted(chosen))
+    require(len(chosen)>=2,'VOCAB_TOKENIZER_ROWS')
+    return tuple(sorted(chosen))
+
+
+_SELECTIONS=WeakKeyDictionary()
+
+
+def tokens_for(head,runner=None):
+    from .service_catalogue import CONTRACTS,VOCAB_NAME
+    spec=CONTRACTS[VOCAB_NAME]
+    if runner is None:
+        return _SELECTIONS.get(head,spec.token_ids)
+    config=runner.vllm_config.model_config
+    configs=[getattr(config,k,None) for k in ('hf_config','hf_text_config')]
+    require(not any(getattr(c,'tie_word_embeddings',False) for c in configs),'VOCAB_TIED_CONFIG')
+    from .bindings.config import settings
+    if not settings():
+        return spec.token_ids
+    if head in _SELECTIONS:
+        return _SELECTIONS[head]
+    from pathlib import Path
+    protected=set()
+    for c in configs:
+        for key in ('eos_token_id','bos_token_id','pad_token_id','unk_token_id'):
+            value=getattr(c,key,None)
+            protected.update(value if isinstance(value,(list,tuple)) else [value])
+    tokenizer=bpe=None
+    for key in ('tokenizer','model'):
+        folder=getattr(config,key,None)
+        if not isinstance(folder,(str,Path)) or not folder:
+            continue
+        path=Path(folder)/'tokenizer.json'
+        if path.is_file():
+            from tokenizers import Tokenizer
+            tokenizer=Tokenizer.from_file(str(path))
+            break
+        path=Path(folder)/'tiktoken.model'
+        if path.is_file():
+            bpe=path
+            break
+    require(tokenizer is not None or bpe is not None or getattr(config,'skip_tokenizer_init',False),
+            'VOCAB_LOCAL_TOKENIZER_REQUIRED')
+    w=head.weight
+    capacity=min(512,spec.snapshot_cap_bytes//(w.shape[1]*w.element_size()))
+    ids=select_rows(tokenizer,min(head.org_vocab_size,len(w)),capacity,protected,bpe=bpe)
+    _SELECTIONS[head]=ids
+    return ids
+
+
 def check_unique(model, head, token_ids):
     """Protect only this role when embeddings share storage or the view is packed."""
     w = head.weight
-    owned = vocabulary_rows(head,dict(model.named_modules()),token_ids)
+    owned = vocabulary_rows(head,dict(model.named_modules()),token_ids,sparse=True)
     require(w.dtype==torch.bfloat16 and w.storage_offset()==0 and
             w.numel()*w.element_size()==w.untyped_storage().nbytes(),'VOCAB_DENSE_ALLOCATION')
     from itertools import chain
@@ -130,8 +237,9 @@ def candidate(runner,identity):
     require(list(tp.ranks)==members and tp.world_size==len(members)
             and members[tp.rank_in_group]==identity['rank'],'VOCAB_GROUP_IDENTITY')
     evidence=check_path(head,processor,q4)
-    local=check_unique(runner.model,head,spec.token_ids)
-    part,plan=describe_local(head,members,tp.rank_in_group,spec.token_ids)
+    tokens=tokens_for(head,runner)
+    local=check_unique(runner.model,head,tokens)
+    part,plan=describe_local(head,members,tp.rank_in_group,tokens)
     require(local==plan['local'][str(identity['rank'])],'VOCAB_ROW_OWNERSHIP')
     require(head.weight.shape[1]==runner.vllm_config.model_config.hf_text_config.hidden_size,
             'VOCAB_HIDDEN')
@@ -139,7 +247,7 @@ def candidate(runner,identity):
     from torch_npu import get_npu_format
     fmt=get_npu_format(head.weight)
     require(fmt==2,'VOCAB_ND_REQUIRED')
-    facts=dict(tokens=list(spec.token_ids), owner=plan['owner'],
+    facts=dict(tokens=list(tokens), owner=plan['owner'],
                storage_format=fmt, mode='STANDARD',group=list(members),
                gather=delivery(len(members)),consumer='torch.nn.functional.linear')
     proof=adapter.operands(head)

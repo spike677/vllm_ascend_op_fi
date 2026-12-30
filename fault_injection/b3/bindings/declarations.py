@@ -135,8 +135,11 @@ def applicability(doc, name):
         return 'not_applicable','ROLE_ABSENT'
     if 'status' in rule:
         return rule['status'],rule['reason']
-    if c.role.key=='projection' and set(rule['adapters']) & {'bf16_linear','qsa_bf16'} and c.mode!='previous':
+    if c.role.key=='projection' and set(rule['adapters']) & {'bf16_linear','qsa_bf16'} and c.mode not in ('previous','input_fp16_cast'):
         return 'not_applicable','INTEGER_PROJECTION_REQUIRED'
+    if c.mode in ('early_dequant','input_fp16_cast') and not any(
+            f['format'] in ('BF16','W8A8_DYNAMIC') for f in doc['projection']['families']):
+        return 'not_applicable','LINEAR_COMPUTE_FORMAT'
     if c.role.key=='image_patches' and 'patch_linear' in rule['adapters'] and c.mode not in (
             'image_previous','patch_input_e4m3fn'):
         return 'not_applicable','CONV3D_GEOMETRY_REQUIRED'

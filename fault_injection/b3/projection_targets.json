@@ -35,7 +35,7 @@
       "public": "quant.batch_scale_crowding",
       "recovery": "release_private",
       "relation": "真实同批有效行共享最大绝对值除以 127 的尺度",
-      "row": 10,
+      "row": 15,
       "unit": "producer",
       "version": "2.0.0"
     },
@@ -116,6 +116,32 @@
       "row": 37,
       "unit": "producer",
       "version": "2.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "gain": 1,
+      "invariant": "只替换目标层有效行，量化权重按原尺度解码，不改旁读、持久权重或填充",
+      "mode": "input_fp16_cast",
+      "name": "b3.row20.input_fp16_cast",
+      "public": "projection.input_fp16_cast",
+      "recovery": "release_private",
+      "relation": "目标层实际浮点输入和浮点权重静默转入 FP16 线性计算，结果回到原输出类型",
+      "row": 20,
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "gain": 1,
+      "invariant": "仅限单目标对称 W8A8 线性层，保留原码、尺度、填充和其他读者",
+      "mode": "early_dequant",
+      "name": "b3.row31.early_dequant",
+      "public": "quant.early_dequant",
+      "recovery": "release_private",
+      "relation": "真实 INT8 激活与权重按逐行和逐列尺度提前反量化至 BF16，执行浮点矩阵乘",
+      "row": 31,
+      "unit": "linear_compute",
+      "version": "1.0.0"
     },
     {
       "adapter": "projection.1",

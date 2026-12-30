@@ -252,7 +252,7 @@ class _Delivery:
                 and slots==expanded.tolist()==mapping.tolist(),'HEAD_SAMPLE_SLOTS')
         selected=() if self.key_name==RANGE_NAME and len(ids)!=len(valid) else valid
         if selected and self.key_name==VOCAB_NAME:
-            block=logits[list(selected),self.spec.token_ids[0]:self.spec.token_ids[-1]+1]
+            block=logits.index_select(1,torch.tensor(self.persistent.eligible,device=logits.device))[list(selected)]
             require(bool(torch.isfinite(block).all()) and torch.equal(block,block[:,:1].expand_as(block)),
                     'HEAD_SAMPLE_COLLISION')
         if selected and self.key_name==NONFINITE_NAME:

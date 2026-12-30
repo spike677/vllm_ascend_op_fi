@@ -131,7 +131,7 @@ class Commands(unittest.TestCase):
         rows=[v for s in scopes.values() for v in s]
         self.assertEqual(len(rows),44)
         self.assertEqual(len({r['alias']for r in rows}),35)
-        self.assertEqual(len({k for r in rows for k in r['rows']}),30)
+        self.assertEqual(len({k for r in rows for k in r['rows']}),31)
         self.assertEqual(sum(t>1 for t in Counter(r['public']for r in rows).values()),8)
 
     def test_read_current_binding(self):

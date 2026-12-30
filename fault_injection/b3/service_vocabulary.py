@@ -1,10 +1,11 @@
 """Persistent segmented vocabulary collisions under the shared service lifecycle."""
 import threading
+import torch
 
 from .quant_squeeze_v2 import SqueezeV2, require, _hash
 from .service_vocabulary_ops import VocabularyPatch
 from .service_vocabulary_read import HeadRead, sample_rows
-from .service_vocabulary_site import SITE, describe_local
+from .service_vocabulary_site import SITE, describe_local, tokens_for
 
 
 class HeadProjection(SqueezeV2):
@@ -72,7 +73,7 @@ class VocabularyBinding(HeadProjection):
         self.group=get_tp_group()
         self.member=self.group.rank_in_group
         self.members=tuple(self.group.ranks)
-        self.partition,plan=describe_local(module,self.members,self.member,spec.token_ids)
+        self.partition,plan=describe_local(module,self.members,self.member,tokens_for(module))
         self.method=module.quant_method
         self.rank=self.members[self.member]
         self.persistent=VocabularyPatch(module,plan,self.rank,spec)
@@ -83,21 +84,20 @@ class VocabularyBinding(HeadProjection):
 
     @staticmethod
     def operands(head):
-        from .service_catalogue import CONTRACTS,VOCAB_NAME
-        tokens=CONTRACTS[VOCAB_NAME].token_ids
+        tokens=tokens_for(head)
         w=head.weight
         origin=head.shard_indices.org_vocab_start_index
         stop=head.shard_indices.org_vocab_end_index
         local=[t-origin for t in tokens if origin<=t<stop]
         require(len(local) in (0,len(tokens)),'VOCAB_BLOCK_SPANS_SHARDS')
-        scope=w.narrow(0,local[0],len(local)) if local else None
+        scope=w.index_select(0,torch.tensor(local,device=w.device)) if local else None
         return dict(weight=dict(shape=list(w.shape),dtype=str(w.dtype),
                                 local_rows=local,sha256=_hash(scope) if local else None))
 
     def bound(self):
         from vllm.distributed.parallel_state import get_tp_group
         module=self.module
-        current,_=describe_local(module,self.members,self.member,self.spec.token_ids)
+        current,_=describe_local(module,self.members,self.member,tokens_for(module))
         return (get_tp_group() is self.group and self.group.rank_in_group==self.member
                 and tuple(self.group.ranks)==self.members and current==self.partition
                 and self.runner.model.get_submodule(SITE) is module

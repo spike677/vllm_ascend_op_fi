@@ -312,14 +312,16 @@ class Trace(unittest.TestCase):
         rows=[[x.strip() for x in l.strip('|').split('|')] for l in doc.splitlines()
               if re.match(r'^\| \d+ \|',l)]
         self.assertEqual([int(r[0]) for r in rows],list(range(1,42)))
-        self.assertEqual(Counter(r[3] for r in rows),{
-            '原机理一致':9,'算子边界等价近似':18,'输出效果代理':4,'核内离线诊断':3,'配置或部署范围外':7})
-        self.assertEqual({int(r[0]) for r in rows if r[3]=='输出效果代理'},{23,26,28,39})
-        self.assertEqual({int(r[0]) for r in rows if r[3]=='核内离线诊断'},{33,34,35})
-        self.assertEqual({int(r[0]) for r in rows if r[5]!='—'},catalogue.TOPOLOGY_RUNTIME_ROWS)
+        self.assertEqual(Counter(r[4] for r in rows),{
+            '原机理一致':7,'算子边界等价近似':20,'输出效果代理':5,'核内离线诊断':3,'配置或部署范围外':6})
+        self.assertEqual({int(r[0]) for r in rows if r[4]=='输出效果代理'},{22,23,26,28,41})
+        self.assertEqual({int(r[0]) for r in rows if r[4]=='核内离线诊断'},{33,34,35})
+        self.assertEqual({int(r[0]) for r in rows if r[6]!='—'},catalogue.TOPOLOGY_RUNTIME_ROWS)
         primary=implementation_map.reviewed_attributes()
         descriptors=contract_trace.product()['q4']
-        for i,batch,label,_,roles,commands,boundary in rows:
+        for i,title,batch,label,grade,roles,commands,boundary in rows:
+            self.assertEqual(title,catalogue.AUGUST_TITLES[int(i)])
+            self.assertEqual(grade,catalogue.fidelity(int(i)))
             self.assertTrue(batch and boundary)
             self.assertEqual(label,primary[int(i)])
             current=[d for name,d in descriptors.items() if d['row']==int(i) and name!=catalogue.PREVIOUS_SEED]

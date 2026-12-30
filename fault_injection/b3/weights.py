@@ -12,7 +12,7 @@ def require(ok, code):
         raise ValueError(code)
 
 
-def vocabulary_rows(module, modules, token_ids):
+def vocabulary_rows(module, modules, token_ids, *, sparse=False):
     weight = module.weight
     require(weight.dtype in (torch.bfloat16, torch.float16, torch.float32) and
             weight.ndim == 2 and weight.is_contiguous() and not weight.requires_grad,
@@ -29,7 +29,12 @@ def vocabulary_rows(module, modules, token_ids):
         for name, m in modules.items() if 'embed_tokens' in name for p in m.parameters(recurse=False)),
         'B3_LM_HEAD_TIED_EMBEDDING_REFUSED')
     local = sorted(t-start for t in token_ids if start <= t < end)
-    require(not local or local == list(range(local[0], local[-1]+1)), 'B3_LM_HEAD_CONTIGUOUS_ROWS_REQUIRED')
+    # Only the indexed, byte-journaled service path accepts gaps.
+    if sparse:
+        require(2<=len(token_ids)<=512 and all(a<b for a,b in zip(token_ids,token_ids[1:])),
+                'B3_LM_HEAD_TOKEN_IDS')
+    else:
+        require(not local or local[-1]-local[0]+1==len(local), 'B3_LM_HEAD_CONTIGUOUS_ROWS_REQUIRED')
     return local
 
 

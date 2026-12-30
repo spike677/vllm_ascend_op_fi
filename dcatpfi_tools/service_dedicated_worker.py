@@ -327,7 +327,7 @@ def scope():
         from fault_injection.b3.bindings.topology import pcp_declared
         extra = EXPERT_BIT in names
         require(not extra or v41() and not pcp_declared(), 'EXPERT_CODE_SCOPE')
-        require(len(names) == len(set(names)) == 36 + int(extra) and PCP_NAME in names, 'PRECISION_LEDGER')
+        require(len(names) == len(set(names)) == 39 + int(extra) and PCP_NAME in names, 'PRECISION_LEDGER')
         if pcp_declared():
             return (PCP_NAME,)
         names = tuple(n for n in names if n != PCP_NAME)

@@ -22,6 +22,12 @@ class Edge:
 
 
 EDGES = MappingProxyType({
+    'early_dequant': Edge('early_dequant', 'linear_compute',
+        'INT8 动态量化包和权重', '乘法前反量化到 BF16', '下游读取浮点积',
+        '有效行、原始对称 W8A8 权重与两种尺度均已核对', '单层，不展开专家权重，不改编译器'),
+    'input_fp16_cast': Edge('input_fp16_cast', 'linear_compute',
+        '线性层输入', '静默 FP16 窄化并执行 FP16 矩阵乘', '原投影的下游读者',
+        '输入和权重可在私有缓冲中有界转换', '量化路径包含权重解码，不能归因于纯输入舍入'),
     'weight': Edge('signed_code_offset', 'persistent_weight',
         '量化权重装载与打包', '持久有符号码饱和偏移', '读取该码的投影',
         '已有可验证的有符号码域、打包顺序与物理写者',

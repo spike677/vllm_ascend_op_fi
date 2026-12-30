@@ -72,7 +72,7 @@ def _restore_rows(q, saved):
         raise RuntimeError('QMM_INPUT_RESTORATION') from failure
 
 
-def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None, scale_read=None):
+def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None, scale_read=None, columns=None):
     """Use on the selected projection only, after binding and schedule verification.
 
     Match both DQ operands and layer parameters at the consumer, then call it
@@ -95,6 +95,21 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
         spans = tuple(spans)
         if scale_read is not None and spec.mode != 'previous_scale':
             raise ValueError('D032_FOREIGN_SCALE')
+        from .service_projection import COMPUTE_MODES, linear_compute
+        if spec.mode in COMPUTE_MODES:
+            if (persistent is not None or values.get('bias') is not None or
+                    any(values.get(k) is not None for k in ('x1_offset','x2_offset','pertoken_offset'))):
+                raise ValueError('LINEAR_SYMMETRIC_ONLY')
+            offset=getattr(module,'weight_offset',None)
+            if offset is not None and bool((offset!=0).any()):
+                raise ValueError('LINEAR_ASYMMETRIC')
+            native=base(*args,**kwargs)
+            result,facts=linear_compute(native,source,module.weight,spans,spec.mode,q=q,
+                    scales=scale,channels=module.weight_scale,columns=columns)
+            stats.record('CHANGED' if facts['changed_elements'] else 'NO_NUMERICAL_CHANGE',
+                         mode=spec.mode,requests=len(spans),tokens=facts['rows'],
+                         changed_requests=facts['changed_requests'],metrics=facts)
+            return result
         if spec.mode == 'previous_scale':
             from .service_scale_history import Read
             if sample or persistent is not None or type(spec) is not Projection:

@@ -28,6 +28,7 @@ _LEGACY={
     'attention.denominator_proxy':'pfi_attn_denom_proxy',
     'projection.input_attenuation':'pfi_proj_in_attenuation',
     'projection.input_buffer_swap':'pfi_proj_in_buffer_swap',
+    'projection.input_fp16_cast':'pfi_proj_in_fp16_cast',
     'kv.tail_corruption':'pfi_kv_tail_corrupt',
     'kv.key_quant.int4.token_post':'pfi_kv_key_quant_int4_8e7b7d',
 }
@@ -55,7 +56,7 @@ def alias(name):
 
 
 def standard_names():
-    """The 36 primary operations and eight phenomena. Never infer a permit here."""
+    """The 39 primary operations and eight phenomena. Never infer a permit here."""
     from fault_injection.b3.service_catalogue import (
         CONTRACTS, PREVIOUS_SEED, SAMPLING_NAME, SAMPLING_COUNTER, TOPOLOGY_RUNTIME_ROWS)
     from .b3_public_names import service_commands
@@ -74,7 +75,7 @@ def standard_names():
             continue
         precision[name] = ('precision', CONTRACTS[op].role.key)
         primary.add(entry['source_rows'][0])
-    require(len(effects) == 8 and len(precision) == 36 and primary == TOPOLOGY_RUNTIME_ROWS
+    require(len(effects) == 8 and len(precision) == 39 and primary == TOPOLOGY_RUNTIME_ROWS
             and effects.keys().isdisjoint(precision), 'FIELD_CATALOGUE')
     by_alias = {}
     for canonical, (line, role) in (effects | dict(sorted(precision.items()))).items():
@@ -93,7 +94,14 @@ def export_sibling(directory):
     for label, (name, line, role) in standard_names().items():
         actions = {verb: [_SIBLING, verb, name] for _, verb in _ACTIONS}
         rows.append(dict(alias=label, public=name, registry=actions))
-        mapping.append(dict(alias=label, canonical=name, line=line, role=role))
+        item=dict(alias=label, canonical=name, line=line, role=role)
+        if line=='precision':
+            from .b3_public_names import service_commands
+            from fault_injection.b3.service_catalogue import describe
+            entry=service_commands()[name]
+            desc=describe(entry['internal_name'])
+            item.update(rows=entry['source_rows'],title=desc['title'],fidelity=desc['fidelity'])
+        mapping.append(item)
     data = render(rows)
     installed = installed_files()
     doc = dict(schema='dcat.cfe.sibling.1', version=installed['version'],
@@ -147,7 +155,10 @@ def _record(task,public,entry, *, family='q4'):
                 for k,v in zip(('enable','status','disable'),verbs,strict=True)}
     # The ELF sees only this short alias. The registry receives a literal
     # encoded public name, including for status and disable.
+    from fault_injection.b3.service_catalogue import AUGUST_TITLES, fidelity
+    primary=entry['source_rows'][0]
     return dict(task=task,alias=alias(public),public=public,internal=name,
+                title=AUGUST_TITLES[primary],fidelity=fidelity(primary,spec['mode']),
                 rows=entry['source_rows'],operation=spec,target_filter=target,
                 recovery="BOUNDED_SNAPSHOT" if name == EXPERT_BIT else command_recovery(name,resident=worker.ep_resident(),snapshot=worker.snapshot_task() or
                         bool(worker.settings() and spec['mode'] in ('weight','weight_scale'))),

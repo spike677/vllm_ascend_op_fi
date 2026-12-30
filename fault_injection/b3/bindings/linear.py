@@ -110,6 +110,9 @@ def projection_set(runner,doc,name,identity):
     tp=len(identity['tp'])
     items=[]
     for family,i,path in projection_paths(doc):
+        if spec.mode in ('early_dequant','input_fp16_cast') and (items or
+                family['role']!=doc['layer_roles']['roles']['projection']['path']):
+            continue
         if spec.mode=='weight' and dict(layer=i,role=family['role'])!=plan['weight_target']:
             continue
         module=runner.model.get_submodule(path)
@@ -339,6 +342,12 @@ def candidate(runner,identity,name):
         _,_,fields,_=snapshot_fields(facts['dispatch'],spec.mode)
         require(fields=={r.label for r in regions},'LINEAR_SNAPSHOT_FIELDS')
         facts['budget']=policy_for(spec.mode,regions)
+    if key=='vocabulary':
+        from ..service_vocabulary_site import tokens_for,check_unique
+        head=items[0][1]
+        ids=tokens_for(head,runner)
+        check_unique(runner.model,head,ids)
+        facts['dispatch']['tokens']=list(ids)
     if key in ('projection_output','vocabulary','head_reduction'):
         from ..service_reduction_site import local_partition
         facts['ownership']['partition']=local_partition(items[0][1],tp,member)
@@ -367,6 +376,9 @@ def verify_group(name,sites,identities):
         members=[s for i,s in zip(identities,sites) if tuple(i['tp'])==tp]
         require(sorted(s['ownership']['member'] for s in members)==list(range(len(tp))), 'LINEAR_TP_GROUP')
         by_member=sorted(members,key=lambda s:s['ownership']['member'])
+        if CONTRACTS[name].role.key=='vocabulary':
+            require(all(s['dispatch']['tokens']==sites[0]['dispatch']['tokens'] for s in members),
+                    'VOCAB_TOKEN_MISMATCH')
         for index,site in enumerate(by_member):
             part=site['ownership']['heads']
             copies=[i for i,peer in enumerate(by_member) if peer['ownership']['heads']['heads']==part['heads']]

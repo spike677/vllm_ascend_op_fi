@@ -218,7 +218,8 @@ class SqueezeV2:
         self.trace.update(repr([(s.sequence,s.start,s.stop) for s in spans]).encode())
         result = invoke_qmm(base,args,kwargs,module=self.module,source=source,
                      produced=produced,spans=spans,spec=self.spec,stats=self.stats,sample=sample,
-                     persistent=self.persistent,scale_read=self.scale_read(kwargs,spans))
+                     persistent=self.persistent,scale_read=self.scale_read(kwargs,spans),
+                     columns=getattr(self,"main_columns",None))
         self.batches[label] += 1
         self.padding += source.shape[0]-valid
         self.completed += grouped
@@ -230,7 +231,9 @@ class SqueezeV2:
         return result
 
     def report(self):
-        return dict(mode=self.spec.mode,gain=self.spec.gain,steps=self.steps,attempts=dict(self.stats.counts),
+        return dict(compute=self.stats.history[-1].get('metrics') if self.stats.history and
+                    self.spec.mode in ('input_fp16_cast','early_dequant') else None,
+                    mode=self.spec.mode,gain=self.spec.gain,steps=self.steps,attempts=dict(self.stats.counts),
                     persistent_writes=int(bool(self.persistent and self.persistent.sealed)),
                     persistent_sha256=list(self.persistent.sealed) if self.persistent else [],
                     skipped=dict(self.stats.skipped),first_failure=self.first_failure or self.stats.first_error,

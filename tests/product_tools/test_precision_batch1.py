@@ -30,11 +30,11 @@ class Inventory(unittest.TestCase):
     def test_disjoint_inventory(self):
         c = catalogue
         self.assertEqual((c.JOINT_ONLY, c.OFFLINE_ONLY, c.OUT_OF_SCOPE),
-                         ({2, 21}, {33, 34, 35}, {1, 4, 5, 8, 25, 27, 29, 36}))
+                         ({2, 21}, {33, 34, 35}, {1, 4, 5, 25, 29, 36}))
         rows = self.commands()
         self.assertEqual(len(c.ROLES), 18)
         self.assertEqual({r['role'] for r in rows}, {role.key for role in c.ROLES})
-        self.assertEqual([len(rows), len({i for r in rows for i in r['rows']})], [33, 28])
+        self.assertEqual([len(rows), len({i for r in rows for i in r['rows']})], [33, 29])
         for entry in ('registry', 'dcat'):
             self.assertEqual(len({tuple(cmd) for r in rows for cmd in r[entry].values()}), 99)
         image = next(item for item in rows if item['internal'] == c.PATCH_PRECISION)

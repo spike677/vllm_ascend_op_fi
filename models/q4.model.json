@@ -66,6 +66,20 @@
     },
     {
       "adapter": "projection.1",
+      "name": "b3.row20.input_fp16_cast",
+      "public": "projection.input_fp16_cast",
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row31.early_dequant",
+      "public": "quant.early_dequant",
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
       "name": "b3.row31.previous_token_scale",
       "public": "quant.previous_token_scale",
       "unit": "adjacent_scale",
@@ -519,6 +533,7 @@
       "quant_model_description.json": "89f02e3cb1d8d23095d3956e90556c6471ce2e0994c70b989a27c74a44527360",
       "quant_model_weights.safetensors.index.json": "f2cc7ce5ea34ef20505a9d7006a6c5e9300d5453e3d47c36f1e68cacede37d05"
     },
+    "metadata_policy": "audit_only",
     "model": "q4",
     "mtp_deferred": 0,
     "other_embedding_entries": 256,
@@ -555,8 +570,7 @@
     },
     "scope": "blue_reference",
     "sharing": null,
-    "weight_map": "934afe88be55cede8abea6dbad25a2761b8e5d3f1a45636763a58f975c216691",
-    "metadata_policy": "audit_only"
+    "weight_map": "934afe88be55cede8abea6dbad25a2761b8e5d3f1a45636763a58f975c216691"
   },
   "readers": {
     "choose_random_token": "categorical_sample",

@@ -171,7 +171,11 @@ def _validate(doc,profile):
     else:
         _check(profile == plan['model'], 'PROFILE')
     _,package=_baseline()
-    _check(encode(doc['contracts'])==encode(_contracts(package)),'CONTRACTS')
+    refs=_contracts(package)
+    # Accept the complete pre-W15 reference list only. Never patch the bytes
+    # pinned by the operator, or silently accept a partial new reference set.
+    legacy=[r for r in refs if r['unit']!='linear_compute']
+    _check(encode(doc['contracts']) in (encode(refs),encode(legacy)),'CONTRACTS')
     paths=doc['paths']
     _check(set(paths)=={'roots','suffixes','capabilities'} and type(paths['roots']) is list
            and paths['roots'] and all(map(_module,paths['roots']))

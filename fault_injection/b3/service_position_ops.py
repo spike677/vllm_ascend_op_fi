@@ -60,6 +60,25 @@ def rotary_operand(prepared, cache, positions, spans, mode):
     return mapped,donors
 
 
+def split_reduce(source, gamma, epsilon, offset, block):
+    """Keep the BF16 materialization points of a split RMS norm explicit."""
+    width=source.shape[-1]
+    require(block==63 and 0 < source.numel() <= 16*1024*1024, 'NORM_SPLIT_SIZE')
+    squared=source.square()
+    # Pad the last partial sum only. The divisor remains the true head width.
+    pad=(-width)%block
+    if pad:
+        squared=torch.nn.functional.pad(squared,(0,pad))
+    partial=squared.unflatten(-1,(-1,block)).sum(-1,dtype=torch.bfloat16)
+    moment=partial.sum(-1,keepdim=True,dtype=torch.bfloat16)/width
+    shifted=moment+epsilon
+    inverse=torch.rsqrt(shifted)
+    result=(source*inverse)*(gamma.float()+offset).bfloat16()
+    require(bool((torch.isfinite(shifted).all() & torch.isfinite(result).all()).item()),
+            'NORM_SPLIT_NONFINITE')
+    return result
+
+
 def normalized_operand(y, spans, mode, *, x=None, gamma=None, epsilon=None, weight_offset=0):
     """Account for the activation's outer token axis separately from heads and channels."""
     require(y.dtype==torch.bfloat16 and y.ndim in (2,3) and y.shape[-1]>0,'NORM_LAYOUT')
@@ -75,6 +94,8 @@ def normalized_operand(y, spans, mode, *, x=None, gamma=None, epsilon=None, weig
         sl=slice(part.start,part.stop)
         if rule.mode=='norm_output':
             result[sl]=norm_output(y[sl],gain=rule.gain)
+        elif rule.mode=='split_reduce':
+            result[sl]=split_reduce(x[sl],gamma,epsilon,weight_offset,rule.gain)
         else:
             source=x[sl].float()
             moment=source.square().mean(dim=-1,keepdim=True)

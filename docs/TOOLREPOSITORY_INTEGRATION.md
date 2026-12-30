@@ -4,9 +4,11 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W14 对接与复测
+## W15 对接与复测
 
-使用 `0.5.0.dev2026123001` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主沿用 44 个 `pfi_*` 段、132 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
+保留此前全部 44 个短名。新增 `pfi_norm_split_reduce`、`pfi_quant_early_dequant`、`pfi_proj_in_fp16_cast`，分别归 #18、#31、#20。精准项的 `rows[0]`、`title`、`fidelity` 用于核对 8 月母表。批内共享移至 #15，视图别名移至 #27。命令按同包导出的 canonical 传参。
+
+使用 `0.5.0.dev2026123002` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 47 个 `pfi_*` 段、141 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
 
 场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 
@@ -61,7 +63,7 @@ mechanism = quant.saturation
 - = ../precision_fi/dcatpfi-registry disable quant.saturation
 ```
 
-> 44 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 36 项精准共 132 条字面动作。禁止截断、猜名或合并旧表。
+> 47 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 39 项精准共 141 条字面动作。禁止截断、猜名或合并旧表。
 
 ## W10 宿主转发与真实验收
 
@@ -83,13 +85,13 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 | 核验对象 | 方法 | 可接受的结果 |
 | --- | --- | --- |
-| 独立导出 | 839 项离库测试通过。两次构建对照，Linux 参数记录器核全部动作。 | 44 个唯一段、132 条字面动作，未运行实际宿主 ELF。 |
+| 独立导出 | 两次构建对照，Linux 参数记录器核全部动作。 | 47 个唯一段、141 条字面动作，未运行实际宿主 ELF。 |
 | 精准阶段 | 124 Qwen4 W4A8，DP2×TP1/EP2。使用 pfi_quant_saturation。 | 两秩各命中 9、消费 9。字节恢复，四项资源归零。 |
 | 通用阶段 | 同一启动代确认前代停注，使用 pfi_effect_repeat。 | 每组保护 127 个思考位置、改分 128 个正文位置。重复率 0 → 0.9921 → 0。 |
 
 两代共六次动作 RC=0。场景 1 要求 all_groups、all_stopped=true、attached=false 和 pending=0。四行逐秩记录对应两代。场景 3 仅通用，首组回包仍按 RC=3 处理。
 
-> 待黄区复验真实 ELF 与转发脚本。先离线验 44 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
+> 待黄区复验真实 ELF 与转发脚本。先离线验 47 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
     
 ## 固定参数与故障处理
 
@@ -102,7 +104,7 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 <a id="aliases"></a>
 
-## 44 个宿主段的精确拼写
+## 47 个宿主段的精确拼写
 
 对下表每行，分别调用 `../precision_fi/dcatpfi-registry enable <canonical>`、`status <canonical>` 与 `disable <canonical>`。三个动作均使用同一入口。段名和点号名必须按整行配对。诊断与持久操作仍受实例隔离、预算和显式授权限制。
 
@@ -138,13 +140,16 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 | `pfi_moe_expert_overflow` | `moe.expert_overflow` | expert_capacity |
 | `pfi_moe_router_round` | `moe.router_round` | expert_routing |
 | `pfi_norm_output_gain` | `norm.output_gain` | norm |
+| `pfi_norm_split_reduce` | `norm.split_reduce` | norm |
 | `pfi_norm_variance_over` | `norm.variance_over` | norm |
 | `pfi_norm_variance_under` | `norm.variance_under` | norm |
 | `pfi_pcp_restore_padding` | `pcp.restore_padding` | residual_destination |
 | `pfi_proj_in_buffer_swap` | `projection.input_buffer_swap` | projection |
+| `pfi_proj_in_fp16_cast` | `projection.input_fp16_cast` | projection |
 | `pfi_projection_nonfinite` | `projection.nonfinite` | projection_output |
 | `pfi_quant_activation_requant` | `quant.activation_requant` | projection |
 | `pfi_quant_batch_scal_8de01d8b` | `quant.batch_scale_crowding` | projection |
+| `pfi_quant_early_dequant` | `quant.early_dequant` | projection |
 | `pfi_quant_previous_t_61a16aae` | `quant.previous_token_scale` | projection |
 | `pfi_quant_rounding_bias` | `quant.rounding_bias` | projection |
 | `pfi_quant_saturation` | `quant.saturation` | projection |

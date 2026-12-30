@@ -66,6 +66,20 @@
     },
     {
       "adapter": "projection.1",
+      "name": "b3.row20.input_fp16_cast",
+      "public": "projection.input_fp16_cast",
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "name": "b3.row31.early_dequant",
+      "public": "quant.early_dequant",
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
       "name": "b3.row31.previous_token_scale",
       "public": "quant.previous_token_scale",
       "unit": "adjacent_scale",
@@ -702,6 +716,7 @@
       "quant_model_weights.safetensors.index.json": "45660dee143d405474b71f0643d18ab9da2c0ec336ee17cb9f8b04b7e5da62de",
       "quantization_recipe.yaml": "4779326782ca418282761cfa3cb4ff6609f0b0585792f8691ed0360afeb94b0f"
     },
+    "metadata_policy": "audit_only",
     "model": "v41",
     "mtp_deferred": 1164,
     "other_embedding_entries": 4,
@@ -893,8 +908,7 @@
       ],
       "topk": 512
     },
-    "weight_map": "836bd214e504adae2981889a7980784663bd5a4abc5d4eb64ade11e02b5d284a",
-    "metadata_policy": "audit_only"
+    "weight_map": "836bd214e504adae2981889a7980784663bd5a4abc5d4eb64ade11e02b5d284a"
   },
   "readers": {
     "choose_random_token": "probs.div_.argmax",

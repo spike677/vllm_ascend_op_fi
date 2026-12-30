@@ -71,7 +71,7 @@ class Declaration(unittest.TestCase):
         rows=export.records(service_export_names())
         self.assertEqual(len(rows),count)
         self.assertEqual(sum(row['role']=='projection' for row in rows),projections)
-        self.assertEqual(len(decl.catalogue(doc)),35)
+        self.assertEqual(len(decl.catalogue(doc)),38)
         for entry in ('dcat','registry'):
             self.assertEqual(len({tuple(x) for row in rows for x in row[entry].values()}),3*count)
         for r in rows:
@@ -84,11 +84,11 @@ class Declaration(unittest.TestCase):
         return rows
 
     def test_w8a8_cli(self):
-        self.check_export('w8a8',29,10)
+        self.check_export('w8a8',32,12)
 
     def test_bf16_cli(self):
-        rows=self.check_export('bf16',21,1)
-        self.assertEqual([r['public'] for r in rows if r['role']=='projection'],['projection.input_buffer_swap'])
+        rows=self.check_export('bf16',23,2)
+        self.assertEqual([r['public'] for r in rows if r['role']=='projection'],['projection.input_buffer_swap','projection.input_fp16_cast'])
         self.assertTrue(any(r['role']=='matmul_inputs' for r in rows))
 
     def test_manifest_branches(self):
@@ -122,7 +122,7 @@ class Declaration(unittest.TestCase):
         self.assertEqual(sum(r['status']=='blocked' for r in table.values()),0)
         self.assertEqual(sum(r['status']=='not_applicable' for r in table.values()),6)
         bf=decl.catalogue(document('bf16'))
-        self.assertEqual(sum(r['reason']=='INTEGER_PROJECTION_REQUIRED' for r in bf.values()),9)
+        self.assertEqual(sum(r['reason']=='INTEGER_PROJECTION_REQUIRED' for r in bf.values()),10)
         doc['layer_roles']['roles']['alias']={'status':'blocked','reason':'NO_STATE'}
         self.assertEqual(decl.catalogue(doc)[c.ALIAS_NAME]['reason'],'NO_STATE')
 

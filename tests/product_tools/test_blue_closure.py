@@ -193,10 +193,10 @@ class NativePlans(unittest.TestCase):
         doc['readers']['gather_vocab_shards']='router._compute_routing'
         self.choose(doc)
         self.assertEqual(c.describe(c.ORDER_NAME,'q4')['consumer'],'router._compute_routing')
-        self.assertEqual(len(commands.records(service_export_names())),35)
+        self.assertEqual(len(commands.records(service_export_names())),38)
 
     def test_all_four_use_one_resolver(self):
-        for profile, count in [('q4',35), ('muse15_w8a8',29), ('muse15_bf16',21), ('v41',35)]:
+        for profile, count in [('q4',38), ('muse15_w8a8',32), ('muse15_bf16',23), ('v41',38)]:
             with self.subTest(profile=profile):
                 doc = json.loads((ROOT/(profile+'.model.json')).read_bytes())
                 release = self.choose(doc)
@@ -282,7 +282,7 @@ class NativePlans(unittest.TestCase):
         topology.pin(pc(1,2,False))
         self.assertFalse(worker.single_engine())
         self.assertFalse(worker.combined())
-        self.assertEqual(len(worker.scope()), 35)
+        self.assertEqual(len(worker.scope()), 38)
 
     def test_packed_footprint_is_never_a_writer(self):
         block = NS(w13_weight=torch.empty(8,1025,1024,dtype=torch.int32),

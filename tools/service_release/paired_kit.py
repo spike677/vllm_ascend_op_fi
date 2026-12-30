@@ -391,8 +391,17 @@ def declared_delta(history, rows):
          'DELTA_BASE')
     # This edge was not present in the 14-task archive. Pin its reviewed
     # contract independently, without claiming the older two-entry proof.
+    # Decode the frozen 14-task layout before reporting the current public rows.
+    for item in expected.values():
+        item['historical_primary']=item['primary']
+        if item['public'] in ('quant.batch_scale_crowding','attention.alias_write_loss'):
+            primary=15 if item['public']=='quant.batch_scale_crowding' else 27
+            item.update(primary=primary,sources=[primary])
+        if item['public']=='lm_head.vocabulary_collapse':
+            need(item['operation']['semantic_version']=='3.0.0','VOCAB_HISTORY')
+            item['operation']=dict(item['operation'],semantic_version='4.0.0')
     need(PREDECESSOR not in expected,'DELTA_EDGE_COLLISION')
-    expected[PREDECESSOR]=dict(primary=31,public='quant.previous_token_scale',sources=[31],
+    expected[PREDECESSOR]=dict(primary=31,historical_primary=31,public='quant.previous_token_scale',sources=[31],
         operation=dict(primitive_id='activation_scale_predecessor',semantic_version='1.0.0',
                        mode='previous_scale',gain=1),
         origins=[],alias='pfi_quant_previous_t_61a16aae')
@@ -427,7 +436,7 @@ def declared_delta(history, rows):
     need(len({(r['public'],r['operation']['primitive_id'],r['operation']['semantic_version'],r['task'])
               for r in rows})==33,'DELTA_VARIANT')
     by_row=Counter(e['primary'] for e in expected.values())
-    need({k:n for k,n in by_row.items() if n>1}=={7:2,10:2,20:2,30:2,31:2},'DELTA_VARIANT_AXIS')
+    need({k:n for k,n in by_row.items() if n>1}=={7:2,20:2,30:2,31:2},'DELTA_VARIANT_AXIS')
     return dict(schema='model.1.review-delta.1',profiles=len(history['exports']),
                 previous=len(previous),primary_rows=sorted({v['primary'] for v in expected.values()}),
                 names=len(rows),actions=len(rows)*3,entries=expected,excluded=held,
@@ -473,7 +482,8 @@ def blue_evidence(roster, index, replay_bytes):
         need(target and target['recovery']=='ONLINE_CHECK_REQUIRED'
              and (external or target['protocol']=='q4-dp-sum')
              and target['public']==raw['public']==row.get('public',row.get('name'))
-             and row.get('variant',name)==name and row.get('row',target['primary'])==target['primary'],
+             and row.get('variant',name)==name and row.get('row',target.get('historical_primary',target['primary']))==
+                 target.get('historical_primary',target['primary']),
              'BLUE_VARIANT')
         pair=raw['operation']
         need(i==row['generation']==raw['generation'] and row['entry']==raw['program']
@@ -517,7 +527,7 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
             need(name in entries and name not in seen,'KIT_HISTORY_OVERLAP')
             seen[name]=fact
     need(len(history)==10 and len({x['wheel'] for x in history})==9 and len(seen)==28
-         and len({entries[k]['primary'] for k in seen})==24,'KIT_HISTORICAL_SCOPE')
+         and len({entries[k]['historical_primary'] for k in seen})==24,'KIT_HISTORICAL_SCOPE')
     need(len(tp1)==len(set(tp1))==28 and set(tp1)=={
         key for key,v in entries.items() if v['primary'] not in (12,19,23,38,39)},'KIT_LAYOUT')
     source=loads((service.parent/'active41-q4.json').read_bytes())['rows']
@@ -550,11 +560,19 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
     for ref,item in zip(source,ledger,strict=True):
         n=ref['row']
         names=sorted(e['public'] for e in entries.values() if e['primary']==n)
-        state='静态可导出' if names else ('联合只读' if n in (2,21) else '未开放')
-        archived=[v for v in names if v!=entries[PREDECESSOR]['public']]
+        archived=sorted(e['public'] for k,e in entries.items()
+                        if e['historical_primary']==n and k!=PREDECESSOR)
+        state='静态可导出' if archived else ('联合只读' if n in (2,21) else '未开放')
         need(len(item)==36 and item[:2]==[str(n),ref['fault']] and item[29:31]==
              [state,' / '.join(archived) or '未导出'] and item[34]=='未实测'
-             and item[35]==('待现场验证' if names else '无执行资格'),'KIT_LEDGER')
+             and item[35]==('待现场验证' if archived else '无执行资格'),'KIT_LEDGER')
+        item=item.copy()
+        if n in (10,15,27):
+            state=item[29]='静态可导出'
+            item[30]=' / '.join(names)
+            item[31]={10:'逐行尺度高估后重编码',15:'同批多请求共用动态尺度',27:'私有视图断开别名，写回丢失'}[n]
+            item[27]='按原始编号核对实际首读'
+            item[32:36]=['按实际请求核对','核对有效行与恢复','未实测','待现场验证']
         if n == 35:
             need(not names, 'KIT_ROW35')
             item = item.copy()
@@ -586,11 +604,12 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
         related=sorted(e['public'] for e in entries.values() if n in e['sources'][1:])
         for case in cases.get(('q4',n),()):
             limits[n]=limits.get(n,'')+operator_note(case)
-        scope.append([*item[:2],*item[29:32],item[27],*item[32:36],'未授予',
+        from fault_injection.b3.catalogue import AUGUST_TITLES
+        scope.append([item[0],AUGUST_TITLES[n],*item[29:32],item[27],*item[32:36],'未授予',
                       ' / '.join(blue) or ('缺少 TP 多成员边界' if names else state),
                       ' / '.join(related),limits.get(n,'')])
     # Respect the original approved sequence, with each variant named explicitly.
-    sequence=[9,18,20,11,10,31,37,6,22,30,14,15,40,7,13,41,3,12,19,23,24,39,26,28,16,17,32,38]
+    sequence=[9,18,20,11,10,15,31,37,6,22,30,14,27,40,7,13,41,3,12,19,23,24,39,26,28,16,17,32,38]
     need(sorted(sequence)==roster['primary_rows'],'KIT_ORDER')
     def stage(key):
         row=entries[key]

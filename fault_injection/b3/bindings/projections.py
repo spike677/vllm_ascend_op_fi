@@ -124,7 +124,7 @@ class Projections:
             targets.setdefault(obj,{})[module]=path
         for method,paths in targets.items():
             self._bind(method,'apply',partial(self.linear_apply,paths))
-        if not dynamic and self.spec.mode=='previous':
+        if not dynamic and self.spec.mode in ('previous','input_fp16_cast'):
             self.residual=None
             self.gated_paths=set()
             for path,m in self.items:
@@ -206,6 +206,18 @@ class Projections:
                 return out
             finally:
                 self.reader=self.pending=None
+        if self.spec.mode=='input_fp16_cast':
+            from ..service_projection import linear_compute
+            require(getattr(layer,'bias',None) is None and all(a is None for a in args)
+                    and not any(v is not None for v in kwargs.values()),'LINEAR_BIAS')
+            if p in self.gated_paths:
+                require(self.source is None,'BF16_GATE_MISSING')
+                self.source=(x,x.clone())
+            native=base(layer,x,*args,**kwargs)
+            out,detail=linear_compute(native,x,layer.weight,spans,self.spec.mode)
+            self.details['compute']=detail
+            self.record(p,detail['changed_elements']>0,unchanged_inputs=1)
+            return out
         if self.spec.mode=='previous':
             original=x.clone()
             private,n=private_previous(x,spans)
@@ -278,6 +290,8 @@ class Projections:
             return a5.consume(self,path,layer,x,spans,consumer if part else base,args,kwargs,lease)
         result=invoke_qmm(consumer if part else base,args,kwargs,module=layer,source=x,produced=self.pending,spans=spans,
                           spec=self.spec,stats=self.stats,scale_read=read,persistent=lease)
+        if self.spec.mode in ('early_dequant','input_fp16_cast'):
+            self.details['compute']=self.stats.history[-1]['metrics']
         self.completed+=1
         self.per_path[path]+=1
         self.pending=self.reader=None

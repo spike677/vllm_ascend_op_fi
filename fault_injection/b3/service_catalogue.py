@@ -2,7 +2,7 @@
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import isfinite
-from .catalogue import LIBRARY
+from .catalogue import AUGUST_TITLES, LIBRARY
 
 
 @dataclass(frozen=True)
@@ -76,13 +76,27 @@ if len(ROLES) != 18 or len({role.key for role in ROLES}) != len(ROLES):
 # Primary rows only. Provenance references do not add operations.
 JOINT_ONLY = frozenset((2, 21))
 OFFLINE_ONLY = frozenset((33, 34, 35))
-OUT_OF_SCOPE = frozenset((1, 4, 5, 8, 25, 27, 29, 36))
-RUNTIME_ROWS = frozenset(range(1, 42)) - JOINT_ONLY - OFFLINE_ONLY - OUT_OF_SCOPE
+OUT_OF_SCOPE = frozenset((1, 4, 5, 25, 29, 36))
+RUNTIME_ROWS = frozenset(range(1, 42)) - JOINT_ONLY - OFFLINE_ONLY - OUT_OF_SCOPE - {8}
 
 
 NATIVE_RUNTIME_ROWS = RUNTIME_ROWS | JOINT_ONLY
 TOPOLOGY_RUNTIME_ROWS = NATIVE_RUNTIME_ROWS | {8}
 PCP_NAME = 'b3.row8.pcp_restore_padding'
+
+
+def fidelity(row, mode=None):
+    if row not in AUGUST_TITLES:
+        raise ValueError('PRECISION_ROW')
+    if row in OUT_OF_SCOPE:
+        return '配置或部署范围外'
+    if row in OFFLINE_ONLY:
+        return '核内离线诊断'
+    if row in (22,23,26,28,41) or mode in ('norm_output','previous','image_previous','repeat_counter','output_inf'):
+        return '输出效果代理'
+    if row in (2,6,8,14,15,37) or (row==31 and mode in (None,'early_dequant')):
+        return '原机理一致'
+    return '算子边界等价近似'
 
 
 def check_precision_ledger(rows, *, revision=1):
@@ -91,9 +105,12 @@ def check_precision_ledger(rows, *, revision=1):
     if type(revision) is not int or revision not in (1, 2):
         raise ValueError('PRECISION_REVISION')
     runtime = NATIVE_RUNTIME_ROWS if revision == 2 else RUNTIME_ROWS
-    expected = Counter({n: 2 if n in (7, 10, 20, 30, 31) else 1 for n in runtime})
+    expected = Counter(runtime)
+    expected.update((7,20,30,31))
+    if revision == 2:
+        expected.update((18,20,31))
     size = sum(expected.values())
-    if (len(RUNTIME_ROWS) != 28 or len(NATIVE_RUNTIME_ROWS) != 30 or len(rows) != size or
+    if (len(RUNTIME_ROWS) != 29 or len(NATIVE_RUNTIME_ROWS) != 31 or len(rows) != size or
             any(not isinstance(r, dict) or type(r.get('rows')) is not list or not r['rows']
                 or any(type(n) is not int for n in r['rows'])
                 or not all(type(r.get(k)) is str and r[k] for k in ('internal', 'public', 'alias'))
@@ -269,7 +286,7 @@ if VOCAB_NAME not in LIBRARY or VOCAB_NAME in CONTRACTS:
 @dataclass(frozen=True)
 class VocabularyContract(Contract):
     token_ids: tuple = tuple(LIBRARY[VOCAB_NAME]['token_ids'])
-    snapshot_cap_bytes: int = min(1 << 20, LIBRARY[VOCAB_NAME]['snapshot_cap_bytes'])
+    snapshot_cap_bytes: int = 4 << 20
 
     def __post_init__(self):
         super().__post_init__()
@@ -277,7 +294,7 @@ class VocabularyContract(Contract):
                 or type(self.token_ids) is not tuple or not 2<=len(self.token_ids)<=32
                 or not all(type(t) is int and t>=0 for t in self.token_ids)
                 or any(b!=a+1 for a,b in zip(self.token_ids,self.token_ids[1:]))
-                or type(self.snapshot_cap_bytes) is not int or not 0<self.snapshot_cap_bytes<=1<<20):
+                or type(self.snapshot_cap_bytes) is not int or not 0<self.snapshot_cap_bytes<=4<<20):
             raise ValueError('VOCAB_BLOCK_CONTRACT')
 
     @property
@@ -285,7 +302,7 @@ class VocabularyContract(Contract):
         return True
 
 
-CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'3.0.0',
+CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'4.0.0',
     '以目标词表行的逐特征均值为中心，将有符号 INT8 步长放大 {gain} 倍并重新编码、反量化',
     '仅持有分片原址写入，保留未选词表行、填充、输入嵌入和其余分片',
     '核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复',VOCAB)
@@ -395,7 +412,16 @@ CONTRACTS[PATCH_CAST] = Contract('patch_input_e4m3fn',3,'3.0.0',
 ROUTING_NAME = 'b3.row13.router_round'
 OVERFLOW_NAME = 'b3.row7.expert_overflow'
 SCALE_PREDECESSOR = 'b3.row31.previous_token_scale'
+SPLIT_NORM = 'b3.row18.split_reduce'
+FP16_CAST = 'b3.row20.input_fp16_cast'
+EARLY_DEQUANT = 'b3.row31.early_dequant'
 SERVICE_ONLY = {
+    SPLIT_NORM: dict(public='norm.split_reduce', row=18, handler='split_reduce',
+                     scope='decoder.norm', kind='transient'),
+    FP16_CAST: dict(public='projection.input_fp16_cast', row=20, handler='input_fp16_cast',
+                    scope='decoder.projection', kind='transient'),
+    EARLY_DEQUANT: dict(public='quant.early_dequant', row=31, handler='early_dequant',
+                        scope='decoder.dynamic_quant_projection', kind='transient', group='量化'),
     PCP_NAME: dict(public='pcp.restore_padding', row=8, handler='pcp_padding',
                    scope='pcp.restore', kind='transient'),
     SCALE_PREDECESSOR: dict(public='quant.previous_token_scale', row=31, handler='previous_scale',
@@ -411,6 +437,19 @@ SERVICE_ONLY = {
 }
 if SERVICE_ONLY.keys() & (LIBRARY.keys() | CONTRACTS.keys()):
     raise ValueError('SERVICE_SHADOWED_NAME')
+CONTRACTS[SPLIT_NORM] = Contract('split_reduce',63,'1.0.0',
+    '真实输入在 BF16 中平方，按 {gain} 列分块归约，经 BF16 均方与逆平方根乘原权重',
+    '保留原 epsilon、权重偏移、残差及填充，固定分块不代表随机抖动',
+    '原生归一化对照、有效元素变化及实际首读',NORM)
+TEXT_MODES['split_reduce'] = CONTRACTS[SPLIT_NORM]
+CONTRACTS[FP16_CAST] = Contract('input_fp16_cast',1,'1.0.0',
+    '目标层实际浮点输入和浮点权重静默转入 FP16 线性计算，结果回到原输出类型',
+    '只替换目标层有效行，量化权重按原尺度解码，不改旁读、持久权重或填充',
+    '核对窄化与乘法类型、原生对照、改变元素和有限输出')
+CONTRACTS[EARLY_DEQUANT] = Contract('early_dequant',1,'1.0.0',
+    '真实 INT8 激活与权重按逐行和逐列尺度提前反量化至 BF16，执行浮点矩阵乘',
+    '仅限单目标对称 W8A8 线性层，保留原码、尺度、填充和其他读者',
+    '对照原生 QMM，核对算子输出变化和浮点读边')
 CONTRACTS[PCP_NAME] = Contract('pcp_padding',1,'1.0.0',
     'PCP 汇聚后将一个有效预填末行的恢复索引指向已初始化的真实填充行',
     '仅私有索引和填充行副本，其他有效行、原始通信结果与索引不变',
@@ -555,7 +594,8 @@ def describe(name, model=None, site=None):
         result.update(consumer='pcp.restore_hidden_states',timing='汇聚后、全局有效行恢复前',
                       restore='当步归还原恢复索引，释放私有填充副本')
     if c.role==VOCAB:
-        result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)
+        result.update(handler=c.mode, token_selection='local_tokenizer_first_shard',
+                      snapshot_cap_bytes=c.snapshot_cap_bytes, max_rows=512)
     # A library scope describes the historical example. No live selection
     # exists until the adapter binds this deployment's actual site.
     result['legacy_scope'] = result['scope']
@@ -581,7 +621,8 @@ def describe(name, model=None, site=None):
 
 def description(name, c, model, *, unresolved=False):
     entry = BIT_ENTRY if name == EXPERT_BIT else SERVICE_ONLY[name] if name in SERVICE_ONLY else LIBRARY[name]
-    return dict(name=name, row=entry['row'], handler=entry['handler'],
+    return dict(name=name, row=entry['row'], title=AUGUST_TITLES[entry['row']],
+                fidelity=fidelity(entry['row'],c.mode), handler=entry['handler'],
                 scope=entry['scope'], kind=entry['kind'],
                 semantic_version=c.version, mode=c.mode, gain=c.gain, relation=c.relation,
                 invariant=c.invariant, metric=c.metric, adapter_version=c.role.version,

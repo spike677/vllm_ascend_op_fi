@@ -64,7 +64,10 @@ class JointProjection(SqueezeV2):
         require(self.expected is None, 'QSA_JOINT_REENTRY')
         # Producer-level requantization feeds both readers. A main-only
         # perturbation must keep the original replicated index output.
-        if self.spec.mode in ('saturation', 'requant', 'weight', 'weight_scale'):
+        if self.spec.mode in ('early_dequant','input_fp16_cast'):
+            self.main_columns=self.reader.owner.main_qkv_size
+            out=super()._paired(base,args,kwargs)
+        elif self.spec.mode in ('saturation', 'requant', 'weight', 'weight_scale'):
             out = super()._paired(base, args, kwargs)
         else:
             original = base(*args, **kwargs)

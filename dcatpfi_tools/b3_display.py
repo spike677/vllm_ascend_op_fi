@@ -3,6 +3,9 @@ import re
 
 
 HANDLERS = {
+    'split_reduce': ('分立低精归约', '真实输入使用 BF16 分块均方和逆平方根'),
+    'early_dequant': ('提前反量化', '将两路 INT8 操作数提前反量化为 BF16 再相乘'),
+    'input_fp16_cast': ('未拦截的 FP16 窄化', '在选定线性层使用 FP16 操作数与乘积'),
     'expert_overflow': ('单专家超额贡献丢失', '保留其余路由的原始权重'),
     'router_round': ('路由分数量化', '改变非哈希选择器读取的门控分数'),
     'weight_requant': ('权重量化偏移', '改写量化权重值'),
@@ -124,6 +127,8 @@ def description(definition):
     if definition.get('alternatives') and not definition.get('primitive_id'):
         return '待实例确认',definition['relation']
     if 'semantic_version' in definition:
+        if definition.get('title'):
+            return f"#{definition['row']} {definition['title']}", definition['relation']
         return HANDLERS[definition['handler']][0], definition['relation']
     if definition['handler'] == 'generic':
         _, target, mode = definition['name'].split('.')

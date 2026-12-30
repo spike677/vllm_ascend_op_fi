@@ -12,7 +12,7 @@ from ..service_reduction_ops import reduce_vocab
 from ..service_visual_read import PatchCall
 from ..service_vocabulary_read import sample_rows, HeadRead
 from ..service_vocabulary_ops import VocabularyPatch
-from ..service_vocabulary_site import describe_local
+from ..service_vocabulary_site import describe_local, tokens_for
 
 
 def check_softcap(local,raw,final,valid,shards,cap):
@@ -69,7 +69,7 @@ class Outputs:
         self._bind(model.logits_processor,'_gather_logits',self.gather)
         if self.role=='vocabulary':
             tp,i=self.module.tp,self.module.member
-            _,plan=describe_local(head,tp,i,self.spec.token_ids)
+            _,plan=describe_local(head,tp,i,tokens_for(head))
             self.persistent=VocabularyPatch(head,plan,tp[i],self.spec)
             self.persistent.install()
 

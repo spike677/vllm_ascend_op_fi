@@ -22,7 +22,7 @@ class Projection:
             raise ValueError("QMM_GAIN")
         if self.mode == "previous_scale":
             valid = type(gain) is int and gain == 1
-        elif self.mode in ("previous", "floor_fixed"):
+        elif self.mode in ("previous", "floor_fixed", "early_dequant", "input_fp16_cast"):
             valid = gain == 1
         elif self.mode in ("saturation", "transfer"):
             valid = 0 < gain < 1
@@ -45,6 +45,73 @@ PROJECTIONS = {n: Projection(c.mode, c.gain) for n, c in CONTRACTS.items()
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+COMPUTE_MODES = ('early_dequant', 'input_fp16_cast')
+
+
+def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, channels=None, columns=None):
+    """Replace valid rows at a single linear consumer. Never unpack a packed kernel."""
+    require(mode in COMPUTE_MODES and isinstance(native, torch.Tensor) and
+            x.ndim==weight.ndim==native.ndim==2 and x.dtype==torch.bfloat16 and
+            x.device==weight.device==native.device and len(x)==len(native) and
+            native.dtype in (torch.bfloat16,torch.float16,torch.float32), 'LINEAR_COMPUTE')
+    validate_spans(spans,len(x))
+    k,n=x.shape[1],native.shape[1]
+    cols=n if columns is None else columns
+    require(type(cols) is int and 0<cols<=n and k>0,'LINEAR_COLUMNS')
+    dynamic=q is not None
+    if dynamic:
+        _layout(x,q,scales)
+        require(weight.shape==(k,n) and weight.dtype==torch.int8 and
+                isinstance(channels,torch.Tensor) and channels.shape in ((n,),(1,n),(n,1)) and
+                channels.device==x.device and channels.dtype in (torch.float32,torch.bfloat16,torch.float16),
+                'LINEAR_SYMMETRIC_W8')
+    else:
+        require(mode=='input_fp16_cast' and weight.dtype==torch.bfloat16 and weight.shape==(n,k)
+                and scales is channels is None, 'LINEAR_BF16_ONLY')
+    # Bound a full ND copy, reference clone, activation, packed product tiles and reductions.
+    rows=max(s.stop-s.start for s in spans)
+    tile=min(cols,1024)
+    estimate=weight.numel()*weight.element_size()+8*n*len(x)+16*(rows*k+tile*(k+rows))
+    require(estimate<=384*1024*1024,'LINEAR_COMPUTE_BUDGET')
+    if weight.device.type=='npu':
+        import torch_npu
+        fmt=int(torch_npu.get_npu_format(weight))
+        require(fmt in (2,29),'LINEAR_FORMAT')
+        if fmt==29:
+            weight=torch_npu.npu_format_cast(weight,2)
+    if dynamic:
+        ws=channels.reshape(-1).float()
+        require(bool((torch.isfinite(ws).all() & (ws>=0).all()).item()),'LINEAR_WEIGHT_SCALE')
+    else:
+        weight=weight.t()
+    early=mode=='early_dequant'
+    dtype=torch.bfloat16 if early else torch.float16
+    result=native.clone()
+    counts=[]
+    for span in spans:
+        sl=slice(span.start,span.stop)
+        if early:
+            ts=scales[sl].reshape(-1,1)
+            require(bool((torch.isfinite(ts).all() & (ts>=0).all()).item()),'LINEAR_TOKEN_SCALE')
+            left=(q[sl].float()*ts).to(dtype)
+        else:
+            left=x[sl].to(dtype)
+        for first in range(0,cols,tile):
+            part=slice(first,min(first+tile,cols))
+            right=weight[:,part]
+            if dynamic:
+                right=right.float()*ws[part]
+            product=torch.mm(left,right.to(dtype).contiguous())
+            require(product.dtype==dtype,'LINEAR_PRODUCT_DTYPE')
+            result[sl,part].copy_(product)
+        active=result[sl,:cols]
+        require(bool(torch.isfinite(active).all().item()),'LINEAR_PRODUCT_NONFINITE')
+        counts.append(int((active!=native[sl,:cols]).sum().item()))
+    return result,dict(changed_elements=sum(counts),changed_requests=sum(c>0 for c in counts),
+                       rows=sum(s.stop-s.start for s in spans),columns=cols,estimate_bytes=estimate,
+                       product=str(dtype),dynamic=dynamic)
 
 
 def transform_projection(x, q, scale, spans, spec):

@@ -69,6 +69,10 @@ class A5(unittest.TestCase):
             for rule in CONTRACTS.values():
                 if rule.role.key!='projection' or rule.mode in ('weight','weight_scale','expert_code_lsb'):
                     continue
+                if rule.mode in ('early_dequant','input_fp16_cast'):
+                    with self.assertRaisesRegex(ValueError,'A5_MODE'):
+                        fp.activation(q,s,self.x,self.spans,rule,fp4=fp4,block=block)
+                    continue
                 modes.add(rule.mode)
                 a,b,count=fp.activation(q,s,self.x,self.spans,rule,fp4=fp4,block=block,
                                          previous=torch.full((4,4 if block==32 else 1),.5))

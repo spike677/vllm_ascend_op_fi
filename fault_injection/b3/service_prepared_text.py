@@ -11,7 +11,7 @@ from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import _hash, require
 from .service_position_ops import normalized_operand, rotary_operand
 
-NORMALIZATION=('norm_output','variance_over','variance_under')
+NORMALIZATION=('split_reduce','norm_output','variance_over','variance_under')
 POSITIONS=('wrong_row_4096','position_clip','previous_position')
 
 
