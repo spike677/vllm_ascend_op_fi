@@ -4,13 +4,13 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W13 对接与复测
+## W14 对接与复测
 
-使用 `0.5.0.dev2026122906` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主沿用 44 个 `pfi_*` 段、132 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
+使用 `0.5.0.dev2026123001` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主沿用 44 个 `pfi_*` 段、132 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
 
-场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。其余 API 只转发推理请求。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
+场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 
-精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。切换时新请求可能被后端暂时拒绝，业务侧按原生策略重试。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
+精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。HTTP 请求不取文件锁。原生排空按需等待，默认上限 90 秒，空闲时立即继续。在途生成和排空超时分别留证。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
 
 在场景 1，确认 `permit` 含对应点号操作，再在容器外执行。每代发真实请求，查询后用同一入口清理。保留宿主原始返回码、全员消费及清理回执。
 

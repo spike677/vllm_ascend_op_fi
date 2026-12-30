@@ -6,17 +6,21 @@
 
 > 仅在隔离实例使用合成测试流量。注入影响整个实例。未确认全组恢复时保持隔离，保留原代回执。
 
-<a id="w13"></a>
+<a id="w14"></a>
 
-## W13 现场复验
+## W14 现场复验
 
-本节适用于 `0.5.0.dev2026122906`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
+显式授权 #15 后，基线请求已使所有秩自然加载 GDN 时，在线 list 和 export-cfe 都会核验当前启动代的可用性。冷服尚未解码时，show 或 inject 可按需完成加载。离线导出的清单始终只列候选。
 
-场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。其余 API 只转发推理请求。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
+Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 没有业务求和。#7 默认选择索引 3 的 MLP。若它是末层，则选择有真实下一层读者的前一层，四层模型使用索引 2 与索引 3。#39 仍检查词表权重的本地存储上限，单卡超限时应调整 TP 分片。
 
-精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。切换时新请求可能被后端暂时拒绝，业务侧按原生策略重试。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
+本节适用于 `0.5.0.dev2026123001`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
 
-许可绑定本次启动全员 boots，服务持续运行超过两小时仍有效。重启后重新发现和签发。模型清单可以是指向常规文件的软链接，仍须校验目标字节摘要。冷服可直接启用 `attention.alias_write_loss`，只读发现不会加载后端。分母代理出现 `BELOW_NATIVE_NOISE` 时该行没有可确认的扰动，另选上下文复测。通用线有在途采样时停注最多轮询约 15 秒，未获全员确认仍保留原回执。
+场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
+
+精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。HTTP 请求不取文件锁。原生排空按需等待，默认上限 90 秒，空闲时立即继续。在途生成和排空超时分别留证。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
+
+许可绑定本次启动全员 boots，服务持续运行超过两小时仍有效。重启后重新发现和签发。模型清单可以是指向常规文件的软链接，仍须校验目标字节摘要。第 15 行须预先在 permit 授权 attention.alias_write_loss。所有秩自然完成 decode 后，list 和现场导出会核实加载凭证并补齐许可。尚未 decode 时，可直接 show 或 inject，按需解析一次 GDN 后端。未授权、缺秩或换代不自动补签。分母代理出现 `BELOW_NATIVE_NOISE` 时该行没有可确认的扰动，另选上下文复测。通用线有在途采样时停注最多轮询约 15 秒，未获全员确认仍保留原回执。
 
 | 现场 | 选择及本次检查 |
 | --- | --- |
@@ -26,11 +30,13 @@
 
 **核对实际读者**　0.35 镜像 `ascend_config.py` 会归一化 `enable_fused_mc2`。在本轮核对的镜像中，原始值 `1` 走 `dispatch_ffn_combine`，值 `2` 会在组件与几何支持时选择 `cann_mega_moe` 并把内部标志设为 `1`。只看归一化后的标志不能区分二者。87 先沿用现场启动方式，从本步分支和消费回执判定。124 的 0.35 A2 缺少 W4A8 `aclnnDispatchFFNCombineW4A8`，原始值 `1` 在服务预热时即失败。124 的 2、5 号卡跨 NUMA，不能签认 MegaMoE P2P。真实 A3 镜像中的八秩转发预检只覆盖 Python 首读，物理核由 87 终验。仅有普通 AllReduce 成功不足以证明该路径可用。
 
+**路由映射**　核对门控前后的专家序号。普通选择器先输出逻辑 ID，旧版可按一维 log2phy 置换。154016730f23 用当前秩的周期表按 token 行选择物理副本。启用门控内映射时，选择器已给出物理 ID，按所属专家反查并校验该行映射，禁止重复转换。读者须保持选中权重和物理 ID 顺序。
+
 **共享专家输出**　`projection.nonfinite` 需要可见的 shared 输出和真实合并读者。若共享专家进入 MegaMoE 核内，采用下述非融合实例复验。仅路由融合时仍可在外部加法或 `muls_add` 核验。词表归约和路由门控归约按各自读者单独判定。
 
 **专项测试 #7b**　`FusedMC2CommImpl` 将反排列合并封在核内。该分支的 `moe.expert_overflow` 应记录 `FUSED_SOURCE_UNEXPOSED`，不能计作命中。要测容量溢出，先 clean 并关闭隔离实例，在 A3 0.35 场景 1 的原生命令加 `--additional-config '{"enable_fused_mc2":0}'`。已有该参数时仅更新同一 JSON 中的对应值。新实例须核实实际进入非融合 `MC2CommImpl` 或其他已审可见分支。该选项只用于切换原生通信实现。
 
-每项依次用两套 CLI 各开一代。保留启用、真实请求、查询、停注及恢复请求的记录。要求有效首读、`failed=rejected=0`、`recovery_proven=true`、`hooks=leases=bindings=owners=0`。#14 按各秩自身 K 复核 INT4 码和未变 V。#40 缺少可区分历史槽时全组跳过。#28 只修改私有输出。所有本地写入逐字节回读还原，失败即隔离。
+现场若要对照两套 CLI，每项依次各开一代。保留启用、真实请求、查询、停注及恢复请求的记录。要求有效首读、`failed=rejected=0`、`recovery_proven=true`、`hooks=leases=bindings=owners=0`。#14 按各秩自身 K 复核 INT4 码和未变 V。#40 缺少可区分历史槽时全组跳过。#28 只修改私有输出。所有本地写入逐字节回读还原，失败即隔离。
 
 ### 先确定要验证的对象
 
@@ -51,7 +57,7 @@
 
 ### 怎样引用验收证据
 
-黄区本轮按 W13 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
+黄区本轮按 W14 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
 
 <a id="install"></a>
 
@@ -59,7 +65,7 @@
 
 准备已有 vLLM 与 vLLM Ascend 的隔离环境。进入 ZIP 所在目录。校验不一致、解压失败或 reconcile 未通过时立即停止。不要将本套文档的 SHA256SUMS 当作产品校验清单。
 
-### 校验 W13 解压目录
+### 校验 W14 解压目录
 
 ```bash
 umask 077
@@ -73,15 +79,15 @@ python -I -B reconcile.py || exit 1
 ### 安装并核实实际加载版本
 
 ```bash
-WHL=demoncatpfi-0.5.0.dev2026122906-py3-none-any.whl
-WSHA='d21f044a31639e0ffd472d5fa18883509e9eef4accfc10826ce263e4bcd22eda'
+WHL=demoncatpfi-0.5.0.dev2026123001-py3-none-any.whl
+WSHA='ebfde8c258ae629bdd99b0ae6e1c2074865f3dc60dc834e6510e5abfb9ab0ae0'
 printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 command -v vllm dcat dcatpfi-registry
 python - <<'PY'
 from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import DemonCATWorkerExtension
-assert version("demoncatpfi") == "0.5.0.dev2026122906"
+assert version("demoncatpfi") == "0.5.0.dev2026123001"
 print(DemonCATWorkerExtension.__module__, DemonCATWorkerExtension.__name__)
 PY
 printf 'PKG=%s\n' "$PKG"
@@ -149,7 +155,7 @@ MODEL_DIR 必须换成容器内的实际路径。用相同 UID、HOME 和对应�
 | muse15_bf16 | 去掉 --quantization ascend，保留原生 BF16 模型参数。 | 可选 norm.output_gain 和 projection.input_buffer_swap。无整数量化生产者。 |
 | v41 | 使用匹配的 V4.1 镜像及原生量化选项。先做只读发现。 | 40 层完整几何，MLA 索引、联合缓存、专家和真实采样器。禁止将语言缩模结果外推。 |
 
-### 核对 W13 清单原始字节
+### 核对 W14 清单原始字节
 
 ```bash
 sha256sum models/*.model.json
@@ -480,7 +486,7 @@ dcatpfi-registry enable weight.scale_corruption --allow-restart
 
 4. 退出窗口时停止本方服务，核对容器、端口、Socket 与本方资源释放。完整保留试验凭据。共享模型目录保持原状。
 
-历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W13 verification.json、cycles.csv 与本次现场同代回执为准。
+历史排障依据 qwen4-muse15-effects-npu86-dev2026122407.md 和 Muse-87-dev226-long-review.md。新包证据以 W14 verification.json、cycles.csv 与本次现场同代回执为准。
 
 ## 13  三种黄区实例的验收矩阵
 
@@ -600,7 +606,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 | 观察 | 取证与处理 |
 | --- | --- |
 | PAGED_SLOT | 查 FIA 的 seq_lens_list 或 PA 的 seq_lens，核物理块表和 (L−1) mod 128。保留所有镜像值，不靠关闭特性掩盖漂移。 |
-| 跨秩浮点差异 | W13 按同一逻辑步、布局与有限性表决。差异仅记录到 agreement。若出现旧码 PAGED_REPLICA_BYTES，先核各秩安装版本与实现摘要。 |
+| 跨秩浮点差异 | W14 按同一逻辑步、布局与有限性表决。差异仅记录到 agreement。若出现旧码 PAGED_REPLICA_BYTES，先核各秩安装版本与实现摘要。 |
 | PAGED_RESTORE | 同一秩写前和还原必须逐字节相同。失败即保持隔离，不准放宽为浮点近似。 |
 | GuardedBinding 拒绝 | 核原生调用恰好一次。不存在首读改动时不能记为注入成功。保存拒绝码和两对复制信息。 |
 

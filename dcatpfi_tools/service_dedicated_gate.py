@@ -186,12 +186,49 @@ class Middleware:
         self.app,self.gate=app,None
         self.lifespan_seen=False
         self.follower=False
+        self.config = self.epoch_dir = self.binding = None
+        self.isolated = False
+
+    async def _bind_follower(self):
+        # API 0 may still be starting, including the short open("x") / write gap.
+        # Pin the first published boot even if this API receives no traffic yet.
+        while True:
+            try:
+                self.epoch_dir = self.config.directory()
+                return
+            except (FileNotFoundError, ValueError):
+                await asyncio.sleep(.02)
+
+    async def _admitted(self):
+        if self.isolated:
+            return False
+        if self.epoch_dir is None and self.binding is not None:
+            try:
+                await asyncio.wait_for(asyncio.shield(self.binding), 2)
+            except asyncio.TimeoutError:
+                return False
+            except OSError:
+                self.isolated = True
+                return False
+        try:
+            folder = self.epoch_dir
+            if folder is not None and self.config.directory() == folder:
+                try:
+                    (folder / 'isolated').stat()
+                except FileNotFoundError:
+                    if folder.is_dir():
+                        return True
+        except (OSError, ValueError):
+            pass
+        # Terminal for this frontend, including owner disappearance/replacement.
+        self.isolated = True
+        return False
 
     async def __call__(self,scope,receive,send):
         if scope['type']=='lifespan':
             require(not self.lifespan_seen,'API_RESTART')
             self.lifespan_seen=True
-            config = settings()
+            self.config = config = settings()
             epoch = None
             async def startup(message):
                 nonlocal epoch
@@ -207,8 +244,10 @@ class Middleware:
                                     type(index) is int and 0 <= index < count, 'CLIENT_COUNT')
                             if index:
                                 self.follower=True
+                                self.binding = asyncio.create_task(self._bind_follower())
                                 return await send(message)
                             epoch = begin(config)
+                            self.epoch_dir = config.socket.parent / epoch
                         self.gate = await start(scope['app'],entry=self)
                     except Exception as exc:
                         await send(dict(type='lifespan.startup.failed',message=str(exc)[:300]))
@@ -217,6 +256,10 @@ class Middleware:
             try:
                 return await self.app(scope,receive,startup)
             finally:
+                self.isolated = True
+                if self.binding is not None:
+                    self.binding.cancel()
+                    await asyncio.gather(self.binding, return_exceptions=True)
                 closing,self.gate=self.gate,None
                 try:
                     if closing is not None:
@@ -229,13 +272,15 @@ class Middleware:
             return await send(dict(type='websocket.close',code=1008))
         if scope['type']!='http':
             return await self.app(scope,receive,send)
-        if scope['method']=='GET' and scope['path'] in ('/health','/metrics','/v1/models'):
-            return await self.app(scope,receive,send)
         async def denied(status):
-            from starlette.responses import Response
-            return await Response(status_code=status)(scope,receive,send)
+            await send(dict(type='http.response.start', status=status, headers=[(b'content-length', b'0')]))
+            await send(dict(type='http.response.body', body=b''))
         g = self.gate
-        native = settings() is not None
+        native = self.config is not None or settings() is not None
+        if self.config is not None and not await self._admitted():
+            return await denied(503)
+        if not native and scope['method']=='GET' and scope['path'] in ('/health','/metrics','/v1/models'):
+            return await self.app(scope,receive,send)
         if native:
             if self.follower:
                 return await self.app(scope,receive,send)

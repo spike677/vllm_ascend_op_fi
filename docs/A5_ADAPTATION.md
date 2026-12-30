@@ -2,6 +2,12 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
+## W14 映射检查与设备范围
+
+0.30、0.32 和 0.35 三个 A5 镜像共完成 288 个无卡模拟周期。0.35 复核打包缓存路径的输出残差。物理 A5 执行仍待现场确认。
+
+0.35 A3 镜像 154016730f23 另做八秩 CPU 张量模拟，覆盖无映射、一维逻辑到物理置换、Ascend 周期表与门控已映射四条路由路径。每秩检查实际 fused_experts 与 MegaMoE 入口，保留容量不可见负例。模拟替代了物理核、集合通信和调度，不能据此签认 A3 实卡。
+
 ## W13 的输出读者和融合边界
 
 W13 在 0.35-a5 镜像中调用 `MixedQuantPackedCacheOps.qsmla`，用 CPU 张量模拟 `hc_post` 首读。`attention.destination_misdirect` 在这条路径命中 1 次，失败 0 次，原始残差不变。打包 KV 只决定缓存读写布局，输出残差机理按真实消费者单独判定。

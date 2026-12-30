@@ -7,7 +7,7 @@ import torch
 from ..quant import same
 from ..quant_squeeze import validate_spans
 from ..quant_squeeze_v2 import require
-from ..service_dispatch_ops import Dispatch, active_overflow
+from ..service_dispatch_ops import Dispatch, active_overflow, expert_mapping
 
 _METHODS = {
     'ALLGATHER': ('AllGatherCommImpl', 'TokenDispatcherWithAllGather', 'all_gather'),
@@ -102,22 +102,61 @@ def match_weights(actual, expected, valid):
     return bool(torch.isfinite(active).all()) and torch.equal(active, selected_rows(expected, valid))
 
 
-def fused_plan(logical, selected, request, spans, experts):
-    """The observable boundary ends at the fused consumer. No invented return map."""
+def _periodic_ids(table, selection, experts, physical_count, mapped):
+    """Ascend EPLB uses row % period. A physical replica has one logical owner."""
+    require(table.ndim == 2 and table.shape[0] > 0 and table.shape[1] == experts
+            and table.dtype in (torch.int32, torch.int64) and table.device == selection.device
+            and physical_count >= experts, 'MOE_LOG2PHY')
+    index = table.long()
+    require(bool(((index >= 0) & (index < physical_count)).all()), 'MOE_LOG2PHY')
+    columns = torch.arange(experts, device=index.device).expand_as(index)
+    owner = index.new_full((physical_count,), -1)
+    owner.scatter_(0, index.flatten(), columns.flatten())
+    require(torch.equal(owner[index], columns), 'MOE_REPLICA_UNRESOLVED')
+    if mapped:
+        require(bool(((selection >= 0) & (selection < physical_count)).all()), 'MOE_PHYSICAL_IDS')
+        logical = owner[selection.long()]
+    else:
+        logical = selection
+    require(bool(((logical >= 0) & (logical < experts)).all()), 'MOE_LOGICAL_IDS')
+    rows = torch.arange(len(selection), device=index.device) % len(index)
+    expected = index[rows[:, None], logical.long()]
+    if mapped:
+        require(torch.equal(selection, expected), 'MOE_PHYSICAL_IDS')
+    return logical, expected
+
+
+def fused_plan(logical, selected, request, spans, experts, log2phy=None, *,
+               mapped=False, physical_count=None):
+    """Prove the selector-to-kernel edge without writing or remapping kernel inputs."""
     ids, weights = request.topk_ids, request.topk_weights
     require(ids.ndim == 2 and ids.shape == logical.shape == selected.shape == weights.shape
-            and ids.dtype in (torch.int32,torch.int64) and 0 < ids.size(1) <= experts
-            and torch.equal(ids,logical), 'MOE_FUSED_SELECTION')
-    validate_spans(spans,len(ids))
-    valid = tuple(i for s in spans for i in range(s.start,s.stop))
+            and ids.dtype in (torch.int32, torch.int64) and ids.device == logical.device
+            and logical.dtype in (torch.int32, torch.int64) and 0 < ids.size(1) <= experts,
+            'MOE_FUSED_SELECTION')
+    validate_spans(spans, len(ids))
+    valid = tuple(i for s in spans for i in range(s.start, s.stop))
     require(match_weights(weights, selected, valid), 'MOE_FUSED_SELECTION')
-    rows = tuple(map(tuple,ids.tolist()))
-    mask = getattr(request.routing,'mc2_mask',None)
+    count = experts if physical_count is None else physical_count
+    if isinstance(log2phy, torch.Tensor) and log2phy.ndim == 2:
+        logical, expected = _periodic_ids(log2phy, logical, experts, count, mapped)
+        require(torch.equal(ids, expected), 'MOE_PHYSICAL_IDS')
+        mapping = tuple(map(tuple, selected_rows(expected, valid).tolist()))
+    else:
+        require(not mapped and count == experts, 'MOE_LOG2PHY')
+        mapping = expert_mapping(logical, experts, log2phy)
+        if log2phy is None:
+            require(torch.equal(ids, logical), 'MOE_FUSED_SELECTION')
+        else:
+            require(bool(((logical >= 0) & (logical < experts)).all()), 'MOE_LOGICAL_IDS')
+            require(torch.equal(ids, log2phy[logical.long()]), 'MOE_PHYSICAL_IDS')
+    rows = tuple(map(tuple, logical.tolist()))
+    mask = getattr(request.routing, 'mc2_mask', None)
     require(valid and all(0 <= min(rows[i]) and max(rows[i]) < experts
-                          and len(set(rows[i]))==ids.size(1) for i in valid)
+                          and len(set(rows[i])) == ids.size(1) for i in valid)
             and (mask is None or (mask.dtype == torch.bool and mask.shape == (len(ids),)
                                   and all(mask[i].item() for i in valid))), 'MOE_FUSED_MASK')
-    return Dispatch(rows,valid,(),0,experts,tuple(range(experts)),ids.size(1))
+    return Dispatch(rows, valid, (), 0, count, mapping, ids.size(1))
 
 
 def source_plan(branch, logical, request, metadata, spans, experts, selected):

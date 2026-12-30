@@ -240,8 +240,10 @@ class Forward(TextOperand):
             require((branches or ctx.moe_comm_method is x.comm) and not ctx.in_profile_run and x.bound(),
                     'MOE_UNSUPPORTED_DISPATCH:'+path)
             pool=getattr(getattr(x.router,'_expert_pool_binding',None),'dspark_expert_pool',None)
-            require(not (pool is not None and pool.active) and x.router.eplb_state is None
-                    and not getattr(x.router,'_use_gating_top_k_with_map',False),
+            require(not (pool is not None and pool.active) and
+                    (step['branch'] == 'fused_mc2' or
+                     (x.router.eplb_state is None and not getattr(x.expert,'dynamic_eplb',False)
+                      and not getattr(x.router,'_use_gating_top_k_with_map',False))),
                     'MOE_REMAPPED_LOGICAL_IDS')
             require(len(args)>=2 and 'router_logits' not in kw and 'score' in step and
                     'frame' not in step and same(args[1],step['score']),'MOE_UNPROVEN_SCORES')
@@ -269,8 +271,8 @@ class Forward(TextOperand):
         try:
             weights,logical=result
             require(logical.shape==weights.shape and len(logical)==len(scores),'MOE_SELECTION')
-            # Preserve logical ids *before* BaseRouter applies EPLB, dtype conversion,
-            # optional log2phy or any appended shared expert.
+            # Most selectors return logical IDs. Ascend's gated EPLB kernel
+            # may already return physical IDs, including on its first call.
             step.update(logical=logical.clone(),selected_weights=weights.clone())
         except Exception as exc:
             self.fail(exc)
@@ -287,11 +289,21 @@ class Forward(TextOperand):
             require(self.mode in ('router_round','reverse_bf16') and 'plan' not in step
                     and (x.model!='v41' or step.get('expert') is x.expert)
                     and getattr(req,'layer',x.expert) is x.expert
-                    and not x.shared and x.log2phy is None, 'MOE_FUSED_OWNER')
-            plan=fused_plan(step['logical'],step['selected_weights'],req,step['frame'][0],x.experts)
-            step.update(plan=plan,fused_input=req)
+                    and not x.shared, 'MOE_FUSED_OWNER')
+            table = x.log2phy
+            count = x.experts
+            state = x.router.eplb_state
+            if state is not None:
+                require(table is None and isinstance(state.expert_replica_routing_table, torch.Tensor)
+                        and state.expert_replica_routing_table.ndim == 2, 'MOE_LOG2PHY')
+                table = state.expert_replica_routing_table
+                count = x.expert.moe_config.num_experts
+            plan=fused_plan(step['logical'],step['selected_weights'],req,step['frame'][0],x.experts,
+                            table, mapped=bool(getattr(x.router,'_use_gating_top_k_with_map',False)),
+                            physical_count=count)
+            step.update(plan=plan,fused_input=req,physical=req.topk_ids.clone())
             if step['frame'][-1]:
-                ids=step['logical'][list(plan.valid)]
+                ids=step['logical'].new_tensor([plan.logical[i] for i in plan.valid])
                 step['hashes'].update(logical=_hash(ids),logical_sets=_hash(ids.sort(dim=1).values),
                     dispatch_ids=_hash(req.topk_ids),selected_weights=_hash(req.topk_weights),
                     first_ids=ids[0].tolist(),first_physical=req.topk_ids[plan.valid[0]].tolist())
@@ -316,7 +328,7 @@ class Forward(TextOperand):
             try:
                 req=args[0] if args else kw['fused_experts_input']
                 require(req is step['fused_input'] and 'mega' not in step
-                        and torch.equal(req.topk_ids,step['logical'])
+                        and torch.equal(req.topk_ids,step['physical'])
                         and match_weights(req.topk_weights,step['selected_weights'],step['plan'].valid), 'MOE_MEGA_SOURCE')
                 step['mega']=True
             except Exception as exc:

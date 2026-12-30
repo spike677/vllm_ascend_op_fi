@@ -233,6 +233,84 @@ class Native(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'METADATA_DRIFT'):
             binding.artifacts(self.root,ref,audit_config=True)
 
+    def test_catalogue_completes_warm_alias_without_activation(self):
+        self.select()
+        from dataclasses import replace
+        from unittest.mock import AsyncMock
+        from dcatpfi_tools import service_control as control
+        cfg = replace(config.settings(), permit=('attention.alias_write_loss',))
+        with patch('dcatpfi_tools.service_socket.address', return_value=cfg.socket):
+            epoch = config.begin(cfg)
+        self.addCleanup(config.finish, cfg, epoch)
+        boots = {'0':'a', '1':'b'}
+        name = c.ALIAS_NAME
+        def rows(**site):
+            return [dict(ok=True, rank=int(k), boot=v, sites={name:dict(site)}) for k,v in boots.items()]
+        cold = rows(reason='ValueError ALIAS_LAUNCHER_NOT_LOADED')
+        config.publish(cfg, NS(boots=boots), cold, [name])
+        self.addCleanup((cfg.directory()/'permit.json').chmod, 0o600)
+        warm = rows(witness='proof', reason='ValueError SERVICE_TRIAL_TARGET')
+        rpc = AsyncMock(side_effect=[cold, warm, rows(witness='proof', site='gdn', permit='p')])
+        ctl = NS(boots=boots, members=(0,1), rpc=rpc)
+        with patch.object(control, 'settings', return_value=cfg):
+            self.assertIn('reason', asyncio.run(control.Controller.resolve(ctl, [name]))[name])
+            self.assertFalse((cfg.directory()/'alias.json').exists())
+            self.assertEqual(asyncio.run(control.Controller.resolve(ctl, [name]))[name]['site'], 'gdn')
+        self.addCleanup((cfg.directory()/'alias.json').chmod, 0o600)
+        self.assertEqual(rpc.await_count, 3)
+        self.assertTrue(all(call.kwargs == dict(names=[name]) for call in rpc.await_args_list))
+
+    def test_export_refresh_only_for_live_permitted_deferred_alias(self):
+        from dataclasses import replace
+        from dcatpfi_tools import b3_registry
+        from unittest.mock import Mock
+        self.select()
+        cfg = replace(config.settings(), permit=('attention.alias_write_loss',))
+        call = Mock(return_value={'exit_code':0})
+        with patch.object(config,'settings',return_value=cfg):
+            b3_registry._refresh_catalogue(call)
+            with patch('dcatpfi_tools.service_socket.address', return_value=cfg.socket):
+                epoch = config.begin(cfg)
+            self.addCleanup(config.finish, cfg, epoch)
+            (cfg.directory()/'cold').touch()
+            b3_registry._refresh_catalogue(call)
+            cfg.socket.touch()
+            self.addCleanup(cfg.socket.unlink)
+            with patch.object(config,'settings',return_value=replace(cfg,permit=())):
+                b3_registry._refresh_catalogue(call)
+            call.assert_not_called()
+            b3_registry._refresh_catalogue(call)
+            (cfg.directory()/'alias.json').touch()
+            b3_registry._refresh_catalogue(call)
+            call.assert_called_once_with('list', {})
+
+    def test_cold_inspect_and_enable_are_targeted(self):
+        from unittest.mock import AsyncMock, call
+        from dcatpfi_tools import service_dedicated as dedicated
+        from dataclasses import replace
+        self.select()
+        cfg = replace(config.settings(), permit=('attention.alias_write_loss',))
+        with patch('dcatpfi_tools.service_socket.address', return_value=cfg.socket):
+            epoch = config.begin(cfg)
+        self.addCleanup(config.finish, cfg, epoch)
+        (cfg.directory()/'cold').touch()
+        a = [c.ALIAS_NAME]
+        resolve = AsyncMock(return_value={a[0]:{}})
+        ctl = object.__new__(dedicated.PairedControl)
+        ctl.current, ctl.single, ctl.d = None, True, NS(resolve=resolve)
+        with patch.object(dedicated,'scope',return_value=a), patch.object(dedicated,'producers',return_value=False), \
+                patch.object(dedicated,'settings',return_value=cfg) as settings:
+            asyncio.run(ctl.catalogue_sites(a))
+            asyncio.run(ctl.catalogue_sites(a, targeted=True))
+            asyncio.run(ctl.resolve(a))
+            settings.return_value = replace(cfg, permit=())
+            asyncio.run(ctl.catalogue_sites(a, targeted=True))
+            settings.return_value = cfg
+            (cfg.directory()/'alias.json').touch()
+            asyncio.run(ctl.resolve(a))
+        self.assertEqual(resolve.await_args_list, [call(a), call(a, activate_alias=True),
+                         call(a, activate_alias=True), call(a), call(a)])
+
     def test_lazy_alias_permit_only_after_unanimous_cold_then_warm(self):
         self.select()
         from dataclasses import replace
@@ -490,35 +568,87 @@ class Boundary(unittest.TestCase):
                 combine.select({},type(label,(),{})())
 
 class NativeFrontends(unittest.IsolatedAsyncioTestCase):
-    async def test_one_controller_and_no_http_lease(self):
+    async def _frontends(self, count, change):
         from dcatpfi_tools import service_dedicated_gate as gate
         from unittest.mock import AsyncMock
-        events=[]
-        async def send(m):
-            events.append(m['type'])
-        async def app(scope,receive,deliver):
-            if scope['type']=='lifespan':
-                await deliver({'type':'lifespan.startup.complete'})
-                await middleware(dict(type='http',method='POST',path='/v1/completions'),None,send)
-            else:
-                await deliver({'type':'delivered'})
-        cfg=object()
-        close=AsyncMock()
-        instance=NS(close=close,failed=False,quarantined=False,inflight=0,accepted=0,completed=0)
-        with patch.object(gate,'lease',side_effect=AssertionError), patch.object(gate,'settings',return_value=cfg), \
-                patch.object(config,'begin',return_value='epoch') as begin, patch.object(config,'finish') as finish, \
-                patch('dcatpfi_tools.service_dedicated.start',new_callable=AsyncMock,return_value=instance) as start:
-            for i in (1,63,0):
-                core=NS(client_count=64,client_index=i)
-                server=NS(state=NS(engine_client=NS(engine_core=core)))
-                middleware=gate.Middleware(app)
-                await middleware(dict(type='lifespan',app=server),None,send)
-                self.assertEqual(begin.call_count,int(i==0))
-            begin.assert_called_once_with(cfg)
-            finish.assert_called_once_with(cfg,'epoch')
-            close.assert_awaited_once()
-            start.assert_awaited_once()
-        self.assertEqual(events,['lifespan.startup.complete','delivered']*3)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            cfg = config.Config(root/'model', '', '', root/'precision/control.sock', ())
+            ready = [asyncio.Event() for _ in range(count)]
+            end = asyncio.Event()
+            async def app(scope, receive, send):
+                if scope['type'] == 'lifespan':
+                    await send(dict(type='lifespan.startup.complete'))
+                    ready[scope['index']].set()
+                    await end.wait()
+                else:
+                    await send(dict(type='http.response.start', status=200))
+            servers = [gate.Middleware(app) for _ in ready]
+            async def query(server, path='/v1/completions'):
+                codes = []
+                async def send(m):
+                    if 'status' in m:
+                        codes.append(m['status'])
+                await server(dict(type='http', method='GET' if path=='/health' else 'POST',
+                                  path=path), None, send)
+                return codes
+            instance = NS(close=AsyncMock(), failed=False, quarantined=False,
+                          inflight=0, accepted=0, completed=0)
+            starter = AsyncMock(return_value=instance)
+            with patch.object(gate, 'lease', side_effect=AssertionError), \
+                    patch.object(gate, 'settings', return_value=cfg), \
+                    patch('dcatpfi_tools.service_socket.address', return_value=cfg.socket), \
+                    patch('dcatpfi_tools.service_dedicated.start', starter):
+                tasks = []
+                try:
+                    for i in reversed(range(count)):
+                        core = NS(client_count=count, client_index=i)
+                        server = NS(state=NS(engine_client=NS(engine_core=core)))
+                        scope = dict(type='lifespan', app=server, index=i)
+                        tasks.append(asyncio.create_task(servers[i](scope, None, AsyncMock())))
+                        await asyncio.wait_for(ready[i].wait(), 2)
+                        if i:
+                            self.assertFalse(cfg.current.exists())
+                        if i == 1:
+                            early = asyncio.create_task(query(servers[i]))
+                            await asyncio.sleep(0)
+                    self.assertEqual(await early, [200])
+                    starter.assert_awaited_once()
+                    for s in servers:
+                        self.assertEqual(await query(s), [200])
+                        self.assertEqual(s.epoch_dir, cfg.directory())
+                    original = cfg.directory()
+                    if change == 'isolate':
+                        (original/'isolated').touch()
+                    elif change == 'abort':
+                        gate.PairGate.abort(NS(root=original, index=0), 'abort')
+                    elif change == 'remove':
+                        cfg.current.unlink()
+                    elif change == 'replace':
+                        cfg.current.unlink()
+                        config.begin(cfg)
+                    for s in servers:
+                        for path in ('/v1/completions', '/v1/chat/completions', '/health'):
+                            self.assertEqual(await query(s, path), [503])
+                        self.assertEqual(s.epoch_dir, original)
+                    self.assertEqual(instance.completed, 1)
+                finally:
+                    end.set()
+                    await asyncio.gather(*tasks)
+                instance.close.assert_awaited_once()
+                self.assertEqual(cfg.current.exists(), change == 'replace')
+
+    async def test_one_controller_and_no_http_lease(self):
+        await self._frontends(64, 'isolate')
+
+    async def test_abort_denies_every_frontend(self):
+        await self._frontends(4, 'abort')
+
+    async def test_missing_boot_is_terminal(self):
+        await self._frontends(2, 'remove')
+
+    async def test_cannot_adopt_new_boot(self):
+        await self._frontends(2, 'replace')
 
     async def test_leader_roster_and_invalid_counts(self):
         from dcatpfi_tools import service_dedicated_gate as gate, service_dedicated_single as single

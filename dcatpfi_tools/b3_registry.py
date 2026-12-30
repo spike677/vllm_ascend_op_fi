@@ -34,6 +34,22 @@ def cfe_text(names=NAMES, *, resident_task=None):
     return '\n'.join(lines)
 
 
+def _refresh_catalogue(transport):
+    """Use the live controller only for an authorized, still-deferred reader."""
+    if transport is None:
+        return
+    from fault_injection.b3.bindings.config import settings
+    cfg = settings()
+    if (cfg is None or 'attention.alias_write_loss' not in cfg.permit
+            or not cfg.current.is_file() or not cfg.socket.exists()):
+        return
+    folder = cfg.directory()
+    if (folder / 'cold').is_file() and not (folder / 'alias.json').exists():
+        result = transport('list', {})
+        if result['exit_code']:
+            raise ValueError(result.get('code', 'SERVICE_RESOLUTION_FAILED'))
+
+
 def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
     help_text=sampling_help(names,sys.argv[1:] if argv is None else argv)
     p=argparse.ArgumentParser(prog='dcatpfi-registry',epilog=help_text)
@@ -53,6 +69,11 @@ def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
     formats.add_argument('--paired-field',action='store_true',help='生成当前专用任务的字面 CFE 与命令清单，输出必须为新目录')
     a=p.parse_args(argv)
     if a.action=='export-cfe':
+        try:
+            _refresh_catalogue(transport)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
+            print(str(error), file=sys.stderr)
+            return 4
         if a.paired_field or a.format=='sibling':
             from .service_paired_commands import export, export_sibling
             try:

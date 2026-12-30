@@ -47,6 +47,17 @@ class Dispatch:
     width: int
 
 
+def expert_mapping(logical, experts, log2phy):
+    if log2phy is None:
+        return tuple(range(experts))
+    require(isinstance(log2phy, torch.Tensor) and log2phy.ndim == 1
+            and log2phy.numel() == experts and log2phy.dtype in _INT
+            and log2phy.device == logical.device, 'MOE_LOG2PHY')
+    mapping = tuple(log2phy.tolist())
+    require(sorted(mapping) == list(range(experts)), 'MOE_REPLICA_UNRESOLVED')
+    return mapping
+
+
 def checked_dispatch(logical, physical, expanded, counts, spans, *, experts, local_start,
                      shared=0, log2phy=None):
     """Check the AllGather count-mode rows. abs(expanded[flat]) is a destination.
@@ -64,12 +75,7 @@ def checked_dispatch(logical, physical, expanded, counts, spans, *, experts, loc
             counts.ndim==1 and 0<len(counts)<=experts+shared-local_start, 'MOE_LAYOUT')
     validate_spans(spans, len(logical))
     valid = tuple(i for s in spans for i in range(s.start,s.stop))
-    mapping = tuple(range(experts))
-    if log2phy is not None:
-        require(log2phy.ndim==1 and log2phy.numel()==experts and log2phy.dtype in _INT
-                and log2phy.device==logical.device, 'MOE_LOG2PHY')
-        mapping = tuple(log2phy.tolist())
-        require(sorted(mapping)==list(range(experts)), 'MOE_REPLICA_UNRESOLVED')
+    mapping = expert_mapping(logical, experts, log2phy)
     ids = tuple(tuple(row) for row in logical.tolist())
     dispatched = physical.tolist()
     addresses = expanded.tolist()

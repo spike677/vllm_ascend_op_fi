@@ -297,7 +297,7 @@ class Controller:
         if settings():
             from fault_injection.b3.service_catalogue import ALIAS_NAME
             from fault_injection.b3.bindings.config import complete_deferred
-            if activate_alias and ALIAS_NAME in names and complete_deferred(settings(), self.boots, rows):
+            if ALIAS_NAME in names and complete_deferred(settings(), self.boots, rows):
                 rows = await self.rpc('resolve', names=names)
                 check(checked(rows, self.members), 'SERVICE_RESOLUTION_FAILED')
         result = {}
@@ -396,8 +396,12 @@ class Controller:
             check(checked(rows, self.members), 'SERVICE_STATUS_FAILED')
             sites = {}
         else:
-            lookup = getattr(self, 'catalogue_sites', self.resolve)
-            sites = await lookup(list(bound_recipes(self)) if action == 'list' else [name])
+            names = list(bound_recipes(self)) if action == 'list' else [name]
+            lookup = getattr(self, 'catalogue_sites', None)
+            if lookup is None:
+                sites = await self.resolve(names)
+            else:
+                sites = await lookup(names, targeted=action == 'inspect')
         for index, x in enumerate(self.identity):
             if action == 'list':
                 v = dict(recipes={n: self.metadata(x, n, sites[n]) for n in bound_recipes(self)})

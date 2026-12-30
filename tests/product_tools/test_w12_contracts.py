@@ -39,7 +39,7 @@ class FusedMC2CommImpl:
                              fused_experts_input.topk_weights.to(torch.float32))
 
 
-def route_cycle(rank, capacity=False, *, communication=None, width=4, dp=2, drift=False):
+def route_cycle(rank, capacity=False, *, communication=None, width=4, dp=2, drift=False, log2phy=None, periodic=None, mapped=False, mapper=None):
     """Can also run with the installed Ascend class and a CPU mock at the kernel boundary."""
     tp=rank%width
     score=(torch.arange(3*width*8).reshape(-1,8).float()%13-5.2)/13+rank//width
@@ -61,26 +61,33 @@ def route_cycle(rank, capacity=False, *, communication=None, width=4, dp=2, drif
     def select(data,logits,*a,**kw):
         weights,ids=torch.topk(logits.float().softmax(-1),2)
         selected.append((logits.clone(),ids.clone(),weights.clone()))
-        return weights,ids
-    router=NS(_compute_routing=select,eplb_state=None)
+        return weights,physical(ids) if mapped else ids
+    def physical(ids):
+        if periodic is not None:
+            if mapper is not None:
+                return mapper(ids, periodic)
+            return periodic[(torch.arange(len(ids)) % len(periodic))[:,None], ids.long()]
+        return ids if log2phy is None else log2phy[ids.long()]
+    state = None if periodic is None else NS(expert_replica_routing_table=periodic)
+    router=NS(_compute_routing=select,eplb_state=state,_use_gating_top_k_with_map=mapped)
     spec=cat.CONTRACTS[cat.OVERFLOW_NAME if capacity else cat.ROUTING_NAME]
     run=NS(is_internal_router=True,_compute_router_logits=lambda x:score,_apply_router_linear=lambda x:x)
     def route(x):
         prepared=comm.prepare(hidden_states=x,router_logits=run._compute_router_logits(x))
         w,k=router._compute_routing(prepared.hidden_states,prepared.router_logits,None)
-        raw=NS(hidden_states=prepared.hidden_states,topk_ids=k,
+        raw=NS(hidden_states=prepared.hidden_states,topk_ids=k if mapped else physical(k),
                topk_weights=w+1 if drift else w,routing=NS(mc2_mask=prepared.mc2_mask),layer=expert,
                quant=NS(quant_type=getattr(comm,'test_quant_type','W4A8_DYNAMIC')),weights=NS(w1=[],w2=[],w1_scale=[],w2_scale=[],
                w1_scale_bias=None,w2_scale_bias=None,shared_w1=None))
         result=comm.fused_experts(fused_experts_input=raw)
         return comm.finalize(hidden_states=result.routed_out,reduce_results=True,
                              padded_hidden_states_shape=prepared.padded_hidden_states_shape)
-    expert=NS(forward_impl=route)
+    expert=NS(forward_impl=route,moe_config=NS(num_experts=8))
     module=NS(member=rank,forward=lambda x:expert.forward_impl(x))
     x=object.__new__(SqueezeV2)
     x._init_schedule(NS(),module,NS(npu_moe_token_unpermute=lambda:None),spec,True)
     x.router,x.run,x.expert,x.paths=router,run,expert,{}
-    x.width,x.shared,x.experts,x.log2phy=16,0,8,None
+    x.width,x.shared,x.experts,x.log2phy=16,0,8,log2phy
     x.model,x.bound,x.dispatcher='v41',lambda:True,comm.token_dispatcher
     x.branches={} if capacity else {'fused_mc2':(comm,comm.token_dispatcher)}
     # A capacity binding can coexist with a comm planner offering both choices.
@@ -114,7 +121,7 @@ def route_cycle(rank, capacity=False, *, communication=None, width=4, dp=2, drif
         assert report['attempts']['hits']==1 and not report['attempts']['failed'],report
         step=native.abs().amax(1,keepdim=True)/spec.gain
         assert torch.equal(received,(native/step).round()*step) and not torch.equal(native,received)
-        assert torch.equal(ids,kernel[0][0]) and torch.equal(w,kernel[0][1])
+        assert torch.equal(physical(ids),kernel[0][0]) and torch.equal(w,kernel[0][1])
         assert reader.consumed['fused_mc2'].calls==1
         assert reader.consumed['fused_mc2'].snapshot()['fused_readers']=={'cann_mega_moe':1}
     return dict(rank=rank,query=report,clean=x.report()['idle'],pins=len(x.pins))
@@ -127,6 +134,30 @@ class Acceptance(unittest.TestCase):
                 route_cycle(rank,dp=count)
                 route_cycle(rank,True,dp=count)
         route_cycle(1,drift=True)
+
+    def test_permuted_experts_and_periodic_eplb(self):
+        ids = torch.arange(8, dtype=torch.int32).roll(3)
+        for rank in range(8):
+            route_cycle(rank, log2phy=ids)
+            for mapped in (True, False):
+                route_cycle(rank, periodic=ids.repeat(2,1), mapped=mapped)
+
+    def test_fused_mapping_and_replica_drift(self):
+        from fault_injection.b3.quant_squeeze import Span
+        logical = torch.tensor([[0,1],[0,1],[1,0]], dtype=torch.int32)
+        weight = torch.ones_like(logical, dtype=torch.float32)
+        request = NS(topk_ids=torch.tensor([[2,0],[1,0],[0,2]]), topk_weights=weight, routing=NS())
+        args = (logical, weight, request, [Span('r',0,3)], 2)
+        table = torch.tensor([[2,0],[1,0]])
+        proof = combine.fused_plan(*args, table, physical_count=3)
+        self.assertEqual(proof.logical, ((0,1),(0,1),(1,0)))
+        for bad in (torch.tensor([0,0]), torch.tensor([2,1]), torch.ones(2),
+                    torch.tensor([1]), torch.tensor([[0,1],[1,0]])):
+            with self.assertRaisesRegex(ValueError, 'MOE_'):
+                combine.fused_plan(*args, bad)
+        request.topk_ids[0,0] = 1
+        with self.assertRaisesRegex(ValueError, 'MOE_PHYSICAL_IDS'):
+            combine.fused_plan(*args, table, physical_count=3)
 
     def test_selector_weights_check_only_scheduled_rows(self):
         w=torch.tensor([[.7,.3],[float('nan'),float('nan')],[.8,.2]],dtype=torch.bfloat16)
@@ -238,3 +269,34 @@ class Acceptance(unittest.TestCase):
             self.assertTrue(live.report()['idle'])
             scheme.apply(mod,src)
             self.assertIs(scheme.last,src)
+
+
+class NativeRoleSelection(unittest.TestCase):
+    def test_native_tp_sum_keeps_live_adapter_with_replica_identity(self):
+        from fault_injection.b3 import service_tp_site as site
+        for model in ('q4','v41'):
+            identity=dict(replica={'tp':[0,1]},profile=model,roles={'tp_local_quant_sum':{}})
+            trigger=object()
+            with patch.object(site,'_point',return_value=({'site':'projection'},trigger,object)) as point:
+                facts,owner,adapter=site.candidate(None,identity,cat.CONTRACTS[cat.TP_NAME])
+            self.assertIs(owner,trigger)
+            self.assertIs(adapter,object)
+            self.assertEqual(facts['site'],'projection')
+            self.assertIsNone(point.call_args.args[3])
+
+    def test_q4_mlp_default_selects_real_next_reader(self):
+        from fault_injection.b3 import service_mlp as mlp
+        for count,point in ((4,2),(5,3),(40,3)):
+            layers=[NS(layer_idx=i,use_hc_sequence_parallel=False,attn_hyper_connection=object())
+                    for i in range(count)]
+            runner=NS(model=NS(get_submodule=lambda path:layers))
+            name,layer,reader=mlp.owners(runner,'q4')
+            self.assertEqual(name,'language_model.model.layers.%d.mlp'%point)
+            self.assertIs(layer,layers[point])
+            self.assertIs(reader,layers[point+1].attn_hyper_connection)
+            layers[point+1].use_hc_sequence_parallel=True
+            with self.assertRaisesRegex(ValueError,'MLP_Q4_FOLLOWING'):
+                mlp.owners(runner,'q4')
+        runner=NS(model=NS(get_submodule=lambda path:[NS()]))
+        with self.assertRaisesRegex(ValueError,'MLP_Q4_FOLLOWING'):
+            mlp.owners(runner,'q4')

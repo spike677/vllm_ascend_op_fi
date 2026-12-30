@@ -154,7 +154,9 @@ def _contract(methods,model,evidence):
 
 def candidate(runner, identity, spec):
     evidence=dict(measured={},unverified=[])
-    if 'replica' not in identity or identity['profile']!='q4':
+    # Native manifests carry both the measured replica and the declared role.
+    # The all-layer inventory below is discovery-only and has no live adapter.
+    if 'roles' in identity or 'replica' not in identity or identity['profile']!='q4':
         point,target,adapter=_point(runner,identity,spec,None,evidence)
         return dict(point,upstream=evidence),target,adapter
     from . import service_layer_roles as roles

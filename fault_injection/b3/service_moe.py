@@ -218,7 +218,11 @@ def shape(target):
 
 def owning_range(target,dispatcher,ep_size,ep_index):
     experts,shared,_=shape(target)
+    expert = target.experts.routed_experts
     n=experts+shared
+    if getattr(getattr(expert, 'router', None), 'eplb_state', None) is not None:
+        n = expert.moe_config.num_experts
+        require(not shared and n >= experts, 'MOE_ROUTER_MAPPING')
     local = getattr(dispatcher, 'num_experts_local', getattr(dispatcher, 'num_local_experts', None))
     if local is None and type(dispatcher).__name__ == 'TokenDispatcherWithMC2':
         require(ep_size > 1 and target.experts.routed_experts.ascend_expert_map is not None,
@@ -301,9 +305,12 @@ def inspect_path(mlp,model,branches=None):
         comm = next(iter(branches.values()))[0]
     require(type(expert) is loaded[PREFIX+'routed_experts'].AscendRoutedExperts and
             type(run) is loaded[PREFIX+'fused_moe'].AscendMoERunner, 'MOE_RUNNER')
-    require(getattr(router,'tid2eid',None) is None and router.eplb_state is None
-            and not getattr(expert,'dynamic_eplb',False)
-            and not getattr(expert,'global_redundant_expert_num',0),
+    fused_mapping = (branches and 'fused_mc2' in branches and
+                     (getattr(expert, 'log2phy', None) is not None or
+                      getattr(router.eplb_state, 'expert_replica_routing_table', None) is not None))
+    require(getattr(router,'tid2eid',None) is None and
+            (fused_mapping or (router.eplb_state is None and not getattr(expert,'dynamic_eplb',False)
+                               and not getattr(expert,'global_redundant_expert_num',0))),
             'MOE_ROUTER_MAPPING')
     require(type(run.is_internal_router) is bool and hasattr(mlp.gate, 'weight'), 'MOE_PRODUCER')
     if run.is_internal_router:

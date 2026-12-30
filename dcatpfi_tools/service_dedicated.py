@@ -202,7 +202,7 @@ def check_recovery_group(rows, groups, boots, stage, evidence):
         raise ValueError(pending[0]['reason'])
 
 
-async def drain_native(gate, call, method, *, timeout=30):
+async def drain_native(gate, call, method, *, timeout=90):
     """The wait reply is a DP-wide idle barrier. Never cancel its ZMQ future.
 
     A DP core refuses resume while its collective vote is pending. Retain sole
@@ -716,9 +716,11 @@ class PairedControl:
                 self.join_ep(rows,'report')
         return rows
 
-    async def catalogue_sites(self,names):
+    async def catalogue_sites(self,names,*,targeted=False):
         if not self.current:
-            return await self.resolve(names,catalogue=True)
+            from fault_injection.b3.service_catalogue import ALIAS_NAME
+            activate = targeted and names == [ALIAS_NAME] and settings() is not None
+            return await self.resolve(names,catalogue=not activate)
         # The control lock is held. Use the exact binding so site_recipe
         # reads its pinned physical readers without a fresh permit or RPC.
         task=scope()
@@ -1114,7 +1116,7 @@ class PairedControl:
         native=settings() is not None
         pause=getattr(self.d,'pause_method','pause_scheduler' if self.v41 else 'pause_generation')
         if native:
-            if not await drain_native(g,call,pause,timeout=min(30,self.timeout/2)):
+            if not await drain_native(g,call,pause,timeout=min(90, max(60, self.timeout - 30))):
                 from .service_control import reject
                 return reject('SERVICE_TRAFFIC_BUSY',resume_pending=g.draining is not None)
             await state(True)

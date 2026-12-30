@@ -28,28 +28,26 @@ def owners(runner, model, *, index=None):
     if model == 'v41':
         path, layer = first_decoder(runner)
         return path+'.mlp', layer, layer
-    if index is not None:
-        from .service_layer_roles import rules
-        cfg=rules()[1]['q4']
-        layers=runner.model.get_submodule(cfg['root'])
-        layer=layers[index]
-        role=cfg['roles'][MLP.key]
-        require(layer.layer_idx==index,'MLP_LAYER')
-        if index+1<len(layers):
-            following=layers[index+1]
-            require(following.layer_idx==index+1 and following.use_hc_sequence_parallel is False,
-                    'MLP_Q4_FOLLOWING')
-            reader=getattr(following,role['reader'])
-        else:
-            parent=runner.model.get_submodule(cfg['root'].rsplit('.',1)[0])
-            reader=getattr(parent,role['terminal'])
-        return f"{cfg['root']}.{index}.{role['path']}",layer,reader
-    path = 'language_model.model.layers.'
-    layer = runner.model.get_submodule(path+'3')
-    following = runner.model.get_submodule(path+'4')
-    require(layer.layer_idx == 3 and following.layer_idx == 4 and
-            following.use_hc_sequence_parallel is False, 'MLP_Q4_FOLLOWING')
-    return path+'3.mlp', layer, following.attn_hyper_connection
+    from .service_layer_roles import rules
+    cfg=rules()[1]['q4']
+    layers=runner.model.get_submodule(cfg['root'])
+    role=cfg['roles'][MLP.key]
+    if index is None:
+        # A point binding consumes the next decoder's HC input. Preserve the
+        # reviewed production site whenever it has a real successor.
+        require(len(layers)>=2,'MLP_Q4_FOLLOWING')
+        index=min(Q4.layer,len(layers)-2)
+    layer=layers[index]
+    require(layer.layer_idx==index,'MLP_LAYER')
+    if index+1<len(layers):
+        following=layers[index+1]
+        require(following.layer_idx==index+1 and following.use_hc_sequence_parallel is False,
+                'MLP_Q4_FOLLOWING')
+        reader=getattr(following,role['reader'])
+    else:
+        parent=runner.model.get_submodule(cfg['root'].rsplit('.',1)[0])
+        reader=getattr(parent,role['terminal'])
+    return f"{cfg['root']}.{index}.{role['path']}",layer,reader
 
 
 def hc_channels(reader, q4, width):

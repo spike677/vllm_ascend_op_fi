@@ -4,7 +4,7 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [部署手册](MANUAL.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [架构与 41 条机理](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主 CFE](docs/TOOLREPOSITORY_INTEGRATION.md) · [Ascend950](docs/A5_ADAPTATION.md)
 
-> **W13 黄区复验**　使用 [dev2906 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev2906/release/unified-dev2906) 和[本轮操作说明](MANUAL.md#w13)。未量化 Qwen4 请使用 [q4_bf16](models/q4_bf16.model.json)。
+> **W14 多 API 复验**　使用 [dev3001 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3001/release/unified-dev3001) 和[本轮操作说明](MANUAL.md#w14)。未量化 Qwen4 请使用 [q4_bf16](models/q4_bf16.model.json)。
 
 > **版本沿革**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
 
@@ -12,7 +12,7 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [W10 黄区基准包](https://github.com/spike677/vllm_ascend_op_fi/raw/4814eb9d37ab8b29dc2aef00e53c9e5af0e94002/release/unified-dev2903/DemonCATPFI-W10-0.5.0.dev2026122903-unified-f3db816cb8cc.zip) · [W11 A5 候选包](https://github.com/spike677/vllm_ascend_op_fi/raw/2c55360a62c93f4d8cd71f46e93dfe5769279354/release/unified-dev2904/DemonCATPFI-W11-0.5.0.dev2026122904-unified-bfd82498e577.zip) · [版本与摘要](MANUAL.md#versions)
 
-[宿主配置](cfe/cfe.cnf) 与 [44 项别名表](cfe/pfi_aliases.json) 来自 main 的构建。W13 保留全部 44 个短名和 132 条动作，安装实现摘要随版本更新。安装冻结包请始终使用该包内的映射文件。
+[宿主配置](cfe/cfe.cnf) 与 [44 项别名表](cfe/pfi_aliases.json) 来自 main 的构建。W14 保留全部 44 个短名和 132 条动作，安装实现摘要随版本更新。安装冻结包请始终使用该包内的映射文件。
 
 - [演示文稿（深色）](docs/deliverables/DemonCAT_跨模型故障注入方案_v5.1_终版全解与A5版.pptx) · [演示文稿（浅色）](docs/deliverables/DemonCAT_跨模型故障注入方案_v5.1_终版全解与A5版_浅色版.pptx) · [逐页讲解](docs/deliverables/DemonCAT_逐页讲解_v5.1.md)
 - [开发者手册](docs/deliverables/DemonCAT_开发者上手与源码走读及多注入点手册_v1.1_20261229.docx) · [双线架构与机理手册](docs/deliverables/DemonCAT_双线架构与41条机理逐条说明_v3.1_20261229.docx) · [黄区操作手册](docs/deliverables/DemonCAT_黄区技术说明与操作手册_v3.1_双线统一版_20261229.docx)
@@ -41,13 +41,13 @@ flowchart TD
 
 ## 快速上手
 
-准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W13 和量化 Qwen4 TP2 为例。
+准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W14 和量化 Qwen4 TP2 为例。
 
 ```bash
 umask 077
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026122906-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123001-py3-none-any.whl
 export MODEL_DIR=/models/Qwen4-35B-A3B
 export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 ```
