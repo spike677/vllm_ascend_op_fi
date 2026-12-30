@@ -9,7 +9,6 @@ import threading
 import torch.distributed as dist
 
 from .quant_squeeze_v2 import _hash, require
-from .service_tp_operand import MAX_ELEMENTS
 from .service_tp_trace import CallMonitor, sample
 
 
@@ -56,7 +55,7 @@ class SumReceipt(CallMonitor):
             require(frame.f_code is self.codes[0] and len(seq) == (0 if entering else 1)
                     and args['group'] is state['device'] and args['op'] == dist.ReduceOp.SUM
                     and args['async_op'] is False and result is None, 'TP_NOT_SYNC_SUM')
-            item = sample(args['tensor'], MAX_ELEMENTS)
+            item = sample(args['tensor'], args['tensor'].numel())
             if entering and item['ptr'] != state['ptr']:
                 # Only the reviewed clone may change the address. Never issue
                 # another SUM to verify it. verify() checks both byte images.

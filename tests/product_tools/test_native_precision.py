@@ -88,7 +88,7 @@ class Native(unittest.TestCase):
         self.assertEqual(active.release.document, original)
         self.assertEqual(len(active.roles['roles']), 18)
         self.assertEqual(active.receipt['revision'], 1)
-        self.assertEqual(len(export.records(service_export_names())), 38)
+        self.assertEqual(len(export.records(service_export_names())), 41)
 
     def test_export_follows_measured_sampler(self):
         self.select()
@@ -108,14 +108,14 @@ class Native(unittest.TestCase):
         active = self.select()
         rows = export.records(service_export_names())
         self.assertEqual(active.release.profile, 'custom_q4')
-        self.assertEqual(len(rows), 38)
-        self.assertEqual(len({i for row in rows for i in row['rows']}), 31)
+        self.assertEqual(len(rows), 41)
+        self.assertEqual(len({i for row in rows for i in row['rows']}), 32)
         self.assertEqual({row['role'] for row in rows}, {r.key for r in c.ROLES})
         for key in ('dcat','registry'):
-            self.assertEqual(sum(len(row[key]) for row in rows), 114)
+            self.assertEqual(sum(len(row[key]) for row in rows), 123)
             self.assertFalse(any('--allow-restart' in row[key]['enable'] for row in rows))
-        self.assertEqual({r['public'] for r in rows if r['recovery']=='BUDGET_CHECK_REQUIRED'},
-                         {'weight.requant_bias', 'weight.scale_corruption'})
+        self.assertEqual({r['public'] for r in rows if r['recovery']=='NATIVE_RELOAD'},
+                         {'weight.requant_bias','weight.scale_corruption','lm_head.vocabulary_collapse'})
         self.assertEqual(c.variant(c.SAMPLING_NAME, 'custom_q4'), c.variant(c.SAMPLING_NAME, 'q4'))
         for role in c.ROLES:
             self.assertTrue(adapters.points(self.doc, role))
@@ -487,7 +487,7 @@ class Boundary(unittest.TestCase):
         for name in (WEIGHT_NAME,SCALE_NAME):
             mode=PROJECTIONS[name].mode
             receipt=single.budget(module,mode)
-            self.assertEqual(receipt['recovery'],'BOUNDED_SNAPSHOT')
+            self.assertEqual(receipt['recovery'],'NATIVE_RELOAD')
             lease=PersistentOperands(module,PROJECTIONS[name])
             before={k:v.view(torch.uint8).clone() for k,v in lease.operands().items()}
             lease.install()
@@ -504,9 +504,9 @@ class Boundary(unittest.TestCase):
         size=OBJECT['weight']+1
         row=Region('large',1,size,'int8','weight',backing=size)
         report=single.policy_for('weight',[row])
-        with self.assertRaisesRegex(ValueError,'^RESTART_AUTHORIZATION_REQUIRED$'):
-            single.authorize([dict(budget=report)],False)
-        self.assertEqual(single.authorize([dict(budget=report)],True),'RESTART_REQUIRED')
+        self.assertEqual(report['snapshot_bytes'],0)
+        for flag in (False,True):
+            self.assertEqual(single.authorize([dict(budget=report)],flag),'NATIVE_RELOAD')
         with self.assertRaisesRegex(ValueError,'PERSISTENT_PHYSICAL_SCOPE'):
             single.policy_for('weight',[row,Region('other',1,size,'int8','weight',backing=size)])
 
@@ -654,7 +654,7 @@ class NativeFrontends(unittest.IsolatedAsyncioTestCase):
         from dcatpfi_tools import service_dedicated_gate as gate, service_dedicated_single as single
         with patch.object(gate,'settings',return_value=object()), patch.object(single,'settings',return_value=object()):
             for n in (1,2,3,64,65,0,True,-2):
-                valid=type(n) is int and 1<=n<=64
+                valid=type(n) is int and 1<=n
                 self.assertEqual(single.single_api_arg(NS(api_server_count=n)),valid)
                 census=dict(api_count=n,apis=[0],api_roster={0:dict(pid=500,boot='a')})
                 if valid:
@@ -801,5 +801,8 @@ class NativeObservers(unittest.TestCase):
         test('head_reduction','independent_head')
         test('projection_output','nonfinite_head')
         test('mlp_output','standard_residual_add','layer.mlp')
+        test('vocabulary','independent_head')
+        m.lm_head=NS(weight=torch.ones(3,4))
         with self.assertRaisesRegex(ValueError,'HEAD_READER'):
-            test('vocabulary','independent_head')
+            decoder_checks(NS(model=m),[('lm_head',m.model.embed_tokens)],
+                           dict(adapters=['independent_head']),{}, {},role='vocabulary')

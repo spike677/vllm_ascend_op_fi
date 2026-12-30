@@ -65,9 +65,13 @@ class OperandCall(TorchDispatchMode):
         layout=operands(self.x,self.weight,grouped=False,storage_format=self.fmt)
         plan=reference(layout.k,self.gain)
         space=self.free()
-        require(type(space) is int and space>2<<30, 'RANGE_RESERVE')
-        pair=private_inputs(self.x,self.weight,plan,grouped=False,storage_format=self.fmt,
-                            live_rows=self.valid,available_bytes=space-(2<<30)-2*layout.output_elements)
+        require(type(space) is int and space>0, 'RANGE_RESERVE')
+        available=space-2*layout.output_elements
+        stride=2*(layout.k+layout.tokens)
+        columns=min(layout.columns,max(1,(16<<20)//stride),
+                    max(1,(available-2*(self.x.numel()+3*layout.k))//stride))
+        pair=private_inputs(self.x,self.weight[:columns],plan,grouped=False,storage_format=self.fmt,
+                            live_rows=self.valid,available_bytes=available-2*layout.tokens*columns)
         self.facts=verify_pair(*pair,plan,grouped=False)
         self.facts.update(dispatch=str(self.op),valid_rows=layout.tokens,columns=layout.columns,
                           input_backing=layout.input_backing,weight_backing=layout.weight_backing,
@@ -84,7 +88,16 @@ class OperandCall(TorchDispatchMode):
         except Exception as exc:
             self.failure=exc
             selected=args
-        self.local=func(*selected,**kwargs)
+        width=len(selected[1])
+        if self.failure is None and width<len(self.weight):
+            # Each column uses the same cancellation vector. Submit each
+            # full-K tile to the native operator, including a partial tail.
+            self.local=self.x.new_empty((len(self.x),len(self.weight)))
+            for i in range(0,len(self.weight),width):
+                target=self.local[:,i:i+width]
+                target.copy_(func(selected[0],selected[1][:target.shape[1]],*selected[2:]))
+        else:
+            self.local=func(*selected,**kwargs)
         return self.local
 
     def confirm(self, local):

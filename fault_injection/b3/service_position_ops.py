@@ -19,7 +19,21 @@ def _contract(spec, role):
     return spec
 
 
-def logical_rows(positions, spans, limit, mode):
+def offset_rows(p, limit, stride, bits):
+    """Model a signed byte multiply and rebase a negative result into the legal half-window."""
+    require(type(stride) is int and 0<stride<=32768 and bits==16 and
+            (1<<(bits-1))%stride==0, 'POSITION_STRIDE')
+    sign=1<<(bits-1)
+    # Keep the multiply wide until the exact narrowing point. No large table
+    # or pointer is created. Only the original checked position can index a table.
+    byte=p.long()*stride
+    signed=(byte+sign).remainder(sign*2)-sign
+    row=torch.where(signed<0,signed+sign,signed)//stride
+    require(bool(((row>=0)&(row<limit)).all()),'POSITION_DONOR')
+    return row.to(p.dtype)
+
+
+def logical_rows(positions, spans, limit, mode, *, stride=None):
     """Return the row to read for each valid text position. Never index by batch offset."""
     require(positions.ndim in (1, 2) and positions.dtype in (torch.int32,torch.int64)
             and (positions.ndim==1 or positions.shape[0]==3),'POSITION_LAYOUT')
@@ -34,7 +48,9 @@ def logical_rows(positions, spans, limit, mode):
         require((positions.ndim==1 or torch.equal(current,p.expand_as(current))) and
                 bool(((p>=0)&(p<limit)).all()) and
                 (p.numel()==1 or bool(((p[1:]-p[:-1])==1).all())),'POSITION_NOT_LINEAR_TEXT')
-        if rule.mode=='position_clip':
+        if rule.mode=='offset_wraparound':
+            donor=offset_rows(p,limit,stride,rule.gain)
+        elif rule.mode=='position_clip':
             donor=p.clamp_max(rule.gain-1)
         elif rule.mode=='wrong_row_4096':
             donor=torch.where(p>=rule.gain,p-rule.gain,p)
@@ -50,7 +66,7 @@ def rotary_operand(prepared, cache, positions, spans, mode):
             prepared.shape==(*positions.shape,cache.shape[1]) and
             prepared.device==positions.device==cache.device and prepared.dtype==torch.bfloat16 and
             cache.dtype in (torch.float32,torch.bfloat16),'POSITION_TABLE')
-    donors=logical_rows(positions,spans,cache.shape[0],mode)
+    donors=logical_rows(positions,spans,cache.shape[0],mode,stride=cache.stride(0)*cache.element_size())
     mapped=prepared.clone()
     for s in spans:
         sl=slice(s.start,s.stop)
@@ -62,8 +78,20 @@ def rotary_operand(prepared, cache, positions, spans, mode):
 
 def split_reduce(source, gamma, epsilon, offset, block):
     """Keep the BF16 materialization points of a split RMS norm explicit."""
+    require(block==63 and source.numel()>0, 'NORM_SPLIT_SIZE')
+    # Split only between complete token/head rows, never inside a reduction.
+    rows=max(1,(1<<20)//source[0].numel())
+    if len(source)<=rows:
+        return _split_rows(source,gamma,epsilon,offset,block)
+    out=torch.empty_like(source)
+    for start in range(0,len(source),rows):
+        subset=slice(start,start+rows)
+        out[subset]=_split_rows(source[subset],gamma,epsilon,offset,block)
+    return out
+
+
+def _split_rows(source,gamma,epsilon,offset,block):
     width=source.shape[-1]
-    require(block==63 and 0 < source.numel() <= 16*1024*1024, 'NORM_SPLIT_SIZE')
     squared=source.square()
     # Pad the last partial sum only. The divisor remains the true head width.
     pad=(-width)%block

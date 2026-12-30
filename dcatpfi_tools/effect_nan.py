@@ -55,6 +55,32 @@ class NanOperand:
                                      original_posinf=p,original_neginf=m)
 
 
+class _VerificationOperand(NanOperand):
+    """Mark observed changes on target rows. Reconcile only the returned prefix."""
+    def __init__(self,kind,name,level,tokenizer,width,eos,cached=None):
+        from .effect_channels import Channels
+        super().__init__(kind,name,level,tokenizer,width,eos,cached)
+        self.channels = Channels(tokenizer, False, None)
+
+    def apply(self, logits, rows, *, detail):
+        import torch
+        if not rows:
+            return logits,0,0
+        private, observed, counts = self.prepare(logits, rows)
+        changed = (observed - torch.isnan(logits).sum(1)).tolist()
+        detail.update((i,(n,0,0)) for i,n in enumerate(changed) if n)
+        return private,counts['changed'],counts['changed_scores']
+
+
+class SpeculativeNan(Sampling):
+    """Use the MRv2 target boundary only, never the assistant or draft logits."""
+    factory = _VerificationOperand
+
+    def observation(self):
+        return dict(decision='target_input' if self.counts['changed_scores'] else 'unobserved',
+                    native='unobserved', native_flag_known=False)
+
+
 class _Call:
     """Only installed on this Runner. Delegate state reads and request methods."""
     __slots__=('session',)

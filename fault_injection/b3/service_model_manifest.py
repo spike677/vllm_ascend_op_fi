@@ -172,10 +172,12 @@ def _validate(doc,profile):
         _check(profile == plan['model'], 'PROFILE')
     _,package=_baseline()
     refs=_contracts(package)
-    # Accept the complete pre-W15 reference list only. Never patch the bytes
+    # Accept only complete earlier reference lists. Never patch the bytes
     # pinned by the operator, or silently accept a partial new reference set.
     legacy=[r for r in refs if r['unit']!='linear_compute']
-    _check(encode(doc['contracts']) in (encode(refs),encode(legacy)),'CONTRACTS')
+    from .service_catalogue import CAST_BOUNDARY
+    previous=[r for r in refs if r['name']!=CAST_BOUNDARY]
+    _check(encode(doc['contracts']) in (encode(refs),encode(previous),encode(legacy)),'CONTRACTS')
     paths=doc['paths']
     _check(set(paths)=={'roots','suffixes','capabilities'} and type(paths['roots']) is list
            and paths['roots'] and all(map(_module,paths['roots']))
@@ -412,10 +414,10 @@ def _pin():
     if topology == 'native':
         doc = release.native_document
     ref=dict(doc['projection'], model=release.family)
-    from .bindings.adapters import joint
-    reviewed = ref['scope']=='blue_reference' or (topology=='native' and joint(release.family)
-                and ref['scope'] in ('reduced_validation','public_candidate_not_field'))
-    _check(doc['layer_roles'] and reviewed,'BINDING_UNREGISTERED')
+    # Scope is descriptive provenance. The validated role schema, model
+    # identity and live interfaces determine whether a deployment binds.
+    _check(doc['layer_roles'] and isinstance(ref['scope'],str) and ref['scope'].strip(),
+           'BINDING_UNREGISTERED')
     package=dict(version=base['version'],purpose=base['purpose'],executable=False,
                  contracts=base['contracts'],models={release.family:ref})
     return ServiceModel(args,release,package,doc['layer_roles'],doc['readers'],

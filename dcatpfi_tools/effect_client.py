@@ -27,9 +27,12 @@ def _unique(pairs):
     return result
 
 
-def _load(path, *, scopes=None):
+def _load(path, *, scopes=None, policy=None):
     data = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=_unique)
-    require(isinstance(data, dict) and set(data) <= {'default','effects'}, 'EFFECT_CONFIG')
+    require(isinstance(data, dict) and set(data) <= {'default','effects','allow_speculative_nan'}
+            and type(data.get('allow_speculative_nan', False)) is bool, 'EFFECT_CONFIG')
+    if policy is not None:
+        policy['allow_speculative_nan'] = data.get('allow_speculative_nan', False)
     target = data['default']
     require(isinstance(target, dict) and set(target) == {'model','port'}
             and type(target['port']) is int and 0 < target['port'] < 65536

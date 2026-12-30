@@ -185,7 +185,8 @@ class SharedRead:
                     'NONFINITE_ADD_CONTRACT')
             require(torch.equal(source[list(rows),0].view(torch.int16),step['reduced'].view(torch.int16)),
                     'NONFINITE_POST_REDUCTION_SCALE')
-            private = substitute(source, rows)
+            self.live.arithmetic={} if self.live.spec.mode=='fp16_overflow' else None
+            private = substitute(source, rows, arithmetic=self.live.arithmetic)
         except Exception as exc:
             self.reject(exc)
             return base(*args,**kwargs)

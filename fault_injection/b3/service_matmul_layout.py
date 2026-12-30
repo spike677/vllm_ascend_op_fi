@@ -26,7 +26,7 @@ def backing(t):
             and t.dtype == torch.bfloat16 and t.device.type != 'meta'
             and t.is_contiguous() and t.numel() > 0, 'RANGE_DENSE_BF16')
     size = t.untyped_storage().nbytes()
-    require((t.storage_offset()+t.numel()) * t.element_size() <= size <= 512 << 20,
+    require((t.storage_offset()+t.numel()) * t.element_size() <= size,
             'RANGE_BACKING')
     return size
 

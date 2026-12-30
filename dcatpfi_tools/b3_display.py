@@ -3,6 +3,11 @@ import re
 
 
 HANDLERS = {
+    'offset_wraparound': ('有符号偏移回绕', '有限宽字节偏移溢出后读取合法的折返行'),
+    'fp16_overflow': ('半精度乘加上溢', '有限 FP16 操作数实际乘加产生正无穷'),
+    'paged_blocksize_tiling': ('分页解码切分', '核对同一历史两种原生注意力页宽的真实差异'),
+    'fused_cast_boundary': ('乘加转换边界', '仅应用可复算的一个 BF16 ULP 的转换时机差异'),
+    'query_shape_tiling': ('预填查询切分', '对同一可见前缀分段调用原生注意力'),
     'split_reduce': ('分立低精归约', '真实输入使用 BF16 分块均方和逆平方根'),
     'early_dequant': ('提前反量化', '将两路 INT8 操作数提前反量化为 BF16 再相乘'),
     'input_fp16_cast': ('未拦截的 FP16 窄化', '在选定线性层使用 FP16 操作数与乘积'),

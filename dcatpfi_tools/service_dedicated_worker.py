@@ -70,6 +70,16 @@ def v41():
             or paired_layout()==('v41',8))
 
 
+def _step_receipt(row, obj, runner, synchronize):
+    binding = list(obj.key) if obj is not None and obj.key is not None else None
+    if row.get('restart_required') is True and 'reload' in row.get('final', {}):
+        # A failed native copy may leave the stream in an error state. Preserve
+        # the actual reload failure without another NPU call or idle certificate.
+        return dict(row, binding=binding, synchronized=False, encoder=None)
+    synchronize()
+    return dict(row, binding=binding, synchronized=True, encoder=encoder_receipt(runner))
+
+
 def encoder_receipt(runner):
     # External linear declarations do not pin the encoder ABI to a model.
     return worker(runner, 'declared' if linear_release() else 'v41' if v41() else 'q4')
@@ -327,16 +337,13 @@ def scope():
         from fault_injection.b3.bindings.topology import pcp_declared
         extra = EXPERT_BIT in names
         require(not extra or v41() and not pcp_declared(), 'EXPERT_CODE_SCOPE')
-        require(len(names) == len(set(names)) == 39 + int(extra) and PCP_NAME in names, 'PRECISION_LEDGER')
+        require(len(names) == len(set(names)) == 44 + int(extra) and PCP_NAME in names, 'PRECISION_LEDGER')
         if pcp_declared():
             return (PCP_NAME,)
         names = tuple(n for n in names if n != PCP_NAME)
-        from fault_injection.b3.bindings.adapters import floating_qsa
-        if release.family=='dense' or floating_qsa(release.native_document):
-            from fault_injection.b3.bindings.declarations import catalogue
-            state=catalogue(release.native_document)
-            names=tuple(n for n in names if state[n]['status']=='candidate')
-        return names
+        from fault_injection.b3.bindings.declarations import catalogue
+        state=catalogue(release.native_document)
+        return tuple(n for n in names if n==EXPERT_BIT or state[n]['status']=='candidate')
     task = replay() or 'visual'
     pair=paired_layout()
     selected=selected_service()
@@ -439,7 +446,7 @@ def environment():
     run = launch()
     path = address().parent
     if settings():
-        require(not any(os.environ.get(k) for k in ('VLLM_SERVER_DEV_MODE', 'DCAT_SERVICE_ENABLED',
+        require(not any(os.environ.get(k) for k in ('DCAT_SERVICE_ENABLED',
                 'DCAT_SERVICE_MEASURE', 'DCAT_B3_URL', 'DCAT_SERVICE_PROJECTION_SURVEY'))
                 and selected_service() is not None, 'NATIVE_CONTROL_CONFLICT')
         return path / run
@@ -570,7 +577,7 @@ def trial(runner, identity, name, data, members):
         from fault_injection.b3.bindings.linear import candidate
         facts, module, adapter = candidate(runner,identity,name)
     else:
-        facts, module, adapter = sw.candidate(runner, identity, CONTRACTS[name].role)
+        facts, module, adapter = sw.for_operation(runner, identity, name)
     if 'operations' in identity:
         require(identity['operations'][name]['status']=='candidate','UNAVAILABLE_ROLE')
     elif single_engine() or settings():
@@ -1024,6 +1031,8 @@ def dcat_visual_step(self, stage, data):
                             if settings() and not combined():
                                 from fault_injection.b3.bindings.single import select
                                 obj = select(name, obj, x, facts, group['run'], restart=restart)
+                                if obj.plan.policy.method == 'NATIVE_RELOAD':
+                                    obj.binding.reload_worker = self
                             else:
                                 obj = TextSession.select(name, obj)
                             if prior_session is not None and obj.binding is not getattr(prior_session,'binding',None):
@@ -1095,6 +1104,4 @@ def dcat_visual_step(self, stage, data):
                 row.update(binding_verified=obj.matches())
             else:
                 require(data['outcome']=='no_write', 'MISSING_BINDING')
-        torch.npu.synchronize()
-        return dict(row, binding=list(obj.key) if obj is not None and obj.key is not None else None,
-                    synchronized=True, encoder=encoder_receipt(runner))
+        return _step_receipt(row, obj, runner, torch.npu.synchronize)

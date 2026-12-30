@@ -176,9 +176,10 @@ class Acceptance(unittest.TestCase):
         doc=Selection('q4_bf16','external',hashlib.sha256(raw).hexdigest(),raw).native_document
         rows=declarations.catalogue(doc)
         skipped=[r for r in rows.values() if r['status']!='candidate']
-        self.assertEqual(len(rows)-len(skipped),28)
-        self.assertEqual(len(skipped),10)
-        self.assertTrue(all(r['reason']=='INTEGER_PROJECTION_REQUIRED' for r in skipped))
+        self.assertEqual(len(rows)-len(skipped),31)
+        self.assertEqual(len(skipped),12)
+        self.assertEqual(sum(r['reason']=='INTEGER_PROJECTION_REQUIRED' for r in skipped),10)
+        self.assertTrue(all(rows[n]['status']=='not_applicable' for n in cat.TILING_NAMES))
         cls=type('AscendUnquantizedFusedMoEMethod',(),{})
         for rank in range(4):
             topology.geometry(doc['projection'],2,4)
@@ -206,7 +207,7 @@ class Acceptance(unittest.TestCase):
                                            NS(method='describe',roles=(role.key,)))
                 self.assertEqual(len(plan.branches),1)
                 plans[name]=role.key
-            self.assertEqual(len(plans),28)
+            self.assertEqual(len(plans),31)
             self.assertEqual(set(plans.values()),{role.key for role in cat.ROLES})
             obj=NS(quant_method=cls())
             with patch.dict(sys.modules,{moe.PREFIX+'routed_experts':NS(AscendUnquantizedFusedMoEMethod=cls)}):

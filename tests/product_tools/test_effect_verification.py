@@ -88,7 +88,40 @@ class Contracts(unittest.TestCase):
                 activate(r)
             self.assertNotIn('apply_sampling_params',vars(r.sampler))
 
-    def test_nan_never_enters_a_speculative_kernel(self):
+    def test_speculative_nan_local_opt_in_only(self):
+        from test_effect_sampling import register
+        from unittest.mock import patch
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import json
+        w=rpc.Native().workers[0]
+        r=w.model_runner=mode(Linear('mtp',3,actual=2,accepted=1),'standard')
+        w.vllm_config.speculative_config=r.spec
+        with TemporaryDirectory() as tmp, patch.object(Path, 'home', return_value=Path(tmp)):
+            p=Path(tmp)/'.config/dcat/accuracy_injection_effects.json'
+            p.parent.mkdir(parents=True)
+            for flag,model in [(False,'model'),('true','model'),(True,'other'),(True,'model')]:
+                p.write_text(json.dumps(dict(default=dict(model=model,port=1234),
+                                             allow_speculative_nan=flag)))
+                if flag is not True or model!='model':
+                    with self.assertRaises(ValueError):
+                        _create(w,'effect.nan','high',{},'generation')
+                    continue
+                hook=_create(w,'effect.nan','high',{},'generation')
+                hook.attach()
+                try:
+                    register(r)
+                    before=r.raw_drafts.clone()
+                    r.sample(scores(4),r.batch)
+                    self.assertIsNone(hook.reason)
+                    self.assertTrue(torch.equal(r.raw_drafts,before))
+                    self.assertGreater(hook.counts['changed_scores'],0)
+                    self.assertEqual(hook.observation()['native'],'unobserved')
+                finally:
+                    hook.detach()
+                self.assertFalse(hook.hooks)
+
+    def test_nan_default_refuses_speculative_kernel(self):
         w=rpc.Native().workers[0]
         for method in DRAFTERS:
             r=w.model_runner=mode(Linear(method,3),'standard')

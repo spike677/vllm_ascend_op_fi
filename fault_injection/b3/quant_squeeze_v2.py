@@ -3,6 +3,7 @@
 One binding spans all model steps. The caller must fence the whole group
 before installing/removing wrappers. This module supplies no RPC or authority.
 """
+from .service_catalogue import COMPUTE_MODES
 from collections import Counter
 import functools
 import hashlib
@@ -232,7 +233,7 @@ class SqueezeV2:
 
     def report(self):
         return dict(compute=self.stats.history[-1].get('metrics') if self.stats.history and
-                    self.spec.mode in ('input_fp16_cast','early_dequant') else None,
+                    self.spec.mode in COMPUTE_MODES else None,
                     mode=self.spec.mode,gain=self.spec.gain,steps=self.steps,attempts=dict(self.stats.counts),
                     persistent_writes=int(bool(self.persistent and self.persistent.sealed)),
                     persistent_sha256=list(self.persistent.sealed) if self.persistent else [],

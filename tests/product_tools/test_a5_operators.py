@@ -69,7 +69,7 @@ class A5(unittest.TestCase):
             for rule in CONTRACTS.values():
                 if rule.role.key!='projection' or rule.mode in ('weight','weight_scale','expert_code_lsb'):
                     continue
-                if rule.mode in ('early_dequant','input_fp16_cast'):
+                if rule.mode in ('early_dequant','input_fp16_cast','fused_cast_boundary'):
                     with self.assertRaisesRegex(ValueError,'A5_MODE'):
                         fp.activation(q,s,self.x,self.spans,rule,fp4=fp4,block=block)
                     continue

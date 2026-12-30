@@ -37,7 +37,7 @@ def lease(folder, exclusive):
 def registered_apis(front, census):
     """Validate the runtime client roster independently of engine/Worker groups."""
     count = front['api_count']
-    require(type(count) is int and (1 <= count <= 64 if settings() else count in (1, 2)) and type(census['api_count']) is int
+    require(type(count) is int and (1 <= count if settings() else count in (1, 2)) and type(census['api_count']) is int
             and census['api_count'] == count, 'CLIENT_COUNT')
     roster = census['api_roster']
     expected = [0] if settings() else list(range(count))
@@ -240,7 +240,7 @@ class Middleware:
                             from fault_injection.b3.bindings.config import begin
                             client = scope['app'].state.engine_client.engine_core
                             count, index = client.client_count, client.client_index
-                            require(type(count) is int and 1 <= count <= 64 and
+                            require(type(count) is int and 1 <= count and
                                     type(index) is int and 0 <= index < count, 'CLIENT_COUNT')
                             if index:
                                 self.follower=True

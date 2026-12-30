@@ -11,7 +11,7 @@ from ..service_admission import location_identity
 
 def padding_mask(mask, local, total, gather):
     """MoE may already publish the global rank-major bitmap (PCPManager)."""
-    require(mask.ndim == 1 and mask.dtype == torch.bool and total == local*2 and local > 0
+    require(mask.ndim == 1 and mask.dtype == torch.bool and local > 0 and total>local and total%local==0
             and len(mask) in (local,total), 'PCP_PADDING_LAYOUT')
     if len(mask) == total:
         return mask, 'global'
@@ -44,7 +44,7 @@ def validate(manager):
     fn = manager.restore_hidden_states
     require(getattr(fn,'__func__',None) is type(manager).restore_hidden_states
             and tuple(inspect.signature(fn).parameters) == ('hidden_states',)
-            and manager.pcp_world_size == 2, 'PCP_RESTORE_ABI')
+            and manager.pcp_world_size > 1, 'PCP_RESTORE_ABI')
     for cls in type(manager).__mro__:
         f = vars(cls).get('restore_hidden_states')
         if f is None:
@@ -62,13 +62,14 @@ def validate(manager):
 def candidate(runner,identity,role):
     m = runner.pcp_manager
     validate(m)
-    require(identity['tp'] == [identity['rank']] and identity['pcp_group'] == [0,1],
+    require(identity['tp'] == [identity['rank']] and len(set(identity['pcp_group'])) == m.pcp_world_size
+            and identity['rank'] in identity['pcp_group'],
             'PCP_GROUP_DRIFT')
     site = 'pcp_manager'
     facts = PCP.operands(m)
-    witness = location_identity(identity,site,PCP.__name__,dict(pcp=[0,1]),facts)
+    witness = location_identity(identity,site,PCP.__name__,dict(pcp=identity['pcp_group']),facts)
     return dict(site=site,method=PCP.__name__,role=role.key,branch='pcp_restore',
-                dispatch=dict(reader='gathered[restore_idx]',pp=1,pcp=2,tp=1),witness=witness),m,PCP
+                dispatch=dict(reader='gathered[restore_idx]',pp=1,pcp=m.pcp_world_size,tp=1),witness=witness),m,PCP
 
 
 class PCP(GuardedBinding):
@@ -88,7 +89,7 @@ class PCP(GuardedBinding):
     def attach(self):
         from vllm.distributed.parallel_state import get_pcp_group
         group = get_pcp_group()
-        require(self.bound() and list(group.ranks) == [0,1], 'PCP_OWNER')
+        require(self.bound() and len(set(group.ranks)) == self.module.pcp_world_size, 'PCP_OWNER')
         validate(self.module)
         self.group = group
         try:
@@ -104,7 +105,7 @@ class PCP(GuardedBinding):
         def stage():
             nonlocal index,backup,mask
             g, local = m._global_batch, m._local_batch
-            if (g is None or local is None or g.num_reqs != 1 or g.num_tokens < 2 or
+            if (g is None or local is None or g.num_reqs < 1 or g.num_tokens < 2 or
                     m._hidden_restore_idx is None):
                 return None
             require(self.thread is None and self.bound(), 'PCP_BUSY')
@@ -147,7 +148,7 @@ class PCP(GuardedBinding):
         def bitmap():
             hidden_states = args[0] if args else kwargs['input_']
             require(kwargs.get('dim',-1)==0 and not f.get('gathered') and
-                    rows.shape[1:] == hidden_states.shape[1:] and len(rows)==2*len(hidden_states),
+                    rows.shape[1:] == hidden_states.shape[1:] and len(rows)==self.module.pcp_world_size*len(hidden_states),
                     'PCP_GATHER_LAYOUT')
             f['gathered'] = True
             f['rows'] = len(rows)
@@ -158,8 +159,8 @@ class PCP(GuardedBinding):
         def proposal():
             nonlocal change
             def join(_,dim):
-                return torch.tensor(parts[0]+parts[1],device=rows.device,dtype=torch.bool)
-            mask, f['bitmap'] = padding_mask(f['mask'],len(rows)//2,len(rows),join)
+                return torch.tensor([v for part in parts for v in part],device=rows.device,dtype=torch.bool)
+            mask, f['bitmap'] = padding_mask(f['mask'],len(rows)//len(parts),len(rows),join)
             change = redirect(f['index'],mask,rows,f['n'])
             if change is None:
                 return None

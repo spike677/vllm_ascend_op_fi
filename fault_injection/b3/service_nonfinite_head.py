@@ -9,7 +9,8 @@ from .service_vocabulary_read import HeadRead
 
 
 class NonfiniteRead(HeadRead):
-    def __init__(self, x, weight, *, valid, member):
+    def __init__(self, x, weight, *, valid, member, arithmetic=None):
+        self.arithmetic=arithmetic
         super().__init__(x, weight)
         self.valid = valid
         self.member = member
@@ -25,7 +26,7 @@ class NonfiniteRead(HeadRead):
                 require(bool(torch.isfinite(self.x[list(self.valid)]).all().item())
                         and bool(torch.isfinite(self.weight[0]).all().item()),
                         'NONFINITE_LINEAR_INPUT')
-            operand = substitute(local, self.valid)
+            operand = substitute(local, self.valid, arithmetic=self.arithmetic)
         except Exception as exc:
             # Never leave other TP participants waiting for a skipped collective.
             self.failure = exc
@@ -60,7 +61,8 @@ class Q4Nonfinite(TransientHead):
     model = 'q4'
 
     def read(self, hidden, valid):
-        return NonfiniteRead(hidden, self.weight, valid=valid, member=self.member)
+        self.arithmetic={} if self.spec.mode=='fp16_overflow' else None
+        return NonfiniteRead(hidden, self.weight, valid=valid, member=self.member, arithmetic=self.arithmetic)
 
     def collect(self, facts):
         return facts['changed']
@@ -68,7 +70,7 @@ class Q4Nonfinite(TransientHead):
     def report(self):
         return dict(super().report(), role=self.spec.role.key,
                     reader=self.spec.role.reader(self.model),
-                    nonfinite=dict(member=self.member, partition=self.partition,
+                    nonfinite=dict(arithmetic=getattr(self,'arithmetic',None),member=self.member, partition=self.partition,
                                    joined=self.joins, received_rows=self.confirmed_rows,
                                    changed=self.confirmed_rows, stage='projection_output',
                                    global_column=self.member*self.partition['weight_rows']))

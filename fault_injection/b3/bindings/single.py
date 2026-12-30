@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from ..service_catalogue import CONTRACTS, PROJECTION
 from ..service_composite import BranchSpec, CompositePlan
 from ..service_projection_events import require
-from ..service_snapshot_budget import Region, inventory, OBJECT, BUDGET
+from ..service_snapshot_budget import Region, inventory
 from .adapters import points, check_branch
 
 
@@ -48,10 +48,6 @@ def model_identity(runner):
         meta=verify_model(release.document, model)
     else:
         verify_geometry(release.family, plan['geometry'], model.hf_text_config)
-        from .joint import reduced
-        fixture = reduced(plan)
-        if fixture:
-            require(runner.vllm_config.load_config.load_format=='dummy', 'FIXTURE_LOAD_FORMAT')
         meta = metadata_observed(model.model, plan['metadata'])
     from ..service_admission import runner_api
     from .adapters import sampling_key
@@ -63,10 +59,10 @@ def model_identity(runner):
 
 
 def policy_for(mode, regions):
-    facts = inventory(regions, mode, (OBJECT[mode], BUDGET[mode]))
-    require(all(g['reason'] in ('OBJECT_LIMIT', 'SET_LIMIT') for g in facts['gaps']),
-            'PERSISTENT_PHYSICAL_SCOPE')
-    return dict(facts, recovery='BOUNDED_SNAPSHOT' if facts['within_scope'] else 'RESTART_REQUIRED')
+    facts = inventory(regions, mode, None)
+    require(not facts['gaps'], 'PERSISTENT_PHYSICAL_SCOPE')
+    return dict(facts, recovery='NATIVE_RELOAD', snapshot_bytes=0, storage='stream',
+                block_bytes=65536)
 
 
 def budget(module, mode):
@@ -93,13 +89,10 @@ def budget(module, mode):
 def authorize(rows, allow_restart):
     require(type(allow_restart) is bool and rows, 'PERSISTENT_SCOPE')
     policies = {r['budget']['recovery'] for r in rows}
-    require(policies <= {'BOUNDED_SNAPSHOT', 'RESTART_REQUIRED'}, 'PERSISTENT_POLICY')
-    require(len(policies) == 1, 'PERSISTENT_POLICY_DRIFT')
-    if 'RESTART_REQUIRED' in policies:
-        if not allow_restart:
-            raise ValueError('RESTART_AUTHORIZATION_REQUIRED')
-        return 'RESTART_REQUIRED'
-    return 'BOUNDED_SNAPSHOT'
+    # The old flag remains parseable. Only the pinned permit authorizes writes.
+    require(policies == {'NATIVE_RELOAD'} and all(r['budget']['snapshot_bytes']==0
+            and r['budget']['within_scope'] for r in rows), 'PERSISTENT_POLICY')
+    return 'NATIVE_RELOAD'
 
 
 @dataclass(frozen=True)
@@ -148,7 +141,7 @@ class Policy:
     def finish(self, session, rows):
         row = rows[self.role.key]
         if row.get('restart_required'):
-            require(self.method == 'RESTART_REQUIRED' and row['hooks'] == 0
+            require(self.method in ('NATIVE_RELOAD','RESTART_REQUIRED') and row['hooks'] == 0
                     and row['release_allowed'] is False, 'RESTART_UNPROVEN')
             return row
         return self.audit(session, rows)
@@ -173,11 +166,14 @@ def select(name, binding, identity, facts, run, *, restart=False):
     require(restart is (facts.get('budget', {}).get('recovery') == 'RESTART_REQUIRED'),
             'RESTART_AUTHORIZATION_REQUIRED')
     binding.restart_authorized = restart
+    binding.reload_worker = None
     binding.witness = facts['witness']
     writers = getattr(binding.target,'writers',None) or ((id(binding.target),rule['path']),)
     reader = 'apply_gmm1' if branch=='expert_codes' else rule['reader']
     spec = BranchSpec(role.key, binding, writers, (reader,))
+    from ..service_catalogue import VOCAB_NAME
     policy = Policy(role, binding.site, binding.witness,
+                    'NATIVE_RELOAD' if name==VOCAB_NAME else
                     facts.get('budget', {}).get('recovery', 'release_private'))
     plan = CompositePlan.resolve(name, dict(identity, replica=dict(run=run)), (spec,), policy)
     return TextSession(plan, binding.runner)

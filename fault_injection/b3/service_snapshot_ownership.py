@@ -29,7 +29,7 @@ class Owners:
         """Use the output of merge_views. A boot or group change needs a new binding."""
         from .bindings.config import settings
         count = census['api_count']
-        require(type(count) is int and (1 <= count <= 64 if settings() else count == 1)
+        require(type(count) is int and (1 <= count if settings() else count == 1)
                 and census['apis']==[0] and natural(census['apis'][0])
                 and census['phase']=='startup'
                 and census['lb']=='internal' and census['tp'] and set(census['tp'])==set(range(len(census['tp'])))

@@ -40,7 +40,7 @@ def axes(doc):
 
 
 def reduced(plan):
-    return plan.get('scope') == 'reduced_validation'
+    return 'original_layer_ids' in plan
 
 
 def project(doc, layers, metadata):

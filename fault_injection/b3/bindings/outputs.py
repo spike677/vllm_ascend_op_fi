@@ -71,7 +71,7 @@ class Outputs:
             tp,i=self.module.tp,self.module.member
             _,plan=describe_local(head,tp,i,tokens_for(head))
             self.persistent=VocabularyPatch(head,plan,tp[i],self.spec)
-            self.persistent.install()
+            self.persistent.install(**({'streaming':True} if getattr(self,'streaming',False) else {}))
 
     def sample(self,base,hidden_states,input_batch,*args,**kwargs):
         require(self.frame is None,'HEAD_OVERLAP')
@@ -127,7 +127,12 @@ class Outputs:
                     f['changed']=not torch.equal(forward,reverse)
                     self.counts['order_differences']+=int((forward!=reverse).sum())
                 else:
-                    local[rows,0]=float('inf')
+                    if self.spec.mode=='fp16_overflow':
+                        from ..service_nonfinite_ops import natural_overflow
+                        self.details['arithmetic']=proof={}
+                        local[rows,0]=natural_overflow(local[rows,0],proof)
+                    else:
+                        local[rows,0]=float('inf')
                     f['changed']=True
         f['local']=local
         return local

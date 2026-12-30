@@ -93,6 +93,28 @@
       "title": "越界读写：内存踩踏覆盖"
     },
     {
+      "alias": "pfi_attn_blocksize_tiling",
+      "canonical": "attention.paged_blocksize_tiling",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "attention_key_mass",
+      "rows": [
+        33
+      ],
+      "title": "tiling切分策略不同分支处理精度不一致"
+    },
+    {
+      "alias": "pfi_attn_query_shape_tiling",
+      "canonical": "attention.query_shape_tiling",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "attention_key_mass",
+      "rows": [
+        35
+      ],
+      "title": "浮点数累加序不当"
+    },
+    {
       "alias": "pfi_comm_allreduce_q_fbda6ca2",
       "canonical": "comm.allreduce_quant.entry",
       "fidelity": "算子边界等价近似",
@@ -128,7 +150,7 @@
     {
       "alias": "pfi_kv_tail_corrupt",
       "canonical": "kv.tail_corruption",
-      "fidelity": "输出效果代理",
+      "fidelity": "算子边界等价近似",
       "line": "precision",
       "role": "main_cache",
       "rows": [
@@ -168,6 +190,17 @@
         39
       ],
       "title": "累加器溢出"
+    },
+    {
+      "alias": "pfi_matmul_fused_cast",
+      "canonical": "matmul.fused_cast_boundary",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        34
+      ],
+      "title": "矩阵乘加融合后数据格式转换精度丢失"
     },
     {
       "alias": "pfi_mlp_contribution_loss",
@@ -256,6 +289,17 @@
         8
       ],
       "title": "padding策略错误"
+    },
+    {
+      "alias": "pfi_proj_fp16_overflow",
+      "canonical": "projection.fp16_overflow",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection_output",
+      "rows": [
+        23
+      ],
+      "title": "精度溢出：数值格式精度不够导致精度溢出"
     },
     {
       "alias": "pfi_proj_in_buffer_swap",
@@ -379,6 +423,17 @@
       "title": "融合算子反量化位置不当"
     },
     {
+      "alias": "pfi_rope_offset_wraparound",
+      "canonical": "rope.offset_wraparound",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "rotary",
+      "rows": [
+        22
+      ],
+      "title": "tensor下标超出数值范围"
+    },
+    {
       "alias": "pfi_rope_position_clip",
       "canonical": "rope.position_clip",
       "fidelity": "原机理一致",
@@ -471,7 +526,7 @@
     {
       "alias": "pfi_weight_scale_corruption",
       "canonical": "weight.scale_corruption",
-      "fidelity": "算子边界等价近似",
+      "fidelity": "原机理一致",
       "line": "precision",
       "role": "projection",
       "rows": [
@@ -480,11 +535,11 @@
       "title": "NPU适配引入额外参数"
     }
   ],
-  "aliases_sha256": "64fbbc02d5a1706bc2c740a8afb4e69c297bba314435727d96aa371b7c6e45db",
-  "cfe_sha256": "1c8a907be6fceb38abef4a7503d1cebf747dcfe02dfd748a7af3f2c6286bae34",
-  "implementation": "dac132b4d955b18677b5d23a8b639130f4691426aa0a2b3b70a4525191ccadb5",
+  "aliases_sha256": "33d83855dfaaa9103ed4da5ff8a4ee737ddef48e4f0052ad84927daad177df22",
+  "cfe_sha256": "16993492d388ecc9c59cb15ecf89be0397fb094b864568a8a14d102397d9335a",
+  "implementation": "4c0132a6821680c3238e050e533801dd504ff60d5775e89ace6a5098b0f5a956",
   "qualification_granted": false,
   "registry": "../precision_fi/dcatpfi-registry",
   "schema": "dcat.cfe.sibling.1",
-  "version": "0.5.0.dev2026123002"
+  "version": "0.5.0.dev2026123003"
 }

@@ -4,6 +4,7 @@ The inventory alone authorizes nothing. The isolated protocol is deliberately
 limited to an explicit complete selection of the two QSA readers per layer.
 Experts and merged QKV are not partial substitutes for those readers.
 """
+from .service_catalogue import COMPUTE_MODES
 from dataclasses import dataclass
 
 import torch
@@ -23,9 +24,9 @@ from .target_filter import select
 
 FILTER = {'module_glob':producer_binding('q4')['model']['module_glob']}
 NAMES = tuple(k for k,spec in CONTRACTS.items()
-              if spec.role==PROJECTION and spec.mode not in ('early_dequant','input_fp16_cast') and adapter(spec)[0] is ProductionStep)
+              if spec.role==PROJECTION and spec.mode not in COMPUTE_MODES and adapter(spec)[0] is ProductionStep)
 READERS = tuple(k for k,spec in CONTRACTS.items()
-                if spec.role==PROJECTION and spec.mode not in ('early_dequant','input_fp16_cast') and adapter(spec)[0] is ReaderStep)
+                if spec.role==PROJECTION and spec.mode not in COMPUTE_MODES and adapter(spec)[0] is ReaderStep)
 PERSISTENT = tuple(k for k,spec in CONTRACTS.items() if spec.role==PROJECTION and spec.persistent)
 METHOD = 'QsaProduction'
 

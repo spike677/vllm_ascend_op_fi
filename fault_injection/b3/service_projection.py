@@ -1,4 +1,5 @@
 """Additional approved QMM operand transforms on the same V1/V2 schedule join."""
+from .service_catalogue import COMPUTE_MODES, FLOAT_COMPUTE
 from dataclasses import dataclass
 import math
 
@@ -22,7 +23,7 @@ class Projection:
             raise ValueError("QMM_GAIN")
         if self.mode == "previous_scale":
             valid = type(gain) is int and gain == 1
-        elif self.mode in ("previous", "floor_fixed", "early_dequant", "input_fp16_cast"):
+        elif self.mode in ("previous", "floor_fixed", *COMPUTE_MODES):
             valid = gain == 1
         elif self.mode in ("saturation", "transfer"):
             valid = 0 < gain < 1
@@ -47,9 +48,6 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-COMPUTE_MODES = ('early_dequant', 'input_fp16_cast')
-
-
 def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, channels=None, columns=None):
     """Replace valid rows at a single linear consumer. Never unpack a packed kernel."""
     require(mode in COMPUTE_MODES and isinstance(native, torch.Tensor) and
@@ -68,31 +66,33 @@ def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, chann
                 channels.device==x.device and channels.dtype in (torch.float32,torch.bfloat16,torch.float16),
                 'LINEAR_SYMMETRIC_W8')
     else:
-        require(mode=='input_fp16_cast' and weight.dtype==torch.bfloat16 and weight.shape==(n,k)
+        require(mode in FLOAT_COMPUTE and weight.dtype==torch.bfloat16 and weight.shape==(n,k)
                 and scales is channels is None, 'LINEAR_BF16_ONLY')
-    # Bound a full ND copy, reference clone, activation, packed product tiles and reductions.
+    # Keep conversions local to a column tile, including NZ views.
     rows=max(s.stop-s.start for s in spans)
-    tile=min(cols,1024)
-    estimate=weight.numel()*weight.element_size()+8*n*len(x)+16*(rows*k+tile*(k+rows))
-    require(estimate<=384*1024*1024,'LINEAR_COMPUTE_BUDGET')
+    boundary=mode=='fused_cast_boundary'
+    tile=min(cols,256 if boundary else 1024)
+    estimate=k*tile*weight.element_size()+8*n*len(x)+16*(rows*k+tile*(k+rows))
+    if boundary:
+        estimate+=8*rows*k+48*rows*tile
+    fmt=2
     if weight.device.type=='npu':
         import torch_npu
         fmt=int(torch_npu.get_npu_format(weight))
         require(fmt in (2,29),'LINEAR_FORMAT')
-        if fmt==29:
-            weight=torch_npu.npu_format_cast(weight,2)
     if dynamic:
         ws=channels.reshape(-1).float()
-        require(bool((torch.isfinite(ws).all() & (ws>=0).all()).item()),'LINEAR_WEIGHT_SCALE')
-    else:
-        weight=weight.t()
+        # npu_quant_matmul multiplies by the supplied finite channel
+        # coefficient, including the sign of an uncalibrated dummy scale.
+        require(bool(torch.isfinite(ws).all()),'LINEAR_WEIGHT_SCALE')
     early=mode=='early_dequant'
-    dtype=torch.bfloat16 if early else torch.float16
+    dtype=torch.float32 if boundary else torch.bfloat16 if early else torch.float16
+    matched=0
     result=native.clone()
     counts=[]
     for span in spans:
         sl=slice(span.start,span.stop)
-        if early:
+        if early or (boundary and dynamic):
             ts=scales[sl].reshape(-1,1)
             require(bool((torch.isfinite(ts).all() & (ts>=0).all()).item()),'LINEAR_TOKEN_SCALE')
             left=(q[sl].float()*ts).to(dtype)
@@ -100,18 +100,32 @@ def linear_compute(native, x, weight, spans, mode, *, q=None, scales=None, chann
             left=x[sl].to(dtype)
         for first in range(0,cols,tile):
             part=slice(first,min(first+tile,cols))
-            right=weight[:,part]
+            right=weight[:,part] if dynamic else weight[part]
+            if fmt==29:
+                right=torch_npu.npu_format_cast(right.contiguous(),2)
+            if not dynamic:
+                right=right.t()
             if dynamic:
                 right=right.float()*ws[part]
+            if boundary:
+                from .service_matmul_ops import fused_cast
+                product,anchored=fused_cast(native[sl,part],left,right.float())
+                matched+=anchored
+                result[sl,part].copy_(product)
+                continue
             product=torch.mm(left,right.to(dtype).contiguous())
             require(product.dtype==dtype,'LINEAR_PRODUCT_DTYPE')
             result[sl,part].copy_(product)
         active=result[sl,:cols]
         require(bool(torch.isfinite(active).all().item()),'LINEAR_PRODUCT_NONFINITE')
         counts.append(int((active!=native[sl,:cols]).sum().item()))
-    return result,dict(changed_elements=sum(counts),changed_requests=sum(c>0 for c in counts),
+    facts=dict(changed_elements=sum(counts),changed_requests=sum(c>0 for c in counts),
                        rows=sum(s.stop-s.start for s in spans),columns=cols,estimate_bytes=estimate,
                        product=str(dtype),dynamic=dynamic)
+    if boundary:
+        facts.update(split_k=k//2,late_matched=matched,early_cast='torch.bfloat16',
+                     max_ulp=int(any(counts)),control='native_equals_late')
+    return result,facts
 
 
 def transform_projection(x, q, scale, spans, spec):

@@ -71,7 +71,7 @@ class Declaration(unittest.TestCase):
         rows=export.records(service_export_names())
         self.assertEqual(len(rows),count)
         self.assertEqual(sum(row['role']=='projection' for row in rows),projections)
-        self.assertEqual(len(decl.catalogue(doc)),38)
+        self.assertEqual(len(decl.catalogue(doc)),43)
         for entry in ('dcat','registry'):
             self.assertEqual(len({tuple(x) for row in rows for x in row[entry].values()}),3*count)
         for r in rows:
@@ -84,11 +84,11 @@ class Declaration(unittest.TestCase):
         return rows
 
     def test_w8a8_cli(self):
-        self.check_export('w8a8',32,12)
+        self.check_export('w8a8',37,13)
 
     def test_bf16_cli(self):
-        rows=self.check_export('bf16',23,2)
-        self.assertEqual([r['public'] for r in rows if r['role']=='projection'],['projection.input_buffer_swap','projection.input_fp16_cast'])
+        rows=self.check_export('bf16',28,3)
+        self.assertEqual([r['public'] for r in rows if r['role']=='projection'],['matmul.fused_cast_boundary','projection.input_buffer_swap','projection.input_fp16_cast'])
         self.assertTrue(any(r['role']=='matmul_inputs' for r in rows))
 
     def test_manifest_branches(self):
@@ -165,12 +165,11 @@ class Geometry(unittest.TestCase):
             size=k*sum(parts)
             r=Region(f['role'],0,size,'int8','weight',backing=size)
             facts=policy_for('weight',[r])
-            over=f['role'] in ('gate_up','down')
-            self.assertEqual(facts['within_scope'],not over)
-            if over:
-                with self.assertRaisesRegex(ValueError,'RESTART_AUTHORIZATION_REQUIRED'):
-                    authorize([dict(budget=facts)],False)
-                self.assertEqual(authorize([dict(budget=facts)],True),'RESTART_REQUIRED')
+            self.assertTrue(facts['within_scope'])
+            self.assertIsNone(facts['object_limit'])
+            self.assertEqual(facts['snapshot_bytes'],0)
+            for flag in (False,True):
+                self.assertEqual(authorize([dict(budget=facts)],flag),'NATIVE_RELOAD')
             for layer in range(4):
                 for width,dtype in ((2,'bfloat16'),(4,'float32')):
                     n=sum(parts)*width
@@ -223,7 +222,9 @@ class Geometry(unittest.TestCase):
         m=operands()
         layout(m,(4,(4,2,2)),True)
         m.weight_offset[0]=1
-        with self.assertRaisesRegex(ValueError,'W8A8_ASYMMETRIC_OFFSET_UNSUPPORTED'):
+        layout(m,(4,(4,2,2)),True)
+        m.weight_offset[0]=float('nan')
+        with self.assertRaisesRegex(ValueError,'W8A8_OFFSET_NONFINITE'):
             layout(m,(4,(4,2,2)),True)
         m.weight_offset.zero_()
         m.weight_scale_fp32[1]=.1

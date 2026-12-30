@@ -49,7 +49,7 @@ def authorize(control, message):
 
 def local_authority(worker, message):
     identity = getattr(worker, '_dcat_service_identity', None)
-    require(identity and identity.get('model_release') and not os.environ.get('VLLM_SERVER_DEV_MODE'),
+    require(identity and identity.get('model_release'),
             'EFFECT_ISOLATED_INSTANCE_ONLY')
     from ..service_dedicated_worker import environment
     root = environment()

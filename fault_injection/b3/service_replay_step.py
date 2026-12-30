@@ -19,6 +19,7 @@ class ReplayStep(TextOperand):
         self.model=live.model
         self.routes=Counter()
         self.produced=Counter()
+        self.tiling=None
         self.reset()
 
     def reset(self):
@@ -45,10 +46,11 @@ class ReplayStep(TextOperand):
         require(n==info[1] and query.shape==(n,self.live.heads,self.live.dim)
                 and query.dtype==torch.bfloat16 and len(table)==len(info[0]),'MASS_LIVE_QUERY')
         targets={}
-        for i,span in enumerate(info[0]):
-            row=row_in_span(span,positions,group_size=self.live.spec.gain,window=window)
-            if row is not None:
-                targets[row]=(i,positions[row])
+        if self.live.spec.mode!='query_shape_tiling':
+            for i,span in enumerate(info[0]):
+                row=row_in_span(span,positions,group_size=self.live.spec.gain,window=window)
+                if row is not None:
+                    targets[row]=(i,positions[row])
         self.scope=dict(query=query,table=table,targets=targets,info=info,parts={},outputs={})
 
     def stage(self,row,producer,ordered,pages,k,v,out,scale,*,sink=None):
@@ -94,6 +96,17 @@ class ReplayStep(TextOperand):
                 and out.shape==s['query'].shape and out.dtype==torch.bfloat16,
                 'MASS_UNSEEN_TARGET')
         info=s['info']
+        if self.live.spec.mode=='query_shape_tiling':
+            shadow,metrics=s['paired']
+            if not metrics['changed']:
+                self.live.stats.record('NO_TILING_DELTA',metrics=metrics)
+                return out
+            self.produced['mla_swa']+=1
+            if info[-1]:
+                metrics.update(source=_hash(out),used=_hash(shadow))
+            self.live.pending=dict(info=info,metrics=metrics,source=out,private=shadow,
+                                   read=None,step=self.live.steps)
+            return shadow
         parts=[s['parts'][r] for r in sorted(s['parts'])]
         for part in parts:
             self.produced[part['producer']]+=1
@@ -144,6 +157,8 @@ class ReplayStep(TextOperand):
             require(_hash(operand)==p['metrics']['after'] and _hash(p['source'])==p['metrics']['source'],
                     'MASS_PROJECT_BYTES')
             p['metrics']['projection']=projection
+        if self.live.spec.mode=='query_shape_tiling':
+            self.tiling=dict(p['metrics'],reader=p['read'][0],projection=projection)
         self.routes[p['read'][0]]+=1
         self.record_read(p['info'],len(operand),operand,p['metrics'],p['metrics'].get('source'))
         self.live.pending=None

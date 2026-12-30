@@ -98,7 +98,7 @@ class Decoder(CarriedResidual):
             if role in ('rotary','norm'):
                 self._bind(parent,'forward',partial(self.attention,p,parent))
                 if m not in seen:
-                    self._bind(m,'forward',partial(self.norm,m) if role=='norm' else self.rope)
+                    self._bind(m,'forward',partial(self.norm,m) if role=='norm' else partial(self.rope,m))
                     seen.add(m)
             elif role=='shared_gate':
                 self._bind(m,'forward',partial(self.gate,p))
@@ -135,13 +135,20 @@ class Decoder(CarriedResidual):
             return y
         return shared_norm(x,y,m,self.reader,self.spec)
 
-    def rope(self,base,positions,*args,**kwargs):
+    def rope(self,m,base,positions,*args,**kwargs):
         f=self.reader
         if not self.active() or f is None:
             return base(positions,*args,**kwargs)
         require(not f['index'] and same(positions,f['positions']),'ROTARY_INPUT')
         limit=self.runner.vllm_config.model_config.hf_text_config.max_position_embeddings
-        mapped=logical_rows(positions,f['spans'],limit,self.spec)
+        stride=None
+        if self.spec.mode=='offset_wraparound':
+            table=m.cos_sin_cache
+            stride=table.stride(0)*table.element_size()
+            limit=min(limit,len(table))
+            require(stride>0,'POSITION_STRIDE')
+            self.details['offset']=dict(stride_bytes=stride,first_wrap=(1<<(self.spec.gain-1))//stride)
+        mapped=logical_rows(positions,f['spans'],limit,self.spec,stride=stride)
         f.update(index=1,changed=not torch.equal(positions,mapped))
         return base(mapped,*args,**kwargs)
 

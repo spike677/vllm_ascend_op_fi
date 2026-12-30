@@ -28,8 +28,7 @@ def validate_group(sites, members, spec):
             'VOCAB_ROLE_GROUP')
     snapshots=[s['ownership']['partition'] for s in sites]
     tokens=sites[0]['dispatch']['tokens']
-    require(2<=len(tokens)<=512 and len(tokens)*sites[0]['operands']['weight']['shape'][1]*2
-            <=spec.snapshot_cap_bytes,'VOCAB_BUDGET')
+    require(2<=len(tokens)<=512,'VOCAB_TOKEN_SELECTION')
     plan=block_owner(snapshots,members,tokens,sparse=True)
     for rank,site,row in zip(members,sites,snapshots):
         local=plan['local'][str(rank)]

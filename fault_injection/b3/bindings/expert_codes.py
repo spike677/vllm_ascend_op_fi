@@ -1,6 +1,6 @@
 """Opt-in expert code fault. Only the first physical W13 tile of each local expert.
 
-The undo image is per owner. No caller-supplied pointer, selector, shape or offset.
+Only per-owner hashes survive the write. No caller-supplied pointer, selector, shape or offset.
 """
 from hashlib import sha256
 from types import SimpleNamespace
@@ -12,7 +12,6 @@ from ..quant_squeeze_v2 import require, SqueezeV2
 from ..service_admission import location_identity
 from ..service_catalogue import PROJECTION, ROUTING, BIT_COMMAND
 from ..service_expert_code_write import _WeightBlocks, CODE_BLOCK_BYTES
-from ..service_snapshot_budget import OBJECT, BUDGET
 from .config import settings
 
 _SCHEMES = {'AscendW4A8DynamicFusedMoEMethod': ('W4A8_DYNAMIC', 4),
@@ -52,44 +51,45 @@ class Tiles:
                 'EXPERT_CODE_STRIDE')
         self.offsets = tuple(range(0, self.size, stride))
         size = len(self.offsets) * CODE_BLOCK_BYTES
-        require(size <= min(OBJECT['weight'], BUDGET['weight']), 'EXPERT_BITS_BUDGET')
-        self.budget = dict(recovery='BOUNDED_SNAPSHOT', within_scope=True, bytes=size,
+        self.budget = dict(recovery='NATIVE_RELOAD', within_scope=True, bytes=size, snapshot_bytes=0,
                            backing=self.size, stride=stride, regions=len(self.offsets),
                            bytes_per_expert=CODE_BLOCK_BYTES)
-        self.original = self.read()
-        self.before = digest(self.original)
+        self.before = digest(self.chunks())
         self.changed = []
         self.restored = []
 
-    def read(self):
-        if self.io.reader is None:
-            flat = self.io.flat.view(torch.uint8)
-            return tuple(flat[i:i+CODE_BLOCK_BYTES].numpy().tobytes() for i in self.offsets)
-        return tuple(self.io.reader._copy_to_host(i,CODE_BLOCK_BYTES) for i in self.offsets)
+    def chunks(self):
+        for i in self.offsets:
+            if self.io.reader is None:
+                yield self.io.flat.view(torch.uint8)[i:i+CODE_BLOCK_BYTES].numpy().tobytes()
+            else:
+                yield self.io.reader._copy_to_host(i,CODE_BLOCK_BYTES)
 
     def install(self):
-        require(not self.changed and self.read() == self.original, 'EXPERT_CODE_CHANGED')
+        require(not self.changed and digest(self.chunks())==self.before, 'EXPERT_CODE_CHANGED')
         table = bytes(i ^ 1 for i in range(256))
-        for offset, old in zip(self.offsets, self.original, strict=True):
-            new = old.translate(table)
-            self.changed.append((offset,old,new))
+        target=sha256()
+        for offset,old in zip(self.offsets,self.chunks(),strict=True):
+            new=old.translate(table)
+            target.update(new)
+            self.changed.append(offset)
             self.io.write(offset,old,new)
-        self.written = digest(self.read())
-        require(self.written == digest(row[2] for row in self.changed) != self.before,
-                'EXPERT_CODE_READBACK')
+        self.written=digest(self.chunks())
+        require(self.written==target.hexdigest()!=self.before,'EXPERT_CODE_READBACK')
+
+    def reloaded(self):
+        actual=digest(self.chunks())
+        require(actual==self.before,'EXPERT_CODE_RESTORE')
+        return [dict(before_sha256=self.before,restored_sha256=actual,
+                     field='w13_weight',bytes=self.budget['bytes'])]
 
     def restore(self):
-        seen = self.read()
-        for i in reversed(range(len(self.changed))):
-            offset,old,new = self.changed[i]
-            if seen[i] == old:
-                continue
-            require(seen[i] == new, 'EXPERT_CODE_FOREIGN_CHANGE')
-            self.io.write(offset,new,old)
-        final = self.read()
-        require(final == self.original and digest(final) == self.before, 'EXPERT_CODE_RESTORE')
-        self.restored = [dict(before_sha256=self.before,restored_sha256=digest(final),
-                              field='w13_weight',bytes=self.budget['bytes'])]
+        # Isolated adapter replay without a Worker. XOR is its own inverse.
+        require(digest(self.chunks())==self.written,'EXPERT_CODE_FOREIGN_CHANGE')
+        table=bytes(i^1 for i in range(256))
+        for offset,old in zip(self.offsets,self.chunks(),strict=True):
+            self.io.write(offset,old,old.translate(table))
+        self.restored=self.reloaded()
 
 
 def candidate(runner, identity):

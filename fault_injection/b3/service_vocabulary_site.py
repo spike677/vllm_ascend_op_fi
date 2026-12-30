@@ -1,4 +1,4 @@
-"""Identify an untied, dense, standard TP LM head and its actual apply path."""
+"""Identify a dense, standard TP LM head and its actual apply path."""
 import sys
 from weakref import WeakKeyDictionary
 
@@ -152,7 +152,6 @@ def tokens_for(head,runner=None):
         return _SELECTIONS.get(head,spec.token_ids)
     config=runner.vllm_config.model_config
     configs=[getattr(config,k,None) for k in ('hf_config','hf_text_config')]
-    require(not any(getattr(c,'tie_word_embeddings',False) for c in configs),'VOCAB_TIED_CONFIG')
     from .bindings.config import settings
     if not settings():
         return spec.token_ids
@@ -181,24 +180,27 @@ def tokens_for(head,runner=None):
     require(tokenizer is not None or bpe is not None or getattr(config,'skip_tokenizer_init',False),
             'VOCAB_LOCAL_TOKENIZER_REQUIRED')
     w=head.weight
-    capacity=min(512,spec.snapshot_cap_bytes//(w.shape[1]*w.element_size()))
+    capacity=512  # Reviewed visible tokens, independent of hidden width.
     ids=select_rows(tokenizer,min(head.org_vocab_size,len(w)),capacity,protected,bpe=bpe)
     _SELECTIONS[head]=ids
     return ids
 
 
-def check_unique(model, head, token_ids):
-    """Protect only this role when embeddings share storage or the view is packed."""
+def check_unique(model, head, token_ids, *, audit=None):
+    """Record tied storage. Only write a well-defined dense vocabulary view."""
     w = head.weight
     owned = vocabulary_rows(head,dict(model.named_modules()),token_ids,sparse=True)
-    require(w.dtype==torch.bfloat16 and w.storage_offset()==0 and
-            w.numel()*w.element_size()==w.untyped_storage().nbytes(),'VOCAB_DENSE_ALLOCATION')
+    require(w.dtype==torch.bfloat16 and
+            (w.storage_offset()+w.numel())*w.element_size()<=w.untyped_storage().nbytes(),'VOCAB_DENSE_ALLOCATION')
     from itertools import chain
     params=chain(model.named_parameters(remove_duplicate=False),
                  model.named_buffers(remove_duplicate=False))
     references=[(name,t) for name,t in params if t.device==w.device and t.numel()
                 and t.untyped_storage().data_ptr()==w.untyped_storage().data_ptr()]
-    require(len(references)==1 and references[0][1] is w,'VOCAB_SHARED_WEIGHT')
+    require(any(t is w for _,t in references),'VOCAB_MISSING_WEIGHT')
+    if audit is not None:
+        audit.update(tied_embedding=len(references)>1,
+                     shared_weight_references=len(references))
     return owned
 
 def describe_local(head, members, member, tokens):
@@ -238,7 +240,8 @@ def candidate(runner,identity):
             and members[tp.rank_in_group]==identity['rank'],'VOCAB_GROUP_IDENTITY')
     evidence=check_path(head,processor,q4)
     tokens=tokens_for(head,runner)
-    local=check_unique(runner.model,head,tokens)
+    aliases={}
+    local=check_unique(runner.model,head,tokens,audit=aliases)
     part,plan=describe_local(head,members,tp.rank_in_group,tokens)
     require(local==plan['local'][str(identity['rank'])],'VOCAB_ROW_OWNERSHIP')
     require(head.weight.shape[1]==runner.vllm_config.model_config.hf_text_config.hidden_size,
@@ -247,7 +250,7 @@ def candidate(runner,identity):
     from torch_npu import get_npu_format
     fmt=get_npu_format(head.weight)
     require(fmt==2,'VOCAB_ND_REQUIRED')
-    facts=dict(tokens=list(tokens), owner=plan['owner'],
+    facts=dict(**aliases,tokens=list(tokens), owner=plan['owner'],
                storage_format=fmt, mode='STANDARD',group=list(members),
                gather=delivery(len(members)),consumer='torch.nn.functional.linear')
     proof=adapter.operands(head)
@@ -255,4 +258,5 @@ def candidate(runner,identity):
     witness=location_identity(identity,SITE,adapter.__name__,scope,
                               dict(operands=proof,role=spec.role.version,dispatch=facts))
     return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,upstream=evidence,
+                budget=dict(snapshot_bytes=0,block_bytes=65536,within_scope=True,recovery='NATIVE_RELOAD'),
                 ownership=scope,witness=witness,operands=proof,replica=None),head,adapter

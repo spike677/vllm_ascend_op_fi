@@ -4,15 +4,15 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [部署手册](MANUAL.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [架构与 41 条机理](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主 CFE](docs/TOOLREPOSITORY_INTEGRATION.md) · [Ascend950](docs/A5_ADAPTATION.md)
 
-> **W15　8 月原始台账**　[下载 dev3002](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3002/release/unified-dev3002) · [现场复验](MANUAL.md#w15) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 31 个主行、38 个精准操作。PCP2 另加第 8 行，合计 32 行、39 个精准操作。加上 8 个通用现象，宿主共 47 个别名、141 个动作。
+> **W16　35 条推理算子行在线覆盖**　[下载 dev3003](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3003/release/unified-dev3003) · [现场复验](MANUAL.md#w16) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。
 
 > **版本沿革**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
 
 ## 下载与查阅
 
-[W11 A5 候选包](https://github.com/spike677/vllm_ascend_op_fi/raw/2c55360a62c93f4d8cd71f46e93dfe5769279354/release/unified-dev2904/DemonCATPFI-W11-0.5.0.dev2026122904-unified-bfd82498e577.zip) · [版本与摘要](MANUAL.md#versions)
+[W16 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3003/release/unified-dev3003) · [版本与摘要](MANUAL.md#versions)
 
-[宿主配置](cfe/cfe.cnf) 和 [47 项别名表](cfe/pfi_aliases.json) 均从已安装 wheel 导出。W15 保留旧 44 项，新增分块 RMS、投影 FP16 计算和提前反量化。使用时按交付包核对配置、别名和清单摘要。
+[宿主配置](cfe/cfe.cnf) 和 [52 项别名表](cfe/pfi_aliases.json) 均从已安装 wheel 导出。W16 保留旧 47 项，新增分页、预填分段、乘加转换、偏移回绕和 FP16 乘加上溢。使用时按交付包核对配置、别名和清单摘要。
 
 下列 12 月演示材料按生成时版本归档。当前行号、原名与操作映射以 [8 月母表](docs/PRECISION_41_TAXONOMY.md) 和同包别名表为准。
 
@@ -24,7 +24,7 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 ```mermaid
 flowchart TD
-    Host["宿主 ELF / 47 个 pfi_* 段"] --> Proxy["precision_fi 转发入口"]
+    Host["宿主 ELF / 52 个 pfi_* 段"] --> Proxy["precision_fi 转发入口"]
     Proxy --> CLI["容器内 dcatpfi-registry"]
     User["容器内 dcat"] --> Route{"实例类型"}
     CLI --> Route
@@ -33,30 +33,30 @@ flowchart TD
     Local --> Lock["DemonCATWorkerExtension / 互斥控制"]
     Loop --> Lock
     Lock -->|两种场景| E["Effects / 采样边界 / 8 项"]
-    Lock -->|仅场景 1| P["Precision / 18 个 Role / 39 个主操作"]
+    Lock -->|仅场景 1| P["Precision / 18 个 Role / 44 个主操作"]
     E --> R["停止、卸钩、核对全员回执"]
     P --> S["写者和首读、还原与缓存清理"]
     S --> R
 ```
 
-**通用现象**适合检查告警、监控和业务降级。7 种有限现象修改采样分布，另有独立的非投机 NaN 诊断。**精准机理**适合检查误差传播。41 条需求中，31 条有在线变体。剩余 10 条按离线诊断或配置边界处理。
+**通用现象**适合检查告警、监控和业务降级。7 种有限现象修改采样分布，另有可在停注后切换的 NaN 诊断。**精准机理**适合检查误差传播。8 月 41 行中，35 条进程内推理算子行有在线变体。另 6 行属于部署配置或独立工具范围。
 
 ## 快速上手
 
-准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W15 和量化 Qwen4 TP2 为例。
+准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W16 和量化 Qwen4 TP2 为例。
 
 ```bash
 umask 077
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123002-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123003-py3-none-any.whl
 export MODEL_DIR=/models/Qwen4-35B-A3B
 export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 ```
 
 ### 场景 1　验证内部机理并按需切换通用现象
 
-在同一终端先按[最小授权示例](MANUAL.md#precision)准备私有 HOME、外置 `q4.model.json`、清单 SHA256 和 `permit`。API 数可取默认值或指定 1 至 64，PP=1，关闭图、投机和共享外部 KV。业务监听与控制面分离，不需要开发模式。
+在同一终端先按[最小授权示例](MANUAL.md#precision)准备私有 HOME、外置 `q4.model.json`、清单 SHA256 和 `permit`。API 数可取默认值或指定框架支持的正整数，PP=1，关闭图、投机和共享外部 KV。业务监听与控制面分离，不需要开发模式。
 
 ```bash
 unset VLLM_SERVER_DEV_MODE
@@ -87,17 +87,17 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 
 | 模型与布局 | 有哪些证据 | 哪些仍须核实 |
 | --- | --- | --- |
-| [Qwen4 BF16](models/q4_bf16.model.json) | 28 个常规候选，另 10 个操作要求整数量化。#8 单独审查 PCP2 | 86 全尺寸 DP2×TP2/EP4 复验 |
+| [Qwen4 BF16](models/q4_bf16.model.json) | 31 个常规候选，排除 10 个整数操作和 2 个标准 FIA 操作。#8 单独审查 PCP2 | 86 全尺寸 DP2×TP2/EP4 复验 |
 | [Qwen4 W4A8](models/q4.model.json) | 124 真权重。W10 单 API、DP2×TP1/EP2 两代跨线，六次动作均返回 0 | 86 的 DP2×TP2/EP4 精准全量、真实 ELF 转发 |
-| [Muse 1.5 W8A8](models/muse15_w8a8.model.json) | W6 四层 29/36 个适用操作通过。动态量化投影按生产者和首读配对 | 52 层权重的预算与每秩布局 |
+| [Muse 1.5 W8A8](models/muse15_w8a8.model.json) | W6 四层 29/36 个适用操作通过。动态量化投影按生产者和首读配对 | 52 层权重的原生重载与本秩布局 |
 | [Muse 1.5 BF16](models/muse15_bf16.model.json) | W6 四层 21/36。87 完整 52 层 TP4 首轮 17/21，分页另有双卡复制对复验 | 87 双对复制头与修复后的全量结果 |
 | [DeepSeek V4.1](models/v41.model.json) | W9 四层，0.32 MRv1 与 0.35 MRv2，W4A8 专家和 W8A8 索引。MRv2 TP2、双 DP 分别完成 31、29 个适用项 | 87 的 1214-w4a8 全权重 DP2×TP4/EP8 与 Engram 精准实测 |
-| 无偏置 LlamaForCausalLM | 标准四层 BF16 19 项、W8A8 27 项，双入口共 92 代，仅新增外置清单 | 带偏置、共享词表头等新布局须独立审核 |
+| 无偏置 LlamaForCausalLM | 标准四层 BF16 19 项、W8A8 27 项，双入口共 92 代，仅新增外置清单 | 检查偏置读者和共享词表回执 |
 | Ascend950 / A5 | W11 三套 ARM64 镜像模拟 288 周期。另有 124 A2 三窗 14 代 | 物理 A5、真实通信、流同步及性能均待签认 |
 
-通用现象不依赖特定模型层名，仍需可识别的采样边界。支持受审图模式和 MRv2 线性 MTP、DFlash、DSpark。拒绝非线性草稿树、投机 `effect.nan` 和 Watermark 并用。显式正文范围需要可判定的协议。
+通用现象不依赖特定模型层名，仍需可识别的采样边界。支持受审图模式和 MRv2 线性 MTP、DFlash、DSpark。投机 `effect.nan` 默认只读预检，服务端可显式设置 `allow_speculative_nan`。非线性草稿树和 Watermark 并用须另核读边。显式正文范围需要可判定的协议。
 
-精准机理按实际并行组及头、投影、专家分区接入合法的 DP ≥ 1 × TP ≥ 1 和可选 EP。单实例串行互斥。当前登记的边来自四类骨架和 q4、0.32、0.35 栈。带偏置、共享头、普通 GQA 加 MoE、非 DSA 的 V3/R1、ALiBi、sinks、注意力 softcap、GELU、GeGLU、LayerNorm 都需要针对受影响的读者补适配或独立证明。见[能力边界](docs/ARCHITECTURE_AND_41_MECHANISMS.md#limits)。
+精准机理按实际并行组及头、投影、专家分区接入合法的 DP ≥ 1 × TP ≥ 1 和可选 EP。单实例串行互斥。当前登记的边来自四类骨架和 q4、0.32、0.35 栈。共享词表记录实际同存储引用。带偏置、普通 GQA 加 MoE、非 DSA 的 V3/R1、ALiBi、sinks、注意力 softcap、GELU、GeGLU、LayerNorm 都需要针对受影响的读者补适配或独立证明。见[能力边界](docs/ARCHITECTURE_AND_41_MECHANISMS.md#limits)。
 
 ## CLI 与宿主短名
 
@@ -107,7 +107,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 | 查询 | `query` | `status` | `?` |
 | 停注 | `clean` | `disable` | `-` |
 
-宿主 ELF 使用纯下划线短名段。容器两入口另接受点号名和历史编码名。例为 `pfi_quant_saturation` 对应 `quant.saturation`，`pfi_effect_repeat` 对应 `effect.repeat`。查看[全部 47 个段与 141 条动作](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。正式操作须以实际发现和授权为准。
+宿主 ELF 使用纯下划线短名段。容器两入口另接受点号名和历史编码名。例为 `pfi_quant_saturation` 对应 `quant.saturation`，`pfi_effect_repeat` 对应 `effect.repeat`。查看[全部 52 个段与 156 条动作](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。正式操作须以实际发现和授权为准。
 
 ```bash
 dcat list --effects
@@ -117,7 +117,7 @@ dcatpfi-registry export-cfe --format sibling --output ./new-cfe
 ```
 
 <details>
-<summary>查看 47 条短名与容器规范名</summary>
+<summary>查看 52 条短名与容器规范名</summary>
 
 | 宿主段名 | 容器规范名 | Role / 类型 |
 | --- | --- | --- |
@@ -153,6 +153,11 @@ dcatpfi-registry export-cfe --format sibling --output ./new-cfe
 | `pfi_projection_nonfinite` | `projection.nonfinite` | projection_output |
 | `pfi_quant_activation_requant` | `quant.activation_requant` | projection |
 | `pfi_quant_batch_scal_8de01d8b` | `quant.batch_scale_crowding` | projection |
+| `pfi_rope_offset_wraparound` | `rope.offset_wraparound` | rotary |
+| `pfi_proj_fp16_overflow` | `projection.fp16_overflow` | projection_output |
+| `pfi_attn_blocksize_tiling` | `attention.paged_blocksize_tiling` | attention_key_mass |
+| `pfi_matmul_fused_cast` | `matmul.fused_cast_boundary` | projection |
+| `pfi_attn_query_shape_tiling` | `attention.query_shape_tiling` | attention_key_mass |
 | `pfi_quant_early_dequant` | `quant.early_dequant` | projection |
 | `pfi_quant_previous_t_61a16aae` | `quant.previous_token_scale` | projection |
 | `pfi_quant_rounding_bias` | `quant.rounding_bias` | projection |

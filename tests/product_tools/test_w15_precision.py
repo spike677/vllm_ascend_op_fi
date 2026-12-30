@@ -25,8 +25,8 @@ class OriginalLedger(unittest.TestCase):
         self.assertEqual(hashlib.sha256(raw.encode()).hexdigest(),'64d7f28a95682d1b663ae2112557058b1bdeea61d32cf6f9c8eea66bc180c8e3')
         self.assertEqual(cat.OUT_OF_SCOPE,{1,4,5,25,29,36})
         self.assertEqual(cat.NATIVE_RUNTIME_ROWS,cat.TOPOLOGY_RUNTIME_ROWS-{8})
-        self.assertEqual(len(cat.TOPOLOGY_RUNTIME_ROWS),32)
-        self.assertEqual({i for i in range(1,42) if cat.fidelity(i)=='输出效果代理'},{22,23,26,28,41})
+        self.assertEqual(len(cat.TOPOLOGY_RUNTIME_ROWS),35)
+        self.assertEqual({i for i in range(1,42) if cat.fidelity(i)=='输出效果代理'},{26,28})
         self.assertEqual(cat.fidelity(18,'norm_output'),'输出效果代理')
         self.assertEqual(cat.fidelity(18,'split_reduce'),'算子边界等价近似')
         self.assertEqual(cat.fidelity(39),'算子边界等价近似')
@@ -39,7 +39,8 @@ class OriginalLedger(unittest.TestCase):
 
     def test_spelling_compatibility(self):
         old=sorted((a,name,line,role) for a,(name,line,role) in standard_names().items()
-                   if name not in ('quant.early_dequant','projection.input_fp16_cast','norm.split_reduce'))
+                   if name not in {cat.SERVICE_ONLY[n]['public'] for n in cat.ONLINE_ADDITIONS}
+                   and name not in ('quant.early_dequant','projection.input_fp16_cast','norm.split_reduce'))
         self.assertEqual(len(old),44)
         self.assertEqual(hashlib.sha256(repr(old).encode()).hexdigest(),'ffc5954d7a1db587889ca1e51c4e10e56057171d7539cea1b61a79da1c27f221')
 
@@ -84,9 +85,10 @@ class Compute(unittest.TestCase):
         w=torch.randint(-100,101,(128,1050),dtype=torch.int8,generator=self.g)
         ts=torch.rand(5,1,generator=self.g)*0.02
         ws=torch.rand(1050,generator=self.g).bfloat16()*0.005
+        ws[::3].neg_()
         native=((q.float()@w.float())*ts*ws.float()).bfloat16()
         original=[t.clone() for t in (x,q,w,ts,ws,native)]
-        mod=NS(weight=w,weight_scale=ws)
+        mod=NS(weight=w,weight_scale=ws,weight_offset=torch.ones_like(ws))
         for mode in ('early_dequant','input_fp16_cast'):
             calls=[]
             def operator(*a,**kw):
@@ -119,11 +121,13 @@ class Compute(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'BF16_ONLY'):
             linear_compute(native,x,w,self.spans,'early_dequant')
 
-    def test_budget_before_unpack_and_w4(self):
+    def test_large_projection_tiled_and_w4_not_unpacked(self):
         x=torch.empty(5,8192,dtype=torch.bfloat16,device='meta')
         w=x.new_empty(32768,8192)
-        with self.assertRaisesRegex(ValueError,'BUDGET'):
-            linear_compute(x.new_empty(5,32768),x,w,self.spans,'input_fp16_cast')
+        with patch.object(torch,'mm',side_effect=StopIteration) as gemm:
+            with self.assertRaises(StopIteration):
+                linear_compute(x.new_empty(5,32768),x,w,self.spans,'input_fp16_cast')
+            self.assertEqual(gemm.call_args.args[1].shape,(8192,1024))
         with self.assertRaisesRegex(ValueError,'SYMMETRIC_W8'):
             linear_compute(x.new_empty(5,32768),x,w.int(),self.spans,'early_dequant',
                            q=x.to(torch.int8),scales=x.new_empty(5).float(),channels=w[0])
@@ -163,10 +167,11 @@ class SparseVocabulary(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'BPE_DUPLICATE'):
                 select_rows(None,128,2,bpe=data)
 
-    def test_reject_tie_or_oversize(self):
+    def test_tied_config_and_offline_snapshot(self):
         cfg=NS(hf_text_config=NS(tie_word_embeddings=True))
-        with self.assertRaisesRegex(ValueError,'TIED_CONFIG'):
-            tokens_for(torch.nn.Module(),NS(vllm_config=NS(model_config=cfg)))
+        with patch('fault_injection.b3.bindings.config.settings',return_value=None):
+            self.assertEqual(tokens_for(torch.nn.Module(),NS(vllm_config=NS(model_config=cfg))),
+                             cat.CONTRACTS[cat.VOCAB_NAME].token_ids)
         with self.assertRaisesRegex(ValueError,'SNAPSHOT_BUDGET'):
             RowSnapshot(torch.zeros(8,32).bfloat16(),[1,3],127)
 
@@ -204,12 +209,14 @@ class SparseVocabulary(unittest.TestCase):
             sites.append(dict(role=spec.role.key,ownership=dict(partition=part,local_rows=local),
                               operands=dict(weight=weight),dispatch=dict(group=members,tokens=ids,owner=3)))
             model.embed_tokens=head
-            with self.assertRaisesRegex(ValueError,'VOCAB_SHARED_WEIGHT'):
-                check_unique(model,head,ids)
+            audit={}
+            self.assertEqual(check_unique(model,head,ids,audit=audit),local)
+            self.assertEqual(audit,dict(tied_embedding=True,shared_weight_references=2))
             model.embed_tokens=torch.nn.Embedding(32,16)
             model.embed_tokens.weight=head.weight
-            with self.assertRaisesRegex(ValueError,'TIED_EMBEDDING'):
-                check_unique(model,head,ids)
+            audit={}
+            self.assertEqual(check_unique(model,head,ids,audit=audit),local)
+            self.assertEqual(audit,dict(tied_embedding=True,shared_weight_references=2))
         self.assertEqual(validate_group(sites,members,spec)['local'],{'3':ids,'1':[]})
         with self.assertRaisesRegex(ValueError,'NONCONTIGUOUS'):
             review(parts,members,ids)

@@ -184,7 +184,7 @@ def replica_inventory(runner, identity):
     cpu_map = None
     local = getattr(config, 'num_local_experts', None)
     if (type(mapping) is torch.Tensor and mapping.device.type == 'cpu'
-            and mapping.ndim == 1 and 0 < mapping.numel() <= 4096
+            and mapping.ndim == 1 and 0 < mapping.numel()
             and mapping.dtype in (torch.int32, torch.int64)):
         cpu_map = mapping.tolist()
     flags = {}

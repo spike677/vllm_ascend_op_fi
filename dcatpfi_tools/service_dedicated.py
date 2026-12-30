@@ -102,10 +102,6 @@ async def reset_caches(call, ev, *, prefix, single):
 def validate(args):
     require(type(args.port) is int and 0 < args.port < 65536, 'SERVICE_PORT')
     pair=paired_layout()
-    fixture=False
-    if settings() and v41():
-        from fault_injection.b3.bindings.joint import reduced
-        fixture=reduced(selected_service().release.document['projection'])
     if pair:
         # This is an opt-in private test process. Keep the existing loopback,
         # exclusive ingress, middleware and stack checks below.
@@ -117,20 +113,20 @@ def validate(args):
     elif settings():
         require(all(type(x) is int and x > 0 for x in (args.tensor_parallel_size,args.data_parallel_size))
                 and getattr(args,'pipeline_parallel_size',1) == 1 and single.single_api_arg(args)
-                and getattr(args,'data_parallel_size_local',None) in (None,args.data_parallel_size)
-                and (args.load_format=='dummy') is fixture, 'NATIVE_LAYOUT')
+                and getattr(args,'data_parallel_size_local',None) in (None,args.data_parallel_size),
+                'NATIVE_LAYOUT')
     elif single.q4_tp():
         require(args.tensor_parallel_size==(1 if pcp_declared() else 2) and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
                 and (settings() or scope() in ((TP_NAME,),(ADDRESS_NAME,)) or single_head() or rehearsal() or producers()), 'Q4_TP_LAYOUT')
     elif single_engine():
         require(args.tensor_parallel_size==2 and args.data_parallel_size==1
-                and (args.load_format=='dummy') is (fixture or not settings())
+                and args.load_format=='dummy'
                 and single.single_api_arg(args),'SINGLE_LAYOUT')
     else:
         require(args.tensor_parallel_size==1
                 and args.data_parallel_size==args.data_parallel_size_local==2,'PAIR_LAYOUT')
-    if dp_text() or (selected_service() is not None and not fixture):
+    if not settings() and (dp_text() or selected_service() is not None):
         require(single.single_api_arg(args) and args.load_format!='dummy','TEXT_DEDICATED_ONLY')
     declared_middlewares(args,pair)
     require((settings() or args.host=='127.0.0.1') and args.enforce_eager and
@@ -141,7 +137,7 @@ def validate(args):
             and (type(args.enable_expert_parallel) is bool if settings() else
                  args.enable_expert_parallel is single.ep_enabled(args.enable_expert_parallel, single.q4_tp()))
             and not any(getattr(args,n,False) for n in (
-                'enable_sleep_mode','enable_elastic_ep','enable_fault_tolerance','enable_dbo',
+                'enable_elastic_ep','enable_fault_tolerance','enable_dbo',
                 'data_parallel_external_lb','data_parallel_hybrid_lb','uds','enable_lora')),
             'PRIVATE_LOCAL_PAIR')
     return verified_stack()
@@ -591,14 +587,14 @@ class PairedControl:
         if self.single:
             q4=single.q4_tp()
             require(gate.index==0 and census['apis']==[0] and (settings() or census['api_count']==1)
-                    and census['tp']=={0:[0,1]} and self.members==(0,1) and census['ep']==(self.identity[0]['ep'] if settings() else None if q4 else [0,1])
-                    and census['profile']==('q4' if q4 else 'v41') and census['width']==2
+                    and census['tp']=={0:list(self.members)} and (not settings() or len(self.members)==self.d.front['width']) and census['ep']==(self.identity[0]['ep'] if settings() else None if q4 else [0,1])
+                    and census['profile']==('q4' if q4 else 'v41') and census['width']==len(self.members)
                     and census['development_only'] is True and self.d.front['engines']==(0,)
                     and (settings() or self.prefix is q4 and census['async_scheduling'] is q4)
                     and all(x['runtime']['dp']==1 and (x['capacity'] > 0 if settings() else
                             x['capacity']==single.trial_capacity(q4)) for x in self.identity),
                     'UNSUPPORTED_SINGLE_TOPOLOGY')
-            self.groups=((0,1),)
+            self.groups=(self.members,)
             return
         require(gate.index==0 and self.members==(0,1) and census['tp']=={0:[0],1:[1]}
                 and census['lb']=='internal' and census['development_only'] is True
@@ -1071,7 +1067,9 @@ class PairedControl:
                 extra.update(column=column,ordered=list(self.members))
             else:
                 save(g.root/'hold',dict(hold,stage=stage,**extra))
-            responses=await call('collective_rpc','dcat_visual_step',50,
+            from fault_injection.b3.service_catalogue import mutation_timeout
+            rpc_timeout=mutation_timeout(name,50,native=native)
+            responses=await call('collective_rpc','dcat_visual_step',rpc_timeout,
                                  (stage,dict(data,outcome=outcome,**extra)),None)
             rows=[]
             ev[stage]=rows
@@ -1092,7 +1090,7 @@ class PairedControl:
                         and type(row['rank']) is int and row['rank']==rank
                         and type(row['engine']) is int and row['engine']==i
                         and row['boot']==self.boots[str(rank)] and row['name']==name
-                        and row['site']==site and row['synchronized'] is True
+                        and row['site']==site
                         and all(row[k]==v and type(row[k]) is type(v) for k,v in ctx.stamp().items())
                         and type(row['ok']) is bool,'WORKER_IDENTITY')
             del ev['unverified_replies']
@@ -1100,7 +1098,10 @@ class PairedControl:
             # Never issue a rollback RPC on an unknown/partial write declaration.
             if not enable and stage=='applied' and getattr(self,'column_commit',None) is not None:
                 self.terminal_columns(ctx,name,op,rows,ev)
+            # Record terminal reload errors before demanding a device barrier.
+            # Only a fully synchronized group can continue toward resume.
             check_recovery_group(rows,self.groups,self.boots,stage,ev)
+            require(all(r.get('synchronized') is True for r in rows),'WORKER_IDENTITY')
             for row in rows:
                 rank=row['rank']
                 if not row['ok']:
@@ -1299,7 +1300,13 @@ class PairedControl:
                         require_idle(r)
             # Even a failed prefix reset may have modified some pools. Never
             # retry a reset or infer that old caches survived the failure.
-            await reset_caches(call,ev,prefix=self.prefix,single=self.single)
+            try:
+                await reset_caches(call,ev,prefix=self.prefix,single=self.single)
+            except Exception as exc:
+                from fault_injection.b3.service_catalogue import NATIVE_CONTRACTS
+                if not enable and settings() and NATIVE_CONTRACTS[name].persistent:
+                    raise RestartPending('RESTART_REQUIRED') from exc
+                raise
         verified=await work('verify',outcome=outcome)
         armed=enable and outcome=='applied'
         if paired_producers and not armed and outcome!='no_write':
@@ -1426,7 +1433,7 @@ async def start(app,*,entry=None):
             view['dedicated_ingress']=dict(cli=list(app.state.args.middleware),
                 outer_to_inner=list(reversed(app.state.args.middleware)),runtime_checked=True)
         count=discovery.front['api_count']
-        require(type(count) is int and (1<=count<=64 and gate.index==0 if settings() else
+        require(type(count) is int and (1<=count and gate.index==0 if settings() else
                 count in ((1,) if paired_layout() else (1,2))) and type(gate.index) is int
                 and 0<=gate.index<count,'API_LAYOUT')
         path=directory/('start-'+str(gate.index))

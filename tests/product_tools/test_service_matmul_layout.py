@@ -32,6 +32,8 @@ class LayoutTests(unittest.TestCase):
     def test_small_view_large_storage(self):
         x = torch.zeros((3, 4), dtype=torch.bfloat16)
         with patch.object(type(x.untyped_storage()), 'nbytes', return_value=64640*5120*2):
+            self.assertEqual(backing(x[0]),64640*5120*2)
+        with patch.object(type(x.untyped_storage()), 'nbytes', return_value=2):
             with self.assertRaisesRegex(ValueError, 'RANGE_BACKING'):
                 backing(x[0])
 

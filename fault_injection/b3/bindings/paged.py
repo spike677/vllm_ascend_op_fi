@@ -148,6 +148,9 @@ def temporary(pairs):
 class Paged:
     def page_hooks(self):
         self.page_history = {}
+        if self.spec.mode in ('paged_blocksize_tiling','query_shape_tiling'):
+            from .tiling import install as install_tiling
+            return install_tiling(self)
         for path,m in self.items:
             a = m.attn.impl
             self._bind(m.attn,'forward',partial(self.capture,path))

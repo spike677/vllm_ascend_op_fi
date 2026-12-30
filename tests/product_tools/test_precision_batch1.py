@@ -30,7 +30,7 @@ class Inventory(unittest.TestCase):
     def test_disjoint_inventory(self):
         c = catalogue
         self.assertEqual((c.JOINT_ONLY, c.OFFLINE_ONLY, c.OUT_OF_SCOPE),
-                         ({2, 21}, {33, 34, 35}, {1, 4, 5, 25, 29, 36}))
+                         ({2, 21}, frozenset(), {1, 4, 5, 25, 29, 36}))
         rows = self.commands()
         self.assertEqual(len(c.ROLES), 18)
         self.assertEqual({r['role'] for r in rows}, {role.key for role in c.ROLES})
@@ -128,7 +128,7 @@ class Vision(unittest.TestCase):
         title = '注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序'
         row = dict(row=35, fault='旧标题', calculation=dict(requirement=title))
         self.assertEqual(requirement(row), title)
-        self.assertNotIn(35, catalogue.RUNTIME_ROWS)
+        self.assertIn(35, catalogue.RUNTIME_ROWS)
         with self.assertRaises(ValueError):
             requirement(dict(row, calculation=dict(requirement='旧标题')))
 

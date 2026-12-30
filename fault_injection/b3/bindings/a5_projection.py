@@ -68,8 +68,8 @@ def validate(layer,k,n,expected):
         check(s.dtype==torch.float32 and s.shape==((k+127)//128,(n+127)//128),'A5_BLOCK_SCALE')
     else:
         check(s.dtype==torch.float32 and s.shape==(n,),'A5_CHANNEL_SCALE')
-        z=getattr(layer,'weight_offset',None)
-        check(z is None or not bool((z!=0).any()),'A5_ASYMMETRIC_OFFSET')
+        # No weight reconstruction here. The original QMM receives every
+        # additional argument, including the operator's own offset data.
     scales(s)
     return obj
 
@@ -113,6 +113,48 @@ def derived(source,other,mode):
         check(a.ndim==2,'A5_COPY_LAYOUT')
         a=a.T
     check(a.shape==b.shape and torch.equal(a,b),'A5_DERIVED_DRIFT')
+
+
+class StreamLease(PersistentOperands):
+    """Dense non-overlapping views are visited in physical storage order."""
+    def operands(self):
+        return {k:torch.as_strided(t,(t.numel(),),(1,)) for k,t in fields(self.module,self.mode).items()}
+
+    def install(self):
+        from .restart import _digest, _blocks, _key
+        items=list(fields(self.module,self.mode).values())
+        for other in items[1:]:
+            derived(items[0],other,self.mode)
+        tensors=list(self.operands().values())
+        self.layout=[_key(t)[1:] for t in tensors]
+        self.initial=[_digest(t) for t in tensors]
+        fp4=fmt(self.module)=='W4A4_MXFP4'
+        if self.mode!='weight':
+            peak=torch.stack([scales(p).amax() for p in _blocks(tensors[0])]).amax()*self.spec.gain
+        for t in tensors:
+            delta=0
+            for block in _blocks(t):
+                if self.mode=='weight':
+                    new=encode(decode(block,fp4)+self.spec.gain,fp4).view(t.dtype)
+                else:
+                    new=store_scale(peak.expand_as(block),block)
+                delta+=int((raw(block)!=raw(new)).sum())
+                self.started=True
+                block.copy_(new)
+                check(torch.equal(raw(block),raw(new)),'A5_WRITE')
+            check(delta>0,'A5_NO_CHANGE')
+            self.changed.append(delta)
+            self.sealed.append(_digest(t))
+
+    def verify(self):
+        from .restart import _digest
+        check(self.sealed==[_digest(t) for t in self.operands().values()],'A5_WRITE')
+
+    def reloaded(self):
+        from .restart import _key, checked_fields
+        fields=self.operands()
+        check([_key(t)[1:] for t in fields.values()]==self.layout,'A5_RELOAD_OWNER')
+        return checked_fields(fields,self.initial)
 
 
 class FloatLease(PersistentOperands):

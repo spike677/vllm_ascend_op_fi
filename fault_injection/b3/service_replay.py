@@ -111,7 +111,8 @@ class Replay:
 
     def report(self):
         return dict(super().report(),role=self.spec.role.key,reader=self.spec.role.reader(self.model),
-                    deliveries=dict(self.path.routes),producers=dict(self.path.produced))
+                    deliveries=dict(self.path.routes),producers=dict(self.path.produced),
+                    **({'tiling':self.path.tiling} if self.path.tiling else {}))
 
 
 class GateRead(TorchDispatchMode):
@@ -271,6 +272,11 @@ class V41Replay(Replay,SqueezeV1):
                     visible(s['swa'],attn.window_size,s['proof'],kw)
                 else:
                     check_reader(s['swa'],attn.window_size,s['proof'],kw)
+                if self.spec.mode=='query_shape_tiling':
+                    from .bindings.tiling import partition_swa
+                    s['paired']=partition_swa(base, q, kw, result[0], s['proof'], self.spec.gain)
+                    s['return_value']=result[0]
+                    return result
                 for row,(seq,pos) in s['targets'].items():
                     order=list(range(max(0,pos-s['proof']['left']),pos+1))
                     k,v,used=read_pages((pages,pages),kw['ori_block_table'],seq,order,

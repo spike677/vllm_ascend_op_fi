@@ -1,6 +1,12 @@
 """Row38's per-tensor INT8 communication-input error, without transport changes."""
 import torch
 
+def round_trip(source, step, dtype):
+    """Use one FP32 per-tensor step, including when the caller streams tiles."""
+    q = torch.round(source / step).clamp(-128, 127)
+    return (q * step).to(dtype=dtype)
+
+
 def quantize_dequantize(value, *, quant_bits=8):
     if quant_bits != 8:
         raise ValueError('ROW38_ONLY_INT8_SUPPORTED')
@@ -13,8 +19,7 @@ def quantize_dequantize(value, *, quant_bits=8):
     step = maximum / 127
     if maximum.item() == 0:
         return value.detach().clone(), dict(quant_bits=8, granularity='per_tensor', step=0.0, changed_elements=0, max_abs_error=0.0)
-    q = torch.round(source / step).clamp(-128, 127)
-    transformed = (q * step).to(dtype=value.dtype)
+    transformed = round_trip(source, step, value.dtype)
     delta = (source - transformed.float()).abs()
     return transformed, dict(quant_bits=8, granularity='per_tensor', step=float(step.item()),
         changed_elements=int((value != transformed).sum().item()), max_abs_error=float(delta.amax().item()),

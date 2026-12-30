@@ -39,7 +39,7 @@ def pin(pc):
     check(not cp or (adapter.cache == 'separate' and (dp,tp,ep) == (1,1,False)), 'PCP_LAYOUT')
     check(type(ep) is bool and all(type(i) is int and i > 0 for i in (dp, tp))
           and pc.pipeline_parallel_size == pc.decode_context_parallel_size == 1
-          and pc.prefill_context_parallel_size == (2 if cp else 1), 'PARALLEL_AXES')
+          and (pc.prefill_context_parallel_size>1 if cp else pc.prefill_context_parallel_size==1), 'PARALLEL_AXES')
     geometry(service().release.native_document['projection'], tp, dp * tp if ep else None)
     across = adapter.cache == 'separate' and ep and dp > 1
     routes = adapter.cache == 'joint' and ep and dp > 1

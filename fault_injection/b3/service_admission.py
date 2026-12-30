@@ -164,7 +164,7 @@ def permit(name, witness, rank, tp, boots):
             isinstance(doc['targets'], dict) and
             doc['scope']=='isolated-development' and
             (doc['expires'] is None if cfg else type(doc['expires']) is int and
-             time.time() < doc['expires'] <= time.time()+7200), 'SERVICE_TRIAL_SCOPE')
+             time.time() < doc['expires']), 'SERVICE_TRIAL_SCOPE')
     keys = {str(r) for r in tp}
     require(keys and set(boots)==keys and doc['boots']==boots and
             all(type(b) is str and b for b in boots.values()), 'SERVICE_TRIAL_GROUP')

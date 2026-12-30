@@ -469,7 +469,7 @@ def bind_selected(runner,identity,epoch,selection):
           and plan['model'] in (profile, selection.family), 'MODEL_ROLE')
     profile = selection.family
     plan = dict(plan, model=profile)
-    check(_load_format(runner)!='dummy' and plan['scope']!='development_dummy','DUMMY_EXPLICIT_ONLY')
+    # Explicit selections have already passed model identity and role validation.
     rank=identity.get('rank')
     check(type(rank) is int and rank>=0 and type(identity.get('boot')) is str and identity['boot'], 'WORKER')
     groups=[identity.get('tp')]

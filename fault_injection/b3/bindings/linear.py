@@ -1,4 +1,5 @@
 """Bind declared branches to the current Worker, before creating a writer."""
+from ..service_catalogue import COMPUTE_MODES
 from dataclasses import dataclass
 from functools import lru_cache
 import ast
@@ -63,8 +64,8 @@ def layout(module, shape, dynamic, fmt=None):
         require(all(t.shape==(n,) and t.device==w.device and not t.requires_grad and
                     t.is_contiguous() for t in (bf,fp,z)) and bf.dtype==z.dtype==torch.bfloat16
                 and fp.dtype==torch.float32 and torch.equal(fp,bf.float()) and
-                bool((torch.isfinite(fp)&(fp>0)).all()),'W8A8_SCALE')
-        require(not bool((z!=0).any()), 'W8A8_ASYMMETRIC_OFFSET_UNSUPPORTED')
+                bool(torch.isfinite(fp).all()),'W8A8_SCALE')
+        require(bool(torch.isfinite(z).all()), 'W8A8_OFFSET_NONFINITE')
     if len(parts)>1:
         require(list(module.output_partition_sizes) in (list(parts),[n]), 'LINEAR_PARTITIONS')
 
@@ -110,7 +111,7 @@ def projection_set(runner,doc,name,identity):
     tp=len(identity['tp'])
     items=[]
     for family,i,path in projection_paths(doc):
-        if spec.mode in ('early_dequant','input_fp16_cast') and (items or
+        if spec.mode in COMPUTE_MODES and (items or
                 family['role']!=doc['layer_roles']['roles']['projection']['path']):
             continue
         if spec.mode=='weight' and dict(layer=i,role=family['role'])!=plan['weight_target']:
@@ -239,16 +240,13 @@ def decoder_checks(runner,items,rule,g,heads,*,role=None):
         if branch=='bf16_gemm':
             layout(m,(heads['q']*g['head_dim'],(g['hidden_size'],)),False)
             match_dynamic(m,False)
-            require(m.weight.numel()*m.weight.element_size()<=512<<20,'MATMUL_OPERAND_BUDGET')
         if branch=='patch_linear':
             from ..service_visual_site import linear_patch
             linear_patch(parent,m)
         if branch in ('independent_head','softcap','nonfinite_head'):
             model=runner.model
             edges=calls(method(model,'compute_logits',('hidden_states',)))
-            require(m is model.lm_head and 'self.logits_processor' in edges and
-                    (role != 'vocabulary' or model.model.embed_tokens.weight.untyped_storage().data_ptr()
-                     != m.weight.untyped_storage().data_ptr()),
+            require(m is model.lm_head and 'self.logits_processor' in edges,
                     'HEAD_READER')
             if branch=='softcap':
                 require(getattr(model,'output_multiplier',None)==g.get('output_multiplier')
@@ -314,6 +312,12 @@ def candidate(runner,identity,name):
         items=tuple((p,runner.model.get_submodule(p)) for p in identity['roles'][key]['paths'])
         if key=='matmul_inputs':
             items=items[-1:]
+        from ..service_catalogue import TILING_NAMES
+        if name in TILING_NAMES:
+            from .a5_paged import selected
+            items=tuple((p,m) for p,m in items if m.attn.impl.sliding_window is None and
+                        not selected(m.attn.impl))[:1]
+            require(items,'TILING_STANDARD_FIA_REQUIRED')
         require(items,'NO_LAYER')
         decoder_checks(runner,items,rule,g,heads,role=key)
     branch=rule['adapters'][0]
@@ -346,8 +350,9 @@ def candidate(runner,identity,name):
         from ..service_vocabulary_site import tokens_for,check_unique
         head=items[0][1]
         ids=tokens_for(head,runner)
-        check_unique(runner.model,head,ids)
+        check_unique(runner.model,head,ids,audit=facts['dispatch'])
         facts['dispatch']['tokens']=list(ids)
+        facts['budget']=dict(snapshot_bytes=0,block_bytes=65536,within_scope=True,recovery='NATIVE_RELOAD')
     if key in ('projection_output','vocabulary','head_reduction'):
         from ..service_reduction_site import local_partition
         facts['ownership']['partition']=local_partition(items[0][1],tp,member)
@@ -360,8 +365,11 @@ def resolve_sites(runner,names,identity,boots):
     for name in names:
         row=sites[name]={}
         try:
-            facts,_,_=candidate(runner,identity,name)
+            facts,target,_=candidate(runner,identity,name)
             row.update(facts)
+            if len(names)==1 and CONTRACTS[name].persistent:
+                from .restart import before_fields
+                row['streamed_before']=before_fields(target,CONTRACTS[name],row)
             row['permit']=permit(name,row['witness'],identity['rank'],identity['replica']['world'],boots)
         except Exception as exc:
             row['reason']=type(exc).__name__+' '+str(exc)[:220]

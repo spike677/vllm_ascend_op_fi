@@ -49,7 +49,7 @@ def validate_group(sites,members,spec):
             require(s['site']==SITE and s['method']=='Q4Range'
                     and d['pattern']==plan.pattern and d['exponent']==plan.exponent
                     and d['operator']=='aten.linear.default'
-                    and d['weight_backing']==p['weight_rows']*d['hidden']*2<=512<<20,
+                    and d['weight_backing']==p['weight_rows']*d['hidden']*2,
                     'RANGE_HEAD_SITE')
         elif output:
             require(d['feature']==0 and d['columns']==spec.gain==1 and

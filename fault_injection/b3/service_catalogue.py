@@ -75,7 +75,7 @@ if len(ROLES) != 18 or len({role.key for role in ROLES}) != len(ROLES):
 
 # Primary rows only. Provenance references do not add operations.
 JOINT_ONLY = frozenset((2, 21))
-OFFLINE_ONLY = frozenset((33, 34, 35))
+OFFLINE_ONLY = frozenset()
 OUT_OF_SCOPE = frozenset((1, 4, 5, 25, 29, 36))
 RUNTIME_ROWS = frozenset(range(1, 42)) - JOINT_ONLY - OFFLINE_ONLY - OUT_OF_SCOPE - {8}
 
@@ -92,29 +92,36 @@ def fidelity(row, mode=None):
         return '配置或部署范围外'
     if row in OFFLINE_ONLY:
         return '核内离线诊断'
-    if row in (22,23,26,28,41) or mode in ('norm_output','previous','image_previous','repeat_counter','output_inf'):
+    if row in (26,28) or mode in ('previous_position','norm_output','previous','image_previous','repeat_counter','output_inf'):
         return '输出效果代理'
-    if row in (2,6,8,14,15,37) or (row==31 and mode in (None,'early_dequant')):
+    if row in (2,6,8,14,15,37) or (row==21 and mode in (None,'weight_scale')) or (row==31 and mode in (None,'early_dequant')):
         return '原机理一致'
     return '算子边界等价近似'
 
 
-def check_precision_ledger(rows, *, revision=1):
+def check_precision_ledger(rows, *, revision=1, unavailable=()):
     """Validate the complete DP2 × TP2 static inventory, never a run-time grant."""
     from collections import Counter
     if type(revision) is not int or revision not in (1, 2):
         raise ValueError('PRECISION_REVISION')
     runtime = NATIVE_RUNTIME_ROWS if revision == 2 else RUNTIME_ROWS
-    expected = Counter(runtime)
+    excluded_names=set(unavailable)
+    if (not excluded_names <= set(TILING_NAMES+PATCH_NAMES) or (revision!=2 and excluded_names)
+            or len(excluded_names)!=len(unavailable)):
+        raise ValueError('PRECISION_SCOPE')
+    excluded = {SERVICE_ONLY[n]['row'] for n in excluded_names.intersection(TILING_NAMES)} if revision==2 else {33,34,35}
+    expected = Counter(runtime-excluded)
     expected.update((7,20,30,31))
     if revision == 2:
-        expected.update((18,20,31))
+        expected.update((18,20,22,23,31))
+        for name in excluded_names.intersection(PATCH_NAMES):
+            expected[describe(name,'q4')['row']] -= 1
     size = sum(expected.values())
-    if (len(RUNTIME_ROWS) != 29 or len(NATIVE_RUNTIME_ROWS) != 31 or len(rows) != size or
+    if (len(RUNTIME_ROWS) != 32 or len(NATIVE_RUNTIME_ROWS) != 34 or len(rows) != size or
             any(not isinstance(r, dict) or type(r.get('rows')) is not list or not r['rows']
                 or any(type(n) is not int for n in r['rows'])
                 or not all(type(r.get(k)) is str and r[k] for k in ('internal', 'public', 'alias'))
-                or r['internal'] not in CONTRACTS for r in rows) or
+                or r['internal'] not in CONTRACTS or r['internal'] in excluded_names for r in rows) or
             any(len({r[k] for r in rows}) != size for k in ('internal', 'public', 'alias')) or
             Counter(r['rows'][0] for r in rows) != expected):
         raise ValueError('PRECISION_LEDGER')
@@ -123,7 +130,7 @@ def check_precision_ledger(rows, *, revision=1):
         if (row['rows'] != ([16, 20, 32] if name == PATCH_PRECISION else [row['rows'][0]]) or
                 row['rows'][0] != describe(name, 'q4')['row'] or
                 CONTRACTS[name].role.key != row['role'] or row['task'] != 'model.1' or
-                row['target_filter'] or row['recovery'] != ('BUDGET_CHECK_REQUIRED' if row['rows'][0] in JOINT_ONLY else 'ONLINE_CHECK_REQUIRED')):
+                row['target_filter'] or row['recovery'] != ('NATIVE_RELOAD' if revision==2 and CONTRACTS[name].persistent else 'ONLINE_CHECK_REQUIRED')):
             raise ValueError('PRECISION_ROLE')
         for field, exe, target, verbs in (
             ('dcat', 'dcat', public, ('inject', 'query', 'clean')),
@@ -165,13 +172,15 @@ class Contract:
                       'patch_input_e4m3fn':(3,),'image_previous':(1,)}
             if type(self.gain) is not int or self.gain not in levels.get(self.mode,()):
                 raise ValueError('SERVICE_PATCH_PARAMETERS')
-        if self.role==KEY_MASS and (self.mode!='first_key_mass' or type(self.gain) is not int):
+        if self.role==KEY_MASS and (type(self.gain) is not int or
+                self.mode!='first_key_mass' and (self.mode,self.gain) not in (
+                    ('paged_blocksize_tiling',192),('query_shape_tiling',91))):
             raise ValueError('SERVICE_KEY_MASS_GROUP')
         if self.role==DESTINATION and (self.mode not in ('attention_residual','pcp_padding') or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_DESTINATION_CHANNEL')
         if self.role==RANGE and (self.mode!='full_k_cancellation' or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_RANGE_PARAMETER')
-        if self.role==NONFINITE and (self.mode!='output_inf' or type(self.gain) is not int or self.gain!=1):
+        if self.role==NONFINITE and (self.mode not in ('output_inf','fp16_overflow') or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_OUTPUT_FEATURES')
         if self.role==ORDER and (self.mode!='reverse_bf16' or type(self.gain) is not int
                                 or not 2<=self.gain<=64 or (self.gain & (self.gain-1))):
@@ -186,7 +195,7 @@ class Contract:
             raise ValueError('SERVICE_MAIN_CACHE_PARAMETER')
         if self.role==ALIAS and (self.mode!='alias_lost_update' or self.gain!=1):
             raise ValueError('SERVICE_ALIAS_PARAMETER')
-        if self.role==ROTARY and type(self.gain) is not int:
+        if self.role==ROTARY and (type(self.gain) is not int or self.mode=='offset_wraparound' and self.gain!=16):
             raise ValueError('SERVICE_POSITION_PARAMETER')
         if self.role==NORM and ((self.mode=='variance_under' and self.gain>=1) or
                 (self.mode in ('norm_output','variance_over') and self.gain<=1)):
@@ -286,15 +295,13 @@ if VOCAB_NAME not in LIBRARY or VOCAB_NAME in CONTRACTS:
 @dataclass(frozen=True)
 class VocabularyContract(Contract):
     token_ids: tuple = tuple(LIBRARY[VOCAB_NAME]['token_ids'])
-    snapshot_cap_bytes: int = 4 << 20
 
     def __post_init__(self):
         super().__post_init__()
         if (self.role!=VOCAB or self.mode!='vocabulary_int8' or not 1<self.gain<=256
                 or type(self.token_ids) is not tuple or not 2<=len(self.token_ids)<=32
                 or not all(type(t) is int and t>=0 for t in self.token_ids)
-                or any(b!=a+1 for a,b in zip(self.token_ids,self.token_ids[1:]))
-                or type(self.snapshot_cap_bytes) is not int or not 0<self.snapshot_cap_bytes<=4<<20):
+                or any(b!=a+1 for a,b in zip(self.token_ids,self.token_ids[1:]))):
             raise ValueError('VOCAB_BLOCK_CONTRACT')
 
     @property
@@ -304,7 +311,7 @@ class VocabularyContract(Contract):
 
 CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'4.0.0',
     '以目标词表行的逐特征均值为中心，将有符号 INT8 步长放大 {gain} 倍并重新编码、反量化',
-    '仅持有分片原址写入，保留未选词表行、填充、输入嵌入和其余分片',
+    '仅持有分片原址写入，保留未选词表行、填充和其余分片。共享输入嵌入同时受影响',
     '核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复',VOCAB)
 
 
@@ -415,7 +422,26 @@ SCALE_PREDECESSOR = 'b3.row31.previous_token_scale'
 SPLIT_NORM = 'b3.row18.split_reduce'
 FP16_CAST = 'b3.row20.input_fp16_cast'
 EARLY_DEQUANT = 'b3.row31.early_dequant'
+WRAP = 'b3.row22.offset_wraparound'
+FP16_RANGE = 'b3.row23.fp16_overflow'
+PAGE_TILING = 'b3.row33.paged_blocksize_tiling'
+CAST_BOUNDARY = 'b3.row34.fused_cast_boundary'
+QUERY_TILING = 'b3.row35.query_shape_tiling'
+TILING_NAMES = (PAGE_TILING, QUERY_TILING)
+ONLINE_ADDITIONS = (*TILING_NAMES, WRAP, FP16_RANGE, CAST_BOUNDARY)
+FLOAT_COMPUTE = ('input_fp16_cast','fused_cast_boundary')
+COMPUTE_MODES = ('early_dequant',*FLOAT_COMPUTE)
 SERVICE_ONLY = {
+    WRAP: dict(public='rope.offset_wraparound',row=22,handler='offset_wraparound',
+               scope='decoder.rotary',kind='transient'),
+    FP16_RANGE: dict(public='projection.fp16_overflow',row=23,handler='fp16_overflow',
+                     scope='projection.output',kind='transient'),
+    PAGE_TILING: dict(public='attention.paged_blocksize_tiling',row=33,handler='paged_blocksize_tiling',
+                      scope='attention.decode',kind='transient'),
+    CAST_BOUNDARY: dict(public='matmul.fused_cast_boundary',row=34,handler='fused_cast_boundary',
+                        scope='decoder.projection',kind='transient'),
+    QUERY_TILING: dict(public='attention.query_shape_tiling',row=35,handler='query_shape_tiling',
+                       scope='attention.prefill',kind='transient'),
     SPLIT_NORM: dict(public='norm.split_reduce', row=18, handler='split_reduce',
                      scope='decoder.norm', kind='transient'),
     FP16_CAST: dict(public='projection.input_fp16_cast', row=20, handler='input_fp16_cast',
@@ -450,6 +476,27 @@ CONTRACTS[EARLY_DEQUANT] = Contract('early_dequant',1,'1.0.0',
     '真实 INT8 激活与权重按逐行和逐列尺度提前反量化至 BF16，执行浮点矩阵乘',
     '仅限单目标对称 W8A8 线性层，保留原码、尺度、填充和其他读者',
     '对照原生 QMM，核对算子输出变化和浮点读边')
+CONTRACTS[WRAP] = Contract('offset_wraparound',16,'1.0.0',
+    '以真实表行步长模拟有符号 {gain} 位字节偏移，溢出后折回可寻址行',
+    '仅合法行，保留原始位置、阈值内查表、填充和共享缓存',
+    '核对实际步长、补码符号翻转、供体与旋转读者',ROTARY)
+TEXT_MODES['offset_wraparound'] = CONTRACTS[WRAP]
+CONTRACTS[FP16_RANGE] = Contract('fp16_overflow',1,'1.0.0',
+    '取有效投影首列作加数，有限操作数在 FP16 baddbmm 中自然上溢',
+    '有效行仅改一列，FP32 对照有限，保持其他列、填充和原始权重',
+    '核对乘加输入、FP32 对照、FP16 正无穷及真实下游消费',NONFINITE)
+CONTRACTS[PAGE_TILING] = Contract('paged_blocksize_tiling',192,'1.0.0',
+    '单步解码同一逻辑历史在原生 FIA 内以 128 和 {gain} 两种页宽配对',
+    '私有重分页，不改引擎页表或缓存。仅传递对照与服务逐位相同且替代不同的元素',
+    '核实跨页、两种页宽的稳定复算、原生首读与实际差异',KEY_MASS)
+CONTRACTS[QUERY_TILING] = Contract('query_shape_tiling',91,'1.0.0',
+    '原生因果注意力将连续预填查询以 {gain} 行分段，逐段保留全部可见前缀',
+    '相同位置使用相同键值、比例与掩码，单行或同值保持原输出',
+    '完整调用与分段复算、实际首读和真实差异',KEY_MASS)
+CONTRACTS[CAST_BOUNDARY] = Contract('fused_cast_boundary',1,'1.0.0',
+    '真实线性投影沿 K 拆成宽乘积与末段加数，比较乘积先转 BF16 再加和加后再转',
+    '仅替换晚转与原生逐位相同且早转相差 1 ULP 的元素，保持其他位及旁读',
+    '核两路 FP32 部分积、舍入时机、原生锚点与 BF16 相邻编码')
 CONTRACTS[PCP_NAME] = Contract('pcp_padding',1,'1.0.0',
     'PCP 汇聚后将一个有效预填末行的恢复索引指向已初始化的真实填充行',
     '仅私有索引和填充行副本，其他有效行、原始通信结果与索引不变',
@@ -485,6 +532,16 @@ NATIVE_CONTRACTS = {**CONTRACTS, EXPERT_BIT: Contract('expert_code_lsb',1,'1.0.0
     '实际 GMM1 消费及选定物理范围的写前、写后与恢复摘要')}
 
 
+def mutation_timeout(name, seconds, *, native):
+    """A native persistent write may require full checkpoint IO, even on rollback.
+
+    A timeout would abandon a mutating collective while workers are still reading
+    shards. Keep the separate traffic-drain budget and all ordinary RPC limits.
+    """
+    contract = NATIVE_CONTRACTS.get(name) if native and type(name) is str else None
+    return None if contract is not None and contract.persistent else seconds
+
+
 def model_contract(c, model):
     """Resolve the variant before selecting its operand and reader."""
     from .bindings.adapters import canonical, joint
@@ -508,6 +565,8 @@ def model_contract(c, model):
         }.get(c.mode,c.relation_template)
         return replace(c, version='3.2.0',relation_template=relation,
                        metric='逐槽核对两路分页缓存、真实注意力调用与当步原址字节恢复')
+    if c.mode=='fp16_overflow':
+        return c
     if model=='dense' and c.role==NONFINITE:
         return replace(c,relation_template='词表投影完成后在有效末行写入正无穷，记录汇聚及软截断',
                        metric='本地投影、全词表汇聚与 tanh 截断值分段核验')
@@ -589,13 +648,17 @@ def describe(name, model=None, site=None):
                       restore='本步读取后原址逐字节恢复，停注排空并隔离派生缓存')
     if name == EXPERT_BIT:
         result.update(consumer='apply_gmm1 / apply_gmm1_act_quant',
-                      recovery='BOUNDED_SNAPSHOT', encoding='W4 packed / INT8')
+                      recovery='NATIVE_RELOAD', encoding='W4 packed / INT8')
     if name == PCP_NAME:
         result.update(consumer='pcp.restore_hidden_states',timing='汇聚后、全局有效行恢复前',
                       restore='当步归还原恢复索引，释放私有填充副本')
+    if name in TILING_NAMES:
+        result.update(timing='有效解码步完成后、输出门控前' if name==PAGE_TILING else '连续因果预填完成后、输出门控前')
+    if name==CAST_BOUNDARY:
+        result.update(timing='线性乘加部分积转换后、投影输出首次读取前')
     if c.role==VOCAB:
         result.update(handler=c.mode, token_selection='local_tokenizer_first_shard',
-                      snapshot_cap_bytes=c.snapshot_cap_bytes, max_rows=512)
+                      snapshot_bytes=0, max_rows=512)
     # A library scope describes the historical example. No live selection
     # exists until the adapter binds this deployment's actual site.
     result['legacy_scope'] = result['scope']
@@ -629,8 +692,7 @@ def description(name, c, model, *, unresolved=False):
                 consumer=None if unresolved else c.role.reader(model),
                 timing=('排空后一次写入' if c.persistent else
                         '当前有效解码槽正确写入后、注意力读取前' if c.mode=='tail_column' else c.role.timing),
-                restore=(c.role.restore if c.role==VOCAB else
-                         '按部署与实际作用范围核对恢复方案，未绑定时不能认定可在线恢复' if c.persistent else
+                restore=('停注时执行原生 reload_weights 并逐秩核对写前字节与缓存，失败保持隔离并重启' if c.persistent or name==EXPERT_BIT else
                          '等待读者完成后逐位恢复本次槽值，撤销绑定并失效派生缓存' if c.mode=='tail_column' else
                          '矩阵乘后原址恢复相邻编码并核实读者，撤销包装' if c.mode=='previous' else
                          '排空读者，撤销包装，清空前驱尺度和派生缓存' if c.mode=='previous_scale' else

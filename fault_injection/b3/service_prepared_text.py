@@ -12,7 +12,7 @@ from .quant_squeeze_v2 import _hash, require
 from .service_position_ops import normalized_operand, rotary_operand
 
 NORMALIZATION=('split_reduce','norm_output','variance_over','variance_under')
-POSITIONS=('wrong_row_4096','position_clip','previous_position')
+POSITIONS=('wrong_row_4096','position_clip','previous_position','offset_wraparound')
 
 
 def confirm_objects(attention,mode):
@@ -196,6 +196,11 @@ class PreparedText(TextOperand):
                     p=positions[...,s.start:s.stop].reshape(-1,s.stop-s.start)[0]
                     d=donors[...,s.start:s.stop].reshape(-1,s.stop-s.start)[0]
                     boundary=self.live.spec.gain
+                    if self.mode=='offset_wraparound':
+                        cache=self.rot.cos_sin_cache
+                        stride=cache.stride(0)*cache.element_size()
+                        boundary=(1<<(boundary-1))//stride
+                        delta.update(stride_bytes=stride,first_wrap=boundary)
                     for i in (boundary-1,boundary,boundary+1) if self.mode!='previous_position' else (int(p[-1]),):
                         if int(p[0])<=i<=int(p[-1]):
                             delta['mapping'].append([i,int(d[i-int(p[0])])])

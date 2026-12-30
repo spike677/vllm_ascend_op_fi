@@ -135,7 +135,7 @@ class Control(unittest.TestCase):
             self.assertEqual(r['counters']['end_guard'],2)
         self.assertEqual(self.run_cli('clean '+name)['phase'],'clean')
 
-    def test_nan_explicit_and_own_instance(self):
+    def test_nan_explicit_and_clean_switch_both_directions(self):
         from test_effect_nan import DiagnosticRunner
         self.assertNotIn('effect.nan',self.run_cli('list')['configured'])
         with patch.dict(os.environ,{'VLLM_COMPUTE_NANS_IN_LOGITS':'1'}):
@@ -152,7 +152,11 @@ class Control(unittest.TestCase):
             for row in result['workers']:
                 self.assertEqual(row['counters']['native_nans'],2)
             self.run_cli('disable','effect.nan',registry=True)
-            self.run_cli('inject effect.repeat',code=4)
+            self.run_cli('inject effect.repeat')
+            self.run_cli('clean effect.repeat')
+            self.run_cli('inject effect.nan')
+            self.run_cli('clean effect.nan')
+            self.assertTrue(all(w._dcat_effect_state.hook is None for w in self.native.workers))
 
     def test_nan_optional_statistics(self):
         from test_effect_nan import DiagnosticRunner

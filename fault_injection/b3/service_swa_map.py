@@ -116,7 +116,9 @@ def operands(full_pair, live_pair, positions, spans, rule):
             and full_cos.shape==full_sin.shape and full_cos.shape[1:]==cos.shape[1:]
             and all(t.dtype==cos.dtype and t.device==positions.device
                     for t in (full_cos,full_sin,cos,sin)), 'TEXT_SWA_TABLE')
-    donors=logical_rows(positions,spans,len(full_cos),rule)
+    stride=full_cos.stride(0)*full_cos.element_size()
+    require(full_cos.stride()==full_sin.stride(),'TEXT_SWA_STRIDE')
+    donors=logical_rows(positions,spans,len(full_cos),rule,stride=stride)
     result=[]
     for table,current in ((full_cos,cos),(full_sin,sin)):
         require(torch.equal(current,table[positions.long()]),'TEXT_SWA_SOURCE')

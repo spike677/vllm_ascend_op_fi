@@ -95,6 +95,17 @@ def locations():
         'split_reduce':Sources('position_ops:split_reduce '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
         'input_fp16_cast':Sources('projection:linear_compute','!quant_squeeze_join:invoke_qmm',q,v),
         'early_dequant':Sources('projection:linear_compute','!quant_squeeze_join:invoke_qmm',q,v),
+        'fused_cast_boundary':Sources('matmul_ops:cast_boundary matmul_ops:fused_cast projection:linear_compute',
+                                      '!quant_squeeze_join:invoke_qmm !bindings/projections:Projections.projection_hooks',q,v),
+        'offset_wraparound':Sources('position_ops:offset_rows '+position.compute,position.shared,position.q4,position.v41,position.reuse),
+        'fp16_overflow':Sources('nonfinite_ops:natural_overflow nonfinite_ops:substitute nonfinite_ops:confirm','',
+                                'nonfinite_head:NonfiniteRead.deliver nonfinite_head:NonfiniteRead.review',
+                                'nonfinite_call:SharedRead.qmm nonfinite_call:SharedRead.add',
+                                'same_computation_distinct_operands'),
+        'paged_blocksize_tiling':Sources('!bindings/tiling:decode !bindings/tiling:repage !bindings/tiling:compare',
+                                        '!bindings/tiling:history !bindings/tiling:forward !bindings/tiling:consume'),
+        'query_shape_tiling':Sources('!bindings/tiling:prefill !bindings/tiling:compare',
+                                     '!bindings/tiling:history !bindings/tiling:forward !bindings/tiling:consume'),
         'norm_output':Sources('!primitives:norm_output '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
         'variance_over':norm,'variance_under':norm,'previous_position':position,'position_clip':position,
         'key_post_int4':Sources('!primitives:key_quant','',state_q,state_v,'same_computation_distinct_operands'),
@@ -394,7 +405,7 @@ def requirement_inputs():
         22:_needs('有效逻辑位置与实际相位查表行',v,p),
         23:_needs('缩放与加法前的有效乘积及中间表示',v),
         24:_needs('随机选择的有效行及实际噪声',v),
-        25:_needs('独立的确定性计算案例缺少具体边界',status='unknown'),
+        25:_needs('R22 三卡及以上 ReduceScatter 的归约顺序和通信库确定性，归独立通信工具',m),
         26:_needs('注意力与残差的有效行、原目的及错误写区',v,m,s),
         27:_needs('私有布局的视图别名及同代写者和读者应共享的存储区间',m,s),
         28:_needs('有效可见键分组、统一指数标尺、分子与 sink 质量',v,m),
@@ -402,7 +413,7 @@ def requirement_inputs():
         30:_needs('同一有效归一化域的二阶矩及原稳定项',v),
         31:_needs('目标乘法实收的有效尺度及对应码',v,m),
         32:_needs('进入首个图块投影的有效操作数',v),
-        33:_needs('分页、有效分区与实际累计路径已知是必要项，错误规则待定',v,m,status='partial'),
+        33:_needs('同因果历史、分页宽度及真实内核结果',v,m),
         34:_needs('有效乘积、真实加数及融合转换边界',v,m),
         35:_needs('同数学输入、有效掩码、位置和实际归约分区',v,p,m),
         36:_needs('跨机器通信故障由多机工具处理',status='configuration'),
@@ -410,7 +421,7 @@ def requirement_inputs():
         38:_needs('各成员完整物理发送区和实际求和组，按本秩全缓冲定标',m),
         39:_needs('完整 K 的有限部分积、累加格式及抵消顺序',v),
         40:_needs('本次有效载荷、指定源槽与错误目的槽、已知旧值和写权',v,m,s),
-        41:_needs('有效尾列、发布和首读时序，原 K/V 描述有冲突',v,m,s,status='partial'),
+        41:_needs('已发布物理尾列地址、原地首读和逐字节恢复',v,m,s),
     }
 
 
@@ -444,6 +455,11 @@ def _binding_inputs(model,mode):
         'split_reduce':_needs('实际 RMS 输入、分块均方、稳定项与权重',v,m),
         'input_fp16_cast':_needs('实际有效行、浮点权重或可解码 W8 权重及 FP16 乘积',v,m),
         'early_dequant':_needs('同一目标实际 W8A8 码与逐行逐列尺度、BF16 乘积',v,m),
+        'offset_wraparound':_needs('按实际字节步长核对有符号偏移翻转与表内供体',v,p,m),
+        'fp16_overflow':_needs('有限乘加输入、FP32 对照与真实 FP16 正无穷，追至输出读者',v,m),
+        'fused_cast_boundary':_needs('目标层 FP32 部分积和加数、原生一致元素与相邻 BF16 编码',v,m),
+        'paged_blocksize_tiling':_needs('相同逻辑历史、不同私有页宽、资格掩码与真实 FIA 首读',*cache),
+        'query_shape_tiling':_needs('相同逐行因果前缀、连续查询分段和真实 FIA 首读',*cache),
         'norm_output':_needs('归一化输出与对应投影的有效行',v,m),
         'reverse_bf16':_needs('同一行同一组 BF16 部分积正逆序与分片汇聚，分段偏差另计',v,m),
         'previous':_needs('同一步同序列相邻有效前驱和末行，路由后须同逻辑专家，核原址、旁读及归还',v,b,m,s),
@@ -508,7 +524,7 @@ def _entry(model,desc):
               historical_names=list(registered['b2_old_names']),historical_names_scope='provenance_only',
               timing=desc['timing'],restore=desc['restore'],reader=desc['consumer'],
               observed_reader=None,default_scope='all_applicable_positions',authorized_scope=None)
-    if mode in ('input_fp16_cast','early_dequant'):
+    if mode in ('input_fp16_cast','early_dequant','fused_cast_boundary'):
         info['default_scope']='single_declared_linear'
     if spec.role.key=='projection':
         from fault_injection.b3.service_quant_roles import semantics

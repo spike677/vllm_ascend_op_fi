@@ -31,8 +31,8 @@ def inventory(regions,mode,limits):
     """No truncation on failure. Report the complete selected footprint."""
     if mode not in ('weight','weight_scale') or not regions:
         raise ValueError('QMM_BUDGET_SCOPE')
-    max_region,limit=limits
-    if not _count(max_region) or not _count(limit):
+    max_region,limit=limits if limits is not None else (None,None)
+    if limits is not None and not (_count(max_region) and _count(limit)):
         raise ValueError('QMM_BUDGET_LIMIT')
     allowed={'int8','a5_float'} if mode=='weight' else {'bfloat16','float32','a5_float'}
     names=set()
@@ -50,7 +50,7 @@ def inventory(regions,mode,limits):
             gaps.append(dict(field=r.label,reason='ENCODING',observed=r.encoding))
         if r.offset or r.size!=r.backing:
             gaps.append(dict(field=r.label,reason='SUBREGION_UNREVIEWED'))
-        if r.size>max_region:
+        if limits is not None and r.size>max_region:
             gaps.append(dict(field=r.label,reason='OBJECT_LIMIT',excess=r.size-max_region))
         groups[r.storage].append(r)
     physical=0
@@ -73,7 +73,7 @@ def inventory(regions,mode,limits):
             physical+=max(0,stop-max(end,r.offset))
             largest=max(largest,r.size)
             end=max(end,stop)
-    if physical>limit:
+    if limits is not None and physical>limit:
         gaps.append(dict(reason='SET_LIMIT',excess=physical-limit))
     return dict(mode=mode,logical=len(names),allocations=len(groups),aliases=aliases,
                 resident_bytes=physical,largest_bytes=largest,object_limit=max_region,

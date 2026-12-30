@@ -65,7 +65,7 @@ def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
             q.add_argument('--all',action='store_true');q.add_argument('--class',dest='row_class')
     q=commands.add_parser('export-cfe',epilog=help_text);q.add_argument('--output',required=True)
     formats=q.add_mutually_exclusive_group()
-    formats.add_argument('--format',choices=('sibling',),help='导出双线 47 项宿主 cfe.cnf 和 pfi_aliases.json 到新目录')
+    formats.add_argument('--format',choices=('sibling',),help='导出双线全部宿主别名到新目录，生成 cfe.cnf 和 pfi_aliases.json')
     formats.add_argument('--paired-field',action='store_true',help='生成当前专用任务的字面 CFE 与命令清单，输出必须为新目录')
     a=p.parse_args(argv)
     if a.action=='export-cfe':

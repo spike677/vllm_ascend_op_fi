@@ -14,14 +14,15 @@ BLOCKS = {'block256': 256, 'block512': 512, 'block1024': 1024}
 PATTERNS = ('half', *BLOCKS, 'alternating')
 
 
-def cast_boundary(product, bias, *, dtype):
+def cast_boundary(product, bias, *, dtype, rowwise=False):
     """Narrow the sum, then compare against narrowing immediately before bias.
 
     The wide partial must be available independently. Subtracting a bias from
     an already narrowed result cannot reconstruct it. No narrow accumulation.
     """
     require(isinstance(product, torch.Tensor) and isinstance(bias, torch.Tensor)
-            and product.ndim == 2 and product.numel() > 0 and bias.shape == product.shape[1:]
+            and product.ndim == 2 and product.numel() > 0 and type(rowwise) is bool
+            and bias.shape == (product.shape if rowwise else product.shape[1:])
             and product.dtype in (torch.float32, torch.float64)
             and bias.device == product.device and dtype in (torch.bfloat16, torch.float16)
             and bias.dtype in (product.dtype, dtype), 'CAST_BOUNDARY_OPERANDS')
@@ -34,6 +35,29 @@ def cast_boundary(product, bias, *, dtype):
     require(all(bool(torch.isfinite(t).all()) for t in (narrow, late, early)),
             'CAST_BOUNDARY_RANGE')
     return late, early
+
+
+def fused_cast(native, left, right):
+    """The trailing K slice supplies the actual addend for a bias-free GEMM.
+
+    Use the same wide partials twice. Cancellation can span many output ULPs.
+    Only transplant adjacent encodings where the late cast reproduces the
+    original producer bit for bit. Never approximate an unavailable partial.
+    """
+    require(left.ndim==right.ndim==2 and left.dtype==right.dtype==torch.float32
+            and left.shape[1]==right.shape[0]>=2 and native.dtype==torch.bfloat16
+            and native.shape==(len(left),right.shape[1]) and
+            native.device==left.device==right.device,'CAST_GEOMETRY')
+    split=left.shape[1]//2
+    a=torch.mm(left[:,:split].contiguous(),right[:split].contiguous())
+    b=torch.mm(left[:,split:].contiguous(),right[split:].contiguous())
+    late,early=cast_boundary(a,b,dtype=native.dtype,rowwise=True)
+    start=late.contiguous().view(torch.int16).int()
+    end=early.contiguous().view(torch.int16).int()
+    anchor=start==native.contiguous().view(torch.int16).int()
+    use=anchor & ((start-end).abs()==1) & ((start<0)==(end<0))
+    result=torch.where(use,early,native)
+    return result,int(anchor.sum().item())
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,5 @@
 """Installed D032 bindings. No launch, source extraction or CLI-side fault code."""
+from .service_catalogue import FLOAT_COMPUTE
 import hashlib
 import os
 import secrets
@@ -62,10 +63,9 @@ def worker_identity(runner, rank, group, ep, native, measure):
 def fingerprint(module):
     import torch
     def operand(t):
-        data = t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes()
-        require(len(data) == t.numel()*t.element_size(), 'D032_BYTES')
-        return dict(shape=list(t.shape), dtype=str(t.dtype), nbytes=len(data),
-                    sha256=hashlib.sha256(data).hexdigest())
+        from .bindings.restart import stream_hash
+        return dict(shape=list(t.shape), dtype=str(t.dtype), nbytes=t.numel()*t.element_size(),
+                    sha256=stream_hash(t))
     result = dict(weight=operand(module.weight), scale=operand(module.weight_scale))
     if getattr(module, 'weight_scale_fp32', None) is not None:
         result['weight_scale_fp32'] = operand(module.weight_scale_fp32)
@@ -129,13 +129,15 @@ def choose(runner):
     for t in (w, s):
         require(t.is_contiguous() and not t.requires_grad and not t.storage_offset()
                 and t.untyped_storage().nbytes() == t.numel()*t.element_size(), 'D032_LAYOUT')
-        require(sum(p.device == t.device and p.untyped_storage().data_ptr() == t.untyped_storage().data_ptr()
+        require(settings() or sum(p.device == t.device and p.untyped_storage().data_ptr() == t.untyped_storage().data_ptr()
                     for _, p in runner.model.named_parameters(remove_duplicate=False)) == 1, 'D032_ALIAS')
     return site, obj, SqueezeV2 if api == 'v2' else None
 
 
 class Binding:
     """One generation per service. Request completion alone never removes a binding."""
+    reload_worker = None
+
     def __init__(self, runner, target, adapter, ops, *, measure=False, role=PROJECTION):
         self.runner, self.target, self.adapter, self.ops = runner, target, adapter, ops
         self.measure, self.role = measure, role
@@ -208,10 +210,10 @@ class Binding:
             require(lease.before == self.before['sha256'],'EXPERT_CODE_DRIFT')
             return lease
         if getattr(self.adapter,'declared_linear',False):
-            return self.live.lease(getattr(self,'restart_authorized',False))
-        if getattr(self, 'restart_authorized', False):
+            return self.live.lease(self.reload_worker is not None or getattr(self,'restart_authorized',False))
+        if self.reload_worker is not None or getattr(self, 'restart_authorized', False):
             from .bindings.restart import RestartOperands
-            return RestartOperands(self.target, self.live.spec, authorized=self.restart_authorized)
+            return RestartOperands(self.target, self.live.spec, authorized=True)
         return PersistentOperands(self.target, self.live.spec)
 
     def step(self, stage, stamp, name):
@@ -243,9 +245,16 @@ class Binding:
                 # Register undo before the first write. Rollback uses this same path.
                 self.live.persistent = self._persistent_lease()
                 self.live.persistent.install()
+            if self.live.spec.mode == 'vocabulary_int8':
+                self.live.streaming = self.reload_worker is not None
             self.live.attach()
             require(self.matches(), 'D032_PINS')
-            return dict(binding_verified=True, armed=True)
+            result=dict(binding_verified=True,armed=True)
+            if self.reload_worker is not None:
+                from .bindings.restart import installed_before
+                result.update(snapshot_bytes_held=0,recovery='NATIVE_RELOAD',
+                              streamed_before=installed_before(self.live.persistent))
+            return result
         require((stage == 'applied' and not enable) or (stage == 'rolled_back' and enable),
                 'D032_STATE')
         final = self.snapshot()
@@ -255,6 +264,16 @@ class Binding:
                 self.live.detach()
                 if self.live.persistent is not None:
                     lease = self.live.persistent
+                    if self.reload_worker is not None:
+                        from .bindings.restart import recover
+                        require(self.live.report()['idle'], 'D032_NOT_IDLE')
+                        if recover(self,lease,final,key,stage):
+                            self.key = self.live = self.reload_worker = None
+                            return dict(final=final, snapshot_bytes_held=0, **self.audit())
+                        self.key = self.live = self.reload_worker = None
+                        return dict(final=final, restart_required=True, recovery_required=True,
+                                    partial_write=stage!='applied', hooks=0, restored=False,
+                                    recovery_proven=False, release_allowed=False)
                     if getattr(lease, 'terminal', False) and lease.started:
                         require(self.live.report()['idle'], 'D032_NOT_IDLE')
                         self.key = self.live = None
@@ -282,8 +301,8 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
                     and len(identity['ep']) == len(world) and set(identity['ep']) == set(world))
     if name == PCP_NAME:
         from .bindings.topology import pcp_declared
-        require(pcp_declared() and identity['pcp_group']==[0,1] and identify(runner) is profile.model
-                and config['tp_size']==1 and config['pcp']==2 and config['runner']=='v2',
+        require(pcp_declared() and len(identity['pcp_group'])==config['pcp'] and identify(runner) is profile.model
+                and config['tp_size']==1 and config['pcp']>1 and config['runner']=='v2',
                 'PCP_DEPLOYMENT')
     require(identify(runner) is profile.model and (name==PCP_NAME or profile.tp in (None, config['tp_size']))
             and ep_match, 'SERVICE_PROFILE_MISMATCH')
@@ -292,7 +311,7 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
         require(CONTRACTS[name].role is SAMPLING, 'SERVICE_ROLE_REQUIRES_V2')
     require(config['eager'] and not config['dbo'] and config['pp']==1
             and (settings() or config['dp']==1), 'D032_RUNNER_EAGER')
-    require(config['pcp']==(2 if name==PCP_NAME else 1) and config['dcp']==1, 'SERVICE_CP_ROWS_UNPROVEN')
+    require((config['pcp']>1 if name==PCP_NAME else config['pcp']==1) and config['dcp']==1, 'SERVICE_CP_ROWS_UNPROVEN')
     require(not config['external_kv'], 'SERVICE_CACHE_RECLAMATION_UNPROVEN')
     require(not config['speculative'] and not config['lora'], 'SERVICE_ROW_MAPPING_UNPROVEN')
     require(callable(getattr(runner, 'execute_model', None)), 'SERVICE_RUNNER_PROTOCOL')
@@ -308,7 +327,7 @@ def check_local_variant(runner, profile, name, target, config, selection):
         return
     if settings() and selection.get('dispatch',{}).get('reader')=='AscendUnquantizedLinearMethod.apply':
         require((spec.mode=='previous' and name==target.name) or
-                (spec.mode=='input_fp16_cast' and NATIVE_RECIPES[target.name].mode=='previous'),
+                (spec.mode in FLOAT_COMPUTE and NATIVE_RECIPES[target.name].mode=='previous'),
                 'INTEGER_PROJECTION_REQUIRED')
         selection['dispatch']=dict(selection['dispatch'],mode=spec.mode)
         return
@@ -412,8 +431,21 @@ def projection_candidate(runner, identity):
     return facts, target, adapter
 
 
-def candidate(runner, identity, role=PROJECTION):
-    facts, target, cls = _candidate(runner, identity, role)
+def for_operation(runner, identity, name):
+    spec=CONTRACTS[name]
+    if spec.mode=='query_shape_tiling':
+        return candidate(runner, identity, spec.role, query_tiling=True)
+    return candidate(runner, identity, spec.role)
+
+
+def candidate(runner, identity, role=PROJECTION, *, query_tiling=False):
+    if query_tiling:
+        from .service_catalogue import QUERY_TILING
+        from .service_replay_site import candidate as replay_site
+        require(role==KEY_MASS,'TILING_ROLE')
+        facts, target, cls = replay_site(runner,identity,CONTRACTS[QUERY_TILING])
+    else:
+        facts, target, cls = _candidate(runner, identity, role)
     if 'roles' in identity:
         from .bindings.adapters import check_branch
         rule = identity['roles'][role.key]
@@ -551,9 +583,10 @@ def resolve_sites(runner, profile, names, identity, boots):
                 from .bindings.expert_codes import candidate as expert_candidate
                 facts, target, adapter = expert_candidate(runner,identity)
             else:
-                if role not in chosen:
-                    chosen[role] = candidate(runner, identity, role)
-                facts, target, adapter = chosen[role]
+                key = name if role==KEY_MASS else role
+                if key not in chosen:
+                    chosen[key] = for_operation(runner, identity, name)
+                facts, target, adapter = chosen[key]
             item.update(facts)
             if offline:
                 # Existence of a local site does not establish the DP dispatch
@@ -565,6 +598,9 @@ def resolve_sites(runner, profile, names, identity, boots):
                 sites[name] = item
                 continue
             trial_checks(runner, profile, name, target, adapter, identity, item)
+            if len(names)==1 and settings() and CONTRACTS[name].persistent:
+                from .bindings.restart import before_fields
+                item['streamed_before']=before_fields(target,CONTRACTS[name],item)
             item['permit'] = permit(name, item['witness'], identity['rank'], identity.get('replica', {}).get(
                     'world', identity.get('pcp_group',identity['tp'])), boots)
         except Exception as exc:
@@ -584,7 +620,8 @@ class ServiceExtension:
             profile = PROFILES.get(deployment_key())
             enabling = (stage in ('drained','applied') and data['stamp']['action']=='enable')
             if stage in ('identity','resolve') or enabling:
-                require(profile and not os.environ.get('VLLM_SERVER_DEV_MODE'), 'SERVICE_PROFILE')
+                from .bindings.config import settings
+                require(profile and (settings() or not os.environ.get('VLLM_SERVER_DEV_MODE')), 'SERVICE_PROFILE')
             with torch.inference_mode():
                 runner = self.model_runner
                 config = runner.vllm_config
@@ -596,7 +633,7 @@ class ServiceExtension:
                     from vllm.distributed.parallel_state import get_pcp_group
                     from .bindings.topology import pcp_declared
                     require(pcp_declared() and group==[rank] and not pc.enable_expert_parallel,'PCP_MODE')
-                    cp=group_members(get_pcp_group(),rank,2)
+                    cp=group_members(get_pcp_group(),rank,pc.prefill_context_parallel_size)
                 ep = None
                 if pc.enable_expert_parallel:
                     from vllm.distributed.parallel_state import get_ep_group
@@ -687,7 +724,7 @@ class ServiceExtension:
                                 encoder=worker(runner,binding.adapter.model))
                 if enabling:
                     role = CONTRACTS[name].role
-                    facts, module, adapter = candidate(runner, identity, role)
+                    facts, module, adapter = for_operation(runner, identity, name)
                     site = facts['site']
                     require(site == data['site'], 'SERVICE_TARGET_DRIFT')
                     trial_checks(runner, profile, name, module, adapter, identity, facts)

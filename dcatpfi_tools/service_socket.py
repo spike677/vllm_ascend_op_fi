@@ -53,7 +53,17 @@ def call(action, payload):
             peer(sock)
             if not os.path.samestat(node, path.lstat()):
                 raise ValueError('SERVICE_SOCKET_OWNER')
+        # Keep connect and send bounded. A reply may require checkpoint IO.
+        wait=600
+        if action in ('enable','clean') and isinstance(payload,dict):
+            from fault_injection.b3.bindings.config import settings
+            from fault_injection.b3.service_catalogue import mutation_timeout
+            owner = payload if action == 'enable' else payload.get('expected')
+            if isinstance(owner,dict):
+                wait = mutation_timeout(owner.get('name'),wait,native=settings() is not None)
         sock.sendall(wire)
+        if wait is None:
+            sock.settimeout(None)
         with sock.makefile('rb') as reply:
             raw = reply.readline(MAX_RESPONSE+1)
             if len(raw)>MAX_RESPONSE or not raw.endswith(b'\n'):

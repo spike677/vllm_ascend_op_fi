@@ -106,7 +106,7 @@ def inspect(layer):
     fields={}
     for d in layer.domains:
         sizes=[layer.fields[k].numel()*layer.fields[k].element_size() for k in d.weights]
-        require(0<max(sizes)<=512<<20,'EP_CODE_OBJECT')
+        require(min(sizes)>0,'EP_CODE_OBJECT')
         results=d.inspect_weights(layer.fields,offset,maximum_bytes=max(sizes))
         fields[d.projection]={k:asdict(v) for k,v in results.items()}
     require(fingerprint(fields)==layer.proposal,'EP_CODE_STALE')

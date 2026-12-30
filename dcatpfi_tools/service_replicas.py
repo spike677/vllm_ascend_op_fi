@@ -146,7 +146,7 @@ def frontend(engine, args):
             and callable(getattr(client, 'call_utility_all_async', None)), 'ENGINE_SET')
     count, index = client.client_count, client.client_index
     configured = getattr(args, 'api_server_count', None)
-    require(natural(count) and natural(index) and index < count and (not settings() or count<=64 and index==0) and
+    require(natural(count) and natural(index) and index < count and (not settings() or count and index==0) and
             (configured is None or natural(configured) and configured == count)
             and args.tensor_parallel_size == width and args.enable_expert_parallel is pc.enable_expert_parallel
             and natural(args.port) and 0 < args.port < 65536, 'FRONTEND')
@@ -374,7 +374,7 @@ def merge_views(records, *, startup=None):
     front = first['frontend']
     count = front['api_count']
     n = front.get('dp',len(front.get('engines',(0,1))))
-    require(natural(count) and (1 <= count <= 64 and len(records)==1 and front['api_index']==0
+    require(natural(count) and (1 <= count and len(records)==1 and front['api_index']==0
                                 if settings() else count == len(records)), 'API_COUNT')
     phase = first.get('phase')
     operation = capture_id(front,phase)

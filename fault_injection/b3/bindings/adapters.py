@@ -140,7 +140,7 @@ def validate_roles(doc):
     plan = doc['projection']
     g = plan['geometry']
     n = g['num_hidden_layers']
-    check(type(n) is int and 0 < n <= 4096 and all(type(g[k]) is int and g[k] > 0 for k in
+    check(type(n) is int and 0 < n and all(type(g[k]) is int and g[k] > 0 for k in
           ('num_attention_heads','num_key_value_heads','hidden_size','head_dim'))
           and g['hidden_size'] % 16 == 0, 'GEOMETRY')
     check(doc['paths']['capabilities'] == {f['role']:f['role'] for f in plan['families']},

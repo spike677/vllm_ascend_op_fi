@@ -228,6 +228,6 @@ class V41Nonfinite(SqueezeV1):
 
     def report(self):
         return dict(super().report(),role=NONFINITE.key,reader=NONFINITE.reader(self.model),
-                    nonfinite=dict(reader=self.reader,member=self.member,members=list(self.members),layout=self.layout,
+                    nonfinite=dict(arithmetic=getattr(self,'arithmetic',None),reader=self.reader,member=self.member,members=list(self.members),layout=self.layout,
                                    origins=self.origins,joined=self.joins,changed=self.changed,stage='projection_output',
                                    received_rows=self.completed))

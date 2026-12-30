@@ -35,10 +35,30 @@ def _topology(config):
                 world=list(world.ranks))
 
 
+def _speculative_nan(model):
+    """A client RPC cannot opt an unpatched verifier into diagnostic NaNs."""
+    from pathlib import Path
+    from .effect_client import _CONFIG, _load
+    try:
+        path = Path.home() / _CONFIG
+    except RuntimeError:
+        return False
+    if not path.is_file() or path.is_symlink():
+        return False
+    policy = {}
+    target, _ = _load(path, policy=policy)
+    aliases = model.served_model_name
+    return policy['allow_speculative_nan'] and target['model'] in (
+        [aliases] if isinstance(aliases, str) else aliases)
+
+
 def _create(worker, name, level, cache, scope):
     cfg, runner = worker.vllm_config, worker.model_runner
     model = cfg.model_config
-    spec, tok = worker_inputs(runner, cfg, name in FINITE)
+    speculative = name == NAN and getattr(cfg, 'speculative_config', None) is not None
+    if speculative:
+        require(_speculative_nan(model), 'EFFECT_DECODING_MODE')
+    spec, tok = worker_inputs(runner, cfg, name in FINITE or speculative)
     eos = getattr(model.hf_text_config, 'eos_token_id', None)
     if type(eos) is int:
         eos = [eos]
@@ -55,11 +75,14 @@ def _create(worker, name, level, cache, scope):
     eos=sorted(ids)
     if name==NAN:
         require(scope=='generation','EFFECT_SCOPE')
-        from .effect_nan import NanSampling
-        return NanSampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level)
-    metadata=reasoning_metadata(cfg,tok) if scope!='generation' else None
-    hook=Sampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level,cache,
-                  spec=spec,scope=scope,reasoning=metadata)
+        from .effect_nan import NanSampling, SpeculativeNan
+        if not speculative:
+            return NanSampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level)
+        hook=SpeculativeNan(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level,spec=spec)
+    else:
+        metadata=reasoning_metadata(cfg,tok) if scope!='generation' else None
+        hook=Sampling(runner,tok,model.get_vocab_size(),eos or (),model.seed or 0,name,level,cache,
+                      spec=spec,scope=scope,reasoning=metadata)
     config=getattr(cfg,'kv_transfer_config',None)
     if hook.target and config is not None:
         from .effect_transfer import Transfers
@@ -118,8 +141,8 @@ class _State:
         if action=='preflight' or (action=='prepare' and self.key!=key):
             require(self.phase in ('idle','clean') and self.hook is None, 'EFFECT_BUSY')
             require(not self.key or self.key[0] < nonce, 'EFFECT_STALE')
-            require(self.diagnostic is None or self.diagnostic==(name==NAN),
-                    'EFFECT_DIAGNOSTIC_SEPARATE_INSTANCE')
+            require(not self.last.get('attached') and not self.last.get('pending')
+                    and not self.last.get('transfer', {}).get('pending'), 'EFFECT_CLEAN_REQUIRED')
             # Construction binds no wrappers. Publish the new generation,
             # including the vocabulary cache, only after every check passes.
             cache = self.pool_cache.copy()
@@ -153,6 +176,7 @@ class _State:
             elif not self.last:
                 # Prepare was declined before installing any wrappers.
                 self.last=dict(attached=False,pending=0,stopped=True)
+            self.diagnostic = None
             self.phase = 'clean'
             return
         require(self.phase in ('ready', 'active'), 'EFFECT_NOT_PREPARED')
@@ -214,7 +238,9 @@ def _http_groups(config, groups):
 def _control(worker, msg):
     from .effects.control import local_authority, check_precision_idle
     boot = None
-    if os.environ.get('VLLM_SERVER_DEV_MODE') == '1':
+    # A dedicated worker always requires the controller's per-request
+    # grant, including when the framework's HTTP dev API is enabled.
+    if os.environ.get('VLLM_SERVER_DEV_MODE') == '1' and not getattr(worker, '_dcat_service_identity', None):
         require(not getattr(worker, '_dcat_service_identity', None)
                 and not any(os.environ.get(k) for k in (
                     'DCAT_SERVICE_ENABLED', 'DCAT_SERVICE_SOCKET', 'DCAT_DEDICATED_DP',

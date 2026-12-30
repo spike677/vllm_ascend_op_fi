@@ -21,6 +21,10 @@ from .service_replicas import require
 # Exact spellings retained from the December 7 ELF receipts where public keys
 # still match. No inference about support on another installation.
 _LEGACY={
+    'attention.paged_blocksize_tiling':'pfi_attn_blocksize_tiling',
+    'attention.query_shape_tiling':'pfi_attn_query_shape_tiling',
+    'matmul.fused_cast_boundary':'pfi_matmul_fused_cast',
+    'projection.fp16_overflow':'pfi_proj_fp16_overflow',
     'weight.requant_bias':'pfi_weight_rq_bias',
     'logits.nan':'pfi_logits_nan',
     'sampling.noise_bias':'pfi_sample_noise_bias',
@@ -56,7 +60,7 @@ def alias(name):
 
 
 def standard_names():
-    """The 39 primary operations and eight phenomena. Never infer a permit here."""
+    """The 44 primary operations and eight phenomena. Never infer a permit here."""
     from fault_injection.b3.service_catalogue import (
         CONTRACTS, PREVIOUS_SEED, SAMPLING_NAME, SAMPLING_COUNTER, TOPOLOGY_RUNTIME_ROWS)
     from .b3_public_names import service_commands
@@ -75,7 +79,7 @@ def standard_names():
             continue
         precision[name] = ('precision', CONTRACTS[op].role.key)
         primary.add(entry['source_rows'][0])
-    require(len(effects) == 8 and len(precision) == 39 and primary == TOPOLOGY_RUNTIME_ROWS
+    require(len(effects) == 8 and len(precision) == 44 and primary == TOPOLOGY_RUNTIME_ROWS
             and effects.keys().isdisjoint(precision), 'FIELD_CATALOGUE')
     by_alias = {}
     for canonical, (line, role) in (effects | dict(sorted(precision.items()))).items():
@@ -160,7 +164,9 @@ def _record(task,public,entry, *, family='q4'):
     return dict(task=task,alias=alias(public),public=public,internal=name,
                 title=AUGUST_TITLES[primary],fidelity=fidelity(primary,spec['mode']),
                 rows=entry['source_rows'],operation=spec,target_filter=target,
-                recovery="BOUNDED_SNAPSHOT" if name == EXPERT_BIT else command_recovery(name,resident=worker.ep_resident(),snapshot=worker.snapshot_task() or
+                recovery="NATIVE_RELOAD" if worker.settings() and spec['mode'] in (
+                    'weight','weight_scale','expert_code_lsb','vocabulary_int8') else
+                    "BOUNDED_SNAPSHOT" if name == EXPERT_BIT else command_recovery(name,resident=worker.ep_resident(),snapshot=worker.snapshot_task() or
                         bool(worker.settings() and spec['mode'] in ('weight','weight_scale'))),
                 dcat=actions('dcat',public,('inject','query','clean')),
                 registry=actions('dcatpfi-registry',section(public),('enable','status','disable')))
@@ -182,8 +188,6 @@ def records(names,*,resident_task=None):
             family = sample if entry['internal_name'] == SAMPLING_NAME else release.release.family
             row = _record('model.1', public, entry, family=family)
             row['role'] = CONTRACTS[row['internal']].role.key
-            if row['rows'][0] in JOINT_ONLY:
-                row['recovery'] = 'BUDGET_CHECK_REQUIRED'
             rows.append(row)
         from fault_injection.b3.bindings.topology import pcp_declared
         from fault_injection.b3.bindings.adapters import floating_qsa
@@ -191,7 +195,12 @@ def records(names,*,resident_task=None):
             require({r['internal'] for r in rows}==set(allowed) and len(rows)==len(allowed)
                     and len({r['alias'] for r in rows})==len(rows),'FIELD_SCOPE')
         else:
-            check_precision_ledger([r for r in rows if r['internal'] != EXPERT_BIT], revision=2)
+            from fault_injection.b3.service_catalogue import TILING_NAMES, PATCH_NAMES
+            from fault_injection.b3.bindings.declarations import applicability
+            unavailable=[n for n in TILING_NAMES+PATCH_NAMES if
+                         applicability(release.release.native_document,n)[0]=='not_applicable']
+            check_precision_ledger([r for r in rows if r['internal'] != EXPERT_BIT],
+                                   revision=2,unavailable=unavailable)
             require(len(rows)==len(allowed)==len(set(r['alias'] for r in rows)),'FIELD_SCOPE')
         return rows
     task='model.1' if release else worker.replay(label=True)
@@ -254,10 +263,8 @@ def export(directory,names,*,resident_task=None):
         doc.update(task='model.1',model_release=release.receipt)
         if release.request[-1] == 'native':
             doc['profile'] = release.release.profile
-            from fault_injection.b3.bindings.adapters import floating_qsa
-            if release.release.family=='dense' or floating_qsa(release.release.native_document):
-                from fault_injection.b3.bindings.declarations import catalogue
-                doc['applicability']=catalogue(release.release.native_document)
+            from fault_injection.b3.bindings.declarations import catalogue
+            doc['applicability']=catalogue(release.release.native_document)
     destination=Path(directory)
     destination.mkdir(mode=0o700,parents=True,exist_ok=False)
     with (destination/'commands.json').open('xb') as f:

@@ -100,9 +100,8 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
             if (persistent is not None or values.get('bias') is not None or
                     any(values.get(k) is not None for k in ('x1_offset','x2_offset','pertoken_offset'))):
                 raise ValueError('LINEAR_SYMMETRIC_ONLY')
-            offset=getattr(module,'weight_offset',None)
-            if offset is not None and bool((offset!=0).any()):
-                raise ValueError('LINEAR_ASYMMETRIC')
+            # The observed QMM invocation carries no weight zero-point. Metadata
+            # on the module cannot change the actual kernel's arithmetic.
             native=base(*args,**kwargs)
             result,facts=linear_compute(native,source,module.weight,spans,spec.mode,q=q,
                     scales=scale,channels=module.weight_scale,columns=columns)

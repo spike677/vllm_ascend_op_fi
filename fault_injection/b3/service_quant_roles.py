@@ -22,6 +22,9 @@ class Edge:
 
 
 EDGES = MappingProxyType({
+    'fused_cast_boundary': Edge('fused_cast_boundary', 'linear_compute',
+        '线性投影两段有效 K 部分积', '乘积窄化发生在最后一次相加之前', '下游读取线性输出',
+        '有独立宽乘积和加数且晚转与原生相同', '只替换相邻 BF16 编码，未观测编译器融合'),
     'early_dequant': Edge('early_dequant', 'linear_compute',
         'INT8 动态量化包和权重', '乘法前反量化到 BF16', '下游读取浮点积',
         '有效行、原始对称 W8A8 权重与两种尺度均已核对', '单层，不展开专家权重，不改编译器'),

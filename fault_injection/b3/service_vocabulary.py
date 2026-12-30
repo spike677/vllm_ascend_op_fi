@@ -25,7 +25,7 @@ class HeadProjection(SqueezeV2):
                 self._bind(self.processor,'_gather_logits',self.gather)
             # The live binding and its undo record exist before the first write.
             if self.persistent is not None:
-                self.persistent.install()
+                self.persistent.install(**({'streaming':True} if getattr(self,'streaming',False) else {}))
         except Exception:
             self.detach()
             raise
@@ -90,9 +90,9 @@ class VocabularyBinding(HeadProjection):
         stop=head.shard_indices.org_vocab_end_index
         local=[t-origin for t in tokens if origin<=t<stop]
         require(len(local) in (0,len(tokens)),'VOCAB_BLOCK_SPANS_SHARDS')
-        scope=w.index_select(0,torch.tensor(local,device=w.device)) if local else None
+        from .service_vocabulary_ops import row_digest
         return dict(weight=dict(shape=list(w.shape),dtype=str(w.dtype),
-                                local_rows=local,sha256=_hash(scope) if local else None))
+                                local_rows=local,sha256=row_digest(w,local) if local else None))
 
     def bound(self):
         from vllm.distributed.parallel_state import get_tp_group

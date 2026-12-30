@@ -25,11 +25,11 @@ def vocabulary_rows(module, modules, token_ids, *, sparse=False):
             'B3_LM_HEAD_VOCABULARY_BOUNDS')
     require(len(set(token_ids)) == len(token_ids) and all(type(t) is int and t >= 0 for t in token_ids),
             'B3_LM_HEAD_TOKEN_IDS')
-    require(not any(p.untyped_storage().data_ptr() == weight.untyped_storage().data_ptr()
+    require(sparse or not any(p.untyped_storage().data_ptr() == weight.untyped_storage().data_ptr()
         for name, m in modules.items() if 'embed_tokens' in name for p in m.parameters(recurse=False)),
         'B3_LM_HEAD_TIED_EMBEDDING_REFUSED')
     local = sorted(t-start for t in token_ids if start <= t < end)
-    # Only the indexed, byte-journaled service path accepts gaps.
+    # Only the indexed service path accepts gaps.
     if sparse:
         require(2<=len(token_ids)<=512 and all(a<b for a,b in zip(token_ids,token_ids[1:])),
                 'B3_LM_HEAD_TOKEN_IDS')

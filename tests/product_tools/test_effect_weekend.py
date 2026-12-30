@@ -136,7 +136,7 @@ class Admission(unittest.TestCase):
         previous = self.record()
         c.native.visible = 'first'
         bad = c.run_cli('enable','effect.nan',registry=True,code=4)
-        self.assertEqual(bad['reason'],['EFFECT_DIAGNOSTIC_SEPARATE_INSTANCE']*2)
+        self.assertEqual(bad['reason'],['EFFECT_DECODING_MODE']*2)
         self.assertEqual(previous,self.record())
         self.assertTrue(all(w._dcat_effect_state.phase=='clean' and w._dcat_effect_state.hook is None
                             for w in c.native.workers))

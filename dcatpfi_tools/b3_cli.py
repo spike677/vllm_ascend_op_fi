@@ -53,7 +53,7 @@ def parse(argv, *, names=None):
     parser.add_argument('name',nargs='?')
     parser.add_argument('--row',type=int)
     parser.add_argument('--layers')
-    parser.add_argument('--allow-restart', action='store_true', help='仅显式授权超预算持久化目标重启恢复')
+    parser.add_argument('--allow-restart', action='store_true', help='兼容旧脚本。原生实例按 permit 授权，停注时重载权重')
     parser.add_argument('--module-glob')
     parser.add_argument('--discovery',metavar='JSON',default=argparse.SUPPRESS,
                         help='离线查看单 API 双引擎启动普查，限 list 和 show')
@@ -365,7 +365,7 @@ def _render(values,result):
         suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
         if metadata.get('limits'):effect+='；最多 '+str(metadata['limits']['max_actual_token_rows'])+' 个有效 token 行，超出整次拒绝'
         lines=[name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
-        if first['recipe'].get('recovery') in ('RESTART_REQUIRED','BOUNDED_SNAPSHOT'):
+        if first['recipe'].get('recovery') in ('RESTART_REQUIRED','BOUNDED_SNAPSHOT','NATIVE_RELOAD'):
             lines.append(first['recipe']['restore'])
         return lines
     if values.verb=='query':

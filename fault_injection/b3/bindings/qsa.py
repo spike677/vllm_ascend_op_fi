@@ -1,4 +1,5 @@
 """Physical QSA projection boundaries for a single native TP session."""
+from ..service_catalogue import COMPUTE_MODES
 import threading
 import torch
 
@@ -64,7 +65,7 @@ class JointProjection(SqueezeV2):
         require(self.expected is None, 'QSA_JOINT_REENTRY')
         # Producer-level requantization feeds both readers. A main-only
         # perturbation must keep the original replicated index output.
-        if self.spec.mode in ('early_dequant','input_fp16_cast'):
+        if self.spec.mode in COMPUTE_MODES:
             self.main_columns=self.reader.owner.main_qkv_size
             out=super()._paired(base,args,kwargs)
         elif self.spec.mode in ('saturation', 'requant', 'weight', 'weight_scale'):

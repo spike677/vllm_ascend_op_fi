@@ -146,6 +146,19 @@
     {
       "adapter": "projection.1",
       "gain": 1,
+      "invariant": "仅替换晚转与原生逐位相同且早转相差 1 ULP 的元素，保持其他位及旁读",
+      "mode": "fused_cast_boundary",
+      "name": "b3.row34.fused_cast_boundary",
+      "public": "matmul.fused_cast_boundary",
+      "recovery": "release_private",
+      "relation": "真实线性投影沿 K 拆成宽乘积与末段加数，比较乘积先转 BF16 再加和加后再转",
+      "row": 34,
+      "unit": "linear_compute",
+      "version": "1.0.0"
+    },
+    {
+      "adapter": "projection.1",
+      "gain": 1,
       "invariant": "保留当前码、生产尺度、权重及其尺度，旁读者和填充不变，不跨代或跳位",
       "mode": "previous_scale",
       "name": "b3.row31.previous_token_scale",

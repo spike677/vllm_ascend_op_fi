@@ -72,6 +72,71 @@ def quantized_rows(weight, *, gain):
     require(profile['changed_codes'] and profile['changed_elements'],'VOCAB_NO_CHANGE')
     return changed,profile
 
+def slices(weight,ids):
+    # Each lane spans the complete token group. This preserves the channel
+    # center and peak across all rows, even when a single row exceeds 64 KiB.
+    width=max(1,65536//(len(ids)*4))
+    for start in range(0,weight.shape[1],width):
+        view=weight[:,start:start+width]
+        yield view,view.index_select(0,ids).cpu()
+
+
+def row_digest(weight,rows):
+    from hashlib import sha256
+    ids=torch.tensor(rows,dtype=torch.long,device=weight.device)
+    h=sha256()
+    for _,data in slices(weight,ids):
+        h.update(data.contiguous().view(torch.uint8).numpy())
+    return h.hexdigest()
+
+
+def stream_rows(weight,rows,gain):
+    """Two bounded passes. Prove the collision before starting the first write."""
+    from hashlib import sha256
+    if weight.device.type=='npu':
+        import torch_npu
+        require(int(torch_npu.get_npu_format(weight))==2,'VOCAB_ND_REQUIRED')
+    ids=torch.tensor(rows,dtype=torch.long,device=weight.device)
+    initial=row_digest(weight,rows)
+    hashes=[[sha256() for _ in rows] for _ in range(4)]
+    expected=sha256()
+    nonzero=False
+    changes=0
+    def evaluate(x):
+        y=x.float()
+        center=y.mean(0)
+        residue=(y-center).t().contiguous()
+        peak=residue.abs().amax(1,keepdim=True)
+        step=torch.where(peak==0,torch.ones_like(peak),peak/127)
+        q=torch.round(residue/step).clamp(-128,127).to(torch.int8)
+        bad,step2=_encode(residue,q,step,Squeeze('requant_scale',gain))
+        ref=(center+(q.float()*step).t()).to(x.dtype)
+        target=(center+(bad.float()*step2).t()).to(x.dtype).contiguous()
+        require(bool(torch.isfinite(ref).all() and torch.isfinite(target).all()),'VOCAB_NONFINITE_RESULT')
+        return ref,q.t(),target
+    for _,x in slices(weight,ids):
+        ref,q,target=evaluate(x)
+        for bank,t in zip(hashes,(x,ref,q,target),strict=True):
+            for h,b in zip(bank,t.contiguous().view(torch.uint8).numpy(),strict=True):
+                h.update(b)
+        expected.update(target.view(torch.uint8).numpy())
+        nonzero|=bool((target!=0).any())
+        changes+=int((target!=x).sum())
+    for bank in hashes[:3]:
+        require(len({h.digest() for h in bank})==len(ids),'VOCAB_COLLISION_AT_BASELINE')
+    seen={}
+    pairs=[]
+    for i,h in enumerate(hashes[3]):
+        first=seen.setdefault(h.digest(),i)
+        if first!=i:
+            pairs.append([first,i])
+    require(pairs and changes and nonzero and row_digest(weight,rows)==initial,'VOCAB_COLLISION_NOT_ESTABLISHED')
+    for view,x in slices(weight,ids):
+        view.index_copy_(0,ids,evaluate(x)[-1].to(weight.device))
+    return dict(source=initial,result=expected.hexdigest(),gain=gain,
+                shape=[len(rows),weight.shape[1]],equal_rows=pairs,changed_elements=changes)
+
+
 class RowSnapshot:
     """One indexed write per transition. Do not copy or restore unrelated rows."""
     def __init__(self, weight, rows, budget):
@@ -116,7 +181,7 @@ class VocabularyPatch:
         self.eligible = tuple(ownership['tokens'])
         self.changes, self.sealed, self.restored = [], [], []
         self.profile = None
-        self.active = False
+        self.active = self.streaming = False
         self.check()
 
     def check(self):
@@ -132,11 +197,15 @@ class VocabularyPatch:
                 and self.rows==tuple(t-a for t in self.eligible if a<=t<b)
                 and len(self.rows)==(len(self.eligible) if self.owner else 0), 'VOCAB_OWNER_DRIFT')
 
-    def install(self):
+    def install(self, *, streaming=False):
         self.check()
         require(not self.active and not self.changes and not self.restored, 'VOCAB_ALREADY_INSTALLED')
-        if self.owner:
-            saved = RowSnapshot(self.original,self.rows,self.spec.snapshot_cap_bytes)
+        self.streaming=streaming
+        if self.owner and streaming:
+            self.profile=stream_rows(self.original,self.rows,self.spec.gain)
+            self.sealed.append(self.profile['result'])
+        elif self.owner:
+            saved = RowSnapshot(self.original,self.rows,4<<20)  # Offline replay only.
             replacement, profile = quantized_rows(saved.saved,gain=self.spec.gain)
             self.check()
             require(saved.digest()==profile['source']==saved.before_sha256,'VOCAB_SNAPSHOT_DRIFT')
@@ -149,11 +218,26 @@ class VocabularyPatch:
 
     def verify(self):
         self.check()
+        if self.streaming:
+            require(self.active and not self.changes and
+                    (not self.owner or [row_digest(self.original,self.rows)]==self.sealed),
+                    'VOCAB_PATCH_DRIFT')
+            return
         require(self.active and len(self.changes)==int(self.owner)
                 and [b.digest() for b in self.changes]==self.sealed,'VOCAB_PATCH_DRIFT')
 
+    def reloaded(self):
+        self.check()
+        if not self.owner:
+            return []
+        actual=row_digest(self.original,self.rows)
+        require(actual==self.profile['source'],'VOCAB_RELOAD_BYTES')
+        return [dict(field='weight',bytes=len(self.rows)*self.original.shape[1]*self.original.element_size(),
+                     before_sha256=self.profile['source'],restored_sha256=actual)]
+
     def restore(self):
         self.check()
+        require(not self.streaming,'RESTART_REQUIRED')
         while self.changes:
             saved = self.changes[-1]
             self.restored.append(saved.restore())

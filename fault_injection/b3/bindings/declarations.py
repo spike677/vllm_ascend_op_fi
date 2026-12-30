@@ -1,4 +1,5 @@
 """Structural declarations for explicitly exposed linear and decoder boundaries."""
+from ..service_catalogue import COMPUTE_MODES, FLOAT_COMPUTE, TILING_NAMES, PAGE_TILING
 import math
 from pathlib import Path
 
@@ -36,7 +37,7 @@ def geometry_values(text):
     """Normalize only documented full-attention defaults, on both sides of discovery."""
     get = text.get if isinstance(text,dict) else lambda k,d=None: getattr(text,k,d)
     n = get('num_hidden_layers')
-    check(type(n) is int and 0<n<=4096,'LAYER_COUNT')
+    check(type(n) is int and 0<n,'LAYER_COUNT')
     h,q = get('hidden_size'),get('num_attention_heads')
     d = get('head_dim')
     if d is None:
@@ -77,11 +78,11 @@ def validate(doc):
           and cfg['root'] in roots and set(cfg)=={'root','roles','layer_types'}
           and set(rules)=={r.key for r in ROLES}, 'ROLE_SET')
     check(set(plan)-{'metadata_policy'}=={'geometry','model','scope','binding_groups','families','metadata','weight_target'}
-          and plan['scope']=='blue_reference' and
+          and isinstance(plan['scope'],str) and plan['scope'].strip() and
           all(k in ('config.json','quant_model_description.json','model.safetensors.index.json')
               and _digest(v) for k,v in plan['metadata'].items()),'RELEASE')
     check(all(type(g[k]) is int and g[k]>0 for k in ('num_hidden_layers','hidden_size',
-          'intermediate_size','head_dim','vocab_size')) and n<=4096
+          'intermediate_size','head_dim','vocab_size'))
           and all(g.get(k) is None or (type(g[k]) in (float,int) and math.isfinite(g[k]) and g[k]>0)
                   for k in OPTIONAL) and (g.get('sliding_window') is None or type(g['sliding_window']) is int),
           'GEOMETRY')
@@ -135,9 +136,17 @@ def applicability(doc, name):
         return 'not_applicable','ROLE_ABSENT'
     if 'status' in rule:
         return rule['status'],rule['reason']
-    if c.role.key=='projection' and set(rule['adapters']) & {'bf16_linear','qsa_bf16'} and c.mode not in ('previous','input_fp16_cast'):
+    if name in TILING_NAMES and not set(rule['adapters']).intersection(
+            ('standard_attention_denominator','direct_attention_denominator')):
+        adapters=rule['adapters']
+        if name==PAGE_TILING:
+            return 'not_applicable', ('KERNEL_FIXED_BLOCK_SIZE_128' if 'qsa_denominator' in adapters
+                                      else 'SPARSE_PAGE_TILING_UNPROVEN')
+        if 'mla_denominator' not in adapters:
+            return 'not_applicable','SPARSE_QUERY_PARTITION_UNPROVEN'
+    if c.role.key=='projection' and set(rule['adapters']) & {'bf16_linear','qsa_bf16'} and c.mode not in ('previous',*FLOAT_COMPUTE):
         return 'not_applicable','INTEGER_PROJECTION_REQUIRED'
-    if c.mode in ('early_dequant','input_fp16_cast') and not any(
+    if c.mode in COMPUTE_MODES and not any(
             f['format'] in ('BF16','W8A8_DYNAMIC') for f in doc['projection']['families']):
         return 'not_applicable','LINEAR_COMPUTE_FORMAT'
     if c.role.key=='image_patches' and 'patch_linear' in rule['adapters'] and c.mode not in (
@@ -209,7 +218,7 @@ def explain(result,c):
         'norm': (c.relation,'只修改声明的归一化输出副本，保留权重、其他读者和残差'),
         'matmul_inputs': ('在行并行输出投影的 BF16 矩阵乘前构造抵消输入','只改私有的乘法实参'),
     }
-    if c.role.key in descriptions:
+    if c.role.key in descriptions and c.mode!='fp16_overflow':
         result['relation'],result['invariant']=descriptions[c.role.key]
         result['timing']=result['consumer']
     if c.mode=='previous_scale':

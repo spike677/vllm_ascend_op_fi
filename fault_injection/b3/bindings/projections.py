@@ -1,4 +1,5 @@
 """Independent linear producers and unshared DQ packets. No QSA reader assumption."""
+from ..service_catalogue import COMPUTE_MODES, FLOAT_COMPUTE
 from functools import partial
 import torch
 from ..quant import same
@@ -31,13 +32,13 @@ def kv_digest(x,part,dim):
 
 
 class WriteSet:
-    """Capture the complete bounded set before any rank-local write, undo in reverse."""
+    """One native session across the local projection set. Legacy replay keeps its own undo."""
     def __init__(self,items,spec,restart,target=None):
         from .restart import RestartOperands
         self.spec=spec
         self.terminal=restart
-        require(not restart or not any(a5.floating(m) for _,m in items),'A5_SNAPSHOT_REQUIRED')
-        self.leases={p:(RestartOperands(m,spec,authorized=True,scope=items) if restart else
+        self.leases={p:(a5.StreamLease(m,spec) if restart and a5.floating(m) else
+                        RestartOperands(m,spec,authorized=True,scope=items) if restart else
                         a5.FloatLease(m,spec) if a5.floating(m) else PersistentOperands(m,spec))
                      for p,m in items}
         self.restored=[]
@@ -74,6 +75,9 @@ class WriteSet:
             if before:
                 after=self.witness(path,lease)
                 self.replica[path]={k:dict(before=h,installed=after[k]) for k,h in before.items()}
+
+    def reloaded(self):
+        return [dict(row,path=p) for p,lease in self.leases.items() for row in lease.reloaded()]
 
     def restore(self):
         for p,lease in reversed(self.leases.items()):
@@ -124,7 +128,7 @@ class Projections:
             targets.setdefault(obj,{})[module]=path
         for method,paths in targets.items():
             self._bind(method,'apply',partial(self.linear_apply,paths))
-        if not dynamic and self.spec.mode in ('previous','input_fp16_cast'):
+        if not dynamic and self.spec.mode in ('previous',*FLOAT_COMPUTE):
             self.residual=None
             self.gated_paths=set()
             for path,m in self.items:
@@ -206,7 +210,7 @@ class Projections:
                 return out
             finally:
                 self.reader=self.pending=None
-        if self.spec.mode=='input_fp16_cast':
+        if self.spec.mode in FLOAT_COMPUTE:
             from ..service_projection import linear_compute
             require(getattr(layer,'bias',None) is None and all(a is None for a in args)
                     and not any(v is not None for v in kwargs.values()),'LINEAR_BIAS')
@@ -290,7 +294,7 @@ class Projections:
             return a5.consume(self,path,layer,x,spans,consumer if part else base,args,kwargs,lease)
         result=invoke_qmm(consumer if part else base,args,kwargs,module=layer,source=x,produced=self.pending,spans=spans,
                           spec=self.spec,stats=self.stats,scale_read=read,persistent=lease)
-        if self.spec.mode in ('early_dequant','input_fp16_cast'):
+        if self.spec.mode in COMPUTE_MODES:
             self.details['compute']=self.stats.history[-1]['metrics']
         self.completed+=1
         self.per_path[path]+=1

@@ -1,16 +1,16 @@
 # ToolRepository.git 宿主接入
 
-> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](../cfe/cfe.cnf) 与 W10、W11 逐字节一致，[映射 JSON](../cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
+> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](../cfe/cfe.cnf) 保留 W15 的 47 个宿主段，扩展到 52 个，[映射 JSON](../cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W15 对接与复测
+## W16 对接与复测
 
-保留此前全部 44 个短名。新增 `pfi_norm_split_reduce`、`pfi_quant_early_dequant`、`pfi_proj_in_fp16_cast`，分别归 #18、#31、#20。精准项的 `rows[0]`、`title`、`fidelity` 用于核对 8 月母表。批内共享移至 #15，视图别名移至 #27。命令按同包导出的 canonical 传参。
+保留此前全部 47 个短名。新增 #22、#23、#33、#34、#35 五个入口，见下表。精准项的 `rows[0]`、`title`、`fidelity` 用于核对 8 月母表。批内共享移至 #15，视图别名移至 #27。命令按同包导出的 canonical 传参。
 
-使用 `0.5.0.dev2026123002` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 47 个 `pfi_*` 段、141 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
+使用 `0.5.0.dev2026123003` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 52 个 `pfi_*` 段、156 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
 
-场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count 1` 至 `--api-server-count 64`。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
+场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count N`（N 为框架支持的正整数）。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 
 精准操作切换期间由所有 EngineCore 暂停并排空，验证所有 Worker 和缓存后恢复调度。HTTP 请求不取文件锁。原生排空按需等待，默认上限 90 秒，空闲时立即继续。在途生成和排空超时分别留证。若控制端返回 `RC=4 / SERVICE_TRAFFIC_BUSY / state_unchanged=true`，保留当前操作和凭据，等在途请求结束后重试同一命令。若为 `RESTART_REQUIRED`，停止流量并重建隔离实例。
 
@@ -63,7 +63,7 @@ mechanism = quant.saturation
 - = ../precision_fi/dcatpfi-registry disable quant.saturation
 ```
 
-> 47 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 39 项精准共 141 条字面动作。禁止截断、猜名或合并旧表。
+> 52 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 44 项精准共 156 条字面动作。禁止截断、猜名或合并旧表。
 
 ## W10 宿主转发与真实验收
 
@@ -85,13 +85,13 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 | 核验对象 | 方法 | 可接受的结果 |
 | --- | --- | --- |
-| 独立导出 | 两次构建对照，Linux 参数记录器核全部动作。 | 47 个唯一段、141 条字面动作，未运行实际宿主 ELF。 |
+| 独立导出 | 两次构建对照，Linux 参数记录器核全部动作。 | 52 个唯一段、156 条字面动作，未运行实际宿主 ELF。 |
 | 精准阶段 | 124 Qwen4 W4A8，DP2×TP1/EP2。使用 pfi_quant_saturation。 | 两秩各命中 9、消费 9。字节恢复，四项资源归零。 |
 | 通用阶段 | 同一启动代确认前代停注，使用 pfi_effect_repeat。 | 每组保护 127 个思考位置、改分 128 个正文位置。重复率 0 → 0.9921 → 0。 |
 
 两代共六次动作 RC=0。场景 1 要求 all_groups、all_stopped=true、attached=false 和 pending=0。四行逐秩记录对应两代。场景 3 仅通用，首组回包仍按 RC=3 处理。
 
-> 待黄区复验真实 ELF 与转发脚本。先离线验 47 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
+> 待黄区复验真实 ELF 与转发脚本。先离线验 52 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
     
 ## 固定参数与故障处理
 
@@ -104,7 +104,7 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 <a id="aliases"></a>
 
-## 47 个宿主段的精确拼写
+## 52 个宿主段的精确拼写
 
 对下表每行，分别调用 `../precision_fi/dcatpfi-registry enable <canonical>`、`status <canonical>` 与 `disable <canonical>`。三个动作均使用同一入口。段名和点号名必须按整行配对。诊断与持久操作仍受实例隔离、预算和显式授权限制。
 
@@ -149,6 +149,11 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 | `pfi_projection_nonfinite` | `projection.nonfinite` | projection_output |
 | `pfi_quant_activation_requant` | `quant.activation_requant` | projection |
 | `pfi_quant_batch_scal_8de01d8b` | `quant.batch_scale_crowding` | projection |
+| `pfi_rope_offset_wraparound` | `rope.offset_wraparound` | rotary |
+| `pfi_proj_fp16_overflow` | `projection.fp16_overflow` | projection_output |
+| `pfi_attn_blocksize_tiling` | `attention.paged_blocksize_tiling` | attention_key_mass |
+| `pfi_matmul_fused_cast` | `matmul.fused_cast_boundary` | projection |
+| `pfi_attn_query_shape_tiling` | `attention.query_shape_tiling` | attention_key_mass |
 | `pfi_quant_early_dequant` | `quant.early_dequant` | projection |
 | `pfi_quant_previous_t_61a16aae` | `quant.previous_token_scale` | projection |
 | `pfi_quant_rounding_bias` | `quant.rounding_bias` | projection |

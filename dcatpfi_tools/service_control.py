@@ -4,7 +4,7 @@ from fault_injection.b3.bindings.config import settings
 import secrets
 import time
 
-from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, SAMPLING_NAME, RANGE_NAME, DESTINATION_NAME, MASS_NAME, PATCH_NAMES, TP_NAME
+from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, SAMPLING_NAME, RANGE_NAME, DESTINATION_NAME, MASS_NAME, QUERY_TILING, PATCH_NAMES, TP_NAME
 from fault_injection.b3.target_filter import select
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_worker import RECIPES, software
@@ -127,15 +127,9 @@ def site_recipe(controller, name, identity, selected):
                           reader_bindings=readers,physical_binding=METHOD)
         return result
     result=recipe(name,identity,site)
-    if result.get('mode') == 'expert_code_lsb':
-        result.update(recovery='BOUNDED_SNAPSHOT', requires_restart_authorization=False)
-        return result
-    if settings() and RECIPES[name].mode in ('weight','weight_scale'):
-        group = selected.get('discovery') or getattr(controller, 'active_discovery', None) or {}
-        policies = [row['budget']['recovery'] for row in group.values() if 'budget' in row]
-        policy = ('RESTART_REQUIRED' if 'RESTART_REQUIRED' in policies else 'BOUNDED_SNAPSHOT'
-                  if len(policies) == len(controller.members) else 'BUDGET_CHECK_REQUIRED')
-        result.update(recovery=policy, requires_restart_authorization=policy=='RESTART_REQUIRED')
+    if settings() and result.get('mode') in ('expert_code_lsb','weight','weight_scale','vocabulary_int8'):
+        result.update(recovery='NATIVE_RELOAD', requires_restart_authorization=False,
+                      snapshot_bytes=0, on_reload_failure='RESTART_REQUIRED')
     joint=getattr(controller,'combined_by_name',{}).get(name,{})
     if joint and result.get('mode') in ('weight','weight_scale'):
         from fault_injection.b3.service_persistent_spec import persistent_spec
@@ -333,7 +327,7 @@ class Controller:
                     except (KeyError,TypeError,IndexError,AttributeError,ValueError,RuntimeError) as exc:
                         result[name] = dict(reason='IMAGE_ADMISSION:'+str(exc)[:144], discovery=group)
                         continue
-                if name in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,SAMPLING_NAME,RANGE_NAME,DESTINATION_NAME,MASS_NAME,TP_NAME):
+                if name in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,SAMPLING_NAME,RANGE_NAME,DESTINATION_NAME,MASS_NAME,QUERY_TILING,TP_NAME):
                     if name==ORDER_NAME and sites[0].get('branch')=='router_reduction':
                         from fault_injection.b3.bindings.router import verify_group as validate_group
                     elif name==VOCAB_NAME:
@@ -344,7 +338,7 @@ class Controller:
                         from fault_injection.b3.service_nonfinite_group import validate_group
                     elif name==TP_NAME:
                         from fault_injection.b3.service_tp_site import validate_group
-                    elif name==MASS_NAME:
+                    elif name in (MASS_NAME,QUERY_TILING):
                         from fault_injection.b3.service_replay_site import validate_group
                     elif name==DESTINATION_NAME:
                         from fault_injection.b3.service_destination_group import validate_group
@@ -365,7 +359,7 @@ class Controller:
                             validate_group(sites,self.members,RECIPES[name])
                     except (KeyError, TypeError, IndexError, ValueError, RuntimeError) as exc:
                         reason={VOCAB_NAME:'VOCAB_ADMISSION:',NONFINITE_NAME:'NONFINITE_ADMISSION:',
-                                TP_NAME:'TP_ADMISSION:',MASS_NAME:'MASS_ADMISSION:',DESTINATION_NAME:'DESTINATION_ADMISSION:',RANGE_NAME:'RANGE_ADMISSION:',ORDER_NAME:'ORDER_ADMISSION:',SAMPLING_NAME:'SAMPLER_ADMISSION:'}[name]
+                                TP_NAME:'TP_ADMISSION:',MASS_NAME:'MASS_ADMISSION:',QUERY_TILING:'TILING_ADMISSION:',DESTINATION_NAME:'DESTINATION_ADMISSION:',RANGE_NAME:'RANGE_ADMISSION:',ORDER_NAME:'ORDER_ADMISSION:',SAMPLING_NAME:'SAMPLER_ADMISSION:'}[name]
                         result[name] = dict(reason=reason+str(exc)[:144], discovery=group)
                         continue
                 result[name] = dict(site=sites[0]['site'], permit=sites[0]['permit'], discovery=group)
@@ -382,7 +376,11 @@ class Controller:
         supported = 'site' in site
         locations = (dict(site,discovery=getattr(self,'active_discovery',None) or {})
                      if site is self.current else site)
-        return dict(supported=supported, recipe=site_recipe(self,name,x,site), reason=site.get('reason'),
+        local=(locations.get('discovery') or {}).get(str(x.get('rank')),{})
+        audit={k:local[k] for k in ('streamed_before',) if k in local}
+        dispatch=local.get('dispatch') or {}
+        audit.update({k:dispatch[k] for k in ('tied_embedding','shared_weight_references') if k in dispatch})
+        return dict(supported=supported, recipe=site_recipe(self,name,x,site), reason=site.get('reason'), **audit,
                     targets=bound_locations(locations, x.get('rank')),
                     environment=catalogue_environment(self, name, site))
 
@@ -457,7 +455,7 @@ class Controller:
                 if settings():
                     from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES
                     from fault_injection.b3.service_catalogue import EXPERT_BIT
-                    persistent = payload.get('name') in (*PERSISTENT_NAMES, EXPERT_BIT)
+                    persistent = payload.get('name') in (*PERSISTENT_NAMES, EXPERT_BIT, VOCAB_NAME)
                     if persistent:
                         allowed.add('allow_restart')
                 if payload.get('name')==SAMPLING_NAME:
@@ -486,8 +484,7 @@ class Controller:
                     return reject('SERVICE_SELECTION_UNPROVEN', reason=str(error)[:256])
                 if 'site' not in selected:
                     if persistent and selected.get('recovery') == 'RESTART_REQUIRED':
-                        reason = ('EP_PACKED_WRITER_UNAVAILABLE' if payload.get('allow_restart') else
-                                  'RESTART_AUTHORIZATION_REQUIRED')
+                        reason = 'EP_PACKED_WRITER_UNAVAILABLE'
                         return reject(reason, recovery='RESTART_REQUIRED', discovery=selected['discovery'])
                     return reject('SERVICE_ITEM_INAPPLICABLE', reason=selected['reason'])
                 site = selected['site']
@@ -536,7 +533,9 @@ class Controller:
                 route_environment=self.environment(name,selected if enable else self.current)
             start = time.monotonic()
             try:
-                reply = await asyncio.wait_for(self.switch(ctx, name, evidence, start), self.timeout)
+                from fault_injection.b3.service_catalogue import mutation_timeout
+                timeout = mutation_timeout(name, self.timeout, native=settings() is not None)
+                reply = await asyncio.wait_for(self.switch(ctx, name, evidence, start), timeout)
             except asyncio.TimeoutError:
                 if self.gate.quarantined:
                     return self.failure

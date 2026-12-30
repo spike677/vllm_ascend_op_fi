@@ -70,6 +70,18 @@ mechanism = attention.destination_misdirect
 ? = ../precision_fi/dcatpfi-registry status attention.destination_misdirect
 - = ../precision_fi/dcatpfi-registry disable attention.destination_misdirect
 
+[pfi_attn_blocksize_tiling]
+mechanism = attention.paged_blocksize_tiling
++ = ../precision_fi/dcatpfi-registry enable attention.paged_blocksize_tiling
+? = ../precision_fi/dcatpfi-registry status attention.paged_blocksize_tiling
+- = ../precision_fi/dcatpfi-registry disable attention.paged_blocksize_tiling
+
+[pfi_attn_query_shape_tiling]
+mechanism = attention.query_shape_tiling
++ = ../precision_fi/dcatpfi-registry enable attention.query_shape_tiling
+? = ../precision_fi/dcatpfi-registry status attention.query_shape_tiling
+- = ../precision_fi/dcatpfi-registry disable attention.query_shape_tiling
+
 [pfi_comm_allreduce_q_fbda6ca2]
 mechanism = comm.allreduce_quant.entry
 + = ../precision_fi/dcatpfi-registry enable comm.allreduce_quant.entry
@@ -111,6 +123,12 @@ mechanism = matmul.accumulation_range
 + = ../precision_fi/dcatpfi-registry enable matmul.accumulation_range
 ? = ../precision_fi/dcatpfi-registry status matmul.accumulation_range
 - = ../precision_fi/dcatpfi-registry disable matmul.accumulation_range
+
+[pfi_matmul_fused_cast]
+mechanism = matmul.fused_cast_boundary
++ = ../precision_fi/dcatpfi-registry enable matmul.fused_cast_boundary
+? = ../precision_fi/dcatpfi-registry status matmul.fused_cast_boundary
+- = ../precision_fi/dcatpfi-registry disable matmul.fused_cast_boundary
 
 [pfi_mlp_contribution_loss]
 mechanism = mlp.contribution_loss
@@ -159,6 +177,12 @@ mechanism = pcp.restore_padding
 + = ../precision_fi/dcatpfi-registry enable pcp.restore_padding
 ? = ../precision_fi/dcatpfi-registry status pcp.restore_padding
 - = ../precision_fi/dcatpfi-registry disable pcp.restore_padding
+
+[pfi_proj_fp16_overflow]
+mechanism = projection.fp16_overflow
++ = ../precision_fi/dcatpfi-registry enable projection.fp16_overflow
+? = ../precision_fi/dcatpfi-registry status projection.fp16_overflow
+- = ../precision_fi/dcatpfi-registry disable projection.fp16_overflow
 
 [pfi_proj_in_buffer_swap]
 mechanism = projection.input_buffer_swap
@@ -225,6 +249,12 @@ mechanism = quant.scale_transfer_corruption
 + = ../precision_fi/dcatpfi-registry enable quant.scale_transfer_corruption
 ? = ../precision_fi/dcatpfi-registry status quant.scale_transfer_corruption
 - = ../precision_fi/dcatpfi-registry disable quant.scale_transfer_corruption
+
+[pfi_rope_offset_wraparound]
+mechanism = rope.offset_wraparound
++ = ../precision_fi/dcatpfi-registry enable rope.offset_wraparound
+? = ../precision_fi/dcatpfi-registry status rope.offset_wraparound
+- = ../precision_fi/dcatpfi-registry disable rope.offset_wraparound
 
 [pfi_rope_position_clip]
 mechanism = rope.position_clip

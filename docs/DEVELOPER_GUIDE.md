@@ -10,7 +10,7 @@
 
 ## 第一天怎样验收改动
 
-> 第一天的验收目标是能从一个公开名找到写者和首读者，设计一个必须拒绝的反例，并说清 clean 之后还需要哪份证据。
+> 第一天的验收目标是从一个公开名找到写者和首读者，验证可用分支与真实恢复，再复核不适用输入能否回到原生路径。
 
 ### 一天走完一次故障
 
@@ -21,17 +21,23 @@
 | 11:00 | 跟读命令到真实执行的四条路径。 | 给每条路径各选一个断点和一条恢复断言。 |
 | 14:00 | 在索引中搜索 quant.saturation 和 norm.output_gain。 | 说出它们各自的 Role、首读者和允许修改的张量。 |
 | 15:00 | 做一次离线筛选和清单替换。用不匹配的读者做反例。 | 保存原始摘要、派生清单和新审核报告。无需占用设备。 |
-| 17:00 | 复盘异步错槽、复制头误判和超预算恢复。 | 区分正常跳过、真降级、预检拒绝和终止隔离。 |
+| 17:00 | 复盘异步错槽、复制头误判和原生重载与隔离。 | 区分正常跳过、真降级、预检拒绝和终止隔离。 |
 
 ### 按问题选择章节
 
-先读第 01–03 节定位包、运行 CPU 夹具和理解四级判定。第 04–08 节走读四条调用链，第 09–14 节给出配置、扩展与排障方法。之后是 8 个现象、41 个主行、39 个操作槽位的实现索引及跨版本证据。
+先读第 01–03 节定位包、运行 CPU 夹具和理解四级判定。第 04–08 节走读四条调用链，第 09–14 节给出配置、扩展与排障方法。之后是 8 个现象、41 个主行、44 个操作槽位的实现索引及跨版本证据。
 
 ### 代码定位约定
 
 路径从本仓库根目录起算。源码索引中的 .py 后数字为生成时的定义起始行。每个入口用 AST 确认定义存在，后续变更请按类与函数重定位。静态找到函数不构成真实命中。
 
-黄区用 W15 复验 47 段宿主配置，A5 仅有镜像模拟，W15 的三镜像回执见交付包 checks/a5.json。W9 实卡窗口和宿主验收见配套文档。下文索引以仓库代码定位，运行时以已安装版本为准。
+黄区用 W16 复验 52 段宿主配置，A5 仅有镜像模拟，W16 的三镜像回执见交付包 checks/a5.json。W9 实卡窗口和宿主验收见配套文档。下文索引以仓库代码定位，运行时以已安装版本为准。
+
+### 同实例切换与投机预检
+
+场景 1 可以与 `VLLM_SERVER_DEV_MODE=1` 和原生睡眠模式共存。两线控制仍通过本次启动的私有 Unix Socket 核对全组。保持原生前缀缓存、异步调度与实际前端数。全组停注、卸钩、还原和缓存清理成功后可继续切换。禁止在同代叠加两个故障。
+
+场景 3 使用回环开发接口。投机实例上的 `effect.nan` 默认只读预检，返回 4 且不发送 prepare 或 inject，不留待解锁状态。若新镜像提供投机目标采样读边，可在服务端 `accuracy_injection_effects.json` 顶层写入 `"allow_speculative_nan": true`。仍须检查实际命中、异常值与全组卸钩。非投机实例无需该开关。
 
 ## 01  从入口识别实际运行的代码
 
@@ -220,18 +226,14 @@ paged_agreement.exchange、compare 和 decide 按同一步、同层和复制组�
 
 service_control.Controller.command 依次检查许可、发现、筛选及授权。service_dedicated.PairedControl._transition 关入口、核所有引擎身份，按实际接口调用 pause_generation 或 pause_scheduler，参数为 'wait', False。核暂停、运行与 has_work 排空，不能把仅收到 RPC 当成已排空。
 
-| 阶段 | 写者与证据 | 拒绝或恢复 |
+| 阶段 | 关键路径 | 核验内容 |
 | --- | --- | --- |
-| 准备 | service_snapshot_budget.inventory 按本进程物理区域计数，核单对象与每秩上限。 | 跨秩相同名字不能去重。任一超限先拒绝，早于写入。 |
-| 安装 | WriteSet.install 先逐个 prepare，再逐个 install。PersistentOperands 检查原存储、派生尺度与版本。 | #2 改 INT8，不改尺度。#21 保留权重码，同步 BF16 与存在的 weight_scale_fp32。 |
-| 执行 | QMM 对照同一地址与当前版本，记录真实消费者。 | 只有写后摘要变化，不能认定业务已读到。 |
-| 清理 | WriteSet.restore 逆序遍历租约。对所改字段逐一比对原址、同步及 SHA256，复制部分验证对应摘要。 | 局部回滚不能插入临时集合通信。异常时保持隔离并保留原代。 |
+| 准备 | `bindings/single.py` 的 `policy_for` 与 `authorize` | 实例 permit、物理区域和本秩归属。`NATIVE_RELOAD` 的 `snapshot_bytes` 为零。 |
+| 写入 | `bindings/restart.py` 的 `RestartOperands` 和 `service_vocabulary_ops.py` 的 `stream_rows` | 64 KiB 分块，记录每个字段的写前和写后摘要。共享词表回执显示实际同存储引用。 |
+| 消费 | 原生投影或词表的首读边 | 区分已写入、真实消费与输出变化。原址验证以同秩写前状态为准。 |
+| 停注 | `bindings/restart.py` 的 `recover` | 排空卸钩后在 `set_current_vllm_config` 中调用本 Worker 的 `reload_weights`。逐字段核对物理存储及字节，核实缓存失效和四类资源归零后恢复调度。原生持久变更含回滚可能读取整个检查点。mutation_timeout 同时覆盖 Worker RPC、总事务和本机 Socket 读回执，等待框架完成或报错。独立排空预算与普通命令限时保持不变。 |
 
-### 为什么看到 1 GiB 仍会拒绝
-
-历史 catalogue.py 的 snapshot_cap_bytes 有 1 GiB 声明。W10 的 WriteSet 实际受 service_snapshot_budget.py 约束。#2 每对象 32 MiB、每秩 128 MiB。#21 每对象 1 MiB、每秩 4 MiB。不能借大上限放宽小上限。
-
-超限仅对获支持的终止路径显式 --allow-restart。RestartOperands 不持有完整在线逆变换。RESTART_REQUIRED 必须关流并重建。正常 clean 还要 reset_prefix_cache(False,False) 全 True 或明确禁用，reset_encoder_cache 全 None，最后 resume_scheduler 并复核空闲。
+`dcat show` 和启用回执中的 `streamed_before` 供本秩比对。若框架不能从磁盘重载或写前状态未恢复，保持 HTTP 503 及 `RESTART_REQUIRED`，重启后以同配置复验并单列。重启前不得切线。
 
 <a id="switch"></a>
 
@@ -323,7 +325,7 @@ Muse 共享无权重模块先 Q 后 K。按 [tokens×本地头数, head_dim] 核
 
 示例只用于带 weight_target 的 Dense W8 清单。Muse 的 qkv、attention_output、gate_up、down 分别映射到 self_attn.qkv_proj、self_attn.o_proj、mlp.gate_up_proj 和 mlp.down_proj。额外的 attention_gate 指向 output_gate_proj。零起始层号须属于对应 family，模块必须存在且分片布局合格。
 
-仅 spec.mode=weight 使用该单点选择。#21 和普通多点投影仍会枚举自己的完整集合。W8 的 gate_up 可能直接超出单对象上限。新的派生清单也必须单独核预算。
+仅 spec.mode=weight 使用该单点选择。#21 和普通多点投影仍会枚举自己的完整集合。大层按块写入，按本秩核对全部派生副本。
 
 ### 第 39 行　保留 BF16 矩阵乘
 
@@ -349,10 +351,10 @@ Muse 共享无权重模块先 Q 后 K。按 [tokens×本地头数, head_dim] 核
 }}},"readers":{"read_attention_residual":"pcp.restore_hidden_states"}}
 ```
 
-选择 pcp.restore_padding，MRv2、DP1×TP1、无 EP，增加下列原生参数。实际测试必须是单请求预填，存在真实可初始化的 padding 行。若只发解码请求，不能判入命中。
+选择 pcp.restore_padding，MRv2、DP1×TP1、无 EP，增加下列原生参数。实测预填需要真实可初始化的 padding 行，可包含多条请求。保留默认前缀缓存与异步调度。若只发解码请求，不能判入命中。
 
 ```text
---prefill-context-parallel-size 2 --no-enable-prefix-caching
+--prefill-context-parallel-size 2
 ```
 
 切回 attention.destination_misdirect 时还原默认清单、常规并行参数与独立 permit。该项读取本层物理残差，不能在索引上替代。
@@ -445,13 +447,13 @@ bindings/registry.py 用 BranchAdapter 指定 role、scope、reader、后缀、�
 
 Qwen4、Muse 两种精度和普通 Llama 在 MRv2 常规或线性验证时，有限操作默认放在目标 apply_sampling_params 之前。V4.1 的 MRv2 也走此处，MRv1 普通采样改用 sample。由 RuntimeBridge 依据实参识别，不按模型名选路。
 
-七项共享 effect_sampling.Sampling._sample / _target_call。切换的是正文策略、词池和力度，不可指向隐藏层。NaN 使用独立的非投机原生采样边界，禁止和有限操作混用。
+七项共享 effect_sampling.Sampling._sample / _target_call。切换的是正文策略、词池和力度，不可指向隐藏层。NaN 默认用于非投机采样，全组 clean 后可在同实例切换。对投机路径的显式放行只能来自 Worker 本地配置。
 
 <a id="positions"></a>
 
 ## 16  如何读实现索引
 
-普通清单并集覆盖 31 个主行、38 个精准操作。PCP2 另加第 8 行，合计 32 行、39 个精准操作。加上 8 个通用现象，宿主共 47 个别名、141 个动作。静态候选、现场授权、真实消费和恢复分别核验。
+普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。静态候选、现场授权、真实消费和恢复分别核验。
 
 ### 使用路径还原真实对象
 
@@ -500,7 +502,9 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 | [#20](#row-20) | 硬件导致算子不支持未拦截 | vision.image_previous | pfi_vision_image_previous | image_patches |
 | [#21](#row-21) | NPU适配引入额外参数 | weight.scale_corruption | pfi_weight_scale_corruption | projection |
 | [#22](#row-22) | tensor下标超出数值范围 | rope.position_row_swap | pfi_rope_position_row_swap | rotary |
+| [#22](#row-22) | tensor下标超出数值范围 | rope.offset_wraparound | pfi_rope_offset_wraparound | rotary |
 | [#23](#row-23) | 精度溢出：数值格式精度不够导致精度溢出 | projection.nonfinite | pfi_projection_nonfinite | projection_output |
+| [#23](#row-23) | 精度溢出：数值格式精度不够导致精度溢出 | projection.fp16_overflow | pfi_proj_fp16_overflow | projection_output |
 | [#24](#row-24) | 算子实现精度不一致：指数函数精度实现错误 | sampling.repeat_counter | pfi_sampling_repeat_counter | sampler |
 | [#25](#row-25) | 确定性计算未实现 | 无运行时命令 | — | 离线或范围外 |
 | [#26](#row-26) | 越界读写：内存踩踏覆盖 | attention.destination_misdirect | pfi_attention_destin_fdc252f5 | residual_destination |
@@ -513,9 +517,9 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 | [#31](#row-31) | 融合算子反量化位置不当 | quant.previous_token_scale | pfi_quant_previous_t_61a16aae | projection |
 | [#31](#row-31) | 融合算子反量化位置不当 | quant.scale_transfer_corruption | pfi_quant_scale_tran_3e4f6207 | projection |
 | [#32](#row-32) | 输入数据类型强转低精丢失 | vision.input_quant | pfi_vision_input_quant | image_patches |
-| [#33](#row-33) | tiling切分策略不同分支处理精度不一致 | 无运行时命令 | — | 离线或范围外 |
-| [#34](#row-34) | 矩阵乘加融合后数据格式转换精度丢失 | 无运行时命令 | — | 离线或范围外 |
-| [#35](#row-35) | 浮点数累加序不当 | 无运行时命令 | — | 离线或范围外 |
+| [#33](#row-33) | tiling切分策略不同分支处理精度不一致 | attention.paged_blocksize_tiling | pfi_attn_blocksize_tiling | attention_key_mass |
+| [#34](#row-34) | 矩阵乘加融合后数据格式转换精度丢失 | matmul.fused_cast_boundary | pfi_matmul_fused_cast | projection |
+| [#35](#row-35) | 浮点数累加序不当 | attention.query_shape_tiling | pfi_attn_query_shape_tiling | attention_key_mass |
 | [#36](#row-36) | 跨机器通信故障 | 无运行时命令 | — | 离线或范围外 |
 | [#37](#row-37) | 浮点 round 舍入方式处理与GPU不一致 | quant.rounding_bias | pfi_quant_rounding_bias | projection |
 | [#38](#row-38) | 通信算子精度误差 | comm.allreduce_quant.entry | pfi_comm_allreduce_q_fbda6ca2 | tp_local_quant_sum |
@@ -523,7 +527,7 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 | [#40](#row-40) | KV Cache 更新路径中的物理线性地址精度丢失 | kv.misdirect.in_block | pfi_kv_misdirect_in_block | main_cache |
 | [#41](#row-41) | 算子内存越界 | kv.tail_corruption | pfi_kv_tail_corrupt | main_cache |
 
-[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W15 新增路径。
+[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W16 新增路径。
 
 <a id="row-2"></a>
 
@@ -554,7 +558,7 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 
 Dense W8 可改 weight_target 的层与角色。Qwen4 和 V4.1 沿各自受审整数投影，禁止把 W4 打包码当 INT8。
 
-验收　单对象 32 MiB、每秩合计 128 MiB。核对写后摘要变化、还原摘要等于写前及地址未变。Muse gate_up_proj 每秩 126.75 MiB，已超过单对象上限。
+验收　按 64 KiB 分块原址写入。核对写后变化、原生重载成功与本秩写前摘要逐字段一致。
 
 <a id="row-3"></a>
 
@@ -686,9 +690,9 @@ AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。W12 在 FusedMC2 
 
 [`bindings/pcp.py:101`](../fault_injection/b3/bindings/pcp.py#L101)  PCP.restore   /   [`bindings/pcp.py:23`](../fault_injection/b3/bindings/pcp.py#L23)  redirect   /   [`service_restore_index.py:59`](../fault_injection/b3/service_restore_index.py#L59)  substitute_index
 
-Qwen4 专用 TP1×PCP2 清单。切回第 26 行必须恢复解码器残差绑定，不能同名互换。
+以 Qwen4 的 TP1×PCP2 清单为例。切回第 26 行必须恢复解码器残差绑定，不能同名互换。
 
-验收　只接收单请求、真实存在填充的预填。保留原索引并在读后逐位核验。无填充跳过，缺少恢复读边则 blocked。
+验收　针对预填中真实存在的填充，按当步有效行和还原索引核对多个请求。保留原索引并在读后逐位核验。无填充跳过，缺少恢复读边则 blocked。
 
 <a id="row-9"></a>
 
@@ -766,9 +770,9 @@ Qwen4 专用 TP1×PCP2 清单。切回第 26 行必须恢复解码器残差绑�
 
 > 批次 5a　/　数值编码与重量化　/　算子边界等价近似　/　1 个操作
 
-`lm_head.vocabulary_collapse` 从本地 tokenizer 对数字、常见中英文词和标点编码，排除特殊符号、停止符、无效字符与分片外 ID。按第一分片、合法词表上界和 4 MiB 快照预算裁剪，最多 512 行。明确跳过 tokenizer 的整数夹具只验证有界行操作。
+`lm_head.vocabulary_collapse` 从本地 tokenizer 对数字、常见中英文词和标点编码，排除特殊符号、停止符、无效字符与分片外 ID。按第一分片与合法词表上界裁剪，最多 512 行。明确跳过 tokenizer 的整数夹具只验证有界行操作。
 
-属主按特征均值居中，将 INT8 步长放大 256 倍，反量化后用一次 index_copy_ 原址写入。核对正确编码可分、错误编码碰撞、实收权重及汇聚列相同。共享嵌入配置或物理存储均拒绝。清理时核对地址与逐字节摘要。参见 [选行](../fault_injection/b3/service_vocabulary_site.py)、[快照](../fault_injection/b3/service_vocabulary_ops.py) 与 [真实词表首读](../fault_injection/b3/service_vocabulary_read.py)。
+属主按特征均值居中，将 INT8 步长放大 256 倍，反量化后按特征分块原址写入。核对正确编码可分、错误编码碰撞、实收权重及汇聚列相同。若共享嵌入，回执标注实际别名，输入侧也会受影响。清理时核对地址与逐字节摘要。参见 [选行](../fault_injection/b3/service_vocabulary_site.py)、[词表分块写入与重载校验](../fault_injection/b3/service_vocabulary_ops.py) 与 [真实词表首读](../fault_injection/b3/service_vocabulary_read.py)。
 
 <a id="row-13"></a>
 
@@ -959,7 +963,9 @@ R17 的 `projection.input_fp16_cast` 在目标线性层将实际浮点激活与�
 
 ## #21  NPU适配引入额外参数
 
-> 批次 1　/　尺度损坏与传递错误　/　算子边界等价近似　/　1 个操作
+> 批次 1　/　尺度损坏与传递错误　/　原机理一致　/　1 个操作
+
+原址扰动适配器新增的持久 weight_scale 和已生成的 weight_scale_fp32，按每个真实读者核对，停注逐副本验证原地址和字节摘要。
 
 适配器新增的逐列尺度及派生副本影响每次反量化。损坏实参并恢复两个副本，未添加网络层。
 
@@ -986,21 +992,25 @@ R17 的 `projection.input_fp16_cast` 在目标线性层将实际浮点激活与�
 
 申请受审集合中的全部尺度和实际 FP32 副本。不能借 weight_target 把多点清单截短。
 
-验收　每对象 1 MiB、每秩合计 4 MiB。Muse 四层 20 投影共 40 张量，每秩 903,168 字节。两类尺度逐位还原。20 层隔离例每秩 4,515,840 字节，超限须另行批准并重建。
+验收　BF16 与实际派生的 FP32 尺度同步覆盖。重载后分别比对两份本秩原始字节，任一不一致均保持隔离。
 
 <a id="row-22"></a>
 
 ## #22  tensor下标超出数值范围
 
-> 批次 2　/　索引与映射错误　/　输出效果代理　/　1 个操作
+> 批次 2　/　索引与映射错误　/　算子边界等价近似　/　2 个操作
 
-`rope.position_row_swap` 仅在合法相位表行之间替换。示例表约 10 MiB，真实 INT32 正偏移上界接近 2 GiB。离线单测用标量 INT32 乘 1024 验证 2²¹ 行的符号翻转与 2²²+3 行绕回 3072。未构造越界指针、未分配超大表，在线仅观察错误相位的传播。见 [logical_rows](../fault_injection/b3/service_position_ops.py) 与 [离线标量对照](../tests/product_tools/test_w15_precision.py)。
+`rope.offset_wraparound` 在有效位置上按相位表行字节步长 d 计算 p×d。以 16 位有符号偏移缩小 INT32 门槛，32768 之前不改下标，翻转后负偏移加 32768 再除以 d，映射到合法半窗内。实际 d 必须整除 32768。只用已有表，不访问负地址。#6 是上界钳位，旧 `rope.position_row_swap` 是固定前驱行代理。
+
+`rope.position_row_swap` 仅在合法相位表行之间替换。示例表约 10 MiB，真实 INT32 正偏移上界接近 2 GiB。离线单测用标量 INT32 乘 1024 验证 2²¹ 行的符号翻转与 2²²+3 行绕回 3072。未构造越界指针、未分配超大表，在线仅观察错误相位的传播。见 [logical_rows](../fault_injection/b3/service_position_ops.py) 与 [离线标量对照](../tests/product_tools/test_w16_precision.py)。
 
 <a id="row-23"></a>
 
 ## #23  精度溢出：数值格式精度不够导致精度溢出
 
-> 批次 5a　/　中间精度与溢出　/　输出效果代理　/　1 个操作
+> 批次 5a　/　中间精度与溢出　/　算子边界等价近似　/　2 个操作
+
+`projection.fp16_overflow` 选取真实有效输出首列为加数，以有限因子 384 与 256 构造 R20 的 baddbmm。FP32 结果保持有限，真实 FP16 结果超出 65504 自然上溢。该受控输入不证明原负载本来就会溢出。保留汇聚、softcap 或共享专家加法首读。#39 另测 FP32 累加器。以下旧入口仅为输出效果代理。
 
 `projection.nonfinite`     Role  `projection_output`
 
@@ -1196,7 +1206,7 @@ MRv2 对私有随机位置计数器按 1 取模，复用同一种子下的分位
 
 > 批次 1　/　尺度损坏与传递错误　/　原机理一致　/　3 个操作
 
-31-A 对应 R28。`quant.early_dequant` 取同一 W8A8 线性目标的真实 INT8 激活、逐行尺度、INT8 权重与逐列尺度。分别反量化到 BF16，执行 BF16 矩阵乘并替代原 QMM 有效输出。原 QMM 仅供比较并保留填充及融合旁路列。Q4 用主 QKV，V4.1 用索引查询，普通动态线性用首个声明投影。只选一层，列块至多 1024，工作区估算上限 384 MiB，拒绝非对称、W4 打包和不匹配布局。没有修改图优化器。
+31-A 对应 R28。`quant.early_dequant` 取同一 W8A8 线性目标的真实 INT8 激活、逐行尺度、INT8 权重与逐列尺度。分别反量化到 BF16，执行 BF16 矩阵乘并替代原 QMM 有效输出。原 QMM 仅供比较并保留填充及融合旁路列。Q4 用主 QKV，V4.1 用索引查询，普通动态线性用首个声明投影。只选一层，列块至多 1024，分块读取权重。以实际 QMM 使用的尺度为准，保留有限有符号系数，未传入算子的 offset 不参与算式。不解包 W4 专家。没有修改图优化器。
 
 31-B `quant.previous_token_scale` 仅借用同请求的前驱尺度。F36 `quant.scale_transfer_corruption` 仅修改消费端倍率。两者为算子边界等价近似。31-C 是融合核写回与归约同步问题，只保留离线证据。参见 [算术](../fault_injection/b3/service_projection.py)、[配对](../fault_injection/b3/quant_squeeze_join.py) 与 [读者历史](../fault_injection/b3/service_scale_history.py)。
 
@@ -1340,7 +1350,9 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 ## #41  算子内存越界
 
-> 批次 4 后补验　/　存储内容损坏　/　输出效果代理　/　1 个操作
+> 批次 4 后补验　/　存储内容损坏　/　算子边界等价近似　/　1 个操作
+
+[TailLease](../fault_injection/b3/service_tail.py) 核实 live.data_ptr() 与 pool[page,offset].data_ptr() 相等。原生核实际读取 NPU HBM 中已损坏的合法物理槽，随后在本秩原址按字节恢复。只复现受控存储损坏，不执行非法指针越界。
 
 模拟相邻算子越界踩踏后的尾列损坏。仅清零本次已发布的合法 KV 尾列，读后原址恢复，无野地址访问。
 
@@ -1369,41 +1381,33 @@ Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读�
 
 验收　保留其他列，验证真实读取消费后立即逐位归还刚发布的字节，检查复制组与清理摘要。第 4 批后补验，主标签为存储内容损坏。
 
-## 核内离线诊断
-
-> 本节各项在所有模型均无正式公开命令、Role、在线写者、首读函数或可切换注入点。以下列出正确的调查入口。
+## 原生注意力与乘加边界
 
 <a id="row-33"></a>
 
 ### #33  tiling切分策略不同分支处理精度不一致
 
-> 批次 5b　/　归约与分区错误　/　核内离线诊断
+> 批次 5b　/　归约与分区错误　/　算子边界等价近似
 
-分页注意力核跨页块归约时产生累加差异。固定输入和页表，独立比较参考累加与分页内核输出。仅限核内离线诊断。无在线首读或恢复命令。
-
-核查　分页核分块与片内归约。见 docs/PRECISION_41_TAXONOMY.md 第 33 行。
+R30 的对照变量是 Decode 页宽。选择无滑窗、无 sink 的标准全局 FIA 层，从真实读者取得页表、有效长度和当前槽。在 [bindings/tiling.py](../fault_injection/b3/bindings/tiling.py) 依序收集已发布的 K、V，只在私有区构造 128 和 192 两种连续页表，末页填充不进入有效长度。两次调用都使用同一个 `npu_fused_infer_attention_score`、BNSD 布局、相同比例和末行 Query。两支各复算一次，排除复算不稳。为隔离服务 TND 和 BNSD 的布局差异，仅当 128 对照与原生产出逐位相同，且 192 结果确有数值差异时，传递替代结果。引擎 128 页池和页表始终保持原址。命令 `attention.paged_blocksize_tiling`，宿主 `pfi_attn_blocksize_tiling`。
 
 <a id="row-34"></a>
 
 ### #34  矩阵乘加融合后数据格式转换精度丢失
 
-> 批次 5a　/　中间精度与溢出　/　核内离线诊断
+> 批次 5a　/　中间精度与溢出　/　算子边界等价近似
 
-图编译器融合和重排改变了中间有限精度计算。保留图、编译参数和相同输入，对照融合前后结果。eager 路径不提供该核内读边，离线记录。
-
-核查　融合图与非融合精度对照。见 docs/PRECISION_41_TAXONOMY.md 第 34 行。
+R31 只改变乘加中的转换位置。在一个已声明的 BF16 或W8 投影上，用真实有效行和权重沿 K 维分两段。将后半段 FP32 乘积当作逐行加数 B，前半段乘积为 A。比较 BF16(A+B) 和 BF16(FP32(BF16(A))+B)。[fused_cast](../fault_injection/b3/service_matmul_ops.py) 仅向原下游传递晚转与原生逐位相同、早转结果同号且相邻的元素，抵消产生的大 ULP 差不纳入。无偏置投影可使用此构造。没有改变编译图或证明 MatmulAtomicAddUbFusion 已启用。命令 `matmul.fused_cast_boundary`，宿主 `pfi_matmul_fused_cast`。
 
 <a id="row-35"></a>
 
 ### #35  浮点数累加序不当
 
-> 批次 5b　/　归约与分区错误　/　核内离线诊断
+> 批次 5b　/　归约与分区错误　/　算子边界等价近似
 
-相同数值在不同批量或序列形状下触发不同 tiling 和并行粒度。固定有效值，对照形状、分块计划与核内归约顺序。离线保留对照数据，不能从最终输出直接认定根因。
+R32 以相同原生 FIA、相同 TND 头布局、掩码及比例重放有效预填。连续 Query 长度 T 大于 1 时分段，每段最多 91 行。区间 [s,e) 使用长度 prefix+e 的 KV 和右对齐因果掩码，本段第 i 行最后可见键仍为 prefix+s+i。逐段拼回，在原生对照一致的位置传递真实差异。该观测不足以反推出具体核内归约树。命令 `attention.query_shape_tiling`，宿主 `pfi_attn_query_shape_tiling`。
 
-核查　输入形状与分块顺序。见 docs/PRECISION_41_TAXONOMY.md 第 35 行。
-
-W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能映射成精准运行时命令。
+两种 FIA 对照均沿用 `attention_key_mass`，核对 sigmoid 门控或直连输出投影实收才记命中。单页和二进制同值记 `NO_TILING_DELTA`。按当步有效请求边界逐段读取各自的历史和页表。实际长度、页宽和头数由算子读者提供，跨请求不共用因果前缀。逐秩对照本地结果，跨秩不设激活差异门槛。第 35 行亦支持不含压缩 KV 的滑窗 MLA。按前缀重建元数据，保留窗口和 sink，验证逆旋转和投影首读。QSA 内核固定 128 页宽，联合稀疏预填 24 组对照均同值。MLA 可传多种页宽但未测出解码差值，量化分页未认证。
 
 ## 配置与独立工具
 
@@ -1445,7 +1449,7 @@ W6 diagnostics.csv 同列 31-C 核内子例，不增主行。诊断结果不能�
 
 > 批次 范围　/　归约与分区错误　/　配置或部署范围外
 
-保留同名的第二条确定性需求。缺少独立可定位的推理触发条件，不能借用 #18 的归约证据。
+CANN V19 R22 为三卡及以上 ReduceScatter。案例中 HCCL 支持确定性计算，LCCL 不支持。浮点加法可能出现 (a+b)+c ≠ a+(b+c)，不同通信次序会使跨卡结果发生差异。该行归独立 HCCL 集合通信工具，#18 单进程归一化与 #38 本地量化传输均不能替代其证据。
 
 ## 硬件条件与跨机通信
 
@@ -1534,7 +1538,7 @@ W9 解除二卡组合白名单，允许任意 DP ≥ 1 × TP ≥ 1 与可选 EP�
 
 | 对象 | 验证式 | 例子与拒绝情形 |
 | --- | --- | --- |
-| DP 与 TP | 均为正整数。常规 PP、DCP、PCP 为 1。Q 头数须能被 TP 整除。 | DP2×TP4 需要 8 名成员。PCP2 另限 DP1×TP1、无 EP、独立清单。 |
+| DP 与 TP | 均为正整数。常规 PP、DCP、PCP 为 1。Q 头数须能被 TP 整除。 | DP2×TP4 需要 8 名成员。PCP 恢复读边使用独立清单和 DP1×TP1、无 EP 的进程组，宽度取自运行态。 |
 | K/V 头 | KV 能被 TP 整除时分片。否则 TP 必须能被 KV 整除并按头复制。 | KV2/TP4 产生两对。KV3/TP4 拒绝 TP_HEAD_PARTITION。 |
 | 投影与专家 | 检查前馈宽度整除。EP 打开时按 DP×TP 核专家总数，核对真实所有者。 | 不整除报 TP_PARTITION 或 EP_PARTITION。Dense 不强取 EP 组。 |
 | 组与身份 | service_replicas.observed_groups 取物理成员，control_groups 可给独立 Dense 引擎编号。 | 逻辑标签仅作控制对账。张量通信必须用本地真实组，不拼接虚拟通信组。 |
@@ -1632,7 +1636,7 @@ W9 已核验 W4A8 W13 快照。这一变体独立于 weight.scale_corruption，�
 | 分页读边 | [`fault_injection/b3/bindings/paged.py:400`](../fault_injection/b3/bindings/paged.py#L400) | `Paged.gated_read(self, path, base, x, *args, **kwargs)` |
 | 持久权重 | [`dcatpfi_tools/service_control.py:431`](../dcatpfi_tools/service_control.py#L431) | `Controller.command(self, action, payload)` |
 | 持久权重 | [`dcatpfi_tools/service_dedicated.py:916`](../dcatpfi_tools/service_dedicated.py#L916) | `PairedControl._transition(self, ctx, name, ev)` |
-| 持久权重 | [`fault_injection/b3/service_snapshot_budget.py:30`](../fault_injection/b3/service_snapshot_budget.py#L30) | `inventory(regions, mode, limits)` |
+| 持久权重 | [bindings/restart.py](../fault_injection/b3/bindings/restart.py) | `recover(binding, lease, final, key, stage)` |
 | 持久权重 | [`fault_injection/b3/service_worker.py:209`](../fault_injection/b3/service_worker.py#L209) | `Binding.step(self, stage, stamp, name)` |
 | 持久权重 | [`fault_injection/b3/service_composite.py:180`](../fault_injection/b3/service_composite.py#L180) | `CompositeSession.step(self, stage, stamp, name, *, operation=None)` |
 | 持久权重 | [`fault_injection/b3/bindings/projections.py:67`](../fault_injection/b3/bindings/projections.py#L67) | `WriteSet.install(self)` |

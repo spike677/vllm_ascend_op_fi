@@ -43,7 +43,7 @@ class Sampling:
     factory=Distribution
 
     def __init__(self,runner,tokenizer,width,eos,seed,name,level,cache=None,*,spec=None,scope='generation',reasoning=None):
-        self.runtime = runtime = RuntimeBridge(runner, finite=name in FINITE, spec=spec)
+        self.runtime = runtime = RuntimeBridge(runner, finite=name in FINITE or spec is not None, spec=spec)
         self.runner, self.sampler, self.seed = runner, runtime.sampler, seed
         self.kind, self.target, self.steps = runtime.kind, runtime.target, runtime.steps
         require(scope!='body' or self.target,'EFFECT_BODY_UNAVAILABLE')

@@ -2,7 +2,9 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W15 映射检查与设备范围
+## W16 映射检查与设备范围
+
+标准 FIA 页宽与查询分段限已核验的 BF16 分页路径。A5 的量化分页和 FP8/MX 投影不计这两项和 #34 的物理命中。
 
 0.30、0.32 和 0.35 三个 A5 镜像共完成 288 个无卡模拟周期。0.35 复核打包缓存路径的输出残差。物理 A5 执行仍待现场确认。
 
@@ -39,7 +41,7 @@ SoC 260 → A5(3) → FP8_OPTIMIZED。核对方法归属、描述符、参数和
 
 来源　W11 A5.md、cycles.csv、operator-matrix.csv、checks/a5.json 和 checks/v41.json。
 
-## A5 浮点投影与快照
+## A5 浮点投影与重载
 
 入口位于 fault_injection/b3/bindings/。a5_device.py 负责 active、review、require_edges 与 exposed。先核真实类、继承方法和读边，再进入五个算子模块。
 
@@ -56,7 +58,7 @@ SoC 260 → A5(3) → FP8_OPTIMIZED。核对方法归属、描述符、参数和
 
 a5_float.py 的 raw、decode、encode 负责位表示与数值互转。scales、store_scale、layout、activation 对齐尺度与激活。uint8 只用于编解码和字节对照。不要把 FP4 码字当成带符号 INT4。
 
-a5_projection.py 依次查 scheme、fmt、producer 和 validate。fields 与 derived 识别相关存储，FloatLease.prepare 和 install 在快照预算内处理持久操作，consume 核对 npu_quant_matmul 实际接收的激活、尺度与权重。清理覆盖派生字段并核对非目标位。
+a5_projection.py 依次查 scheme、fmt、producer 和 validate。fields 与 derived 识别相关存储，原生 StreamLease 流式写入并在重载后逐字段核验，consume 核对 npu_quant_matmul 实际接收的激活、尺度与权重。清理覆盖派生字段并核对非目标位。
 
 ### 验收分母
 

@@ -193,10 +193,20 @@ class NativePlans(unittest.TestCase):
         doc['readers']['gather_vocab_shards']='router._compute_routing'
         self.choose(doc)
         self.assertEqual(c.describe(c.ORDER_NAME,'q4')['consumer'],'router._compute_routing')
-        self.assertEqual(len(commands.records(service_export_names())),38)
+        self.assertEqual(len(commands.records(service_export_names())),41)
+
+    def test_language_ledger_has_no_visual_shortcuts(self):
+        self.full['layer_roles']['roles']['image_patches']=dict(status='not_applicable',reason='LANGUAGE_ONLY')
+        self.choose(self.full)
+        rows=commands.records(service_export_names())
+        self.assertEqual(len(rows),38)
+        self.assertFalse({r['internal'] for r in rows}.intersection(c.PATCH_NAMES))
+        self.assertIn(c.QUERY_TILING,{r['internal'] for r in rows})
+        with self.assertRaisesRegex(ValueError,'PRECISION_LEDGER'):
+            c.check_precision_ledger(rows[1:],revision=2,unavailable=(c.PAGE_TILING,*c.PATCH_NAMES))
 
     def test_all_four_use_one_resolver(self):
-        for profile, count in [('q4',38), ('muse15_w8a8',32), ('muse15_bf16',23), ('v41',38)]:
+        for profile, count in [('q4',41), ('muse15_w8a8',37), ('muse15_bf16',28), ('v41',42)]:
             with self.subTest(profile=profile):
                 doc = json.loads((ROOT/(profile+'.model.json')).read_bytes())
                 release = self.choose(doc)
@@ -282,7 +292,7 @@ class NativePlans(unittest.TestCase):
         topology.pin(pc(1,2,False))
         self.assertFalse(worker.single_engine())
         self.assertFalse(worker.combined())
-        self.assertEqual(len(worker.scope()), 38)
+        self.assertEqual(len(worker.scope()), 41)
 
     def test_packed_footprint_is_never_a_writer(self):
         block = NS(w13_weight=torch.empty(8,1025,1024,dtype=torch.int32),

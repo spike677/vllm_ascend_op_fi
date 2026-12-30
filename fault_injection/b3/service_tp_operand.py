@@ -12,10 +12,11 @@ import struct
 
 import torch
 
-from fault_injection.engines.collective_quant_error import quantize_dequantize
-from .quant_squeeze_v2 import require, _hash
+from fault_injection.engines.collective_quant_error import quantize_dequantize, round_trip
+from .quant_squeeze_v2 import require
 
-MAX_ELEMENTS = 32 * 1024 * 1024
+MAX_ELEMENTS = 32 * 1024 * 1024  # Historical sampling size, not an admission condition.
+_TILE = 1 << 20
 VERSION = 'local-int8-bf16-sum.1'
 
 
@@ -34,6 +35,44 @@ class Prepared:
                 and original.dtype == self.tensor.dtype == torch.bfloat16
                 and original.device == self.tensor.device
                 and _hash(original) == self.original_sha256, 'TP_SOURCE_CHANGED')
+
+
+def _hash(tensor):
+    digest=sha256()
+    for part in tensor.detach().view(-1).split(_TILE):
+        digest.update(part.view(torch.uint8).cpu().numpy())
+    return digest.hexdigest()
+
+
+def _stream(original):
+    # Both passes cover the full physical send including padding. In particular
+    # never choose a different scale per tile or change the collective shape.
+    flat=original.detach().view(-1)
+    maximum=torch.tensor(0.,dtype=torch.float32)
+    old=sha256()
+    for part in flat.split(_TILE):
+        host=part.cpu()
+        old.update(host.view(torch.uint8).numpy())
+        values=host.float()
+        require(bool(torch.isfinite(values).all()),'ROW38_NONFINITE_INPUT')
+        maximum=torch.maximum(maximum,values.abs().amax())
+    step=maximum/127
+    nonzero=bool(maximum)
+    require(not nonzero or step>0,'TP_QUANT_RANGE')
+    private=torch.empty_like(original)
+    changed=0
+    new=sha256()
+    for part,target in zip(flat.split(_TILE),private.view(-1).split(_TILE),strict=True):
+        host=part.cpu()
+        result=round_trip(host.float(),step,host.dtype) if nonzero else host
+        require(bool(torch.isfinite(result).all()),'TP_QUANT_RANGE')
+        bits=int((host.view(torch.int16)!=result.view(torch.int16)).sum())
+        require(bits==int((host!=result).sum()),'TP_QUANT_BITS')
+        changed+=bits
+        new.update(result.view(torch.uint8).numpy())
+        target.copy_(result)
+    require(private.data_ptr()!=original.data_ptr() and _hash(private)==new.hexdigest(),'TP_PRIVATE_SEND')
+    return Prepared(private,old.hexdigest(),new.hexdigest(),struct.pack('>f',step.item()).hex(),changed)
 
 
 def _domain(host, projected, valid):
@@ -57,11 +96,12 @@ def _domain(host, projected, valid):
 
 def prepare(original, rows, width, *, capture=None, valid_rows=None):
     """Apply the existing primitive to the entire physical operand once."""
-    require(type(rows) is int and type(width) is int and min(rows, width) > 0
-            and rows * width <= MAX_ELEMENTS, 'TP_BUFFER_BUDGET')
+    require(type(rows) is int and type(width) is int and min(rows, width) > 0, 'TP_BUFFER_SHAPE')
     require(isinstance(original, torch.Tensor) and original.layout == torch.strided
             and original.dtype == torch.bfloat16 and tuple(original.shape) == (rows, width)
             and original.is_contiguous(), 'TP_SEND_LAYOUT')
+    if capture is None and valid_rows is None and original.numel()>_TILE:
+        return _stream(original)
     # Reproduce the original FP32 division and round-to-nearest-even on the
     # host. In particular do not substitute the device reciprocal path.
     host = original.detach().to('cpu', copy=True)

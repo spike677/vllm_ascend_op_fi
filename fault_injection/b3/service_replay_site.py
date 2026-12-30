@@ -1,5 +1,6 @@
 """Select a real query and paged attention reader, independent of the HC layout."""
 import sys
+import torch
 
 from .quant_squeeze_v2 import require
 from .service_admission import identify, location_identity, runner_api
@@ -81,6 +82,11 @@ def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
     route.update(model=model,group=members,heads=cfg.num_attention_heads,dim=module.head_dim,
                  group_size=spec.gain,consumer=spec.role.reader(model),sinks=model=='v41',
                  first_eligible_row=True,unsharded_tokens=True)
+    if spec.mode=='query_shape_tiling':
+        require(model=='v41' and packed is None and spec.gain==91 and
+                callable(torch.ops._C_ascend.npu_sparse_flash_mla_metadata),
+                'TILING_SWA_REQUIRED')
+        route.update(first_eligible_row=False,query_tile=spec.gain)
     state=adapter.operands(module)
     witness=location_identity(identity,site,adapter.__name__,ownership,
                               dict(operands=state,role=spec.role.version,dispatch=route))
@@ -90,13 +96,16 @@ def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
 
 def validate_group(sites,members,spec):
     require(len(sites)==len(members)>0 and len(set(members))==len(members)
-            and type(spec.gain) is int and spec.gain>0 and spec.mode=='first_key_mass','MASS_MEMBERS')
+            and type(spec.gain) is int and spec.gain>0 and spec.mode in ('first_key_mass','query_shape_tiling'),'MASS_MEMBERS')
     d=sites[0]['dispatch']
     n=len(members)
     m=d['model']
+    partition=spec.mode=='query_shape_tiling'
+    if partition:
+        require(m=='v41' and d.get('query_tile')==spec.gain==91 and 'packed' not in d,'TILING_BRANCH')
     require(m in ('q4','v41') and d['group']==list(members) and d['heads']>0 and d['heads']%n==0
             and d['dim']>0 and d['group_size']==spec.gain and d['consumer']==spec.role.reader(m)
-            and d['sinks'] is (m=='v41') and d['first_eligible_row'] is True
+            and d['sinks'] is (m=='v41') and d['first_eligible_row'] is (not partition)
             and d['unsharded_tokens'] is True and d['sources'],'MASS_PARTITION')
     per=d['heads']//n
     for i,site in enumerate(sites):

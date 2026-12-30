@@ -46,7 +46,7 @@ def validate_group(sites, members, spec):
             and d['pattern'] == plan.pattern and d['exponent'] == plan.exponent
             and d['global_k'] == size*k == d['groups']*d['o_rank']
             and d['groups'] % size == 0 and d['heads'] % size == 0
-            and d['weight_backing'] == 2*h*k <= 512<<20 and min(h,k,d['heads'])>0
+            and d['weight_backing'] == 2*h*k and min(h,k,d['heads'])>0
             and first['site'].endswith('layers.0.self_attn.wo_b'), 'RANGE_ROW_TP')
     for i,s in enumerate(sites):
         require(s['dispatch'] == d and s['site'] == first['site'] and s['replica'] is None
