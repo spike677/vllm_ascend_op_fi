@@ -1,0 +1,567 @@
+{
+  "aliases": [
+    {
+      "alias": "pfi_effect_repeat",
+      "canonical": "effect.repeat",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_garbled",
+      "canonical": "effect.garbled",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_rare_char",
+      "canonical": "effect.rare_char",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_output_degrade",
+      "canonical": "effect.output_degrade",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_script_mix",
+      "canonical": "effect.script_mix",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_script_hangul",
+      "canonical": "effect.script_mix.hangul",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_script_cyrillic",
+      "canonical": "effect.script_mix.cyrillic",
+      "line": "effects",
+      "role": "finite"
+    },
+    {
+      "alias": "pfi_effect_nan",
+      "canonical": "effect.nan",
+      "line": "effects",
+      "role": "diagnostic"
+    },
+    {
+      "alias": "pfi_activation_swigl_614edeaf",
+      "canonical": "activation.swiglu_precision",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "shared_gate",
+      "rows": [
+        3
+      ],
+      "title": "优化器配置与标杆不一致"
+    },
+    {
+      "alias": "pfi_attn_alias_write_loss",
+      "canonical": "attention.alias_write_loss",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "alias",
+      "rows": [
+        27
+      ],
+      "title": "竞品实现不一致：特定私有数据排列格式"
+    },
+    {
+      "alias": "pfi_attn_denom_proxy",
+      "canonical": "attention.denominator_proxy",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "attention_key_mass",
+      "rows": [
+        28
+      ],
+      "title": "tiling切分策略的逻辑异常"
+    },
+    {
+      "alias": "pfi_attention_destin_fdc252f5",
+      "canonical": "attention.destination_misdirect",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "residual_destination",
+      "rows": [
+        26
+      ],
+      "title": "越界读写：内存踩踏覆盖"
+    },
+    {
+      "alias": "pfi_attn_blocksize_tiling",
+      "canonical": "attention.paged_blocksize_tiling",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "attention_key_mass",
+      "rows": [
+        33
+      ],
+      "title": "tiling切分策略不同分支处理精度不一致"
+    },
+    {
+      "alias": "pfi_attn_query_shape_tiling",
+      "canonical": "attention.query_shape_tiling",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "attention_key_mass",
+      "rows": [
+        35
+      ],
+      "title": "浮点数累加序不当"
+    },
+    {
+      "alias": "pfi_comm_allreduce_q_fbda6ca2",
+      "canonical": "comm.allreduce_quant.entry",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "tp_local_quant_sum",
+      "rows": [
+        38
+      ],
+      "title": "通信算子精度误差"
+    },
+    {
+      "alias": "pfi_kv_key_quant_int4_8e7b7d",
+      "canonical": "kv.key_quant.int4.token_post",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "main_cache",
+      "rows": [
+        14
+      ],
+      "title": "KV Cache量化位置编码信息丢失"
+    },
+    {
+      "alias": "pfi_kv_misdirect_in_block",
+      "canonical": "kv.misdirect.in_block",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "main_cache",
+      "rows": [
+        40
+      ],
+      "title": "KV Cache 更新路径中的物理线性地址精度丢失"
+    },
+    {
+      "alias": "pfi_kv_tail_corrupt",
+      "canonical": "kv.tail_corruption",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "main_cache",
+      "rows": [
+        41
+      ],
+      "title": "算子内存越界"
+    },
+    {
+      "alias": "pfi_lm_head_accumula_be1655f3",
+      "canonical": "lm_head.accumulation_precision",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "head_reduction",
+      "rows": [
+        19
+      ],
+      "title": "浮点数累加序不当"
+    },
+    {
+      "alias": "pfi_lm_head_vocabula_b585f578",
+      "canonical": "lm_head.vocabulary_collapse",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "vocabulary",
+      "rows": [
+        12
+      ],
+      "title": "token词表映射坍塌"
+    },
+    {
+      "alias": "pfi_matmul_accumulation_range",
+      "canonical": "matmul.accumulation_range",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "matmul_inputs",
+      "rows": [
+        39
+      ],
+      "title": "累加器溢出"
+    },
+    {
+      "alias": "pfi_matmul_fused_cast",
+      "canonical": "matmul.fused_cast_boundary",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        34
+      ],
+      "title": "矩阵乘加融合后数据格式转换精度丢失"
+    },
+    {
+      "alias": "pfi_mlp_contribution_loss",
+      "canonical": "mlp.contribution_loss",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "mlp_output",
+      "rows": [
+        7
+      ],
+      "title": "参数配置错误"
+    },
+    {
+      "alias": "pfi_moe_expert_overflow",
+      "canonical": "moe.expert_overflow",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "expert_capacity",
+      "rows": [
+        7
+      ],
+      "title": "参数配置错误"
+    },
+    {
+      "alias": "pfi_moe_router_round",
+      "canonical": "moe.router_round",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "expert_routing",
+      "rows": [
+        13
+      ],
+      "title": "MoE 专家路由偏移"
+    },
+    {
+      "alias": "pfi_norm_output_gain",
+      "canonical": "norm.output_gain",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "norm",
+      "rows": [
+        18
+      ],
+      "title": "确定性计算未实现"
+    },
+    {
+      "alias": "pfi_norm_split_reduce",
+      "canonical": "norm.split_reduce",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "norm",
+      "rows": [
+        18
+      ],
+      "title": "确定性计算未实现"
+    },
+    {
+      "alias": "pfi_norm_variance_over",
+      "canonical": "norm.variance_over",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "norm",
+      "rows": [
+        30
+      ],
+      "title": "边界值异常"
+    },
+    {
+      "alias": "pfi_norm_variance_under",
+      "canonical": "norm.variance_under",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "norm",
+      "rows": [
+        30
+      ],
+      "title": "边界值异常"
+    },
+    {
+      "alias": "pfi_pcp_restore_padding",
+      "canonical": "pcp.restore_padding",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "residual_destination",
+      "rows": [
+        8
+      ],
+      "title": "padding策略错误"
+    },
+    {
+      "alias": "pfi_proj_fp16_overflow",
+      "canonical": "projection.fp16_overflow",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection_output",
+      "rows": [
+        23
+      ],
+      "title": "精度溢出：数值格式精度不够导致精度溢出"
+    },
+    {
+      "alias": "pfi_proj_in_buffer_swap",
+      "canonical": "projection.input_buffer_swap",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        20
+      ],
+      "title": "硬件导致算子不支持未拦截"
+    },
+    {
+      "alias": "pfi_proj_in_fp16_cast",
+      "canonical": "projection.input_fp16_cast",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        20
+      ],
+      "title": "硬件导致算子不支持未拦截"
+    },
+    {
+      "alias": "pfi_projection_nonfinite",
+      "canonical": "projection.nonfinite",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "projection_output",
+      "rows": [
+        23
+      ],
+      "title": "精度溢出：数值格式精度不够导致精度溢出"
+    },
+    {
+      "alias": "pfi_quant_activation_requant",
+      "canonical": "quant.activation_requant",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        11
+      ],
+      "title": "关键层/敏感算子精度坍塌"
+    },
+    {
+      "alias": "pfi_quant_batch_scal_8de01d8b",
+      "canonical": "quant.batch_scale_crowding",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        15
+      ],
+      "title": "大Batch下推理精度偏差"
+    },
+    {
+      "alias": "pfi_quant_early_dequant",
+      "canonical": "quant.early_dequant",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        31
+      ],
+      "title": "融合算子反量化位置不当"
+    },
+    {
+      "alias": "pfi_quant_previous_t_61a16aae",
+      "canonical": "quant.previous_token_scale",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        31
+      ],
+      "title": "融合算子反量化位置不当"
+    },
+    {
+      "alias": "pfi_quant_rounding_bias",
+      "canonical": "quant.rounding_bias",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        37
+      ],
+      "title": "浮点 round 舍入方式处理与GPU不一致"
+    },
+    {
+      "alias": "pfi_quant_saturation",
+      "canonical": "quant.saturation",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        9
+      ],
+      "title": "离群值饱和"
+    },
+    {
+      "alias": "pfi_quant_scale_overestimate",
+      "canonical": "quant.scale_overestimate",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        10
+      ],
+      "title": "离群值数值挤压"
+    },
+    {
+      "alias": "pfi_quant_scale_tran_3e4f6207",
+      "canonical": "quant.scale_transfer_corruption",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        31
+      ],
+      "title": "融合算子反量化位置不当"
+    },
+    {
+      "alias": "pfi_rope_offset_wraparound",
+      "canonical": "rope.offset_wraparound",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "rotary",
+      "rows": [
+        22
+      ],
+      "title": "tensor下标超出数值范围"
+    },
+    {
+      "alias": "pfi_rope_position_clip",
+      "canonical": "rope.position_clip",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "rotary",
+      "rows": [
+        6
+      ],
+      "title": "代码实现逻辑错误：未考虑长序列适配"
+    },
+    {
+      "alias": "pfi_rope_position_row_swap",
+      "canonical": "rope.position_row_swap",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "rotary",
+      "rows": [
+        22
+      ],
+      "title": "tensor下标超出数值范围"
+    },
+    {
+      "alias": "pfi_sampling_exp_noise",
+      "canonical": "sampling.exponential_noise",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "sampler",
+      "rows": [
+        24
+      ],
+      "title": "算子实现精度不一致：指数函数精度实现错误"
+    },
+    {
+      "alias": "pfi_sampling_repeat_counter",
+      "canonical": "sampling.repeat_counter",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "sampler",
+      "rows": [
+        24
+      ],
+      "title": "算子实现精度不一致：指数函数精度实现错误"
+    },
+    {
+      "alias": "pfi_vision_compute_precision",
+      "canonical": "vision.compute_precision",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "image_patches",
+      "rows": [
+        16,
+        20,
+        32
+      ],
+      "title": "低精度误差累积"
+    },
+    {
+      "alias": "pfi_vision_image_previous",
+      "canonical": "vision.image_previous",
+      "fidelity": "输出效果代理",
+      "line": "precision",
+      "role": "image_patches",
+      "rows": [
+        20
+      ],
+      "title": "硬件导致算子不支持未拦截"
+    },
+    {
+      "alias": "pfi_vision_input_quant",
+      "canonical": "vision.input_quant",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "image_patches",
+      "rows": [
+        32
+      ],
+      "title": "输入数据类型强转低精丢失"
+    },
+    {
+      "alias": "pfi_vision_operand_quant",
+      "canonical": "vision.operand_quant",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "image_patches",
+      "rows": [
+        20
+      ],
+      "title": "硬件导致算子不支持未拦截"
+    },
+    {
+      "alias": "pfi_vision_spatial_padding",
+      "canonical": "vision.spatial_padding",
+      "fidelity": "算子边界等价近似",
+      "line": "precision",
+      "role": "image_patches",
+      "rows": [
+        17
+      ],
+      "title": "代码实现逻辑错误：padding策略实现错误"
+    },
+    {
+      "alias": "pfi_weight_rq_bias",
+      "canonical": "weight.requant_bias",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        2
+      ],
+      "title": "权重量化错误"
+    },
+    {
+      "alias": "pfi_weight_scale_corruption",
+      "canonical": "weight.scale_corruption",
+      "fidelity": "原机理一致",
+      "line": "precision",
+      "role": "projection",
+      "rows": [
+        21
+      ],
+      "title": "NPU适配引入额外参数"
+    }
+  ],
+  "aliases_sha256": "c60da06df53791cd03432e9e5153a68d0ebecacbd6cbb1b53b547f1c4ff18ef7",
+  "cfe_sha256": "53fcc34990488d2698fea2c668877fc38442fd8cf47942e54f09350a113c86ab",
+  "implementation": "a55130b196c8e9f41439c1884a34d8ad3a0adf6ace27ab2f7e284d60274359fd",
+  "qualification_granted": false,
+  "registry": "../precision_fi/dcatpfi-registry",
+  "schema": "dcat.cfe.sibling.1",
+  "version": "0.5.0.dev2026123105"
+}

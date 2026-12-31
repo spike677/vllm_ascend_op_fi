@@ -1,0 +1,93 @@
+{
+  "facts": [
+    {
+      "path": "/vllm-workspace/vllm/vllm/models/qwen4_exp/amd/model.py",
+      "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+      "decoder": "Qwen4ExpDecoderLayer",
+      "lines": [
+        184,
+        345
+      ],
+      "members": [
+        "attn_hyper_connection",
+        "config",
+        "layer_idx",
+        "layer_type",
+        "linear_attn",
+        "mlp",
+        "mlp_hyper_connection",
+        "ple",
+        "self_attn",
+        "use_hc_sequence_parallel",
+        "use_sequence_parallel"
+      ],
+      "normalization": [
+        "GatedResidual"
+      ],
+      "has_input_layernorm": false
+    },
+    {
+      "path": "/vllm-workspace/vllm/vllm/models/qwen4_exp/nvidia/model.py",
+      "sha256": "061df19d5f34df5d26ebfb814be0c6935c261ea8d74e3550fc7f61b5f5acaf89",
+      "decoder": "Qwen4ExpDecoderLayer",
+      "lines": [
+        197,
+        369
+      ],
+      "members": [
+        "attn_hyper_connection",
+        "config",
+        "layer_idx",
+        "layer_type",
+        "linear_attn",
+        "mlp",
+        "mlp_hyper_connection",
+        "ple",
+        "self_attn",
+        "use_hc_sequence_parallel",
+        "use_sequence_parallel"
+      ],
+      "normalization": [
+        "GatedResidual"
+      ],
+      "has_input_layernorm": false
+    }
+  ],
+  "paths": [
+    "/vllm-workspace/vllm/vllm/models/qwen4_exp/nvidia/model.py",
+    "/vllm-workspace/vllm/vllm/models/qwen4_exp/amd/model.py"
+  ],
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "removed": true,
+  "devices": [],
+  "docker": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "dcat-w19-1231-ast",
+    "--runtime",
+    "runc",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--cpus",
+    "1",
+    "--memory",
+    "2g",
+    "-v",
+    "/dev/null:/etc/ld.so.preload:ro",
+    "--entrypoint",
+    "python3",
+    "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "-I",
+    "-B",
+    "-S",
+    "-c",
+    "import ast,hashlib,json,os,sys\nfrom pathlib import Path\nroots=[Path('/vllm-workspace'),Path('/usr/local'),Path('/opt')]\ncandidates=[]\nfor r in roots:\n    if r.exists():\n        for p in r.rglob('*.py'):\n            if p.is_file() and b'class Qwen4ExpDecoderLayer' in p.read_bytes():\n                candidates.append(p)\n    if candidates:break\nfacts=[]\nfor path in sorted(set(x.resolve()for x in candidates)):\n    data=path.read_bytes()\n    node=ast.parse(data)\n    for c in ast.walk(node):\n        if not isinstance(c,ast.ClassDef) or c.name!='Qwen4ExpDecoderLayer':continue\n        attrs=sorted(set(n.attr for n in ast.walk(c)if isinstance(n,ast.Attribute)and isinstance(n.value,ast.Name)and n.value.id=='self'))\n        names=sorted(set(i.id for i in ast.walk(c)if isinstance(i,ast.Name)and ('Residual' in i.id or 'Norm' in i.id)))\n        facts.append(dict(path=str(path),sha256=hashlib.sha256(data).hexdigest(),decoder=c.name,lines=[c.lineno,c.end_lineno],members=attrs,normalization=names,has_input_layernorm='input_layernorm' in attrs))\nprint(json.dumps(dict(launch=dict(argv=sys.orig_argv,env=dict(os.environ)),facts=facts,paths=[str(x) for x in candidates])))\n"
+  ]
+}

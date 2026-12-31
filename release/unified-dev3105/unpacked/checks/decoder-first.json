@@ -1,0 +1,39 @@
+{
+  "facts": [],
+  "paths": [
+    "/vllm-workspace/vllm-ascend/vllm_ascend/models/qwen4_exp/model.py"
+  ],
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "removed": true,
+  "devices": [],
+  "docker": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "dcat-w19-1231-ast",
+    "--runtime",
+    "runc",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--cpus",
+    "1",
+    "--memory",
+    "2g",
+    "-v",
+    "/dev/null:/etc/ld.so.preload:ro",
+    "--entrypoint",
+    "python3",
+    "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "-I",
+    "-B",
+    "-S",
+    "-c",
+    "import ast,hashlib,json,os,sys\nfrom pathlib import Path\nroots=[Path('/vllm-workspace'),Path('/usr/local'),Path('/opt'),Path('/workspace')]\ncandidates=[]\nfor r in roots:\n    if r.exists():\n        candidates.extend(p for pattern in ('*/vllm_ascend/models/qwen4_exp/model.py','vllm_ascend/models/qwen4_exp/model.py','python*/lib/python*/site-packages/vllm_ascend/models/qwen4_exp/model.py','*/vllm/vllm/models/qwen4_exp/model.py') for p in r.glob(pattern))\nif not candidates:\n    for r in roots:\n        if r.is_dir():candidates+=list(r.glob('**/qwen4_exp/model.py'))\nfacts=[]\nfor path in sorted(set(x.resolve()for x in candidates)):\n    data=path.read_bytes()\n    node=ast.parse(data)\n    for c in node.body:\n        if not isinstance(c,ast.ClassDef) or c.name!='Qwen4ExpDecoderLayer':continue\n        attrs=sorted(set(n.attr for n in ast.walk(c)if isinstance(n,ast.Attribute)and isinstance(n.value,ast.Name)and n.value.id=='self'))\n        names=sorted(set(i.id for i in ast.walk(c)if isinstance(i,ast.Name)and ('Residual' in i.id or 'Norm' in i.id)))\n        facts.append(dict(path=str(path),sha256=hashlib.sha256(data).hexdigest(),decoder=c.name,lines=[c.lineno,c.end_lineno],members=attrs,normalization=names,has_input_layernorm='input_layernorm' in attrs))\nprint(json.dumps(dict(launch=dict(argv=sys.orig_argv,env=dict(os.environ)),facts=facts,paths=[str(x) for x in candidates])))\n"
+  ]
+}
