@@ -15,3 +15,4 @@
 - DeepSeek V4.1-Flash 全权重 DP2×TP4、EP8 关闭融合，分别对 `moe.expert_overflow` 和 `moe.router_round` 核对 AlltoAllV、MC2 的非自逆映射、消费和停注。124 历史服务走 AllGather。
 - Muse 1.5 BF16 52 层 TP4 每秩 8Q 对 1KV。`attention.paged_blocksize_tiling` 先跑 3500 token 短对照，换前缀再跑 4800 token 并解码 4 步，核对所有全局层明细与恢复回执。
 - A5 仍需实机。保留完整启动、各秩命中和清场记录。
+## W19 另附原始统计包 · [视觉 #16 / #32 定位说明](msprobe-fault16-32/README.md) · [下载 statistics-original.zip](msprobe-fault16-32/statistics-original.zip)
