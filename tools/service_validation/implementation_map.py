@@ -68,7 +68,7 @@ def locations():
     logits='vocabulary:HeadProjection.apply vocabulary:HeadProjection.gather vocabulary_read:HeadRead.deliver'
     activation=Sources('!primitives:activation_quant projection:transform_projection',
                        linear+' '+grouped,packets,v)
-    patches='visual_ops:patch_operands visual_read:PatchCall.project visual_read:PatchCall.read'
+    patches='visual_ops:patch_operands visual_read:PatchCall.execute visual_read:PatchCall.project visual_read:PatchCall.read'
     return {
         'weight':Sources('!primitives:offset_signed_codes !primitives:weight_requant persistent_write:Offset.target',
                          'projection:PersistentOperands.install '+persistent,q,v),
@@ -157,6 +157,7 @@ def locations():
                                  'tp_operand:decide tp_sum:TPSum.collective tp_sum:TPSum.read'),
         'patch_input_e4m3fn':Sources('visual_ops:e4m3fn_inputs',patches,reuse='same_computation_distinct_operands'),
         'image_previous':Sources('visual_ops:previous_patches',patches,reuse='same_computation_distinct_operands'),
+        'operand_quant':Sources('visual_ops:symmetric_quant',patches,reuse='independent'),
         'patch_truncate_fp16':Sources('!primitives:mantissa',patches,reuse='independent'),
         'patch_asymmetric':Sources('!vision:asymmetric_patch_padding',patches,reuse='independent'),
     }
@@ -450,7 +451,8 @@ def _binding_inputs(model,mode):
         'router_round':_needs('非哈希有效得分对齐选择、逻辑专家和物理回传，换序与换员分列',v,m),
         'key_post_int4':_needs('按请求和位置追踪独立 K 与未改的 V' if q else '追踪联合 KV 旋转后缀和共同读者',*cache),
         'alias_lost_update':_needs('GDN 同代解码状态槽的相邻写和读回' if q else '旋转原视图与副本、真实 scatter 和 MLA',*cache),
-        'patch_truncate_fp16':_needs('卷积操作数和有效图块，线性塔不能代证',v,m),
+        'operand_quant':_needs('投影独立尺度、输入与权重及可选偏置',v,m),
+        'patch_truncate_fp16':_needs('实际卷积或线性投影操作数和有效图块',v,m),
         'patch_asymmetric':_needs('图块卷积非对称补边代理，不能代证转置卷积',v,m),
         'split_reduce':_needs('实际 RMS 输入、分块均方、稳定项与权重',v,m),
         'input_fp16_cast':_needs('实际有效行、浮点权重或可解码 W8 权重及 FP16 乘积',v,m),

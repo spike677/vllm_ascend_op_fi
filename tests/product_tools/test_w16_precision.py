@@ -25,7 +25,7 @@ class Ledger(unittest.TestCase):
         for path in sorted((Path(__file__).resolve().parents[2]/'models').glob('*.model.json')):
             doc = json.loads(path.read_bytes())
             rows = catalogue(doc)
-            self.assertEqual(len(rows),44)
+            self.assertEqual(len(rows),45)
             self.assertEqual(rows[cat.PCP_NAME]['reason'],'PCP_NOT_ENABLED')
             self.assertEqual([n for n,r in catalogue(doc,pcp_size=4).items() if r['status']=='candidate'],
                              [cat.PCP_NAME])
@@ -41,7 +41,7 @@ class Ledger(unittest.TestCase):
                 self.assertEqual(rows[cat.QUERY_TILING]['status'],'candidate')
                 self.assertEqual(rows[cat.PAGE_TILING]['reason'],'SPARSE_PAGE_TILING_UNPROVEN')
             union.update(n for n,r in rows.items() if r['status']=='candidate')
-        self.assertEqual(len(union),43)
+        self.assertEqual(len(union),44)
         self.assertEqual({cat.describe(n,'q4')['row'] for n in union},cat.NATIVE_RUNTIME_ROWS)
         self.assertEqual(cat.NATIVE_RUNTIME_ROWS|{8},set(range(1,42))-cat.OUT_OF_SCOPE)
         self.assertFalse(cat.OFFLINE_ONLY)
@@ -67,9 +67,9 @@ class Ledger(unittest.TestCase):
 
     def test_aliases(self):
         entries = standard_names()
-        self.assertEqual(len(entries),52)
+        self.assertEqual(len(entries),54)
         new = {cat.SERVICE_ONLY[n]['public'] for n in cat.ONLINE_ADDITIONS}
-        old = sorted((a,n,line,role) for a,(n,line,role) in entries.items() if n not in new)
+        old = sorted((a,n,line,role) for a,(n,line,role) in entries.items() if n not in new | {'vision.operand_quant','sampling.exponential_noise'})
         self.assertEqual(len(old),47)
         self.assertEqual(hashlib.sha256(repr(old).encode()).hexdigest(),'79060fdfab49739b30ba9e39406e2da37ced6bc7b44415ef3f03048c1dca055d')
 

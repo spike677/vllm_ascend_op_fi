@@ -1,4 +1,4 @@
-"""Pure actual Conv3d operand/geometry and numeric-consumer joins."""
+"""Pure actual convolution operand/geometry and numeric-consumer joins."""
 from .contract_dataflow import DataflowIndex,SchemaRule,tensor_key
 from .foundation_binding import require
 from .module_contracts import RULES
@@ -26,25 +26,38 @@ def review_pages(pages,sites,*,handler=None):
             calls=[e for e in index.events[begin['sequence']+1:event['sequence']] if e['kind']=='operator'
                 and e['schema'] in SCHEMAS and e.get('module_stack',[])[-1:]==[event['site']]]
             require(len(calls)==1,'VISION_ONE_REAL_CONV_REQUIRED');call=calls[0]
-            options=dict(stride=[2,16,16],padding=[0,0,0],dilation=[1,1,1],groups=1)
-            if call['schema']==CONVOLUTION:options.update(transposed=False,output_padding=[0,0,0])
-            require(call.get('actual_options_complete') is True and call['actual_options']==options,'VISION_REAL_OPTIONS')
+            from .vision import spatial_geometry
             x,w=one(begin['inputs'],'input'),one(begin['inputs'],'weight')
-            require(len(x['shape'])==5 and x['shape'][0]>0 and x['shape'][1:]==[3,2,16,16] and
-                len(w['shape'])==5 and w['shape'][1:]==[3,2,16,16],'VISION_PATCH_LAYOUT')
+            xs,ws=x['shape'],w['shape']
+            rank=len(ws)-2
+            require(rank in (2,3) and len(xs)==len(ws) and min(xs+ws)>0,'VISION_PATCH_LAYOUT')
+            # Earlier non-overlapping patch records carried no module options.
+            options=dict(begin.get('options',dict(stride=ws[2:],padding=[0]*rank,
+                                                  dilation=[1]*rank,groups=1)))
+            if call['schema']==CONVOLUTION:
+                options.update(transposed=False,output_padding=[0]*rank)
+            require(call.get('actual_options_complete') is True and call['actual_options']==options,
+                    'VISION_REAL_OPTIONS')
+            s,p,d,g=(options[k] for k in ('stride','padding','dilation','groups'))
+            require(all(len(v)==rank for v in (s,p,d)) and min(s+d)>0 and min(p)>=0
+                    and g>0 and xs[1]==ws[1]*g and ws[0]%g==0,'VISION_PATCH_GROUPS')
+            grid=[(a+2*b-e*(k-1)-1)//c+1 for a,k,b,c,e in zip(xs[2:],ws[2:],p,s,d)]
+            require(min(grid)>0,'VISION_PATCH_GRID')
             for name in ('input','weight','bias'):
                 original=begin['inputs'].get(name,[]);actual=call['inputs'].get(name,[])
                 require(len(original)==len(actual)<=1,'VISION_OPERAND_STRUCTURE')
                 if not original:continue
                 a,b=original[0],actual[0]
-                changed=handler in ('compute_precision','operand_cast') or name=='input' and handler in ('padding','input_quant','operand_quant') or name=='weight' and handler=='operand_quant'
+                changed=handler in ('compute_precision','operand_cast','operand_quant') or name=='input' and handler in ('padding','input_quant')
                 if not changed:same(a,b,'VISION_ORIGINAL_OPERAND:'+name);continue
                 expected=list(a['shape'])
-                if handler=='padding':expected[-2:]=[31,31]
+                if handler=='padding':
+                    axes=spatial_geometry(xs,ws[2:],s,p,d)
+                    expected[-2:]=[a+min(shift,room) for a,(_,shift,room) in zip(xs[-2:],axes)]
                 require(b['shape']==expected and b['dtype']==('torch.float16' if handler in ('compute_precision','operand_cast') else a['dtype'])
                     and b['storage_id']!=a['storage_id'],'VISION_PRIVATE_OPERAND:'+name)
             require(len(call['outputs'])==len(event['outputs'])==1,'VISION_RETURN_STRUCTURE')
-            expected=[x['shape'][0],w['shape'][0],1,1,1]
+            expected=[xs[0],ws[0],*grid]
             require(call['outputs'][0]['shape']==event['outputs'][0]['shape']==expected and
                 event['outputs'][0]['dtype']==x['dtype'],'VISION_RETURN_GEOMETRY')
             if handler not in ('compute_precision','operand_cast','output_gain'):

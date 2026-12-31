@@ -40,7 +40,7 @@ class OriginalLedger(unittest.TestCase):
     def test_spelling_compatibility(self):
         old=sorted((a,name,line,role) for a,(name,line,role) in standard_names().items()
                    if name not in {cat.SERVICE_ONLY[n]['public'] for n in cat.ONLINE_ADDITIONS}
-                   and name not in ('quant.early_dequant','projection.input_fp16_cast','norm.split_reduce'))
+                   and name not in ('sampling.exponential_noise','vision.operand_quant','quant.early_dequant','projection.input_fp16_cast','norm.split_reduce'))
         self.assertEqual(len(old),44)
         self.assertEqual(hashlib.sha256(repr(old).encode()).hexdigest(),'ffc5954d7a1db587889ca1e51c4e10e56057171d7539cea1b61a79da1c27f221')
 
@@ -161,6 +161,7 @@ class Compute(unittest.TestCase):
         o=object.__new__(LinearBinding)
         o._init_schedule(None,NS(),ops,Projection('input_fp16_cast'),False)
         o.a5_producer=None
+        o.role='projection'  # __new__ bypasses the role assigned in LinearBinding.__init__.
         x=torch.tensor([[1e-9,2],[1,2],[2,3],[3,4],[4,5]]).bfloat16()
         o.thread=threading.get_ident()
         o.frame=({}, {})

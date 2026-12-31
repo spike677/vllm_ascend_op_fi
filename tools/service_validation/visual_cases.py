@@ -178,7 +178,7 @@ ROUTE_DELTA = 'q4-bound-routes-v1'
 ROUTE_DELTA_NAMES = ('b3.row7.expert_overflow','b3.row13.router_round')
 VISUAL_DELTA = 'q4-bound-visual-v1'
 VISUAL_DELTA_NAMES = ('b3.row16.visual_compute_precision','b3.row17.spatial_padding',
-                      'b3.row32.visual_input_quant','b3.row20.image_previous')
+                      'b3.row32.visual_input_quant','b3.row20.visual_operand_quant','b3.row20.image_previous')
 
 
 def visual_batches():

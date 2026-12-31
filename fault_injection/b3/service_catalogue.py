@@ -33,7 +33,7 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
 SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
                 '撤销采样包装，释放私有操作数，不回卷业务随机数流','choose_random_token')
 PATCH = Role('image_patches','image_patches.1',
-             '图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效',
+             '视觉塔读取输入块时，仅在当前卷积或线性投影调用中生效',
              '排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存','read_patch_projection')
 TP_SUM = Role('tp_local_quant_sum','tp_local_quant_sum.1',
               '行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前，或 A5 原生量化包首次发送前',
@@ -111,7 +111,7 @@ def check_precision_ledger(rows, *, revision=1, unavailable=()):
         raise ValueError('PRECISION_SCOPE')
     excluded = {SERVICE_ONLY[n]['row'] for n in excluded_names.intersection(TILING_NAMES)} if revision==2 else {33,34,35}
     expected = Counter(runtime-excluded)
-    expected.update((7,20,30,31))
+    expected.update((7,20,20,30,31))
     if revision == 2:
         expected.update((18,20,22,23,31))
         for name in excluded_names.intersection(PATCH_NAMES):
@@ -168,7 +168,8 @@ class Contract:
         if self.role==TP_SUM and (self.mode!='local_int8_sum' or type(self.gain) is not int or self.gain!=8):
             raise ValueError('SERVICE_TP_SUM_BITS')
         if self.role==PATCH:
-            levels = {'patch_truncate_fp16':range(1,11),'patch_asymmetric':(15,),
+            levels = {'patch_truncate_fp16':range(1,11),'operand_quant':(2,4,8),
+                      'patch_asymmetric':(1,),
                       'patch_input_e4m3fn':(3,),'image_previous':(1,)}
             if type(self.gain) is not int or self.gain not in levels.get(self.mode,()):
                 raise ValueError('SERVICE_PATCH_PARAMETERS')
@@ -399,15 +400,20 @@ PATCH_PRECISION = 'b3.row16.visual_compute_precision'
 PATCH_PADDING = 'b3.row17.spatial_padding'
 PATCH_CAST = 'b3.row32.visual_input_quant'
 PATCH_PREVIOUS = 'b3.row20.image_previous'
-PATCH_NAMES = (PATCH_PRECISION,PATCH_PADDING,PATCH_CAST,PATCH_PREVIOUS)
+PATCH_OPERAND = 'b3.row20.visual_operand_quant'
+PATCH_NAMES = (PATCH_PRECISION,PATCH_PADDING,PATCH_CAST,PATCH_OPERAND,PATCH_PREVIOUS)
 if not all(k in LIBRARY and k not in CONTRACTS for k in PATCH_NAMES[:-1]):
     raise ValueError('SERVICE_PATCH_NAME')
 CONTRACTS[PATCH_PRECISION] = Contract('patch_truncate_fp16',10,'3.0.0',
-    '将图像 Conv3d 的输入、权重和偏置转为 FP16 并截去 {gain} 位小数尾数',
-    '仅在实际卷积使用副本，输出转回原类型，保持卷积属性与原权重',
-    '按实参核对位差、输出及位置加法。卷积内部累加精度待证',PATCH)
-CONTRACTS[PATCH_PADDING] = Contract('patch_asymmetric',15,'3.0.0',
-    '在图像 Conv3d 的输入顶部和左侧各补 {gain} 个零',
+    '将投影的输入、权重与可选偏置转为 FP16 并截去 {gain} 位小数尾数',
+    '仅在实际卷积或线性投影使用副本，输出转回原类型，保持卷积属性与原权重',
+    '按实参核对位差、输出与首读者。核内累加精度待证',PATCH)
+CONTRACTS[PATCH_OPERAND] = Contract('operand_quant',4,'1.0.0',
+    '分别对输入、权重与可选偏置作 {gain} 位逐张量对称伪量化',
+    '独立计算尺度，零张量保持零，原参数只读，输出回到原类型',
+    '核实真实线性或卷积投影消费各操作数及其首读者',PATCH)
+CONTRACTS[PATCH_PADDING] = Contract('patch_asymmetric',1,'3.1.0',
+    '按实际卷积网格向左和上错移 {gain} 次并补零，按需裁去右下边缘',
     '保持输出网格、权重、时间轴、步幅和卷积属性',
     '核对实际输入空间边界与位置相加。属于普通卷积代理，未复现转置卷积输出高度异常',PATCH)
 CONTRACTS[PATCH_CAST] = Contract('patch_input_e4m3fn',3,'3.0.0',

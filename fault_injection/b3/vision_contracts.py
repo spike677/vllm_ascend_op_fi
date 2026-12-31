@@ -36,7 +36,7 @@ class VisionContracts(ModuleContracts):
         for site,module in modules.items():
             validate(module)
             refs,sources=function_identity(module)
-            for name in ('_forward_conv',):
+            for name in (('_forward_conv',) if hasattr(module,'_forward_conv') else ('_conv_forward',)):
                 fn=getattr(module,name);declared=inspect.getattr_static(type(module),name,None)
                 require(inspect.ismethod(fn) and fn.__self__ is module and fn.__func__ is declared,'VISION_REAL_CONV_METHOD')
                 refs.extend(((module,name,fn.__func__,module),(type(module),name,declared,None)))

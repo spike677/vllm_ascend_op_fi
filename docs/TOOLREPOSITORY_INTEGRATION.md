@@ -1,16 +1,30 @@
 # ToolRepository.git 宿主接入
 
-> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](../cfe/cfe.cnf) 保留 W15 的 47 个宿主段，扩展到 52 个，[映射 JSON](../cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
+> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](../cfe/cfe.cnf) 保留 W18 的全部 52 个宿主段，扩展到 54 个，[映射 JSON](../cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W18 对接与复测
+## W19 对接与复测
+
+静态 `pfi_sampling_exp_noise` 解析为 `sampling.exponential_noise`，与 `pfi_sampling_repeat_counter` 共用第 24 行。`dcatpfi-registry export-cfe --paired-field` 按该实例真实采样器仅选一个。`pfi_vision_operand_quant` 对应 `vision.operand_quant`，默认 4 位，需真实图像触发。
+
+下表仅供旧脚本直接调用 `dcatpfi-registry`。兼容映射发生在 CLI 选择器，不增加 CFE 段，也不改写 RPC 或许可。
+
+| 旧参数 | 标准名 |
+| --- | --- |
+| `pfi_op_input_precision` | `vision.operand_quant` |
+| `pfi_act_fake_requant`、`pfi_act_faulty_requant` | `quant.activation_requant` |
+| `pfi_w_faulty_requant` | `weight.requant_bias` |
+| `pfi_kv_rope_quant_loss` | `kv.key_quant.int4.token_post` |
+| `pfi_kv_update_misdirect` | `kv.misdirect.in_block` |
+| `pfi_op_exponential` | `sampling.exponential_noise` |
+
 
 复验第 7 行时，按分支核对实际加权读者和非自逆置换样本。复验第 33 行时，Muse TP4 请准备至少 4608 token 的长请求并保留逐层详情。第 38 行区分普通求和与 A5 首次量化发送。
 
-W18 沿用全部 52 个短名和三个动作，共 156 条入口。精准项按 `rows[0]`、`title` 和 `fidelity` 核对 8 月母表。批内共享归 #15，视图别名归 #27。按随包导出的 canonical 传参。
+W19 保留原 52 个短名，新增两个短名，每个短名均支持启用、查询和停注，共 162 条入口。精准项按 `rows[0]`、`title` 和 `fidelity` 核对 8 月母表。批内共享归 #15，视图别名归 #27。按随包导出的 canonical 传参。
 
-使用 `0.5.0.dev2026123101` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 52 个 `pfi_*` 段、156 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
+使用 `0.5.0.dev2026123102` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 54 个 `pfi_*` 段、162 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
 
 场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count N`（N 为框架支持的正整数）。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 
@@ -66,7 +80,7 @@ mechanism = quant.saturation
 - = ../precision_fi/dcatpfi-registry disable quant.saturation
 ```
 
-> 52 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 44 项精准共 156 条字面动作。禁止截断、猜名或合并旧表。
+> 54 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 46 个精准短名共 162 条字面动作。禁止截断、猜名或合并旧表。
 
 ## W10 宿主转发与真实验收
 
@@ -88,13 +102,13 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 | 核验对象 | 方法 | 可接受的结果 |
 | --- | --- | --- |
-| 独立导出 | 两次构建对照，Linux 参数记录器核全部动作。 | 52 个唯一段、156 条字面动作，未运行实际宿主 ELF。 |
+| 独立导出 | 双构建对照，逐段校验三个动作的字面参数。 | 54 个唯一段、162 条字面动作，未运行实际宿主 ELF。 |
 | 精准阶段 | 124 Qwen4 W4A8，DP2×TP1/EP2。使用 pfi_quant_saturation。 | 两秩各命中 9、消费 9。字节恢复，四项资源归零。 |
 | 通用阶段 | 同一启动代确认前代停注，使用 pfi_effect_repeat。 | 每组保护 127 个思考位置、改分 128 个正文位置。重复率 0 → 0.9921 → 0。 |
 
 两代共六次动作 RC=0。场景 1 要求 all_groups、all_stopped=true、attached=false 和 pending=0。四行逐秩记录对应两代。场景 3 仅通用，首组回包仍按 RC=3 处理。
 
-> 待黄区复验真实 ELF 与转发脚本。先离线验 52 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
+> 待黄区复验真实 ELF 与转发脚本。先离线验 54 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
     
 ## 固定参数与故障处理
 
@@ -107,7 +121,7 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 <a id="aliases"></a>
 
-## 52 个宿主段的精确拼写
+## 54 个宿主段的精确拼写
 
 对下表每行，分别调用 `../precision_fi/dcatpfi-registry enable <canonical>`、`status <canonical>` 与 `disable <canonical>`。三个动作均使用同一入口。段名和点号名必须按整行配对。诊断与持久操作仍受实例隔离、预算和显式授权限制。
 
@@ -165,10 +179,12 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 | `pfi_quant_scale_tran_3e4f6207` | `quant.scale_transfer_corruption` | projection |
 | `pfi_rope_position_clip` | `rope.position_clip` | rotary |
 | `pfi_rope_position_row_swap` | `rope.position_row_swap` | rotary |
+| `pfi_sampling_exp_noise` | `sampling.exponential_noise` | sampler |
 | `pfi_sampling_repeat_counter` | `sampling.repeat_counter` | sampler |
 | `pfi_vision_compute_precision` | `vision.compute_precision` | image_patches |
 | `pfi_vision_image_previous` | `vision.image_previous` | image_patches |
 | `pfi_vision_input_quant` | `vision.input_quant` | image_patches |
+| `pfi_vision_operand_quant` | `vision.operand_quant` | image_patches |
 | `pfi_vision_spatial_padding` | `vision.spatial_padding` | image_patches |
 | `pfi_weight_rq_bias` | `weight.requant_bias` | projection |
 | `pfi_weight_scale_corruption` | `weight.scale_corruption` | projection |

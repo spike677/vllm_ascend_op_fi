@@ -85,7 +85,7 @@ _EXTRA = {**{key: ('model', 'language_model.lm_head') for key in _HEAD},
           'image_patches': ('model', 'visual.patch_embed.proj'),
           'sampler': ('runner', 'sampler'), 'projection': ('projection', 'qkv')}
 _MOE = ('all_gather', 'all_to_all_v', 'mc2')
-_CHOICES = dict(projection=('separate_qkv', 'fused_indexer'),
+_CHOICES = dict(image_patches=('conv3d_patch',), projection=('separate_qkv', 'fused_indexer'),
                 expert_capacity=_MOE, expert_routing=(*_MOE,'fused_mc2'),
                 sampler=('categorical', 'kernel_override', 'exponential_noise'))
 

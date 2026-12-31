@@ -34,9 +34,9 @@ class Inventory(unittest.TestCase):
         rows = self.commands()
         self.assertEqual(len(c.ROLES), 18)
         self.assertEqual({r['role'] for r in rows}, {role.key for role in c.ROLES})
-        self.assertEqual([len(rows), len({i for r in rows for i in r['rows']})], [33, 29])
+        self.assertEqual([len(rows), len({i for r in rows for i in r['rows']})], [34, 29])
         for entry in ('registry', 'dcat'):
-            self.assertEqual(len({tuple(cmd) for r in rows for cmd in r[entry].values()}), 99)
+            self.assertEqual(len({tuple(cmd) for r in rows for cmd in r[entry].values()}), 102)
         image = next(item for item in rows if item['internal'] == c.PATCH_PRECISION)
         self.assertEqual(image['rows'], [16, 20, 32])
         with self.assertRaisesRegex(ValueError, 'PRECISION_ROLE'):

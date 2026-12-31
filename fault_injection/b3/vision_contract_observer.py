@@ -6,7 +6,8 @@ from .quant_contract_observer import actual_options
 
 CONV3D='aten::conv3d(Tensor input, Tensor weight, Tensor? bias=None, SymInt[3] stride=[1, 1, 1], SymInt[3] padding=[0, 0, 0], SymInt[3] dilation=[1, 1, 1], SymInt groups=1) -> Tensor'
 CONVOLUTION='aten::convolution(Tensor input, Tensor weight, Tensor? bias, SymInt[] stride, SymInt[] padding, SymInt[] dilation, bool transposed, SymInt[] output_padding, SymInt groups) -> Tensor'
-SCHEMAS=(CONV3D,CONVOLUTION)
+CONV2D=CONV3D.replace('conv3d','conv2d').replace('SymInt[3]','SymInt[2]').replace('[1, 1, 1]','[1, 1]').replace('[0, 0, 0]','[0, 0]')
+SCHEMAS=(CONV3D,CONV2D,CONVOLUTION)
 
 class VisionOptions(TorchDispatchMode):
     def __init__(self,o):super().__init__();self.o=o
@@ -41,8 +42,12 @@ class VisionObserver(ReadonlyObserver):
                 if not getattr(self.local,'depth',0):return
                 call=self.next_id();self.local.modules.append(site)
                 try:
-                    x=args[0] if args else kwargs['x']
-                    self.append(dict(kind='vision_begin',frame=self.local.frame,site=site,call=call,
+                    x=args[0] if args else kwargs.get('x',kwargs.get('input'))
+                    def dims(v):
+                        return [v]*(mod.weight.ndim-2) if type(v) is int else list(v)
+                    options=dict(stride=dims(mod.stride),padding=dims(mod.padding),
+                                 dilation=dims(mod.dilation),groups=mod.groups)
+                    self.append(dict(kind='vision_begin',frame=self.local.frame,site=site,call=call,options=options,
                         inputs={n:self.values(v) for n,v in dict(input=x,weight=mod.weight,bias=mod.bias).items()},
                         rows=request_rows(self.runner)))
                 except Exception as error:self.capture_error('VISION_INPUT:'+str(error))

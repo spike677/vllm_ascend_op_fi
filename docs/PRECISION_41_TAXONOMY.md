@@ -15,7 +15,7 @@
 
 **主标签**　下表主标签列列全 16 种。例如 14 主标签为操作数精度损失，`key_post_int4` 另标数值编码与重量化。19 主标签为归约与分区错误，`reverse_bf16` 另标中间精度与溢出。8 个 capability_family 只作说明，扫描器的 18 个组件槽位也不参与运行时 Role 计数。`paths.capabilities` 引用物理投影族。
 
-**角色和分支**　下表 Role 一列去重即全部 18 个语义角色。同一角色可服务多个 Contract，同一行也可按对象分成不同 Role。W18 [REGISTRY](../fault_injection/b3/bindings/registry.py) 的实际长度为 **54 条记录**，按各记录的 `names` 展开得 91 个候选。一个记录可包含多种通信或采样分支。统计时以安装包为准，不把构造器定义或候选名称当成独立角色。
+**角色和分支**　下表 Role 一列去重即全部 18 个语义角色。同一角色可服务多个 Contract，同一行也可按对象分成不同 Role。W19 [REGISTRY](../fault_injection/b3/bindings/registry.py) 的实际长度为 **58 条记录**，按各记录的 `names` 展开得 109 个候选。一个记录可包含多种通信或采样分支。统计时以安装包为准，不把构造器定义或候选名称当成独立角色。
 
 ## 保真度判据
 
@@ -27,7 +27,7 @@
 | 核内离线诊断 | 0 | 仅关联 31-C 独立算子案例，零新增主行、零在线命令。 |
 | 配置或部署范围外 | 6 | 1、4、5、25、29、36。保留独立编号，不计在线操作。 |
 
-**分母**　普通清单并集 34 行、43 个操作。PCP2 单列第 8 行，合计 35/35 行、44 个精准操作。7、18、22、23、30 各两种操作，20、31 各三种操作。第 24 行按实际采样实现择一，兼容入口和历史变体不加数。加上 8 个通用现象，宿主共 52 个别名、156 个动作。旧版配对模式 33 个操作按 8 月行号重排为 29 行。
+**分母**　普通清单并集 34 行、44 个操作。PCP2 单列第 8 行，合计 35/35 行、45 个精准操作。7、18、22、23、30 各两种操作，20 有四种操作，31 有三种操作。第 24 行按实际采样实现择一，兼容入口和历史变体不加数。加上 8 个通用现象，宿主同时静态列出第 24 行的两个公开名，共 54 个别名、162 个动作。配对审计模式 34 个操作按 8 月行号重排为 29 行。
 
 ## 过渡编号对照
 
@@ -59,11 +59,11 @@
 | 13 | MoE 专家路由偏移 | 4 | 专家与路由错误 | 算子边界等价近似 | `expert_routing` | `moe.router_round` | 选择前舍入路由分数，TopK 可能不变 |
 | 14 | KV Cache量化位置编码信息丢失 | 3 | 操作数精度损失 | 原机理一致 | `main_cache` | `kv.key_quant.int4.token_post` | 旋转后 K 降精度，MLA 按联合布局 |
 | 15 | 大Batch下推理精度偏差 | 1 | 数值编码与重量化 | 原机理一致 | `projection` | `quant.batch_scale_crowding` | 同一步至少两个有效请求真实共享 amax/127，重编 INT8 送入 QMM |
-| 16 | 低精度误差累积 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.compute_precision` | 卷积操作数截尾后参与真实多项乘加，局部误差沿视觉塔累积，未修改硬件内部累加器 |
-| 17 | 代码实现逻辑错误：padding策略实现错误 | 5c | 计算几何参数错误 | 算子边界等价近似 | `image_patches` | `vision.spatial_padding` | Conv3d 非对称补边，仅限实测几何 |
+| 16 | 低精度误差累积 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.compute_precision` | 视觉 Linear、Conv2d 或 Conv3d 的输入、权重和可用偏置转 FP16 并截尾后参与真实乘加，局部误差沿视觉塔累积，未修改硬件内部累加器 |
+| 17 | 代码实现逻辑错误：padding策略实现错误 | 5c | 计算几何参数错误 | 算子边界等价近似 | `image_patches` | `vision.spatial_padding` | 根据 Conv2d 或 Conv3d 的核、步幅、原始填充与膨胀动态左上补零，按需裁去右下边缘，保留输出网格及时间轴 |
 | 18 | 确定性计算未实现 | 2 | 归一化计算错误 | 算子边界等价近似 | `norm` | `norm.output_gain`、`norm.split_reduce` | 真实 RMS 输入分块 BF16 归约与分立逆平方根。固定顺序不承诺随机性，旧增益操作仅为输出效果代理 |
 | 19 | 浮点数累加序不当 | 5a | 归约与分区错误 | 算子边界等价近似 | `head_reduction` | `lm_head.accumulation_precision` | 逆序合并 BF16 部分积，词表或门控 |
-| 20 | 硬件导致算子不支持未拦截 | 1 / 5c | 输入来源错误 | 算子边界等价近似 | `image_patches`、`projection` | `projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` | 浮点层执行 FP16 乘法，W8A8 层窄化激活后重新动态量化送原生 QMM。文本和图像前驱替换均为传播代理 |
+| 20 | 硬件导致算子不支持未拦截 | 1 / 5c | 输入来源错误 | 算子边界等价近似 | `image_patches`、`projection` | `projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous`、`vision.operand_quant` | 浮点层执行 FP16 乘法，W8A8 层窄化激活后重新动态量化送原生 QMM。文本和图像前驱替换均为传播代理。视觉全操作数逐张量对称伪量化支持 2、4、8 位，默认 4 位，各自独立定标，持久参数只读 |
 | 21 | NPU适配引入额外参数 | 1 | 尺度损坏与传递错误 | 原机理一致 | `projection` | `weight.scale_corruption` | 适配新增的 weight_scale 及已物化的 weight_scale_fp32 直接参与反量化，原址损坏并逐副本按字节恢复 |
 | 22 | tensor下标超出数值范围 | 2 | 索引与映射错误 | 算子边界等价近似 | `rotary` | `rope.offset_wraparound`、`rope.position_row_swap` | 按实际表行字节步长模拟有符号 16 位乘法翻转，负偏移重定位到表内。小下标不变。未分配超过 2 GiB 的相位表，旧错行仍为输出效果代理 |
 | 23 | 精度溢出：数值格式精度不够导致精度溢出 | 5a | 中间精度与溢出 | 算子边界等价近似 | `projection_output` | `projection.fp16_overflow`、`projection.nonfinite` | R20 按每行真实绝对峰值与符号构造有限因子，做真实 FP16 baddbmm，FP32 对照有限，窄结果上溢。核验同号无穷或软截断后的 ±cap。旧首列代理保留 |
@@ -75,7 +75,7 @@
 | 29 | 精度溢出：特定硬件数值格式导致精度溢出 | 范围 | 配置和制品错误 | 配置或部署范围外 | — | — | 特定硬件条件，未开放 |
 | 30 | 边界值异常 | 2 | 归一化计算错误 | 算子边界等价近似 | `norm` | `norm.variance_over`、`norm.variance_under` | 归一化方差上偏或下偏 |
 | 31 | 融合算子反量化位置不当 | 1 | 尺度损坏与传递错误 | 原机理一致 | `projection` | `quant.early_dequant`、`quant.previous_token_scale`、`quant.scale_transfer_corruption` | 31-A 提前解码两路 INT8，BF16 乘积进入真实读者。等级仅指算术路径，未更改图优化器 |
-| 32 | 输入数据类型强转低精丢失 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.input_quant` | 视觉补丁输入低精度往返 |
+| 32 | 输入数据类型强转低精丢失 | 5c | 操作数精度损失 | 算子边界等价近似 | `image_patches` | `vision.input_quant` | 仅视觉补丁输入做 E4M3FN 往返，权重和偏置保持原值 |
 | 33 | tiling切分策略不同分支处理精度不一致 | 5b | 归约与分区错误 | 算子边界等价近似 | `attention_key_mass` | `attention.paged_blocksize_tiling` | R30 原生 FIA 按请求解码，私有原页宽与 192 页宽保留相同历史，只传递对照与服务逐位相同的真实差值 |
 | 34 | 矩阵乘加融合后数据格式转换精度丢失 | 5a | 中间精度与溢出 | 算子边界等价近似 | `projection` | `matmul.fused_cast_boundary` | R31 有偏置时用实际偏置作加数，无偏置时按 K 分段取尾段乘积。仅当 FP32 相加晚转吻合原生、首段早转恰差 1 BF16 ULP 才交付，不推断图融合已开启 |
 | 35 | 浮点数累加序不当 | 5b | 归约与分区错误 | 算子边界等价近似 | `attention_key_mass` | `attention.query_shape_tiling` | R32 原生 FIA 或无压缩滑窗 MLA 连续因果预填按至多 91 行分段，保持逐行可见前缀。与整段同值时跳过，未观测核内指令顺序 |

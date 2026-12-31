@@ -51,7 +51,7 @@ class Client(TestCase):
             self.assertFalse(got['field_elf_proven'] or got['qualification_granted'])
             restart+=got['entry']=='RESTART_REQUIRED'
             count+=got['actions']
-        self.assertEqual((count,restart),(132,2))
+        self.assertEqual((count,restart),(135,2))
 
     def test_restart_rejected_before_serve(self):
         dest,rows=self.export(commands.names.RESIDENT_CODES)

@@ -397,6 +397,8 @@ def declared_delta(history, rows):
         if item['public'] in ('quant.batch_scale_crowding','attention.alias_write_loss'):
             primary=15 if item['public']=='quant.batch_scale_crowding' else 27
             item.update(primary=primary,sources=[primary])
+        if item['public']=='vision.spatial_padding':
+            item['operation']=dict(item['operation'],semantic_version='3.1.0',gain=1)
         if item['public']=='lm_head.vocabulary_collapse':
             need(item['operation']['semantic_version']=='3.0.0','VOCAB_HISTORY')
             item['operation']=dict(item['operation'],semantic_version='4.0.0')
@@ -405,6 +407,10 @@ def declared_delta(history, rows):
         operation=dict(primitive_id='activation_scale_predecessor',semantic_version='1.0.0',
                        mode='previous_scale',gain=1),
         origins=[],alias='pfi_quant_previous_t_61a16aae')
+    operand='b3.row20.visual_operand_quant'
+    expected[operand]=dict(primary=20,historical_primary=None,public='vision.operand_quant',sources=[20],
+        operation=dict(primitive_id='operand_quant',semantic_version='1.0.0',mode='operand_quant',gain=4),
+        origins=[],alias='pfi_vision_operand_quant')
     need(len(rows)==len(expected) and {r['internal'] for r in rows}==set(expected)
          and len({r['public'] for r in rows})==len(rows)
          and len({r['alias'].casefold() for r in rows})==len(rows),'DELTA_ROSTER')
@@ -416,6 +422,8 @@ def declared_delta(history, rows):
         tasks=sorted(o['task'] for o in ref['origins'])
         if rec['internal']==PREDECESSOR:
             task='q4-combined'
+        elif rec['internal']==operand:
+            task='visual'
         elif len(tasks)>1:
             need(tasks==['q4-dp-queries','q4-ep-stack'],'DELTA_COMPOSITION')
             task='q4-combined'
@@ -434,9 +442,9 @@ def declared_delta(history, rows):
                 ('enable','status','disable'),verbs,strict=True)},'DELTA_ARGUMENTS')
         ref.update(protocol=task,recovery=rec['recovery'])
     need(len({(r['public'],r['operation']['primitive_id'],r['operation']['semantic_version'],r['task'])
-              for r in rows})==33,'DELTA_VARIANT')
+              for r in rows})==34,'DELTA_VARIANT')
     by_row=Counter(e['primary'] for e in expected.values())
-    need({k:n for k,n in by_row.items() if n>1}=={7:2,20:2,30:2,31:2},'DELTA_VARIANT_AXIS')
+    need({k:n for k,n in by_row.items() if n>1}=={7:2,20:3,30:2,31:2},'DELTA_VARIANT_AXIS')
     return dict(schema='model.1.review-delta.1',profiles=len(history['exports']),
                 previous=len(previous),primary_rows=sorted({v['primary'] for v in expected.values()}),
                 names=len(rows),actions=len(rows)*3,entries=expected,excluded=held,
@@ -528,7 +536,7 @@ def current_tables(service,records,roster,history,tp1,*,case_data=None):
             seen[name]=fact
     need(len(history)==10 and len({x['wheel'] for x in history})==9 and len(seen)==28
          and len({entries[k]['historical_primary'] for k in seen})==24,'KIT_HISTORICAL_SCOPE')
-    need(len(tp1)==len(set(tp1))==28 and set(tp1)=={
+    need(len(tp1)==len(set(tp1))==29 and set(tp1)=={
         key for key,v in entries.items() if v['primary'] not in (12,19,23,38,39)},'KIT_LAYOUT')
     source=loads((service.parent/'active41-q4.json').read_bytes())['rows']
     recorded=loads((service/'matmul-shape34.json').read_bytes())
@@ -639,7 +647,7 @@ def prior_r3(service,windows,records,wheel):
     known={r['public']:r['task'] for r in records}
     pending={k for k,v in known.items() if v=='q4-dp-head'}
     need(final['wheel']!=wheel and set(final['blue_pending'])==pending
-         and set(final['blue_done'])==set(known)-pending,'KIT_PRIOR_SCOPE')
+         and set(final['blue_done'])==set(known)-pending-{'vision.operand_quant'},'KIT_PRIOR_SCOPE')
     evidence=[]
     seen=set()
     for window,d in sorted(windows.items()):
@@ -670,7 +678,7 @@ def prior_r3(service,windows,records,wheel):
                              tp=run['tp'],entries=entries))
     need(seen==set(final['blue_done']),'KIT_PRIOR_MISSING')
     return dict(previous_kit=final['kit'],previous_wheel=final['wheel'],windows=evidence,
-                pending=sorted(pending),current_wheel_tested=False,qualification_granted=False)
+                pending=sorted(pending|{'vision.operand_quant'}),current_wheel_tested=False,qualification_granted=False)
 
 
 def _current(service,artifacts,review_commit,build_info,check,summary,records,files):
@@ -724,7 +732,7 @@ def _current(service,artifacts,review_commit,build_info,check,summary,records,fi
     need(any('test_declared_head' in result['suites'] for result in tests.values()),
          'KIT_HEAD_DELIVERY_TEST')
     files['prior-r3.json']=compact(prior_r3(service,facts['prior_windows'],records,summary['wheel']))
-    files.update({'scope-41.csv':scope,'operations-33.csv':ops,'history.json':compact(history),
+    files.update({'scope-41.csv':scope,'operations-34.csv':ops,'history.json':compact(history),
                   'offline.json':compact(facts),'README.md':(service/'declared-current.md').read_bytes()})
     argv=['vllm',*arguments('@MODEL@',19789)]
     argv[argv.index('--port')+1]='@PORT@'

@@ -27,6 +27,7 @@ _LEGACY={
     'projection.fp16_overflow':'pfi_proj_fp16_overflow',
     'weight.requant_bias':'pfi_weight_rq_bias',
     'logits.nan':'pfi_logits_nan',
+    'sampling.exponential_noise':'pfi_sampling_exp_noise',
     'sampling.noise_bias':'pfi_sample_noise_bias',
     'attention.alias_write_loss':'pfi_attn_alias_write_loss',
     'attention.denominator_proxy':'pfi_attn_denom_proxy',
@@ -60,9 +61,9 @@ def alias(name):
 
 
 def standard_names():
-    """The 44 primary operations and eight phenomena. Never infer a permit here."""
+    """Both sampler spellings, 45 precision operations and eight phenomena. Never infer a permit here."""
     from fault_injection.b3.service_catalogue import (
-        CONTRACTS, PREVIOUS_SEED, SAMPLING_NAME, SAMPLING_COUNTER, TOPOLOGY_RUNTIME_ROWS)
+        CONTRACTS, PREVIOUS_SEED, TOPOLOGY_RUNTIME_ROWS)
     from .b3_public_names import service_commands
     from .effect_distribution import FINITE, NAN
 
@@ -73,13 +74,12 @@ def standard_names():
         op = entry['internal_name']
         if op not in CONTRACTS or op == PREVIOUS_SEED:
             continue
-        # One section for row 24. Keep the alternate sampler explicit and
-        # separate from this static table, never redirect to a different fault.
-        if op == SAMPLING_NAME and name != 'sampling.' + SAMPLING_COUNTER.mode:
+        # Only paired records select a particular live sampler.
+        if 'alias_of' in entry:
             continue
         precision[name] = ('precision', CONTRACTS[op].role.key)
         primary.add(entry['source_rows'][0])
-    require(len(effects) == 8 and len(precision) == 44 and primary == TOPOLOGY_RUNTIME_ROWS
+    require(len(effects) == 8 and len(precision) == 46 and primary == TOPOLOGY_RUNTIME_ROWS
             and effects.keys().isdisjoint(precision), 'FIELD_CATALOGUE')
     by_alias = {}
     for canonical, (line, role) in (effects | dict(sorted(precision.items()))).items():

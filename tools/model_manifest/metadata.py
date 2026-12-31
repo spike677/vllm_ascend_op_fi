@@ -192,3 +192,21 @@ def indexed(plan, layout, g, quant, index):
     else:
         plan.update(dynamic_weights=sum(formats.values()),formats=dict(formats),indexed_dynamic=fields)
     return fields if index is not None else None
+
+
+def patch_headers(folder, index):
+    """Read shapes from safetensors headers only. No pickle, model import or tensor IO."""
+    import json
+    candidates = ('patch_embed.proj.weight','conv1_linear.weight')
+    shards = {v for k,v in (index or {}).items() if k.endswith(candidates)}
+    files = (folder / name for name in sorted(shards)) if index else folder.glob('*.safetensors')
+    for path in files:
+        if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(folder.resolve()):
+            continue
+        with path.open('rb') as stream:
+            n = int.from_bytes(stream.read(8),'little')
+            require(0<n<=min(100_000_000,path.stat().st_size-8),'PATCH_HEADER')
+            fields = json.loads(stream.read(n))
+        for key,field in fields.items():
+            if key.endswith(candidates):
+                yield key.removesuffix('.weight'),len(field['shape'])

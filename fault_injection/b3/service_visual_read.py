@@ -25,33 +25,63 @@ class PatchCall:
                 and (self.position is None or same(self.position,p)), 'PATCH_POSITION_OWNER')
         self.position = p
 
+    def execute(self, x):
+        """Resolve F.* at call time. Profilers must see the substituted operands."""
+        from torch.nn import functional as F
+        m = self.target
+        if not self.convolution:
+            return self.project(F.linear,x,m.weight,m.bias)
+        fn = F.conv2d if m.weight.ndim == 4 else F.conv3d
+        options = {k:getattr(m,k) for k in ('stride','padding','dilation','groups')}
+        if getattr(m,'padding_mode','zeros') != 'zeros':
+            x = F.pad(x,m._reversed_padding_repeated_twice,mode=m.padding_mode)
+            options['padding'] = 0
+        return self.project(fn,x,m.weight,m.bias,**options)
+
     def project(self, base, x, weight, bias=None, *args, **kwargs):
         require(not self.used and weight is self.target.weight and bias is self.target.bias,
                 'PATCH_PROJECTION_OWNER')
         self.used = True
         if self.convolution:
-            require(not args and x.ndim == 5 and set(kwargs) == {'stride','padding','dilation','groups'}
-                    and tuple(kwargs['stride']) == tuple(weight.shape[2:])
-                    and tuple(kwargs['padding']) == (0,0,0)
-                    and tuple(kwargs['dilation']) == (1,1,1) and kwargs['groups'] == 1,
-                    'PATCH_CONV_CONTRACT')
+            keys = ('stride','padding','dilation','groups')
+            require(x.ndim in (4,5) and len(args)<=len(keys)
+                    and set(kwargs)<=set(keys[len(args):]),'PATCH_CONV_CONTRACT')
+            kwargs = dict(zip(keys,args)) | kwargs
+            defaults = dict(stride=1,padding=0,dilation=1,groups=1)
+            for k in keys:
+                actual = kwargs.setdefault(k,defaults[k])
+                wanted = getattr(self.target,k)
+                if k=='padding' and getattr(self.target,'padding_mode','zeros')!='zeros':
+                    wanted = 0
+                def as_tuple(v):
+                    return (v,)*(x.ndim-2) if type(v) is int else tuple(v)
+                require(as_tuple(actual)==as_tuple(wanted),'PATCH_CONV_CONTRACT')
         else:
             require(not args and not kwargs and (x.ndim==2 or x.ndim==3 and len(x)==1), 'PATCH_LINEAR_CONTRACT')
         original = (x, weight, bias)
         before = [_hash(t) if t is not None else None for t in original] if self.measure else None
-        op = patch_operands(*original, mode=self.mode, strength=self.strength, spans=self.spans)
+        op = patch_operands(*original, mode=self.mode, strength=self.strength, spans=self.spans, **kwargs)
         actual = op[:3]
         different = [a is not b and (a.shape != b.shape or not torch.equal(a.float(),b.float()))
                      for a,b in zip(original,actual)]
         result = base(*actual, **kwargs)
-        expected = (len(x),len(weight),1,1,1) if self.convolution else (*x.shape[:-1],len(weight))
+        expected = (*x.shape[:-1],len(weight))
+        if self.convolution:
+            def expand(v):
+                return (v,)*(x.ndim-2) if type(v) is int else tuple(v)
+            pad = kwargs['padding']
+            grid = x.shape[2:] if pad=='same' else tuple(
+                (size+2*p-d*(k-1)-1)//s+1 for size,k,p,d,s in zip(
+                    x.shape[2:],weight.shape[2:],expand(0 if pad=='valid' else pad),
+                    expand(kwargs['dilation']),expand(kwargs['stride']),strict=True))
+            expected = (len(x),len(weight),*grid)
         require(result.shape == expected and result.dtype == op.inputs.dtype
                 and result.device == x.device, 'PATCH_RESULT')
         # The Conv3d tower flattens each 1x1x1 output before adding positions.
         out = result.to(x.dtype)
-        self.output = out.view(-1,len(weight))
-        self.bits = self.output.detach().contiguous().view(torch.uint8).clone()
-        self.metrics = dict(changed=sum(different), patches=len(self.output), images=len(self.spans),
+        self.output = out.view(-1,len(weight)) if out.ndim==5 and out[0,0].numel()==1 else out
+        self.bits = self.output.detach().contiguous().view(torch.uint8).clone() if out.ndim != 4 else None
+        self.metrics = dict(changed=sum(different), patches=out.numel()//len(weight), images=len(self.spans),
                             pairs=len(op.pairs), reader=None)
         if self.measure:
             require(before == [_hash(t) if t is not None else None for t in original], 'PATCH_ORIGINAL_CHANGED')

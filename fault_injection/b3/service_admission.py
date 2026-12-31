@@ -216,10 +216,10 @@ def observe_role(name, model, *, deployment_ok, edge, frame, cache):
             'rejected_tail', 'recovery', 'bonus') else result('BLOCKED', 'UNKNOWN_PHASE')
     if not edge.get('producer') or edge['producer'] != frame.get('producer'):
         return result('BLOCKED', 'PRODUCER_DRIFT')
-    if expected['mode'] in ('patch_truncate_fp16', 'patch_asymmetric'):
+    if expected['mode'] == 'patch_asymmetric':
         if edge.get('operator') == 'linear':
-            return result('NOT_APPLICABLE', 'REQUIRES_CONV3D')
-        if edge.get('operator') != 'conv3d':
+            return result('NOT_APPLICABLE', 'REQUIRES_CONVOLUTION')
+        if edge.get('operator') not in ('conv2d','conv3d'):
             return result('BLOCKED', 'PATCH_OPERATION')
     if expected['mode'] == 'previous_scale':
         if edge.get('separate') is not True or edge.get('control_reader_unchanged') is not True:

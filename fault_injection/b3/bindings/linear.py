@@ -152,6 +152,7 @@ class Target:
     dynamic: bool
     pointers: tuple
     branch: str = ''
+    reader: str = ''
 
     @property
     def writers(self):
@@ -163,12 +164,12 @@ class Target:
 
     def equivalent(self,other):
         return (type(other) is Target and self.name==other.name and self.writers==other.writers
-                and self.branch==other.branch and self.pointers==other.pointers and self.tp==other.tp and self.member==other.member)
+                and self.branch==other.branch and self.reader==other.reader and self.pointers==other.pointers and self.tp==other.tp and self.member==other.member)
 
 
 def pointers(items):
     return tuple((id(m),id(getattr(m,'quant_method',None)),tuple((id(t),t.data_ptr(),tuple(t.shape),
-                  tuple(t.stride()),str(t.dtype)) for key in ('weight','weight_scale','weight_scale_fp32','weight_offset','_mxfp8_weight_buf','_mxfp8_scale_buf')
+                  tuple(t.stride()),str(t.dtype)) for key in ('weight','bias','weight_scale','weight_scale_fp32','weight_offset','_mxfp8_weight_buf','_mxfp8_scale_buf')
                   if isinstance((t:=getattr(m,key,None)),torch.Tensor))) for _,m in items)
 
 
@@ -240,9 +241,9 @@ def decoder_checks(runner,items,rule,g,heads,*,role=None):
         if branch=='bf16_gemm':
             layout(m,(heads['q']*g['head_dim'],(g['hidden_size'],)),False)
             match_dynamic(m,False)
-        if branch=='patch_linear':
-            from ..service_visual_site import linear_patch
-            linear_patch(parent,m)
+        if role=='image_patches':
+            from ..service_visual_site import declared_patch
+            declared_patch(runner.model,p,m,branch,rule['reader'])
         if branch in ('independent_head','softcap','nonfinite_head','head_gemm'):
             model=runner.model
             edges=calls(method(model,'compute_logits',('hidden_states',)))
@@ -296,12 +297,12 @@ def candidate(runner,identity,name):
     require(identity['model_release']==release.reference() and identity['operations'][name]['status']=='candidate',
             'UNDECLARED_CONTRACT')
     config=identity['runtime']
-    from ..service_catalogue import PCP_NAME
+    from ..service_catalogue import PCP_NAME, PATCH_NAMES
     if name==PCP_NAME:
         from ..service_worker import candidate as restore
         require(config['pcp']>1 and config['eager'],'PCP_NOT_ENABLED')
         return restore(runner,identity,CONTRACTS[name].role)
-    require((config['runner']=='v2' or (name==SAMPLING_NAME and config['runner']=='v1'))
+    require((config['runner']=='v2' or ((name==SAMPLING_NAME or name in PATCH_NAMES) and config['runner']=='v1'))
             and config['eager'] and config['pp']==config['pcp']==config['dcp']==1
             and not any(config[k] for k in ('dbo','lora','external_kv','speculative')) and
             getattr(runner,'batch_sharder',None) is None, 'LINEAR_DEPLOYMENT')
@@ -340,7 +341,7 @@ def candidate(runner,identity,name):
     if key=='projection' and fmt in FLOAT_FORMATS:
         branch=FLOAT_FORMATS[fmt]
     check_branch(rule,branch)
-    target=Target(items,name,tp,member,g,dynamic,pointers(items),branch)
+    target=Target(items,name,tp,member,g,dynamic,pointers(items),branch,rule['reader'])
     paths=[p for p,m in items]
     facts=dict(role=key,method=LinearBinding.__name__,branch=branch,layout='declared',paths=paths,
                site=paths[0],ownership=dict(member=member,heads=heads),dispatch=dict(reader=rule['reader'],

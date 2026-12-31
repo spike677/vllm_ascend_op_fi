@@ -112,14 +112,59 @@ def plain_decoder(plan,axes,paths,cfg):
     bind('rotary','standard_rope','rotary_emb','self_attn.')
     bind('mlp_output','fused_residual_norm','mlp')
     bind('residual_destination','fused_residual_norm','post_attention_layernorm')
-    if not cfg.get('vision_config'):
-        rules['image_patches']=None
     if cfg.get('tie_word_embeddings'):
         for key in ('vocabulary','head_reduction','projection_output'):
             rules[key]=dict(status='blocked',reason='TIED_HEAD')
 
 
-def roles_for(doc, cfg, inventory, todo):
+def patch_rule(cfg, inventory, headers, reference, todo):
+    vision = cfg.get('vision_config')
+    if not isinstance(vision,dict):
+        todo.append('image_patches 缺少 vision_config，核实是否仅语言模型')
+        return None
+    choices = {}
+    for name,kind in (inventory or {}).items():
+        if name.endswith(('patch_embed.proj','conv1_linear')):
+            for token,rank in (('Conv3d',5),('Conv2d',4),('Linear',2)):
+                if token in kind:
+                    choices[name]=rank
+    if not choices:
+        for key,rank in headers:
+            name=key.removeprefix('model.')
+            if name.endswith(('conv1_linear','patch_embed.proj')):
+                choices[name]=rank
+    if not choices:
+        rank = vision.get('patch_weight_ndim') or len(vision.get('patch_weight_shape') or ())
+        if not rank and reference and reference.get('adapters') and not vision.get('patch_size'):
+            return reference
+        path = vision.get('patch_path') or (reference or {}).get('path')
+        if not rank and path and path.endswith('conv1_linear'):
+            rank = 2
+        if not rank and not vision.get('patch_size') and not vision.get('temporal_patch_size'):
+            todo.append('image_patches 缺少视觉补丁权重维度，需复查入口')
+            return None
+        rank = rank or (5 if vision.get('temporal_patch_size') else 4)
+        path = path or {2:'vision_encoder.conv1_linear',5:'visual.patch_embed.proj'}.get(rank,'patch_embed.proj')
+        choices[path]=rank
+    ordered = sorted(choices)
+    if len(ordered)>1:
+        todo.append('image_patches 多入口，逐一复查并选择一个目标 '+', '.join(ordered))
+    path=ordered[0]
+    rank=choices[path]
+    source.require(rank in (2,4,5),'TODO_PATCH_RANK:'+str(rank))
+    branch={2:'patch_linear',4:'conv2d_patch',5:'conv3d_patch'}[rank]
+    if path.endswith('conv1_linear'):
+        reader='ln_pre'
+    else:
+        prefix=path.removesuffix('patch_embed.proj')
+        reader=next((r for r in ('ln_pre','norm1','blocks.0.norm1') if prefix+r in (inventory or {})),
+                    'visual.position_add' if prefix=='visual.' else
+                    'vision.blocks.0.norm1' if prefix=='vision.' else 'position_add')
+    todo.append('image_patches 复查入口与首读者 '+path+' → '+reader)
+    return dict(scope='model',path=path,reader=reader,adapters=[branch])
+
+
+def roles_for(doc, cfg, inventory, todo, headers=()):
     axes = doc['layer_roles']
     rules = axes['roles']
     g = doc['projection']['geometry']
@@ -129,9 +174,7 @@ def roles_for(doc, cfg, inventory, todo):
                 edge, = [e for e in registry.REGISTRY if e.role==role and e.leaf=='routed_experts']
                 rules[role] = dict(scope=edge.scope,family=edge.family,path='mlp.experts.'+edge.leaf,
                                    reader=edge.reader,adapters=[n for n in edge.names if not n.startswith('a5_')])
-    if not cfg.get('vision_config') and inventory is None:
-        rules['image_patches'] = None
-        todo.append('image_patches 缺少 vision_config，核实是否仅语言模型')
+    rules['image_patches'] = patch_rule(cfg,inventory,headers,rules['image_patches'],todo)
     if 'linear' not in {axes['layer_types'][t] for t in g.get('layer_types',())} and (
             rules['alias'] or {}).get('family')=='linear':
         rules['alias'] = None
@@ -304,7 +347,7 @@ def draft(folder, *, profile=None, modules=None, references_dir=MODELS):
         doc.update(projection=plan,layer_roles=axes,paths=paths)
         proof.update(index_fields=checked,physical=sum(len(f['layers']) for f in plan['families']),
                      logical=sum(len(f['layers'])*f.get('experts',1)*len(f['components']) for f in plan['families']))
-        roles_for(doc,cfg,modules,todo)
+        roles_for(doc,cfg,modules,todo,source.patch_headers(Path(folder),index))
     except ERRORS as exc:
         errors.append('draft:'+str(exc))
         todo.append('补齐身份、几何或受审物理 ABI 后重新生成')

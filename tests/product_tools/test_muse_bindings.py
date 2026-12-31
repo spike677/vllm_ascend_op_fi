@@ -71,24 +71,24 @@ class Declaration(unittest.TestCase):
         rows=export.records(service_export_names())
         self.assertEqual(len(rows),count)
         self.assertEqual(sum(row['role']=='projection' for row in rows),projections)
-        self.assertEqual(len(decl.catalogue(doc)),44)
+        self.assertEqual(len(decl.catalogue(doc)),45)
         for entry in ('dcat','registry'):
             self.assertEqual(len({tuple(x) for row in rows for x in row[entry].values()}),3*count)
         for r in rows:
             self.assertNotIn('--allow-restart',r['dcat']['enable'])
             self.assertNotIn(r['role'],('alias','expert_routing','expert_capacity'))
-            self.assertNotIn(r['rows'][0],(16,17))
+            self.assertNotEqual(r['rows'][0],17)
             if r['role']!='sampler':
                 description=c.describe(r['internal'],'dense')
                 self.assertEqual(description['consumer'],doc['layer_roles']['roles'][r['role']]['reader'])
         return rows
 
     def test_w8a8_cli(self):
-        rows=self.check_export('w8a8',38,13)
+        rows=self.check_export('w8a8',40,13)
         self.assertEqual([r['public'] for r in rows if r['role']=='matmul_inputs'],['matmul.accumulation_range'])
 
     def test_bf16_cli(self):
-        rows=self.check_export('bf16',28,3)
+        rows=self.check_export('bf16',30,3)
         self.assertEqual([r['public'] for r in rows if r['role']=='projection'],['matmul.fused_cast_boundary','projection.input_buffer_swap','projection.input_fp16_cast'])
         self.assertTrue(any(r['role']=='matmul_inputs' for r in rows))
 
@@ -121,7 +121,7 @@ class Declaration(unittest.TestCase):
         doc=document('w8a8')
         table=decl.catalogue(doc)
         self.assertEqual(sum(r['status']=='blocked' for r in table.values()),0)
-        self.assertEqual(sum(r['status']=='not_applicable' for r in table.values()),6)
+        self.assertEqual(sum(r['status']=='not_applicable' for r in table.values()),5)
         bf=decl.catalogue(document('bf16'))
         self.assertEqual(sum(r['reason']=='INTEGER_PROJECTION_REQUIRED' for r in bf.values()),10)
         doc['layer_roles']['roles']['alias']={'status':'blocked','reason':'NO_STATE'}
@@ -381,8 +381,9 @@ class LiveCall(unittest.TestCase):
         self.assertEqual(binding.counts['pairs'],2)
         self.assertTrue(binding.report()['idle'])
         tower.conv1_linear=torch.nn.Linear(1176,1536,dtype=torch.bfloat16).eval()
+        linear_patch(tower,tower.conv1_linear)
         with self.assertRaises(ValueError):
-            linear_patch(tower,tower.conv1_linear)
+            linear_patch(tower,torch.nn.Linear(1176,1536).eval())
 
     def test_qkv_shapes(self):
         plan=document('w8a8')['projection']

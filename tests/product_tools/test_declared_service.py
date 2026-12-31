@@ -141,9 +141,9 @@ class Declared(TestCase):
         self.assertEqual([r['task'] for r in rows].count('q4-dp-roles'),3)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-head'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-attention'),2)
-        self.assertEqual([r['task'] for r in rows].count('visual'),4)
+        self.assertEqual([r['task'] for r in rows].count('visual'),5)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-sum'),1)
-        self.assertEqual(summary['actions'],99)
+        self.assertEqual(summary['actions'],102)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
@@ -154,7 +154,7 @@ class Declared(TestCase):
                           'lm_head.vocabulary_collapse','lm_head.accumulation_precision',
                           'projection.nonfinite','matmul.accumulation_range',
                           'attention.destination_misdirect','attention.denominator_proxy',
-                          'vision.compute_precision','vision.spatial_padding','vision.image_previous','vision.input_quant','comm.allreduce_quant.entry'})
+                          'vision.compute_precision','vision.spatial_padding','vision.image_previous','vision.operand_quant','vision.input_quant','comm.allreduce_quant.entry'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -321,7 +321,7 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),33)
+        self.assertEqual(len(result['entries']),34)
         from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES
         absent=result['persistent_startup']
         self.assertFalse(absent['recorded'])
@@ -420,7 +420,7 @@ class Declared(TestCase):
         self.assertFalse(pending['witnesses'])
         self.assertFalse(pending['targets'])
         self.assertEqual(pending['status'],'warmup_pending')
-        self.assertEqual(len(result['ready']),33)
+        self.assertEqual(len(result['ready']),34)
         fused=deepcopy(view)
         for member in fused['sites']:
             member['sites']['b3.row31.previous_token_scale']=dict(candidate_only=False,
@@ -435,7 +435,7 @@ class Declared(TestCase):
         refusal=dict(candidate_only=False,reason='VOCAB_NORMAL_GATHER_REQUIRED')
         cold['sites'][2]['sites'][head.VOCAB_NAME]=refusal
         subset=review(cold)
-        self.assertEqual(len(subset['ready']),31)
+        self.assertEqual(len(subset['ready']),32)
         self.assertEqual(set(result['ready'])-set(subset['ready']),{head_name,'attention.alias_write_loss'})
         self.assertEqual(subset['entries'][head_name]['status'],'not_applicable')
         self.assertFalse(subset['entries'][head_name]['witnesses'])

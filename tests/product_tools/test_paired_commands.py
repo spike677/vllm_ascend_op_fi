@@ -127,10 +127,10 @@ class Commands(unittest.TestCase):
                             self.assertEqual(rejected['exit_code'],4)
                             self.assertEqual(seen[-1][0],'clean')
                             wrong+=1
-        self.assertEqual((actions,wrong),(264,21))
+        self.assertEqual((actions,wrong),(270,21))
         rows=[v for s in scopes.values() for v in s]
-        self.assertEqual(len(rows),44)
-        self.assertEqual(len({r['alias']for r in rows}),35)
+        self.assertEqual(len(rows),45)
+        self.assertEqual(len({r['alias']for r in rows}),36)
         self.assertEqual(len({k for r in rows for k in r['rows']}),31)
         self.assertEqual(sum(t>1 for t in Counter(r['public']for r in rows).values()),8)
 
@@ -182,7 +182,7 @@ class Commands(unittest.TestCase):
                     blocked=asyncio.run(ctl.command('enable',dict(name=n,target_filter=item['target_filter'])))
                     self.assertEqual(blocked['code'],'SERVICE_ALREADY_ACTIVE')
                     checked+=1
-        self.assertEqual(checked,44)
+        self.assertEqual(checked,45)
 
     def test_current_site_is_generation_bound_and_shows_both_readers(self):
         with patch.dict(os.environ,environment('q4-dp-queries')):

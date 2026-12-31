@@ -29,9 +29,9 @@ class Sibling(unittest.TestCase):
 
     def test_all_spellings(self):
         names = sibling.standard_names()
-        self.assertEqual(len(names), 52)
-        self.assertEqual(len({a.casefold() for a in names}), 52)
-        self.assertEqual(len({n for n, _, _ in names.values()}), 52)
+        self.assertEqual(len(names), 54)
+        self.assertEqual(len({a.casefold() for a in names}), 54)
+        self.assertEqual(len({n for n, _, _ in names.values()}), 54)
         self.assertEqual({n: a for a, (n, line, _) in names.items() if line == 'effects'},
                          {'effect.'+k: 'pfi_effect_'+k.replace('script_mix.', 'script_')
                           for k in ('repeat', 'garbled', 'rare_char', 'output_degrade', 'script_mix',

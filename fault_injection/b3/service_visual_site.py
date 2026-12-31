@@ -9,7 +9,7 @@ from .service_admission import identify, location_identity, runner_api
 from .service_destination_site import check_methods
 from .service_profiles import Q4, V41
 from .service_qsa_input import observe_source
-from .service_visual import Q4Visual, V41Visual
+from .service_visual import Q4Visual, V41Visual, forward_owner, forward_slot, projection_slot
 from .service_visual_cache import local_only, worker
 
 QMODEL = 'vllm.models.qwen4_exp.amd.model'
@@ -36,8 +36,11 @@ SOURCES = {
 def _call(obj, name, count=1, **keywords):
     """Check the bound, synchronous call used by this tower without running it."""
     require(callable(getattr(type(obj), name, None)), 'PATCH_CALL:' + name)
-    check_methods(obj, name)
-    fn = getattr(obj, name)
+    if name=='forward' and 'forward' in vars(obj):
+        fn = forward_owner(obj)
+    else:
+        check_methods(obj, name)
+        fn = getattr(obj, name)
     try:
         sig = inspect.signature(fn)
         sig.bind(*([None] * count), **keywords)
@@ -55,27 +58,21 @@ def inspect_tower(root, model):
     require(tower is not None and hasattr(tower,'patch_embed'), 'PATCH_NO_LIVE_TOWER')
     evidence = {}
     for key, digest in SOURCES[model].items():
-        require(sys.modules.get(key) is not None, 'PATCH_MODULE:' + key)
-        observe_source(sys.modules[key], key, (digest,), evidence)
+        if sys.modules.get(key) is not None:
+            observe_source(sys.modules[key], key, (digest,), evidence)
     module = root.get_submodule(site)
     w,b = module.weight,module.bias
     require(module is tower.patch_embed.proj and not tower.training and not module.training
-            and isinstance(w,torch.Tensor) and isinstance(b,torch.Tensor)
-            and w.dtype==b.dtype and w.dtype in (torch.bfloat16,torch.float16,torch.float32)
-            and w.device==b.device and b.shape==(len(w),)
-            and w.untyped_storage().data_ptr()!=b.untyped_storage().data_ptr(),'PATCH_PARAMETERS')
+            and isinstance(w,torch.Tensor) and w.dtype in (torch.bfloat16,torch.float16,torch.float32)
+            and (b is None or isinstance(b,torch.Tensor) and w.dtype==b.dtype
+                 and w.device==b.device and b.shape==(len(w),)),'PATCH_PARAMETERS')
     require([k for k,m in root.named_modules(remove_duplicate=False) if m is module]==[site],
             'PATCH_PROJECTION_ALIAS')
     _call(root,'_process_image_input', 1 if q4 else 4)
     _call(tower.patch_embed,'forward')
     _call(module,'forward')
     if q4:
-        cls = sys.modules[QTOWER]
-        require(isinstance(root,sys.modules[QMODEL].Qwen4ExpForConditionalGeneration)
-                and type(tower) is cls.Qwen3_VisionTransformer
-                and type(tower.patch_embed) is cls.Qwen3_VisionPatchEmbed
-                and type(module) is sys.modules[QCONV].AscendConv3dLayer
-                and not root.language_model_only and not root.use_data_parallel,
+        require(not getattr(root,'language_model_only',False) and not getattr(root,'use_data_parallel',False),
                 'PATCH_REPLICATED_QWEN_TOWER')
         _call(tower,'forward',grid_thw=None)
         _call(tower,'prepare_encoder_metadata')
@@ -85,21 +82,12 @@ def inspect_tower(root, model):
                 'PATCH_CONV_OPERATOR')
         patch = tower.patch_embed
         require(module._forward_method==module.forward_oot
-                and module._forward_conv.__func__ is sys.modules[QBASE].Conv3dLayer._forward_conv
                 and w.ndim==5 and tuple(w.shape[1:])==(getattr(patch,'in_channels',w.shape[1]),
                     patch.temporal_patch_size,patch.patch_size,patch.patch_size)
-                and patch.hidden_size==len(w)
-                and tuple(module.stride)==tuple(w.shape[2:])
-                and tuple(module.padding)==(0,0,0) and tuple(module.dilation)==(1,1,1)
-                and module.groups==1,'PATCH_CONV_LAYOUT')
+                and patch.hidden_size==len(w) and module.groups>0,'PATCH_CONV_LAYOUT')
     else:
-        cls = sys.modules[VTOWER]
-        require(isinstance(root,sys.modules[VROOT].AscendDeepseekV41ForCausalLM)
-                and type(tower) is cls.DeepseekV41ViT
-                and type(tower.patch_embed) is cls.DeepseekV41PatchEmbed
-                and type(module) is torch.nn.Linear and len(tower.blocks)>0
-                and w.ndim==2 and w.shape[1]==getattr(root.config,'vision_num_channels',w.shape[1]//root.config.vision_patch_size**2)*root.config.vision_patch_size**2
-                and w.shape[0]==root.config.vision_dim, 'PATCH_LINEAR_LAYOUT')
+        require(isinstance(module,torch.nn.Linear) and len(tower.blocks)>0
+                and tuple(w.shape)==(module.out_features,module.in_features), 'PATCH_LINEAR_LAYOUT')
         _call(root,'_encode_image',3)
         _call(tower,'forward',3)
         _call(tower.blocks[0],'forward',3)
@@ -160,7 +148,7 @@ def validate_group(sites,members,spec):
     require(route['group']==list(members) and route['reader']==spec.role.reader(model)
             and type(route['images']) is int and route['images']>0 and route['reset']=='local_encoder_cache'
             and op==('conv3d' if model=='q4' else 'linear'), 'PATCH_DISPATCH')
-    require(op=='conv3d' or spec.mode in ('image_previous','patch_input_e4m3fn'),
+    require(op in ('conv2d','conv3d') or spec.mode!='patch_asymmetric',
             'PATCH_CONV_REQUIRED')
     for i,(rank,s) in enumerate(zip(members,sites)):
         require(visual_dispatch(s['dispatch'])==route
@@ -183,8 +171,10 @@ class Inventory:
         require(self.adapter is Q4Visual,'PATCH_DECLARED_MODEL')
         self.pins=self._pins()
         root=runner.model
-        self.slots=((id(root),'_process_image_input'),(id(root.visual),'forward'),
-                    (id(self.module),'forward'),(id(root.visual),'prepare_encoder_metadata'))
+        self.slots=((id(root),'_process_image_input'),(id(root.visual),forward_slot(root.visual)),
+                    (id(self.module),projection_slot(self.module)),(id(root.visual),'prepare_encoder_metadata'))
+        if callable(getattr(runner,'execute_model',None)):
+            self.slots += ((id(runner),'execute_model'),)
 
     def _pins(self):
         from vllm.distributed.parallel_state import get_tp_group
@@ -194,16 +184,16 @@ class Inventory:
         m=self.module
         tp=get_tp_group()
         require(patch.proj is m and root.get_submodule(self.record['site']) is m
-                and not tower.training and not m.training and not root.language_model_only
-                and not root.use_data_parallel and m._forward_method==m.forward_oot
+                and not tower.training and not m.training and not getattr(root,'language_model_only',False)
+                and not getattr(root,'use_data_parallel',False) and m._forward_method==m.forward_oot
                 and list(tp.ranks)==self.identity['tp'] and tp.ranks[tp.rank_in_group]==self.identity['rank']
                 and tp.world_size==len(tp.ranks),'PATCH_BINDING_DRIFT')
         return (id(tp),id(root),id(tower),id(patch),root._process_image_input,
-                tower.forward,tower.prepare_encoder_metadata,patch.forward,m.forward,
+                forward_owner(tower),tower.prepare_encoder_metadata,forward_owner(patch),forward_owner(m),
                 m.forward_oot,m._forward_conv,m.stride,m.padding,m.dilation,m.groups,
                 patch.patch_size,patch.temporal_patch_size,patch.hidden_size,
                 self.runner.vllm_config.model_config.multimodal_config.get_limit_per_prompt('image'),
-                tuple((id(t),t.data_ptr(),tuple(t.shape),t.stride(),t.dtype,t.device) for t in (m.weight,m.bias)))
+                tuple((id(t),t.data_ptr(),tuple(t.shape),t.stride(),t.dtype,t.device) for t in (m.weight,m.bias) if t is not None))
 
     def target(self,name):
         from .environment import fingerprint
@@ -229,12 +219,31 @@ class Inventory:
         return dict(rec,permit=token),module,adapter
 
 
+def patch_owner(model,path):
+    parent,_,leaf = path.rpartition('.')
+    if leaf=='proj' and parent.split('.')[-1]=='patch_embed':
+        parent = parent.rpartition('.')[0]
+    return model.get_submodule(parent) if parent else model
+
+
+def declared_patch(model,path,module,branch,reader):
+    """Validate the selected projection and callable reader, including custom towers."""
+    owner = patch_owner(model,path)
+    rank = {'patch_linear':2,'conv2d_patch':4,'conv3d_patch':5}[branch]
+    weight = module.weight
+    require(model.get_submodule(path) is module and not module.training and
+            weight.ndim==rank and weight.is_floating_point() and
+            (module.bias is None or module.bias.shape==(len(weight),)), 'PATCH_PROJECTION')
+    if rank==2:
+        require(isinstance(module,torch.nn.Linear),'PATCH_LINEAR_SITE')
+    else:
+        require(all(hasattr(module,key) for key in ('stride','padding','groups','dilation')),
+                'PATCH_CONV_LAYOUT')
+    if reader.endswith('position_add'):
+        return
+    first = owner.get_submodule(reader.removeprefix('vision.'))
+    require(callable(first.forward) and first is not module,'PATCH_FIRST_READER')
+
+
 def linear_patch(tower,projection):
-    """Unsharded, bias-free patchification with the positional add before ln_pre."""
-    from .bindings.linear import calls
-    edges=calls(type(tower).forward)
-    require(isinstance(projection,torch.nn.Linear) and tower.conv1_linear is projection
-            and projection.bias is None and projection.weight.shape==(projection.out_features,projection.in_features)
-            and projection.weight.dtype==torch.bfloat16 and not projection.training
-            and tuple(tower.ln_pre.normalized_shape)==(projection.out_features,)
-            and {'self.conv1_linear','self.ln_pre'}<=set(edges),'PATCH_LINEAR_SITE')
+    declared_patch(tower,'conv1_linear',projection,'patch_linear','ln_pre')

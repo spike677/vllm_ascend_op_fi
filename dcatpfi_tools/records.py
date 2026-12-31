@@ -21,12 +21,23 @@ def unsection(name):
         return result
     except (ValueError,UnicodeError):return name
 
+_CLI_COMPAT = {
+    'pfi_op_input_precision': 'vision.operand_quant',
+    'pfi_act_fake_requant': 'quant.activation_requant',
+    'pfi_act_faulty_requant': 'quant.activation_requant',
+    'pfi_w_faulty_requant': 'weight.requant_bias',
+    'pfi_kv_rope_quant_loss': 'kv.key_quant.int4.token_post',
+    'pfi_kv_update_misdirect': 'kv.misdirect.in_block',
+    'pfi_op_exponential': 'sampling.exponential_noise',
+}
+
+
 def selector(name):
     """Normalize only the public CLI operand, never a receipt, permit or RPC key."""
     if name.startswith('pfi_'):
         from .service_paired_commands import standard_names
         entry = standard_names().get(name)
-        return entry[0] if entry else name
+        return entry[0] if entry else _CLI_COMPAT.get(name, name)
     return unsection(name)
 
 

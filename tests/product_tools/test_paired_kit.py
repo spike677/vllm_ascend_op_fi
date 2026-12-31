@@ -25,18 +25,19 @@ class ModelKit(unittest.TestCase):
         history=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'/'paired-binding-dev179.json'
         data=kit.loads(kit.read(history,'d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf'))
         outcome=kit.declared_delta(data,rows)
-        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(33,29,5))
+        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(34,29,5))
         self.assertFalse(outcome['permission'] or outcome['device_test'])
         self.assertEqual(sum(len(row['origins']) for row in outcome['entries'].values()),39)
         self.assertNotIn(21,outcome['primary_rows'])
         self.assertEqual(kit.declared_delta(data,list(reversed(rows))),outcome)
-        self.assertEqual(outcome['actions'],99)
+        self.assertEqual(outcome['actions'],102)
         by_row={}
         for entry in outcome['entries'].values():
             by_row.setdefault(entry['primary'],set()).add((entry['public'],entry['operation']['primitive_id'],
                              entry['operation']['semantic_version'],entry['protocol']))
-        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,20,30,31})
-        self.assertEqual(sum(map(len,by_row.values())),33)
+        self.assertEqual({n for n,ops in by_row.items() if len(ops)==2},{7,30,31})
+        self.assertEqual(len(by_row[20]),3)
+        self.assertEqual(sum(map(len,by_row.values())),34)
         self.assertEqual(outcome['entries']['b3.row16.visual_compute_precision']['primary'],16)
         for mutate in (lambda v:v.pop(),lambda v:v.append(deepcopy(v[0])),
                        lambda v:v[0].update(internal='b3.row2.weight_requant'),
@@ -78,7 +79,7 @@ class ModelKit(unittest.TestCase):
         table=list(csv.reader(scope.decode('utf-8-sig').splitlines()))
         self.assertEqual(len(table),42)
         self.assertEqual((names,scope,ops),kit.current_tables(service,list(reversed(rows)),roster,proofs,tp1))
-        self.assertEqual(len(list(csv.reader(ops.decode('utf-8-sig').splitlines()))),34)
+        self.assertEqual(len(list(csv.reader(ops.decode('utf-8-sig').splitlines()))),35)
         operations=list(csv.DictReader(ops.decode('utf-8-sig').splitlines()))
         self.assertEqual({r['内部操作'] for r in operations},set(roster['entries']))
         self.assertEqual([r['全部来源行'] for r in operations if r['公开名']=='vision.compute_precision'],['16/20/32'])
@@ -86,7 +87,7 @@ class ModelKit(unittest.TestCase):
         windows={n:kit.digest(service/(n+'-index.json'))
                  for n in ['qprod228'+suffix for suffix in ('a','t','b','c','e','f','gb','h','i','ja','ka')]}
         previous=kit.prior_r3(service,windows,rows,'0'*64)
-        self.assertEqual(previous['pending'],sorted(r['public'] for r in rows if r['task']=='q4-dp-head'))
+        self.assertEqual(previous['pending'],sorted(r['public'] for r in rows if r['task']=='q4-dp-head' or r['public']=='vision.operand_quant'))
         self.assertFalse(previous['current_wheel_tested'] or previous['qualification_granted'])
         with self.assertRaisesRegex(ValueError,'KIT_PRIOR_SCOPE'):
             kit.prior_r3(service,windows,rows,previous['previous_wheel'])
@@ -118,10 +119,10 @@ class ModelKit(unittest.TestCase):
         self.assertEqual(sum(r[2]=='静态可导出' for r in table),29)
         self.assertEqual([int(r[0]) for r in table if r[2]=='联合只读'],[2,21])
         self.assertEqual(sum(r[2]=='未开放' for r in table),10)
-        self.assertEqual(len(names),33)
+        self.assertEqual(len(names),34)
         self.assertEqual(names[:4],['quant.saturation','norm.output_gain','projection.input_buffer_swap',
                                    'quant.activation_requant'])
-        self.assertEqual(names[-2:],['vision.image_previous','comm.allreduce_quant.entry'])
+        self.assertEqual(names[-3:],['vision.image_previous','vision.operand_quant','comm.allreduce_quant.entry'])
         self.assertEqual(names.count('quant.previous_token_scale'),1)
         with self.assertRaisesRegex(ValueError,'KIT_LAYOUT'):
             kit.current_tables(service,rows,roster,proofs,tp1[:-1])

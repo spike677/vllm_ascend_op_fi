@@ -62,16 +62,35 @@ def check_softcap(local,raw,final,valid,shards,cap,*,member=None,original=None,a
                 after_softcap=len(rows)*shards,cap=cap)
 
 
-class PatchAdd(TorchDispatchMode):
-    def __init__(self):
-        self.patches=[]
-        self.joined=self.added=None
-        self.finished=0
-        self.failure=None
+class PatchRead(TorchDispatchMode):
+    """Follow storage through views, positional adds and the declared normalization."""
 
-    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
-        out=func(*args,**(kwargs or {}))
-        if self.patches and self.added is None and self.failure is None:
+    def __init__(self, reader):
+        super().__init__()
+        self.reader = reader
+        self.pending = []
+        self.finished = []
+        self.joined = self.added = None
+        self.failure = None
+
+    @staticmethod
+    def aliases(x, y):
+        return (isinstance(x,torch.Tensor) and y is not None and x.device==y.device
+                and x.dtype==y.dtype and x.data_ptr()==y.data_ptr() and x.numel()==y.numel())
+
+    def complete(self, x, name):
+        source = self.added
+        if source is None:
+            source = self.joined if self.joined is not None else self.pending[-1][0]
+        require(self.aliases(x,source),'PATCH_READER_SOURCE')
+        for _,metrics in self.pending:
+            self.finished.append(dict(metrics,reader=name))
+        self.pending.clear()
+        self.joined = self.added = None
+
+    def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+        out = func(*args,**(kwargs or {}))
+        if self.pending and self.failure is None:
             try:
                 self.observe(func,args,out)
             except Exception as exc:
@@ -79,13 +98,16 @@ class PatchAdd(TorchDispatchMode):
         return out
 
     def observe(self,func,args,out):
-        if func==torch.ops.aten.cat.default and len(args[0])==len(self.patches) and all(
-                same(x,y) for x,y in zip(args[0],self.patches)):
+        if func==torch.ops.aten.cat.default and len(args[0])==len(self.pending) and all(
+                same(x,y) for x,(y,_) in zip(args[0],self.pending)):
             self.joined=out
-        if func==torch.ops.aten.add.Tensor and len(args)==2 and (
-                same(args[0],self.joined) if self.joined is not None else same(args[0],self.patches[-1])):
-            require(args[0].shape[-2:]==args[1].shape[-2:],'PATCH_POSITION')
-            self.added=out
+        y = self.joined if self.joined is not None else self.pending[-1][0]
+        if func==torch.ops.aten.add.Tensor and len(args)==2 and self.added is None:
+            if any(self.aliases(x,y) for x in args) and all(isinstance(x,torch.Tensor) for x in args):
+                require(out.numel()==y.numel(),'PATCH_POSITION')
+                self.added=out
+                if self.reader.endswith('position_add'):
+                    self.complete(out,self.reader)
 
 
 class Outputs:
@@ -188,43 +210,58 @@ class Outputs:
         return f['raw']
 
     def image_hooks(self):
+        from ..service_visual_site import patch_owner
+        from ..service_visual import bind_projection, forward_slot
         path,m=self.items[0]
-        tower=self.runner.model.get_submodule(path.rsplit('.',1)[0])
-        self._bind(tower,'forward',self.vision)
-        self._bind(m,'forward',partial(self.patch,path,m))
-        self._bind(tower.ln_pre,'forward',self.ln_pre)
+        tower=patch_owner(self.runner.model,path)
+        self.patch_reader=self.module.reader or 'ln_pre'
+        self._bind(tower,forward_slot(tower),self.vision)
+        bind_projection(self,m,partial(self.patch,path,m))
+        if not self.patch_reader.endswith('position_add'):
+            reader=self.patch_reader.removeprefix('vision.')
+            first = tower.get_submodule(reader)
+            self._bind(first,forward_slot(first),self.patch_first)
+        if callable(getattr(self.runner,'execute_model',None)):
+            self._bind(self.runner,'execute_model',lambda base,*a,**kw:base(*a,**kw))
 
     def vision(self,base,*args,**kwargs):
         require(self.reader is None,'IMAGE_REENTRY')
         self.steps+=1
+        self.thread=threading.get_ident()
         try:
-            with PatchAdd() as self.reader:
+            with PatchRead(self.patch_reader) as self.reader:
                 out=base(*args,**kwargs)
             if self.reader.failure is not None:
                 raise self.reader.failure
-            require(self.reader.finished and not self.reader.patches and self.reader.added is None,
-                    'PATCH_READER')
+            if self.reader.pending or not self.reader.finished:
+                self.stats.record('PATCH_READER_MISSING')
+                return out
+            for info in self.reader.finished:
+                self.details['projection']=info
+                self.record(self.items[0][0],bool(info['changed']),patches=info['patches'],pairs=info['pairs'])
             return out
         finally:
-            self.reader=None
+            self.reader=self.thread=None
 
-    def patch(self,path,m,base,input):
-        require(self.reader is not None and not torch.is_grad_enabled() and not m.training,'PATCH_TOWER')
-        call=PatchCall(m,[Span('image',0,input.shape[-2])],self.spec.mode,self.spec.gain,
-                       convolution=False,measure=self.measure)
-        result=call.project(lambda y,w,b:base(y),input,m.weight,m.bias)
-        self.reader.patches.append(result)
-        self.record(path,bool(call.metrics['changed']),patches=call.metrics['patches'],pairs=call.metrics['pairs'])
+    def patch(self,path,m,base,*args,**kwargs):
+        if self.reader is None or self.thread!=threading.get_ident():
+            return base(*args,**kwargs)
+        require(self.bound(),'PATCH_BINDING')
+        x=args[0] if args else kwargs.get('input',kwargs.get('x'))
+        require(len(args)+len(kwargs)==1 and not torch.is_grad_enabled() and not m.training,'PATCH_TOWER')
+        conv=m.weight.ndim!=2
+        n=len(x) if conv else x.shape[-2]
+        spans=[Span('sample-'+str(i),i,i+1) for i in range(n)] if conv else [Span('image',0,n)]
+        call=PatchCall(m,spans,self.spec.mode,self.spec.gain,convolution=conv,measure=self.measure)
+        result=call.execute(x)
+        self.reader.pending.append((result,call.metrics))
         return result
 
-    def ln_pre(self,base,x,*args,**kwargs):
-        if self.reader.failure is not None:
-            raise self.reader.failure
-        y=self.reader.added
-        require(y is not None and same(x,y.reshape_as(x)),'PATCH_LN_PRE')
-        result=base(x,*args,**kwargs)
-        self.counts['position_ln_pre']+=1
-        self.reader.finished+=len(self.reader.patches)
-        self.reader.patches.clear()
-        self.reader.joined=self.reader.added=None
-        return result
+    def patch_first(self,base,*args,**kwargs):
+        if self.reader is not None and self.reader.pending and self.thread==threading.get_ident():
+            x=args[0] if args else kwargs.get('input',kwargs.get('x'))
+            added=self.reader.added is not None
+            self.reader.complete(x,self.patch_reader)
+            if added and self.patch_reader=='ln_pre':
+                self.counts['position_ln_pre']+=1
+        return base(*args,**kwargs)

@@ -116,7 +116,7 @@ class DeclaredHead(unittest.TestCase):
     def test_dual_entry(self):
         self.install(instance)
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)
-        self.assertEqual(len(worker.scope()),33)
+        self.assertEqual(len(worker.scope()),34)
         self.assertEqual(self.case.release['source'],'external')
         generations=[]
         for name in self.case.names:

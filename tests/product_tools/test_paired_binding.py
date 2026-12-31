@@ -17,7 +17,7 @@ class Binding(unittest.TestCase):
 
     def test_cover(self):
         result=starts(self.docs.values())
-        for name,n,k in (('rows',31,10),('public',35,11),('combinations',44,14)):
+        for name,n,k in (('rows',31,10),('public',36,11),('combinations',45,14)):
             self.assertEqual((result[name]['items'],result[name]['minimum_profiles']),(n,k))
         self.assertEqual(len(result['repeated']),8)
         self.assertEqual(len(result['restart_profiles']),2)
@@ -42,7 +42,7 @@ class Binding(unittest.TestCase):
 
     def test_physical_scopes(self):
         table={(t,r['public']):references(r) for t,d in self.docs.items() for r in d['commands']}
-        self.assertEqual(len(table),44)
+        self.assertEqual(len(table),45)
         self.assertIn('Inventory._after_decode',table['q4-dp-cache','attention.alias_write_loss'])
         self.assertNotIn('Inventory._after_decode',table['q4-dp-cache','kv.misdirect.in_block'])
         self.assertIn('ReplicaSum.committed_reader',table['q4-dp-sum','comm.allreduce_quant.entry'])

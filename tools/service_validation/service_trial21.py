@@ -44,7 +44,7 @@ ATTENTION_FIX='638f0a6cac19bf969aacf2e5723d90789108fb478c86535f0b803762273ee8a7'
 ATTENTION_BUILDS=(ATTENTION_WHEEL,ATTENTION_FIX)
 VISUAL_WHEEL='51aa94660604f645c2d5ec589deb281ae66fb4f7efb67f406730fc4df9938a97'
 VISUAL_NAMES=frozenset(('b3.row16.visual_compute_precision','b3.row17.spatial_padding',
-                        'b3.row32.visual_input_quant','b3.row20.image_previous'))
+                        'b3.row32.visual_input_quant','b3.row20.visual_operand_quant','b3.row20.image_previous'))
 ATTENTION_RUNS={'q4':'roles-measure','v41':'roles-long-measure'}
 SAMPLING_WHEEL='a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934'
 SAMPLING_NAME='b3.row24.sampling_noise_bias'

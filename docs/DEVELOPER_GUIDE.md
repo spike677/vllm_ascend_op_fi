@@ -31,7 +31,7 @@
 
 路径从本仓库根目录起算。源码索引中的 .py 后数字为生成时的定义起始行。每个入口用 AST 确认定义存在，后续变更请按类与函数重定位。静态找到函数不构成真实命中。
 
-黄区用 W18 复验 52 段宿主配置，A5 仅有镜像模拟，W18 的三镜像回执见交付包 checks/a5.json。W9 实卡窗口和宿主验收见配套文档。下文索引以仓库代码定位，运行时以已安装版本为准。
+W19 在黄区复验 54 段宿主配置。A5 仅有历史镜像模拟，三镜像回执见 W18 交付包 checks/a5.json。W9 实卡窗口和宿主验收见配套文档。下文索引以仓库代码定位，运行时以已安装版本为准。
 
 ### 同实例切换与投机预检
 
@@ -438,7 +438,7 @@ Qwen4、Muse 两种精度和普通 Llama 在 MRv2 常规或线性验证时，有
 
 ## 16  如何读实现索引
 
-普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。静态候选、现场授权、真实消费和恢复分别核验。
+普通清单并集覆盖 34 个主行、44 个精准操作。PCP2 另加第 8 行，合计 35/35 行、45 个精准操作。第 24 行按实例择一，宿主静态表同时保留两个采样名。46 个精准短名与 8 个通用短名合计 54 个别名、162 个动作。静态候选、现场授权、真实消费和恢复分别核验。
 
 ### 使用路径还原真实对象
 
@@ -485,12 +485,14 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 | [#20](#row-20) | 硬件导致算子不支持未拦截 | projection.input_buffer_swap | pfi_proj_in_buffer_swap | projection |
 | [#20](#row-20) | 硬件导致算子不支持未拦截 | projection.input_fp16_cast | pfi_proj_in_fp16_cast | projection |
 | [#20](#row-20) | 硬件导致算子不支持未拦截 | vision.image_previous | pfi_vision_image_previous | image_patches |
+| [#20](#row-20) | 硬件导致算子不支持未拦截 | vision.operand_quant | pfi_vision_operand_quant | image_patches |
 | [#21](#row-21) | NPU适配引入额外参数 | weight.scale_corruption | pfi_weight_scale_corruption | projection |
 | [#22](#row-22) | tensor下标超出数值范围 | rope.position_row_swap | pfi_rope_position_row_swap | rotary |
 | [#22](#row-22) | tensor下标超出数值范围 | rope.offset_wraparound | pfi_rope_offset_wraparound | rotary |
 | [#23](#row-23) | 精度溢出：数值格式精度不够导致精度溢出 | projection.nonfinite | pfi_projection_nonfinite | projection_output |
 | [#23](#row-23) | 精度溢出：数值格式精度不够导致精度溢出 | projection.fp16_overflow | pfi_proj_fp16_overflow | projection_output |
 | [#24](#row-24) | 算子实现精度不一致：指数函数精度实现错误 | sampling.repeat_counter | pfi_sampling_repeat_counter | sampler |
+| [#24](#row-24) | 算子实现精度不一致：指数函数精度实现错误 | sampling.exponential_noise | pfi_sampling_exp_noise | sampler |
 | [#25](#row-25) | 确定性计算未实现 | 无运行时命令 | — | 离线或范围外 |
 | [#26](#row-26) | 越界读写：内存踩踏覆盖 | attention.destination_misdirect | pfi_attention_destin_fdc252f5 | residual_destination |
 | [#27](#row-27) | 竞品实现不一致：特定私有数据排列格式 | attention.alias_write_loss | pfi_attn_alias_write_loss | alias |
@@ -512,7 +514,7 @@ Muse 五族为 self_attn.qkv_proj、self_attn.output_gate_proj、self_attn.o_pro
 | [#40](#row-40) | KV Cache 更新路径中的物理线性地址精度丢失 | kv.misdirect.in_block | pfi_kv_misdirect_in_block | main_cache |
 | [#41](#row-41) | 算子内存越界 | kv.tail_corruption | pfi_kv_tail_corrupt | main_cache |
 
-[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W18 新增路径。
+[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W19 新增路径。
 
 <a id="row-2"></a>
 
@@ -839,30 +841,32 @@ AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。W12 在 FusedMC2 
 
 > 批次 5c　/　操作数精度损失　/　算子边界等价近似　/　1 个操作
 
-卷积操作数截尾后参与真实多项乘加，局部误差沿视觉塔累积，未修改硬件内部累加器。
+视觉投影的输入、权重与可用偏置截尾后参与真实乘加，局部误差沿视觉塔累积，未修改硬件内部累加器。
 
 `vision.compute_precision`     Role  `image_patches`
 
-视觉塔首层卷积输入、权重与偏置精度损失。
+视觉塔首层投影输入、权重与可用偏置精度损失。
 
-在真实 Conv3d 调用中把三种私有操作数转成 FP16，截去 10 位尾数小数，执行卷积后转回原类型。W6 用 224×224 PNG 走真实视觉路径。
+在真实 Linear、Conv2d 或 Conv3d 调用中把私有操作数转成 FP16，默认截去 10 位尾数小数，执行投影后转回原类型。W6 用 224×224 PNG 走真实视觉路径。
 
 ### 各模型入口与首读者
 
 | 适用清单 | 默认入口或约束 | 对应读边 |
 | --- | --- | --- |
 | Qwen4 | visual.patch_embed.proj | visual.position_add |
-| Muse W8 | 不适用 | — |
-| Muse BF | 不适用 | — |
-| V4.1 | 不适用 | — |
+| Muse W8 | vision_encoder.conv1_linear | ln_pre |
+| Muse BF | vision_encoder.conv1_linear | ln_pre |
+| V4.1 | vision.patch_embed.proj | vision.blocks.0.norm1 |
 | Llama BF | 未列入该夹具 | — |
 | Llama W8 | 未列入该夹具 | — |
 
 ### 实现位置和允许的切换
 
-[`service_visual_ops.py:47`](../fault_injection/b3/service_visual_ops.py#L47)  patch_operands   /   [`service_visual.py:92`](../fault_injection/b3/service_visual.py#L92)  Visual.project   /   [`service_visual.py:99`](../fault_injection/b3/service_visual.py#L99)  Visual.read
+[`service_visual_ops.py:81`](../fault_injection/b3/service_visual_ops.py#L81)  patch_operands   /   [`service_visual.py:84`](../fault_injection/b3/service_visual.py#L84)  Visual.project   /   [`service_visual.py:94`](../fault_injection/b3/service_visual.py#L94)  Visual.read
 
-仅已登记的 Conv3d 操作数。线性视觉塔只复用第 20 图像或第 32 行。
+按 `vision_config` 的投影声明或 safetensors 头判断权重维度。2D 选 `patch_linear`，也接收 [1, L, C] 的输入。4D 选 `conv2d_patch`，5D 选 `conv3d_patch`。草稿须复查 `proj` 或 `conv1_linear` 的路径和位置加法、`norm1` 或 `ln_pre` 首读边。无视觉配置的草稿不推造入口。
+
+在目标模块的 `forward` 内构造临时操作数，并通过当前 `torch.nn.functional` 调用真实投影。Module 前钩看到原输入，后钩看到恢复原类型的扰动结果。Functional 钩看到送入内核的三种操作数及输出。`L0` 观测模块，`L1` 观测函数，`mix` 联合观测。按真实读者消费后记命中。退出时清空本秩编码结果，控制器复位所有相关前缀池与编码器后再开流。
 
 验收　检查卷积输出和位置加法，持久权重保持。排空并重置编码器和前缀缓存。无偏置 Linear 不满足卷积几何。
 
@@ -876,7 +880,7 @@ AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。W12 在 FusedMC2 
 
 空间边界参数错误使图像特征平移并引入零值。
 
-在 Conv3d 输入顶部和左侧各补 15 个零，保持时间步幅和输出网格尺寸。核对位置加法和后续 blocks.0.norm1。
+Conv2d 与 Conv3d 分别按高宽计算有效核宽和当前步幅余数。把图像向右下错移并在左上补零，超过原网格剩余空间的部分从右下裁去，保持时间轴、原 padding 和输出格数。核对位置加法和后续 blocks.0.norm1。
 
 ### 各模型入口与首读者
 
@@ -891,7 +895,7 @@ AllGather、AllToAllV 与 MC2 分别核有效行和逆排列。W12 在 FusedMC2 
 
 ### 实现位置和允许的切换
 
-[`service_visual_ops.py:47`](../fault_injection/b3/service_visual_ops.py#L47)  patch_operands   /   [`service_visual.py:104`](../fault_injection/b3/service_visual.py#L104)  Visual.encode
+[`service_visual_ops.py:81`](../fault_injection/b3/service_visual_ops.py#L81)  patch_operands   /   [`service_visual.py:99`](../fault_injection/b3/service_visual.py#L99)  Visual.encode
 
 仅卷积空间补边，保留时间及图块布局。不能只改线性投影输出。
 
@@ -945,6 +949,8 @@ Qwen4 可切 mlp 的 router_reduction，首读改为 router._compute_routing。�
 > 批次 1 / 5c　/　输入来源错误　/　算子边界等价近似　/　3 个操作
 
 R17 的 `projection.input_fp16_cast` 模拟未拦截的输入窄化。W8A8 层对有效行执行 `BF16 → FP16 → BF16`，沿用原动态量化参数重编码码值和尺度，保留原生 `npu_quant_matmul`。BF16 线性层直接执行 FP16 矩阵乘。常见 BF16 值可在 FP16 中精确往返。整数码和尺度未变时记录 `NO_NUMERICAL_CHANGE`，保留原生首读，不计命中。
+
+`vision.operand_quant` 在同一投影的输入、权重及可用偏置上分别计算尺度。位宽 b 可取 2、4、8，默认 4。令 q = 2^(b−1)−1，独立尺度为 max(abs(t))/q。零张量保持零。其他张量按最近整数取整，截到 [−q,q] 后乘回本张量尺度，恢复原类型。各操作数只读，不替换持久 Parameter。核对首读和同秩原字节。
 
 `projection.input_buffer_swap` 复用同一请求的合法前驱，`vision.image_previous` 只在同一图像段复用前一补丁。两条旧操作均为来源错误传播代理，不能代替 FP16 对照。参见 [linear_compute](../fault_injection/b3/service_projection.py)、[线性绑定](../fault_injection/b3/bindings/projections.py) 与 [视觉读者](../fault_injection/b3/service_visual_read.py)。
 
@@ -1224,9 +1230,9 @@ MRv2 对私有随机位置计数器按 1 取模，复用同一种子下的分位
 
 ### 实现位置和允许的切换
 
-[`service_visual_ops.py:28`](../fault_injection/b3/service_visual_ops.py#L28)  e4m3fn_inputs   /   [`service_visual.py:92`](../fault_injection/b3/service_visual.py#L92)  Visual.project   /   [`bindings/outputs.py:164`](../fault_injection/b3/bindings/outputs.py#L164)  Outputs.patch
+[`service_visual_ops.py:28`](../fault_injection/b3/service_visual_ops.py#L28)  e4m3fn_inputs   /   [`service_visual.py:84`](../fault_injection/b3/service_visual.py#L84)  Visual.project   /   [`bindings/outputs.py:164`](../fault_injection/b3/bindings/outputs.py#L164)  Outputs.patch
 
-Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读者。
+Conv2d、Conv3d 或线性图块输入。保留原权重、图块次序与首个下游读者。
 
 验收　核实图像序号、位置加法或 ln_pre。归还原输入，排空并重置编码器和前缀。V4.1 语言缩模没有视觉塔。
 

@@ -354,8 +354,8 @@ def check_local_variant(runner, profile, name, target, config, selection):
                 and target.scope.ticket == selection['ticket']
                 and target.scope.separate and config['runner']=='v2',
                 'QSA_SCALE_PREDECESSOR_TARGET')
-    if CONTRACTS[name].role == PATCH and spec.mode in ('patch_truncate_fp16','patch_asymmetric'):
-        require(selection['dispatch']['operation']=='conv3d','PATCH_CONV_REQUIRED')
+    if CONTRACTS[name].role == PATCH and spec.mode=='patch_asymmetric':
+        require(selection['dispatch']['operation'] in ('conv2d','conv3d'),'PATCH_CONV_REQUIRED')
     if spec.mode == 'shared_int8':
         require(config['capacity'] >= 2, 'SERVICE_SINGLE_SEQUENCE')
     if spec.mode in ('position_clip','wrong_row_4096'):

@@ -22,7 +22,7 @@ def axes(doc):
              'vocabulary': ('model', 'language_model.lm_head'),
              'head_reduction': ('model', 'language_model.lm_head'),
              'image_patches': ('model', 'vision.patch_embed.proj')}
-    choices = {'projection': ['index_query','expert_codes'], 'sampler': ['exponential_noise', 'categorical', 'kernel_override'],
+    choices = {'image_patches':['conv3d_patch'], 'projection': ['index_query','expert_codes'], 'sampler': ['exponential_noise', 'categorical', 'kernel_override'],
                'expert_routing': ['all_gather', 'all_to_all_v', 'mc2', 'fused_mc2'],
                'expert_capacity': ['all_gather', 'all_to_all_v', 'mc2']}
     from .registry import registered

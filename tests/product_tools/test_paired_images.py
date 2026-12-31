@@ -33,7 +33,7 @@ class Inputs(unittest.TestCase):
                     subject.selection(dict(row,recovery='RESTART_REQUIRED'))
                 with self.assertRaisesRegex(ValueError,'PAIRED_IMAGE_FILTER'):
                     subject.selection(dict(row,target_filter=dict(row['target_filter'],module_glob='*')))
-        self.assertEqual(len(seen),14)
+        self.assertEqual(len(seen),15)
 
     def test_two_branches_match_their_own_first_joint_wave(self):
         controls=ep.Effects()

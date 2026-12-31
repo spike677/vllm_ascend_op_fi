@@ -1,6 +1,6 @@
 # 双线部署、验证与恢复手册
 
-> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](cfe/cfe.cnf) 保留 W15 的 47 个宿主段，扩展到 52 个，[映射 JSON](cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
+> 同名开发版本也要核对安装实现摘要。当前 main 的 [cfe.cnf](cfe/cfe.cnf) 保留 W18 的全部 52 个宿主段，扩展到 54 个，[映射 JSON](cfe/pfi_aliases.json) 由清理后的源码构建导出。部署冻结包时请始终取自该包的 `cfe/`，不要混用不同构建的 JSON。下文的开发提交号仅用于追溯各冻结包。
 
 [项目首页](README.md) · [安装](#install) · [精准配置](#precision) · [串行切换](#cycle) · [轻量部署](#effects) · [全员回执](#receipts) · [宿主接入](#host) · [版本校验](#versions)
 
@@ -10,10 +10,25 @@
 <a id="w16"></a>
 <a id="w17"></a>
 <a id="w18"></a>
+<a id="w19"></a>
 
-## W18 现场复验
+## W19 现场复验
 
-普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。 CLI 操作名与宿主短名沿用既有拼写。静态候选按量化 Q4、Q4 BF16、V4.1、Muse BF16、Muse W8A8 顺序分别为 41、31、42、28、38。V4.1 纯语言部署另排除 4 个图像入口，余 38 项。现场以实测清单与本轮许可为准。
+普通清单并集覆盖 34 个主行、44 个精准操作。PCP2 另加第 8 行，合计 35/35 行、45 个精准操作。第 24 行按实例择一，宿主静态表同时保留两个采样名。46 个精准短名与 8 个通用短名合计 54 个别名、162 个动作。 CLI 操作名与宿主短名沿用既有拼写。静态候选按量化 Q4、Q4 BF16、V4.1、Muse BF16、Muse W8A8 顺序分别为 42、32、43、30、40。V4.1 纯语言部署另排除 5 个图像入口，余 38 项。现场以实测清单与本轮许可为准。
+
+### 视觉投影与缓存复验
+
+`image_patches` 只绑定声明的视觉投影及其首读者。对同一张 PNG 做三次独立的单 token 对话请求，固定请求内容、随机种子、模型与前端。基线请求后执行 `dcat inject vision.compute_precision`，再发图并执行 `dcat query vision.compute_precision`。调用 `dcat clean vision.compute_precision` 后再次发图。换成下表其他名称时也按此顺序操作。无图、直接复用嵌入、只查询和预热均不能证明命中。
+
+| 行 | 公开名 | 核对内容 |
+| --- | --- | --- |
+| 16 | `vision.compute_precision` | Linear、Conv2d 或 Conv3d 的输入、权重与可用偏置临时转 FP16 并截尾，结果回原类型 |
+| 17 | `vision.spatial_padding` | 根据实际卷积核、步幅、原填充与膨胀算出左上补零量，必要时裁掉右下边缘，输出网格和时间轴不变 |
+| 20 | `vision.image_previous` | 同图相邻补丁替换，禁止跨图取前驱 |
+| 20 | `vision.operand_quant` | 各操作数按独立最大绝对值对称伪量化，原语支持 2、4、8 位，静态默认 4 位 |
+| 32 | `vision.input_quant` | 只有输入做 E4M3FN 往返 |
+
+启停前排空请求，框架同步失效前缀及编码器缓存。逐秩核对消费计数、`hooks == 0`、`bytes_verified` 与恢复卷积输出。使用 msProbe 时，按原始执行顺序分别找 Module 和 Functional 的首差。模块输入要保持一致，Functional 实参按上表变化。报告同时记录请求内的首个 Prefill 和探针的全局步号。文本相同不足以判定未命中，文本不同也不能单独判定成功。
 
 ### 87 快速复验
 
@@ -59,9 +74,9 @@ W8A8 层对有效行执行 `BF16 → FP16 → BF16`，沿用原动态量化参�
 | #10 离群值数值挤压 | 逐行高估动态尺度后重编码，零码比例上升。`quant.scale_overestimate` |
 | #12 token词表映射坍塌 | 本地词表动态选行，INT8 残差量化碰撞。核对分片、汇聚和逐字节恢复。`lm_head.vocabulary_collapse` |
 | #15 大Batch下推理精度偏差 | 同一步至少两个有效请求真实共享 amax/127，重编 INT8 送入 QMM。`quant.batch_scale_crowding` |
-| #16 低精度误差累积 | 卷积操作数截尾后参与真实多项乘加，局部误差沿视觉塔累积，未修改硬件内部累加器。`vision.compute_precision` |
+| #16 低精度误差累积 | 视觉投影的输入、权重与可用偏置截尾后参与真实乘加，局部误差沿视觉塔累积，未修改硬件内部累加器。`vision.compute_precision` |
 | #18 确定性计算未实现 | 真实 RMS 输入分块 BF16 归约与分立逆平方根。固定顺序不承诺随机性，旧增益操作仅为输出效果代理。`norm.output_gain`、`norm.split_reduce` |
-| #20 硬件导致算子不支持未拦截 | 浮点层执行 FP16 乘法，W8A8 层窄化激活后重新动态量化送原生 QMM。文本和图像前驱替换均为传播代理。`projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous` |
+| #20 硬件导致算子不支持未拦截 | 浮点层执行 FP16 乘法，W8A8 层窄化激活后重新动态量化送原生 QMM。文本和图像前驱替换均为传播代理。`projection.input_buffer_swap`、`projection.input_fp16_cast`、`vision.image_previous`、`vision.operand_quant` |
 | #21 NPU适配引入额外参数 | 适配器新增的逐列尺度及派生副本影响每次反量化。损坏实参并恢复两个副本，未添加网络层。`weight.scale_corruption` |
 | #22 tensor下标超出数值范围 | 主操作按真实步长做补码回绕。旧 `rope.position_row_swap` 仍是输出效果代理。 |
 | #27 竞品实现不一致：特定私有数据排列格式 | 私有布局转视图后别名断开，副本写入未回到同代原状态。未重造 NC1HWC0 或 NZ 布局。`attention.alias_write_loss` |
@@ -90,7 +105,7 @@ dcat clean norm.split_reduce
 
 Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 没有业务求和。#7 根据清单和后继读边选择有真实下游的 MLP。#39 按可用空间分列构造完整 K 维对冲向量，不以词表存储体积限制准入。
 
-本节适用于 `0.5.0.dev2026123101`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
+本节适用于 `0.5.0.dev2026123102`。下载后先按交付页核对 ZIP 外部摘要，在独立目录解压，再按第 01 节核验 wheel。W10、W11 的实测数字仅用于追溯。不要复用旧版 `model_sha256`、许可文件或旧实例。
 
 场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count N`（N 为框架支持的正整数）。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 
@@ -133,7 +148,7 @@ Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 �
 
 ### 怎样引用验收证据
 
-黄区本轮按 W18 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
+黄区本轮按 W19 的 `verification.json`、`cycles.csv` 与对应原始回执对账。以下命令在当前候选包的解压根目录用 Bash 执行。第 13 节起出现的早期验证数据仅在标明的版本和设备范围内有效。
 
 <a id="install"></a>
 
@@ -143,7 +158,7 @@ Qwen4 的 #38 使用实际 TP 通信组的输出投影和下游首读者，TP1 �
 
 第 39 行会产生非有限结果。用标准生成请求观察文本或 token ID，省略 logprobs。部分 vLLM 版本无法序列化 NaN，会返回 HTTP 400。此时先查询命中与停注回执，再复核原生请求。停注按本秩存储摘要与资源核验。原生续写本身可能波动，应另列首词和整段变化。
 
-### 校验 W18 解压目录
+### 校验 W19 解压目录
 
 ```bash
 umask 077
@@ -157,15 +172,15 @@ python -I -B reconcile.py || exit 1
 ### 安装并核实实际加载版本
 
 ```bash
-WHL=demoncatpfi-0.5.0.dev2026123101-py3-none-any.whl
-WSHA='d874e07ddd3e28ec7e29e75feb481a1e523dda1439e14fc3b4e43a4db5446561'
+WHL=demoncatpfi-0.5.0.dev2026123102-py3-none-any.whl
+WSHA='258361e09c6894678f6c1f1726919693a64aead305f6675d3fbc972d87ffc8b7'
 printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 command -v vllm dcat dcatpfi-registry
 python - <<'PY'
 from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import DemonCATWorkerExtension
-assert version("demoncatpfi") == "0.5.0.dev2026123101"
+assert version("demoncatpfi") == "0.5.0.dev2026123102"
 print(DemonCATWorkerExtension.__module__, DemonCATWorkerExtension.__name__)
 PY
 printf 'PKG=%s\n' "$PKG"
@@ -233,7 +248,7 @@ MODEL_DIR 必须换成容器内的实际路径。用相同 UID、HOME 和对应�
 | muse15_bf16 | 去掉 --quantization ascend，保留原生 BF16 模型参数。 | 可选 norm.output_gain 和 projection.input_buffer_swap。无整数量化生产者。 |
 | v41 | 使用匹配的 V4.1 镜像及原生量化选项。先做只读发现。 | 40 层完整几何，MLA 索引、联合缓存、专家和真实采样器。禁止将语言缩模结果外推。 |
 
-### 核对 W18 清单原始字节
+### 核对 W19 清单原始字节
 
 ```bash
 sha256sum models/*.model.json
@@ -369,7 +384,7 @@ ask > "$R/reg-after.json"
 
 NAME 替换为实际公开名，例如 effect.repeat 或 norm.output_gain。每个入口独立完成一代。不得把不同客户端的回执拼成同一代。
 
-### 导出精准 CFE（宿主 52 段请用第 21 节）
+### 导出精准 CFE（宿主 54 段请用第 21 节）
 
 ```bash
 OUT=$(mktemp -d)
@@ -848,7 +863,7 @@ mechanism = quant.saturation
 - = ../precision_fi/dcatpfi-registry disable quant.saturation
 ```
 
-> 52 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 44 项精准共 156 条字面动作。禁止截断、猜名或合并旧表。
+> 54 个小写 ASCII 段均匹配 pfi_[a-z0-9_]{1,25}，最长不超过 29 个字符。8 项通用与 46 个精准短名共 162 条字面动作。禁止截断、猜名或合并旧表。
 
 ## 22  W10 宿主转发与真实验收
 
@@ -870,13 +885,13 @@ docker exec -i "$container_id" dcatpfi-registry "$verb" "$mechanism"
 
 | 核验对象 | 方法 | 可接受的结果 |
 | --- | --- | --- |
-| 独立导出 | 两次构建对照，Linux 参数记录器核全部动作。 | 52 个唯一段、156 条字面动作，未运行实际宿主 ELF。 |
+| 独立导出 | 双构建对照，逐段校验三个动作的字面参数。 | 54 个唯一段、162 条字面动作，未运行实际宿主 ELF。 |
 | 精准阶段 | 124 Qwen4 W4A8，DP2×TP1/EP2。使用 pfi_quant_saturation。 | 两秩各命中 9、消费 9。字节恢复，四项资源归零。 |
 | 通用阶段 | 同一启动代确认前代停注，使用 pfi_effect_repeat。 | 每组保护 127 个思考位置、改分 128 个正文位置。重复率 0 → 0.9921 → 0。 |
 
 两代共六次动作 RC=0。场景 1 要求 all_groups、all_stopped=true、attached=false 和 pending=0。四行逐秩记录对应两代。场景 3 仅通用，首组回包仍按 RC=3 处理。
 
-> 待黄区复验真实 ELF 与转发脚本。先离线验 52 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
+> 待黄区复验真实 ELF 与转发脚本。先离线验 54 段，再串行复演两项。留存仓库提交、ELF 版本、工作目录、容器身份、六次参数、三段结果与全员回执。禁止批量启用目录。
 
 ## 23  W11 的 A5 证据分层
 
@@ -969,6 +984,10 @@ W11 验证时，FusedMC2、0.35 DeepGemmFusedMC2 以及 split_qkv_rmsnorm_rope�
 
 ## 27  交付包与配置核对表
 
+### W19　0.5.0.dev2026123102
+
+本版以同包 `verification.json` 的构建提交和 wheel 摘要、`SHA256SUMS` 与 `reconcile.py` 为准。部署使用 `cfe/` 中成对文件。独立采集包保留原始 dump 和配置，ZIP 内报告列出取证文件摘要。下列历史版本的摘要仅供追溯。
+
 以下为本地 ZIP、wheel 和两套 CFE 文件的完整 SHA256。交付提交对应对外分支，开发提交对应构建源。不能用其中一个身份替代另一个。
 
 ### W9　0.5.0.dev2026122902
@@ -1022,4 +1041,4 @@ python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026122904-py3
 sha256sum models/*.model.json cfe/cfe.cnf cfe/pfi_aliases.json
 ```
 
-按第 02 节用 W18 清单原始字节重新生成配置。摘要必须对应现场使用的清单。宿主详见[52 个短名](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。硬件签认见 [A5 复验清单](docs/A5_ADAPTATION.md)。
+按第 02 节用 W19 清单原始字节重新生成配置。摘要必须对应现场使用的清单。宿主详见[54 个短名](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。硬件签认见 [A5 复验清单](docs/A5_ADAPTATION.md)。

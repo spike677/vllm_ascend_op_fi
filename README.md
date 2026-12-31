@@ -4,17 +4,19 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [部署手册](MANUAL.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [架构与 41 条机理](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主 CFE](docs/TOOLREPOSITORY_INTEGRATION.md) · [Ascend950](docs/A5_ADAPTATION.md)
 
-> **W18　35 条推理算子行在线覆盖**　[下载 dev3101](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3101/release/unified-dev3101) · [现场复验](MANUAL.md#w18) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。
+> **W19　35 条推理算子行在线覆盖**　[下载 dev3102](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3102/release/unified-dev3102) · [现场复验](MANUAL.md#w19) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、44 个精准操作。PCP2 另加第 8 行，合计 35/35 行、45 个精准操作。第 24 行按实例择一，宿主静态表同时保留两个采样名。46 个精准短名与 8 个通用短名合计 54 个别名、162 个动作。
 
 > **版本沿革**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
+
+W19 将视觉入口统一到 `image_patches`。`vision.operand_quant` 分别量化输入、权重和可选偏置，`vision.input_quant` 只改变输入。普通 Linear 与卷积都在原模块内调用真实 Functional，保留模块外部的原始输入。参见 [视觉验收](MANUAL.md#w19)。
 
 W18 修正了非融合 MoE 返回槽的置换方向。分页切分按全局层独立记录，推荐在 Muse TP4 上用至少 4608 token 做长对照。Q4 和 V4.1 的量化通信沿用 Muse 的 A5 发送路径。实卡与镜像模拟分别列证。
 
 ## 下载与查阅
 
-[W18 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3101/release/unified-dev3101) · [版本与摘要](MANUAL.md#versions)
+[W19 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3102/release/unified-dev3102) · [版本与摘要](MANUAL.md#versions)
 
-[宿主配置](cfe/cfe.cnf)和 [52 项别名表](cfe/pfi_aliases.json)均由已安装的 wheel 导出。W18 保持所有 CLI 名及别名兼容。五份标准清单按运行中的 PCP 拓扑选择第 8 行。请按交付包核对配置、别名和清单摘要。
+[宿主配置](cfe/cfe.cnf)和 [54 项别名表](cfe/pfi_aliases.json)均由已安装的 wheel 导出。W19 保持所有 CLI 名及别名兼容。五份标准清单按运行中的 PCP 拓扑选择第 8 行。请按交付包核对配置、别名和清单摘要。
 
 下列 12 月演示材料按生成时版本归档。当前行号、原名与操作映射以 [8 月母表](docs/PRECISION_41_TAXONOMY.md) 和同包别名表为准。
 
@@ -26,7 +28,7 @@ W18 修正了非融合 MoE 返回槽的置换方向。分页切分按全局层�
 
 ```mermaid
 flowchart TD
-    Host["宿主 ELF / 52 个 pfi_* 段"] --> Proxy["precision_fi 转发入口"]
+    Host["宿主 ELF / 54 个 pfi_* 段"] --> Proxy["precision_fi 转发入口"]
     Proxy --> CLI["容器内 dcatpfi-registry"]
     User["容器内 dcat"] --> Route{"实例类型"}
     CLI --> Route
@@ -35,7 +37,7 @@ flowchart TD
     Local --> Lock["DemonCATWorkerExtension / 互斥控制"]
     Loop --> Lock
     Lock -->|两种场景| E["Effects / 采样边界 / 8 项"]
-    Lock -->|仅场景 1| P["Precision / 18 个 Role / 44 个主操作"]
+    Lock -->|仅场景 1| P["Precision / 18 个 Role / 45 个主操作"]
     E --> R["停止、卸钩、核对全员回执"]
     P --> S["写者和首读、还原与缓存清理"]
     S --> R
@@ -45,13 +47,13 @@ flowchart TD
 
 ## 快速上手
 
-准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W18 和量化 Qwen4 TP2 为例。
+准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W19 和量化 Qwen4 TP2 为例。
 
 ```bash
 umask 077
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123101-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123102-py3-none-any.whl
 export MODEL_DIR=/models/Qwen4-35B-A3B
 export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 ```
@@ -109,7 +111,7 @@ vllm serve "$MODEL_DIR" --served-model-name acceptance --host 127.0.0.1 \
 | 查询 | `query` | `status` | `?` |
 | 停注 | `clean` | `disable` | `-` |
 
-宿主 ELF 使用纯下划线短名段。容器两入口另接受点号名和历史编码名。例为 `pfi_quant_saturation` 对应 `quant.saturation`，`pfi_effect_repeat` 对应 `effect.repeat`。查看[全部 52 个段与 156 条动作](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。正式操作须以实际发现和授权为准。
+宿主 ELF 使用纯下划线短名段。容器两入口另接受点号名和历史编码名。例为 `pfi_quant_saturation` 对应 `quant.saturation`，`pfi_effect_repeat` 对应 `effect.repeat`。查看[全部 52 个段与 162 条动作](docs/TOOLREPOSITORY_INTEGRATION.md#aliases)。正式操作须以实际发现和授权为准。
 
 ```bash
 dcat list --effects
@@ -119,7 +121,7 @@ dcatpfi-registry export-cfe --format sibling --output ./new-cfe
 ```
 
 <details>
-<summary>查看 52 条短名与容器规范名</summary>
+<summary>查看 54 条短名与容器规范名</summary>
 
 | 宿主段名 | 容器规范名 | Role / 类型 |
 | --- | --- | --- |
@@ -168,10 +170,12 @@ dcatpfi-registry export-cfe --format sibling --output ./new-cfe
 | `pfi_quant_scale_tran_3e4f6207` | `quant.scale_transfer_corruption` | projection |
 | `pfi_rope_position_clip` | `rope.position_clip` | rotary |
 | `pfi_rope_position_row_swap` | `rope.position_row_swap` | rotary |
+| `pfi_sampling_exp_noise` | `sampling.exponential_noise` | sampler |
 | `pfi_sampling_repeat_counter` | `sampling.repeat_counter` | sampler |
 | `pfi_vision_compute_precision` | `vision.compute_precision` | image_patches |
 | `pfi_vision_image_previous` | `vision.image_previous` | image_patches |
 | `pfi_vision_input_quant` | `vision.input_quant` | image_patches |
+| `pfi_vision_operand_quant` | `vision.operand_quant` | image_patches |
 | `pfi_vision_spatial_padding` | `vision.spatial_padding` | image_patches |
 | `pfi_weight_rq_bias` | `weight.requant_bias` | projection |
 | `pfi_weight_scale_corruption` | `weight.scale_corruption` | projection |

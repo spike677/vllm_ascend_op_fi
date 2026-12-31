@@ -88,7 +88,7 @@ class Native(unittest.TestCase):
         self.assertEqual(active.release.document, original)
         self.assertEqual(len(active.roles['roles']), 18)
         self.assertEqual(active.receipt['revision'], 1)
-        self.assertEqual(len(export.records(service_export_names())), 41)
+        self.assertEqual(len(export.records(service_export_names())), 42)
 
     def test_export_follows_measured_sampler(self):
         self.select()
@@ -108,11 +108,11 @@ class Native(unittest.TestCase):
         active = self.select()
         rows = export.records(service_export_names())
         self.assertEqual(active.release.profile, 'custom_q4')
-        self.assertEqual(len(rows), 41)
+        self.assertEqual(len(rows), 42)
         self.assertEqual(len({i for row in rows for i in row['rows']}), 32)
         self.assertEqual({row['role'] for row in rows}, {r.key for r in c.ROLES})
         for key in ('dcat','registry'):
-            self.assertEqual(sum(len(row[key]) for row in rows), 123)
+            self.assertEqual(sum(len(row[key]) for row in rows), 126)
             self.assertFalse(any('--allow-restart' in row[key]['enable'] for row in rows))
         self.assertEqual({r['public'] for r in rows if r['recovery']=='NATIVE_RELOAD'},
                          {'weight.requant_bias','weight.scale_corruption','lm_head.vocabulary_collapse'})

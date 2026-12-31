@@ -113,6 +113,9 @@ class LinearBinding(Projections, Decoder, Outputs, Paged, GuardedBinding):
     def detach(self):
         require(self.reader is self.source is None,'LINEAR_BUSY')
         super().detach()
+        if self.role=='image_patches':
+            from ..service_visual_cache import release_local_encoder
+            release_local_encoder(self.runner)
         if self.history:
             self.history.clear()
 

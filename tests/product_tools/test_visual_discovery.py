@@ -29,7 +29,7 @@ def group(v=False):
                         operation='linear' if v else 'conv3d',reset='local_encoder_cache',
                         reader='vision.blocks.0.norm1' if v else 'visual.position_add',
                         sources=evidence.VSOURCE if v else evidence.SOURCE),
-                reason='ValueError PATCH_CONV_REQUIRED' if v and mode.startswith(('patch_truncate','patch_asym'))
+                reason='ValueError PATCH_CONV_REQUIRED' if v and mode=='patch_asymmetric'
                        else 'ValueError SERVICE_READ_ONLY')
         doc['sites'].append(dict(**base,sites=rows))
     return doc
@@ -59,7 +59,7 @@ class VisualEvidence(unittest.TestCase):
     def test_group(self):
         for v in (True,False):
             result=evidence.discovery_record(group(v),H,v)
-            self.assertEqual(sum(r['matched'] for r in result.values()),2 if v else 4)
+            self.assertEqual(sum(r['matched'] for r in result.values()),4 if v else 5)
             x=group(v)
             x['status'][0]['boot']='replacement'
             with self.assertRaisesRegex(ValueError,'IDEN'):
@@ -79,7 +79,7 @@ class VisualEvidence(unittest.TestCase):
         result=evidence.discovery_record(x,H,True)
         self.assertFalse(result['b3.row32.visual_input_quant']['matched'])
         for row in x['sites']:
-            row['sites']['b3.row16.visual_compute_precision']['reason']='ValueError SERVICE_READ_ONLY'
+            row['sites']['b3.row17.spatial_padding']['reason']='ValueError SERVICE_READ_ONLY'
         with self.assertRaisesRegex(ValueError,'LINEAR'):
             evidence.discovery_record(x,H,True)
 

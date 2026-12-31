@@ -155,9 +155,8 @@ def applicability(doc, name, *, pcp_size=1):
     if c.mode in COMPUTE_MODES and not any(
             f['format'] in ('BF16','W8A8_DYNAMIC') for f in doc['projection']['families']):
         return 'not_applicable','LINEAR_COMPUTE_FORMAT'
-    if c.role.key=='image_patches' and 'patch_linear' in rule['adapters'] and c.mode not in (
-            'image_previous','patch_input_e4m3fn'):
-        return 'not_applicable','CONV3D_GEOMETRY_REQUIRED'
+    if c.mode=='patch_asymmetric' and set(rule['adapters'])=={'patch_linear'}:
+        return 'not_applicable','SPATIAL_CONVOLUTION_REQUIRED'
     if name==PREVIOUS_SEED:
         return 'not_applicable','HISTORICAL_VARIANT'
     return 'candidate',None

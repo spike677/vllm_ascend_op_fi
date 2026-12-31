@@ -256,7 +256,8 @@ class VisualAdmission(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'SHARD_OR_REPLICA'):
                 validate_group(other,members,spec)
             if model=='v41':
-                for name in (PATCH_PRECISION,PATCH_PADDING):
+                validate_group(sites,members,CONTRACTS[PATCH_PRECISION])
+                for name in (PATCH_PADDING,):
                     with self.assertRaisesRegex(ValueError,'CONV_REQUIRED'):
                         validate_group(sites,members,CONTRACTS[name])
 

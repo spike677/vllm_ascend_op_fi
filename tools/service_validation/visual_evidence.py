@@ -4,8 +4,9 @@ import re
 
 CONTRACTS = {
     'b3.row16.visual_compute_precision': ('patch_truncate_fp16',10),
-    'b3.row17.spatial_padding': ('patch_asymmetric',15),
+    'b3.row17.spatial_padding': ('patch_asymmetric',1),
     'b3.row32.visual_input_quant': ('patch_input_e4m3fn',3),
+    'b3.row20.visual_operand_quant': ('operand_quant',4),
     'b3.row20.image_previous': ('image_previous',1),
 }
 SOURCE = {
@@ -90,11 +91,14 @@ def measurement(sample,mode):
     spans = s['spans']
     check(s['reader']=='aten.add.Tensor' and s['changed'] and
           len(before)==len(actual)==3 and all(map(digest,before+actual+[s['output'],s['read_output']])) and
-          s['incoming']==[s['patches'],3,2,16,16] and
-          s['applied']==[s['patches'],3,2]+([31,31] if mode=='patch_asymmetric' else [16,16]) and
+          len(s['incoming'])==len(s['applied'])==5 and s['incoming'][0]==s['patches'] and
+          s['applied'][:-2]==s['incoming'][:-2] and
+          (s['applied']!=s['incoming'])==(mode=='patch_asymmetric') and
           len(spans)==s['images']>0 and spans[0][0]==0 and spans[-1][1]==s['patches'] and
           all(a<b for a,b in spans) and all(x[1]==y[0] for x,y in zip(spans,spans[1:])), 'EXAMPLE')
-    if mode=='patch_truncate_fp16':
+    if mode=='operand_quant':
+        check(all(a!=b for a,b in zip(actual,before)),'QUANT_OPERANDS')
+    elif mode=='patch_truncate_fp16':
         check(s['effective_dtype']=='torch.float16' and before!=actual,'FP16')
     else:
         check(s['effective_dtype']=='torch.bfloat16' and before[0]!=actual[0] and
@@ -155,7 +159,7 @@ def discovery_record(doc, installed, v41=False):
         matched=all(v=='ValueError SERVICE_READ_ONLY' for v in reason.values())
         if matched:
             site_check(group,v41)
-            check(not v41 or CONTRACTS[internal][0] in ('image_previous','patch_input_e4m3fn'),'LINEAR')
+            check(not v41 or CONTRACTS[internal][0]!='patch_asymmetric','LINEAR')
         result[internal]=dict(matched=matched, reason=reason,
                               site=[x.get('site') for x in group.values()],
                               witnesses=[x.get('witness') for x in group.values()])

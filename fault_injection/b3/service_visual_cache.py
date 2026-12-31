@@ -152,3 +152,16 @@ def verify_drained(state, records, members, model, *, runner=None):
 def verify_empty(state, records, members, model, *, runner=None):
     """After native reset, require both the reader and cache proofs."""
     _verify(state, records, members, model, empty=True, runner=runner)
+
+
+def release_local_encoder(runner):
+    """Drop live encoder outputs on detach after drain. The coordinator also
+    resets the scheduler, all prefix pools and the encoder before resuming.
+    Leave request features and any connector-owned state to the framework.
+    """
+    cache = getattr(runner,'encoder_cache',None)
+    outputs = getattr(cache,'encoder_outputs',cache)
+    if isinstance(outputs,dict) and outputs:
+        reset = getattr(runner,'reset_encoder_cache',None)
+        if callable(reset):
+            reset()

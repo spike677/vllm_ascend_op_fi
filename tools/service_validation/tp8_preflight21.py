@@ -104,6 +104,7 @@ def role_sources(v41,worker):
         expected.update({'vision.compute_precision':'b3.row16.visual_compute_precision',
                          'vision.spatial_padding':'b3.row17.spatial_padding',
                          'vision.input_quant':'b3.row32.visual_input_quant',
+                         'vision.operand_quant':'b3.row20.visual_operand_quant',
                          'vision.image_previous':'b3.row20.image_previous'})
     check(set(worker.RECIPES)==set(expected.values()) and
           all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
