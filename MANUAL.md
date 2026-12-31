@@ -1,10 +1,10 @@
 # 黄区技术说明与 ToolRepository 操作手册
 
-DemonCATPFI    0.5.0.dev2026123103      2026 年 12 月 31 日
+DemonCATPFI    0.5.0.dev2026123104      2026 年 12 月 31 日
 
 用一个原生 vllm serve 实例完成一次可追溯的故障实验。先用正常请求确定基线，再启用一项操作，核对实际命中。停注后，只有在所有参与组都恢复的条件下才重新开放业务。
 
-### 验收时核对的两项输入条件
+### 验收时核对的张量条件
 
 在 Qwen4 W4A8 融合投影中，按 TP 组大小 `n` 与全局 KV 头数 `k` 核对分片。较大的数须能被较小的数整除。每秩持有 `max(1, k // n)` 个 KV 头，每个 KV 头有 `max(1, n // k)` 份副本。`DP1 × TP4`、`k = 2` 时，TP 秩 0、1 读取头 0，秩 2、3 读取头 1。
 
@@ -48,8 +48,8 @@ PKG=$(pwd -P)
 export PKG
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-WHL=demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
-WSHA='3d4e09964b2d31b4302c20ce7211e5b3398a2121abc735db315c3fe689c6032a'
+WHL=demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
+WSHA='80e7e146a0681462611144ef76a6f2629b1fcfbdc06438d3a9d4f00f3b3d96c0'
 printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 python - <<'PY'
@@ -57,7 +57,7 @@ from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import (
     DemonCATWorkerExtension,
 )
-assert version("demoncatpfi") == "0.5.0.dev2026123103"
+assert version("demoncatpfi") == "0.5.0.dev2026123104"
 print(DemonCATWorkerExtension.__module__)
 PY
 command -v dcat
@@ -104,6 +104,28 @@ print(cfg, config)
 PY
 printf 'HOME=%s\nPKG=%s\n' "$HOME" "$PKG"
 ```
+
+### 选择授权范围
+
+`accuracy_injection_precision.json` 的 `permit` 可写单项、按需子集或全部 **46 个精准规范名**。同一份列表可以跨模型复用，并可同时包含 `sampling.repeat_counter` 与 `sampling.exponential_noise`。名称须唯一。省略列表或传入空列表时不签发试验目标。未知拼写会使启动返回 `PRECISION_PERMIT_NAME`。
+
+若希望同时授权两个采样分支，把上方示例的 `permit` 参数替换为以下内容。
+
+```python
+permit=["norm.output_gain", "sampling.repeat_counter", "sampling.exponential_noise"]
+```
+
+若现场批准全部精准项，可在上方 Python 片段创建 `config` 之前，从同版产品的宿主别名表读取规范名，再将 `permit=approved` 传给 `dict`。
+
+```python
+aliases = json.loads(Path("cfe/pfi_aliases.json").read_bytes())["aliases"]
+approved = [row["canonical"] for row in aliases if row["line"] == "precision"]
+assert len(approved) == len(set(approved)) == 46
+```
+
+启动时控制器只为本实例适用、已列入 `permit` 且全秩证据齐备的目标签发 `permit.json`。跨模型项和另一采样器会自动跳过。不要手工修改签发文件。用 `dcat list` 或 `dcatpfi-registry list` 查看实例目录，用 `show` 核对具体读者与授权状态。目录中的候选数可以大于已签发目标数。
+
+例如，V4.1 离线清单选择指数噪声，启动实测 `kernel_override` 对应重复计数器。如果只填写指数噪声，服务可以启动，重复计数器没有授权。若要在两种镜像上使用同一份配置，可在启动前按批准范围同时列出两个规范名。
 
 ### 更换模型和操作
 
@@ -365,7 +387,7 @@ dcatpfi-registry status norm.output_gain
 
 ## ToolRepository 的同级目录部署
 
-产品 0.5.0.dev2026123103 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
+产品 0.5.0.dev2026123104 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
 
 ```text
 material/cfe/common/aarch64/
@@ -393,6 +415,19 @@ dcatpfi-registry export-cfe --paired-field --output "$OUT/commands"
 PKG 是已验证的产品解压目录绝对路径。静态 sibling 输出两条线的 54 段。--paired-field 按当前实例生成精准目录，第 24 行选择实际采样器。
 
 > 宿主段名匹配 pfi_[a-z0-9_]{1,25}，全长最多 29 字符。按别名表逐字使用，保留摘要后缀。
+
+### 宿主如何区分命令、适用性和授权
+
+静态宿主段描述命令语法。场景 1 的 `permit` 可列出单项、子集或全部 46 个精准规范名，允许同时列出两个采样器。宿主应透传规范名、退出码与完整的 `JSON_FILE=` 行。不要把 `pfi_*` 短名、兼容别名或 8 个 `effect.*` 名称写进精准授权列表。
+
+| 现场操作 | 应核对的回执 |
+| --- | --- |
+| 查询清单中缺少的角色或当前拓扑不适用的正式项 | `show` 返回 `supported=false` 和 `reason`，例如 `PCP_NOT_ENABLED`。 |
+| 对该项执行 `inject / enable` | `RC=4`，`SERVICE_ITEM_INAPPLICABLE`。查看 `reason`，核对清单与并行配置。 |
+| 显式指定与实例不符的采样器 | `RC=4`，`SERVICE_SAMPLER_MISMATCH`。`applicable_command` 给出当前采样命令，仍需核对授权。 |
+| 对未激活且名称不匹配的普通项执行 `query / status` 或 `clean / disable` | `RC=4`，`B3_NAMED_ACTIVE_RECIPE_MISMATCH`。保留当前活动项与代号。 |
+
+以上拒绝均带 `state_unchanged=true`。未知拼写返回 `RC=4` 和 `B3_UNKNOWN_PUBLIC_NAME`。在终端交互时回执路径显示为“详情”，由脚本捕获标准输出时显示为 `JSON_FILE=`。
 
 ## 宿主动作如何进入服务容器
 
@@ -555,7 +590,7 @@ cfe.cnf 的每段使用一个精确的 pfi_* 名称，动作参数使用规范�
 R=$(mktemp -d) || exit 1
 SITE="$R/site"
 python -m pip install --no-index --no-deps --target "$SITE" \
-  ./demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
+  ./demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
 python -I -B tools/model_manifest --site "$SITE" draft "$MODEL_DIR" \
   --profile lab_dense --output "$R/lab.model.json" \
   --report "$R/draft.json"

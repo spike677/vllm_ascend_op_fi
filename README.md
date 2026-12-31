@@ -1,6 +1,6 @@
 # DemonCATPFI
 
-DemonCATPFI `0.5.0.dev2026123103` 在隔离的 vLLM-Ascend 服务上复现输出异常，验证一次前向计算中哪些张量发生变化、哪一个算子首先读到变化，以及停注后服务是否恢复。两条执行路径使用同一份纯 Python wheel 和唯一的 `DemonCATWorkerExtension`。
+DemonCATPFI `0.5.0.dev2026123104` 在隔离的 vLLM-Ascend 服务上复现输出异常，验证一次前向计算中哪些张量发生变化、哪一个算子首先读到变化，以及停注后服务是否恢复。两条执行路径使用同一份纯 Python wheel 和唯一的 `DemonCATWorkerExtension`。
 
 [部署与操作](MANUAL.md) · [架构与张量数据流](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [41 条标准机理](docs/PRECISION_41_TAXONOMY.md) · [开发者手册](docs/DEVELOPER_GUIDE.md) · [ToolRepository 对接](docs/TOOLREPOSITORY_INTEGRATION.md) · [演示PPTX与Word交付件](docs/deliverables/README.md)
 
@@ -16,8 +16,10 @@ DemonCATPFI `0.5.0.dev2026123103` 在隔离的 vLLM-Ascend 服务上复现输出
 ```bash
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
 ```
+
+场景 1 的 `permit` 可填单项、按需子集或全部 46 个精准规范名。双采样器可以同列。启动只为当前适用且全秩证据齐备的已授权目标签发凭证。显式调用跨模型项时，`show` 给出不适用原因，启用返回 `SERVICE_ITEM_INAPPLICABLE`。采样器错配返回 `SERVICE_SAMPLER_MISMATCH` 和 `applicable_command`。两类拒绝均返回 `RC=4` 与 `state_unchanged=true`。
 
 按[操作手册](MANUAL.md)选择清单、配置 `permit`、启动服务。在相同服务账户、容器和 HOME 中执行 `dcat list`、`dcat show norm.output_gain` 与 `dcat list --effects`。以下示例要求场景 1 已授权归一化增益，且基线请求正常。逐步核对回执，中途失败也要确认同代清理。
 

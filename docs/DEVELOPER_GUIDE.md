@@ -1,6 +1,6 @@
 # 开发者上手、源码走读与多注入点手册
 
-DemonCATPFI    0.5.0.dev2026123103      2026 年 12 月 31 日
+DemonCATPFI    0.5.0.dev2026123104      2026 年 12 月 31 日
 
 从一次真实请求开始。先确认命令选择了哪条操作、哪一组 Worker 持有开关，再在目标行上依次观察生产者、首个读者和停注后的状态。每次实验只改变一个条件。
 
@@ -66,7 +66,7 @@ python -m pip install --no-index --no-deps --target "$SITE" "$WHEEL"
 ![图 D2　从 CLI 命令准入、全组 EngineCore 步边界排空到首读取证与双路径恢复的完整状态流](diagrams/fig7_binding_drain_and_recovery_lifecycle.png)
 
 > **【流程说明：一次 `enable → 业务请求 → status → disable` 在源码中的七步走读】**
-> 1. **命令归一与准入（步骤 1）**：`service_entry.py:run` → `records.py:selector` 将规范名、宿主短名与 7 个历史兼容别名统一解析为规范操作名，`service_control.py:site_recipe` 校验模型清单角色与 `permit` 白名单（冲突或不适用立即返回 `RC=4, state_unchanged=true`）。
+> 1. **命令归一与准入（步骤 1）**：`service_entry.py:run` → `records.py:selector` 将规范名、宿主短名与 7 个历史兼容别名统一解析为规范操作名，`Controller.command` 检查适用性，工作进程核对启动凭证。启用冲突或不适用时返回 `RC=4, state_unchanged=true`。
 > 2. **多前端步边界排空（步骤 2）**：`Controller.switch` 经 `0600 control.sock` 协调全部 `DP EngineCore` 执行 `drain_native`（默认上限 `90s`），确保无在途半步张量。
 > 3. **全组原子安装与首读取证（步骤 3～4）**：全体 Worker 构建 `CompositeSession` 安装钩子或流式写入持久参数；真实业务请求穿过时仅改写 `local_spans` 有效行，首读者探针回填 `attempts / changed / hits`（同值记软跳过，返回 `HTTP 200`）。
 > 4. **逆序卸钩与双路径恢复（步骤 5～7）**：停注再次排空并核验 `hooks=0, leases=0, bindings=0, owners=0`；临时与缓存项核验本秩 `0 ULP` 并重置 `prefix_cache / encoder_cache`，持久权重项（`#2/#12/#21`）开放调用 `reload_weights()` 流式复核写前 SHA256（失败则锁定全前端 `HTTP 503`）。
@@ -76,7 +76,7 @@ python -m pip install --no-index --no-deps --target "$SITE" "$WHEEL"
 ![图 D2　从 CLI 命令准入、全组 EngineCore 步边界排空到首读取证与双路径恢复的完整状态流](diagrams/fig7_binding_drain_and_recovery_lifecycle.png)
 
 > **【流程说明：一次 `enable → 业务请求 → status → disable` 在源码中的七步走读】**
-> 1. **命令归一与准入（步骤 1）**：`service_entry.py:run` → `records.py:selector` 将规范名、宿主短名与 7 个历史兼容别名统一解析为规范操作名，`service_control.py:site_recipe` 校验模型清单角色与 `permit` 白名单（冲突或不适用立即返回 `RC=4, state_unchanged=true`）。
+> 1. **命令归一与准入（步骤 1）**：`service_entry.py:run` → `records.py:selector` 将规范名、宿主短名与 7 个历史兼容别名统一解析为规范操作名，`Controller.command` 检查适用性，工作进程核对启动凭证。启用冲突或不适用时返回 `RC=4, state_unchanged=true`。
 > 2. **多前端步边界排空（步骤 2）**：`Controller.switch` 经 `0600 control.sock` 协调全部 `DP EngineCore` 执行 `drain_native`（默认上限 `90s`），确保无在途半步张量。
 > 3. **全组原子安装与首读取证（步骤 3～4）**：全体 Worker 构建 `CompositeSession` 安装钩子或流式写入持久参数；真实业务请求穿过时仅改写 `local_spans` 有效行，首读者探针回填 `attempts / changed / hits`（同值记软跳过，返回 `HTTP 200`）。
 > 4. **逆序卸钩与双路径恢复（步骤 5～7）**：停注再次排空并核验 `hooks=0, leases=0, bindings=0, owners=0`；临时与缓存项核验本秩 `0 ULP` 并重置 `prefix_cache / encoder_cache`，持久权重项（`#2/#12/#21`）开放调用 `reload_weights()` 流式复核写前 SHA256（失败则锁定全前端 `HTTP 503`）。
@@ -94,13 +94,22 @@ dcatpfi_tools/records.py:35 selector
 
 检查解析出的规范名。宿主短名和兼容输入在这一层归一。permit、发现记录及回执按规范名关联。
 
-dcatpfi_tools/service_control.py:116 site_recipe
+dcatpfi_tools/service_control.py:125 site_recipe
 
 把选定操作与已声明的角色、层和读者关联。对比请求筛选前后的目标集合，确认没有扩张到未授权分片。
 
+#### 启动签发与控制器断点
+
+1. 在 `bindings/config.py` 的 `publish()` 查看配置、当前启动的 `sampling` 记录与 `table`。`precision_commands()` 检查名称，`permit` 允许单项、子集或全部 46 个精准规范名。只有表内、已授权且各秩都有有效见证的目标写入 `targets`。可选专家操作需要在配置中显式声明。
+2. 在 `service_entry.run` 区分 `names` 与 `visible`。前者解析显式调用，后者约束默认列表和按实例导出。`records.selector` 将宿主短名和 7 个兼容输入转成规范名。`sampling.noise_bias` 兼容旧脚本，开启时按指数噪声校验，查询与清理沿用活动绑定。
+3. 在 `Controller.command` 核对操作名、所有者和绑定。`unbound_reason()` 读取与 `declarations.catalogue()` 相同的 `applicability()` 判据。缺少角色时，`inspect` 只给出未绑定描述与具体原因，不会构造不存在的首读者。
+4. 对照 `b3_cli.execute` 与 `match_sampler`。按名查询和清理先核对同一份状态回执。若当前没有活动采样配方，回执中的 `applicable_sampler` 用于区分采样器错配与未激活。已激活时核对各秩的配方、所有者与代号，只将匹配的 `active_key` 作为 `expected` 传给清理操作。
+
+`tests/product_tools/test_precision_commands.py` 覆盖正式清单、全量与子集授权、双入口、静态和实例导出。用 `q4_bf16` 的 `quant.saturation` 核对 `SERVICE_ITEM_INAPPLICABLE` 与 `INTEGER_PROJECTION_REQUIRED`，用 `v41` 的 `kernel_override` 核对 `SERVICE_SAMPLER_MISMATCH` 与 `applicable_command=sampling.repeat_counter`。两类启用拒绝都应返回 `RC=4`、`state_unchanged=true` 和可读取的 JSON 回执。
+
 ### 主控与步边界
 
-dcatpfi_tools/service_control.py:557 Controller.switch
+dcatpfi_tools/service_control.py:582 Controller.switch
 
 场景 1 的 1 至 N 个 API 前端共享 0600 control.sock。查看主控持有的操作代号、参与组和切换状态。空闲时精准与通用可双向切换。
 
@@ -194,7 +203,7 @@ Muse 按调用顺序分辨 Q 与 K，read_normalized_query 指向 attn.forward�
 R=$(mktemp -d) || exit 1
 SITE="$R/site"
 python -m pip install --no-index --no-deps --target "$SITE" \
-  ./demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
+  ./demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
 python -I -B tools/model_manifest --site "$SITE" draft "$MODEL_DIR" \
   --profile lab_dense --output "$R/lab.model.json" \
   --report "$R/draft.json"

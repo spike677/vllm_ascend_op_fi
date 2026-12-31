@@ -2,7 +2,7 @@
 
 ## ToolRepository 的同级目录部署
 
-产品 0.5.0.dev2026123103 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
+产品 0.5.0.dev2026123104 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
 
 ```text
 material/cfe/common/aarch64/
@@ -30,6 +30,19 @@ dcatpfi-registry export-cfe --paired-field --output "$OUT/commands"
 PKG 是已验证的产品解压目录绝对路径。静态 sibling 输出两条线的 54 段。--paired-field 按当前实例生成精准目录，第 24 行选择实际采样器。
 
 > 宿主段名匹配 pfi_[a-z0-9_]{1,25}，全长最多 29 字符。按别名表逐字使用，保留摘要后缀。
+
+### 宿主如何区分命令、适用性和授权
+
+静态宿主段描述命令语法。场景 1 的 `permit` 可列出单项、子集或全部 46 个精准规范名，允许同时列出两个采样器。宿主应透传规范名、退出码与完整的 `JSON_FILE=` 行。不要把 `pfi_*` 短名、兼容别名或 8 个 `effect.*` 名称写进精准授权列表。
+
+| 现场操作 | 应核对的回执 |
+| --- | --- |
+| 查询清单中缺少的角色或当前拓扑不适用的正式项 | `show` 返回 `supported=false` 和 `reason`，例如 `PCP_NOT_ENABLED`。 |
+| 对该项执行 `inject / enable` | `RC=4`，`SERVICE_ITEM_INAPPLICABLE`。查看 `reason`，核对清单与并行配置。 |
+| 显式指定与实例不符的采样器 | `RC=4`，`SERVICE_SAMPLER_MISMATCH`。`applicable_command` 给出当前采样命令，仍需核对授权。 |
+| 对未激活且名称不匹配的普通项执行 `query / status` 或 `clean / disable` | `RC=4`，`B3_NAMED_ACTIVE_RECIPE_MISMATCH`。保留当前活动项与代号。 |
+
+以上拒绝均带 `state_unchanged=true`。未知拼写返回 `RC=4` 和 `B3_UNKNOWN_PUBLIC_NAME`。在终端交互时回执路径显示为“详情”，由脚本捕获标准输出时显示为 `JSON_FILE=`。
 
 ## 宿主动作如何进入服务容器
 
