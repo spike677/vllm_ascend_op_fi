@@ -1,6 +1,6 @@
 # 开发者上手、源码走读与多注入点手册
 
-DemonCATPFI    0.5.0.dev2026123102      2026 年 12 月 31 日
+DemonCATPFI    0.5.0.dev2026123103      2026 年 12 月 31 日
 
 从一次真实请求开始。先确认命令选择了哪条操作、哪一组 Worker 持有开关，再在目标行上依次观察生产者、首个读者和停注后的状态。每次实验只改变一个条件。
 
@@ -58,6 +58,30 @@ python -m pip install --no-index --no-deps --target "$SITE" "$WHEEL"
 
 ## 从 CLI 追到全部 EngineCore
 
+![图 D1　vLLM + vLLM-Ascend 四层软件实现栈与六类非侵入源码接入点](diagrams/fig3_software_stack_and_access_layers.png)
+
+> **【图 D1 说明与源码走读坐标】**
+> 开发者在阅读产品源码或挂载断点时，应按图 D1 区分四层调用边界：顶层 `service_dedicated.py`（`Middleware` + `0600 control.sock`）与 `Runner.prepare_inputs` 负责多前端步边界排空与 `local_spans` 有效请求行提取；中间 Python 对象层与 `vllm_ascend` 补丁层分别承载方法级 `_bind`（接入 ①）、采样边界 `RuntimeBridge`（接入 ②）、底层算子实参替换与同核配对重算（接入 ③④），以及跨步物理缓存页槽短租约、TP AllReduce 发送缓冲包装与 `64 KiB` 零快照持久流式写入（接入 ⑤⑥）。左下橙色框标出了 `npu_grouped_matmul_swiglu_quant_v2` 与纯核内 `MegaMoE` 等 C++ 融合核物理可见边界（未暴露源张量统一返回 `FUSED_SOURCE_UNEXPOSED`）。
+
+![图 D2　从 CLI 命令准入、全组 EngineCore 步边界排空到首读取证与双路径恢复的完整状态流](diagrams/fig7_binding_drain_and_recovery_lifecycle.png)
+
+> **【流程说明：一次 `enable → 业务请求 → status → disable` 在源码中的七步走读】**
+> 1. **命令归一与准入（步骤 1）**：`service_entry.py:run` → `records.py:selector` 将规范名、宿主短名与 7 个历史兼容别名统一解析为规范操作名，`service_control.py:site_recipe` 校验模型清单角色与 `permit` 白名单（冲突或不适用立即返回 `RC=4, state_unchanged=true`）。
+> 2. **多前端步边界排空（步骤 2）**：`Controller.switch` 经 `0600 control.sock` 协调全部 `DP EngineCore` 执行 `drain_native`（默认上限 `90s`），确保无在途半步张量。
+> 3. **全组原子安装与首读取证（步骤 3～4）**：全体 Worker 构建 `CompositeSession` 安装钩子或流式写入持久参数；真实业务请求穿过时仅改写 `local_spans` 有效行，首读者探针回填 `attempts / changed / hits`（同值记软跳过，返回 `HTTP 200`）。
+> 4. **逆序卸钩与双路径恢复（步骤 5～7）**：停注再次排空并核验 `hooks=0, leases=0, bindings=0, owners=0`；临时与缓存项核验本秩 `0 ULP` 并重置 `prefix_cache / encoder_cache`，持久权重项（`#2/#12/#21`）开放调用 `reload_weights()` 流式复核写前 SHA256（失败则锁定全前端 `HTTP 503`）。
+
+
+
+![图 D2　从 CLI 命令准入、全组 EngineCore 步边界排空到首读取证与双路径恢复的完整状态流](diagrams/fig7_binding_drain_and_recovery_lifecycle.png)
+
+> **【流程说明：一次 `enable → 业务请求 → status → disable` 在源码中的七步走读】**
+> 1. **命令归一与准入（步骤 1）**：`service_entry.py:run` → `records.py:selector` 将规范名、宿主短名与 7 个历史兼容别名统一解析为规范操作名，`service_control.py:site_recipe` 校验模型清单角色与 `permit` 白名单（冲突或不适用立即返回 `RC=4, state_unchanged=true`）。
+> 2. **多前端步边界排空（步骤 2）**：`Controller.switch` 经 `0600 control.sock` 协调全部 `DP EngineCore` 执行 `drain_native`（默认上限 `90s`），确保无在途半步张量。
+> 3. **全组原子安装与首读取证（步骤 3～4）**：全体 Worker 构建 `CompositeSession` 安装钩子或流式写入持久参数；真实业务请求穿过时仅改写 `local_spans` 有效行，首读者探针回填 `attempts / changed / hits`（同值记软跳过，返回 `HTTP 200`）。
+> 4. **逆序卸钩与双路径恢复（步骤 5～7）**：停注再次排空并核验 `hooks=0, leases=0, bindings=0, owners=0`；临时与缓存项核验本秩 `0 ULP` 并重置 `prefix_cache / encoder_cache`，持久权重项（`#2/#12/#21`）开放调用 `reload_weights()` 流式复核写前 SHA256（失败则锁定全前端 `HTTP 503`）。
+
+
 在场景 1 的正常请求与控制请求上分别观察一次。一个纯 Python wheel 通过唯一的 DemonCATWorkerExtension 向所有 Worker 提供注册入口。
 
 ### 命令与目标
@@ -87,6 +111,16 @@ dcatpfi_tools/service_dedicated.py:201 drain_native
 > 只看某个 Worker 的局部安装成功容易漏掉其他副本。对照全部成员注册、实际消费和清理回执。
 
 ## 用同一实例验证多个注入点
+
+![图 D3　共享动态量化“一写双读”链路（左）与融合算子核内不可见边界（右）](diagrams/fig4_qsa_shared_dq_and_fused_boundary.png)
+
+在 Qwen4 W4A8 融合投影中，按 TP 组大小 `n` 与全局 KV 头数 `k` 核对分片。较大的数须能被较小的数整除。每秩持有 `max(1, k // n)` 个 KV 头，每个 KV 头有 `max(1, n // k)` 份副本。`DP1 × TP4`、`k = 2` 时，TP 秩 0、1 读取头 0，秩 2、3 读取头 1。
+
+> **【图 D3 说明：多消费者共享源与融合边界调试要点】**
+> 在排查动态量化与 MoE 专家断点时需特别注意两类结构：一是左图 Qwen4 QSA 注意力的 `prepare_input_for_overlap()` 只执行一次 `npu_dynamic_quant`，其产出的 `(x_int8, pertoken_scale)` 同时喂给 `qkv_proj` 与 `gate` 两个 `npu_quant_matmul` 首读者，断点核验时必须确认两路消费者读取的是同一份改写结果；二是右图 `W13` 之后的 `npu_grouped_matmul_swiglu_quant_v2` 已将 `W2` 的输入量化封装在 C++ 核内，调试器不应修改上游融合开关去强行拆核。
+
+
+
 
 多点指一个授权操作命中发现集合内的多层或多个模块。不同操作分代执行。筛选仅能缩小范围，不能创建模块或解除共同分片约束。
 
@@ -160,7 +194,7 @@ Muse 按调用顺序分辨 Q 与 K，read_normalized_query 指向 attn.forward�
 R=$(mktemp -d) || exit 1
 SITE="$R/site"
 python -m pip install --no-index --no-deps --target "$SITE" \
-  ./demoncatpfi-0.5.0.dev2026123102-py3-none-any.whl
+  ./demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
 python -I -B tools/model_manifest --site "$SITE" draft "$MODEL_DIR" \
   --profile lab_dense --output "$R/lab.model.json" \
   --report "$R/draft.json"
@@ -219,7 +253,7 @@ fault_injection/b3/quant_squeeze_join.py:10 local_spans
 
 ### 从补丁视图到实际投影
 
-fault_injection/b3/service_visual_ops.py:82 patch_operands
+fault_injection/b3/service_visual_ops.py:83 patch_operands
 
 从当前调用取 x、W、b，构造本次私有操作数。计算精度作用于三者，输入窄化只作用于 x。对称伪量化按各自张量取尺度，支持 2、4、8 位，静态默认 4 位。
 
@@ -500,7 +534,7 @@ fault_injection/b3/service_projection.py:74 linear_compute
 
 ### 20　vision.image_previous
 
-fault_injection/b3/service_visual_ops.py:35 previous_patches
+fault_injection/b3/service_visual_ops.py:36 previous_patches
 
 角色 image_patches。条件为有效补丁对。依据网格和实际补丁顺序，在合法跨度内用前驱补丁替换目标。保持形状与存储类型。
 
@@ -508,7 +542,7 @@ fault_injection/b3/service_visual_ops.py:35 previous_patches
 
 ### 20　vision.operand_quant
 
-fault_injection/b3/service_visual_ops.py:47 symmetric_quant
+fault_injection/b3/service_visual_ops.py:48 symmetric_quant
 
 角色 image_patches。条件为真实图像与可见投影。输入、权重和可用偏置各自按张量求对称尺度，舍入、裁剪再反量化。支持 2、4、8 位，静态默认 4 位。
 
@@ -646,7 +680,7 @@ fault_injection/b3/primitives.py:163 transfer_scale
 
 fault_injection/b3/service_visual_ops.py:28 e4m3fn_inputs
 
-角色 image_patches。条件为图像编码调用可见。仅让高精激活经 E4M3FN 往返原 dtype，窄格式舍入损失无法反向恢复。权重和偏置直接取原值。
+角色 image_patches。条件为图像编码调用可见。`vision.input_quant` 先核验输入有限，再将 FP32 中间值限制在 `[−448, 448]`，经 E4M3FN 舍入后转回原 dtype。限幅只改变超界值，区间内仍按 E4M3FN 的尾数精度舍入。权重和偏置保持原值。
 
 比较函数输入与持久参数。四个聚合统计量相同时检查逐元素差值。
 

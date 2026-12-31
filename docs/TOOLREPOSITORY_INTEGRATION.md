@@ -2,7 +2,7 @@
 
 ## ToolRepository 的同级目录部署
 
-产品 0.5.0.dev2026123102 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
+产品 0.5.0.dev2026123103 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
 
 ```text
 material/cfe/common/aarch64/

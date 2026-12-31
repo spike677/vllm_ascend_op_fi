@@ -1,8 +1,14 @@
 # 黄区技术说明与 ToolRepository 操作手册
 
-DemonCATPFI    0.5.0.dev2026123102      2026 年 12 月 31 日
+DemonCATPFI    0.5.0.dev2026123103      2026 年 12 月 31 日
 
 用一个原生 vllm serve 实例完成一次可追溯的故障实验。先用正常请求确定基线，再启用一项操作，核对实际命中。停注后，只有在所有参与组都恢复的条件下才重新开放业务。
+
+### 验收时核对的两项输入条件
+
+在 Qwen4 W4A8 融合投影中，按 TP 组大小 `n` 与全局 KV 头数 `k` 核对分片。较大的数须能被较小的数整除。每秩持有 `max(1, k // n)` 个 KV 头，每个 KV 头有 `max(1, n // k)` 份副本。`DP1 × TP4`、`k = 2` 时，TP 秩 0、1 读取头 0，秩 2、3 读取头 1。
+
+`vision.input_quant` 先核验输入有限，再将 FP32 中间值限制在 `[−448, 448]`，经 E4M3FN 舍入后转回原 dtype。限幅只改变超界值，区间内仍按 E4M3FN 的尾数精度舍入。权重和偏置保持原值。
 
 ### 如何选择服务
 
@@ -26,6 +32,14 @@ DemonCATPFI    0.5.0.dev2026123102      2026 年 12 月 31 日
 
 ## 校验产品并离线安装
 
+![图 O1　通用现象线采样边界保护（左）与宿主机 ToolRepository 同级兄弟目录双入口控制通路（右）](docs/diagrams/fig8_effects_and_toolrepository_control.png)
+
+> **【图 O1 说明：宿主机与目标容器双入口部署关系】**
+> 正式出包运行态中，`dcat/`（含宿主 C/ELF `./dcat` 与 54 段、162 条动作的 `cfe.cnf`）与 `precision_fi/`（含 `dcatpfi-registry`、`pfi_aliases.json`、统一 wheel 及 5 份 `*.model.json`）位于同级兄弟目录。宿主机执行 `./dcat "inject fault pfi_*"` 时，全部动作通过固定相对路径 `../precision_fi/dcatpfi-registry enable|status|disable <canonical>` 经 `docker exec` 直通目标容器内的 `dcatpfi-registry`，与容器内直调 `dcat` / `dcatpfi-registry` 共用同一套控制器与退出码（`RC 0` 正常、`RC 3` 待复核全组、`RC 4` 跨线互斥或不适用、`RC 5` 需重启实例）。
+
+
+
+
 进入产品解压目录，确认收到的产品摘要与受控交付记录一致。以下 SHA256SUMS 指该目录中的产品校验文件。
 
 ```bash
@@ -34,14 +48,16 @@ PKG=$(pwd -P)
 export PKG
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-WHL=demoncatpfi-0.5.0.dev2026123102-py3-none-any.whl
+WHL=demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
+WSHA='3d4e09964b2d31b4302c20ce7211e5b3398a2121abc735db315c3fe689c6032a'
+printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 python - <<'PY'
 from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import (
     DemonCATWorkerExtension,
 )
-assert version("demoncatpfi") == "0.5.0.dev2026123102"
+assert version("demoncatpfi") == "0.5.0.dev2026123103"
 print(DemonCATWorkerExtension.__module__)
 PY
 command -v dcat
@@ -96,6 +112,14 @@ printf 'HOME=%s\nPKG=%s\n' "$HOME" "$PKG"
 > 记录打印出的 HOME 和 PKG，控制终端要使用相同的目录。保留服务账户和文件权限。
 
 ## 场景 1　启动双前端并核对主控
+
+![图 O2　场景 1 操作闭环流程：准入校验、90s 步边界排空、业务触发取证与停注双路径恢复](docs/diagrams/fig7_binding_drain_and_recovery_lifecycle.png)
+
+> **【流程说明：场景 1 标准单代实验与恢复判据】**
+> 每次故障实验严格遵循图 O2 的七步闭环：① 校验 `permit` 与子层适用性（不适用或跨线冲突返回 `RC=4` 且 `state_unchanged=true`）；② 经 `0600 control.sock` 协调 `1..N` 个前端与全体 `DP EngineCore` 在步边界排空；③ 全组原子安装钩子或 `64 KiB` 流式写入持久参数；④ 发送真实业务请求触发前向并查询 `hits / changed / 首读者`；⑤ 执行 `clean / disable` 再次排空卸钩，核验全秩 `hooks=0, leases=0, bindings=0, owners=0`；⑥ 临时与缓存项核验本秩 `0 ULP` 并重置缓存，持久项（`#2/#12/#21`）优先执行 `reload_weights()` 在线恢复（若返回 `RC=5` / `HTTP 503` `RESTART_REQUIRED`，必须重启容器恢复权重后再进入下一代测试）。
+
+
+
 
 本例使用 TP2 与两个 API 前端。--api-server-count 可按原生部署取 1 到 N 或使用默认配置。保留默认前缀缓存和异步调度。精准操作使用 eager，关闭投机、图模式和外接共享 KV。
 
@@ -341,7 +365,7 @@ dcatpfi-registry status norm.output_gain
 
 ## ToolRepository 的同级目录部署
 
-产品 0.5.0.dev2026123102 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
+产品 0.5.0.dev2026123103 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
 
 ```text
 material/cfe/common/aarch64/
@@ -531,7 +555,7 @@ cfe.cnf 的每段使用一个精确的 pfi_* 名称，动作参数使用规范�
 R=$(mktemp -d) || exit 1
 SITE="$R/site"
 python -m pip install --no-index --no-deps --target "$SITE" \
-  ./demoncatpfi-0.5.0.dev2026123102-py3-none-any.whl
+  ./demoncatpfi-0.5.0.dev2026123103-py3-none-any.whl
 python -I -B tools/model_manifest --site "$SITE" draft "$MODEL_DIR" \
   --profile lab_dense --output "$R/lab.model.json" \
   --report "$R/draft.json"
