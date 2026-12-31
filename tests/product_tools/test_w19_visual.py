@@ -26,6 +26,31 @@ from tools.model_manifest.metadata import patch_headers
 
 
 class PatchContract(unittest.TestCase):
+    def test_e4m3fn_finite_saturation_and_in_range_bytes(self):
+        from fault_injection.b3.service_visual_ops import e4m3fn_inputs
+        for dtype in (torch.float32, torch.bfloat16, torch.float16):
+            peak = torch.finfo(dtype).max
+            x = torch.tensor([[-peak, -1024, -448, -1.0625, -0., 0., 1.0625, 448, 1024, peak]], dtype=dtype)
+            original = x.clone()
+            w = torch.ones_like(x)
+            b = torch.zeros(1, dtype=dtype)
+            actual = e4m3fn_inputs(x)
+            self.assertTrue(torch.isfinite(actual).all())
+            self.assertEqual(actual[0, [0, 1, 8, 9]].tolist(), [-448., -448., 448., 448.])
+            ref = x[:, 2:8].float().to(torch.float8_e4m3fn).float().to(dtype)
+            self.assertTrue(torch.equal(actual[:, 2:8].view(torch.uint8), ref.view(torch.uint8)))
+            op = patch_operands(x, w, b, mode='patch_input_e4m3fn', strength=3, spans=[Span('image', 0, 1)])
+            self.assertTrue(torch.equal(op.inputs, actual))
+            self.assertIs(op.weight, w)
+            self.assertIs(op.bias, b)
+            self.assertTrue(torch.equal(x, original))
+
+    def test_e4m3fn_nonfinite_is_not_a_saturation_candidate(self):
+        from fault_injection.b3.service_visual_ops import e4m3fn_inputs
+        for value in (float('nan'), float('inf'), -float('inf')):
+            with self.assertRaisesRegex(ValueError, 'PATCH_NONFINITE'):
+                e4m3fn_inputs(torch.tensor([value]))
+
     def setUp(self):
         torch.manual_seed(71)
 

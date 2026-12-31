@@ -467,7 +467,8 @@ def _joint_pins(owner, main, reviewed, *, wrapped=False):
 
 
 def _joint_partition(owner, main):
-    return (main.tp_rank, main.tp_size, main.num_kv_head_replicas, tuple(main.output_partition_sizes),
+    return (main.tp_rank, main.tp_size, getattr(main, 'total_num_kv_heads', None),
+            main.num_kv_head_replicas, tuple(main.output_partition_sizes),
             owner.main_qkv_size, owner.index_qk_size, owner.num_heads, owner.num_kv_heads,
             owner.head_dim, owner.indexer.index_n_heads, owner.indexer.index_head_dim)
 
@@ -547,7 +548,14 @@ def fused_at(runner, main, path, reviewed, widths, tp, rank):
                 'QSA_JOINT_OPERATOR')
     except (AttributeError, ValueError, TypeError):
         return None
+    world = len(tp)
+    kv_heads = getattr(main, 'total_num_kv_heads', None)
+    expected_replicas = 1
+    if kv_heads is not None:
+        require(world and type(kv_heads) is int and kv_heads > 0
+                and (kv_heads % world == 0 or world % kv_heads == 0), 'QSA_JOINT_PARTITION')
+        expected_replicas = max(1, world // kv_heads)
     require((owner.main_qkv_size, owner.index_qk_size) == widths and
-            main.tp_size == len(tp) and main.tp_rank == tp.index(rank)
-            and main.num_kv_head_replicas == 1, 'QSA_JOINT_PARTITION')
+            main.tp_size == world and main.tp_rank == tp.index(rank)
+            and main.num_kv_head_replicas == expected_replicas, 'QSA_JOINT_PARTITION')
     return FusedReaders(owner, main, joint, ops, operator, reviewed, pins, partition)

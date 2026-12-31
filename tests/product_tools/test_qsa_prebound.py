@@ -432,8 +432,51 @@ class FusedQsaReader(unittest.TestCase):
         self.ops = NS(**{self.key:getattr(torch.ops.vllm, self.key)})
         self.enterContext(patch.object(torch.ops, 'vllm', self.ops))
         runner = NS(model=NS(get_submodule={'block.self_attn':owner}.__getitem__))
-        self.bind = lambda source=None, rank=3: inputs.fused_at(
-            runner, self.main, 'block.self_attn', (qsa, source, deps), (8, 3), [8, 3], rank)
+        self.runner, self.reviewed = runner, (qsa, None, deps)
+        self.bind = lambda source=None, rank=3, tp=(8, 3): inputs.fused_at(
+            runner, self.main, 'block.self_attn', (qsa, source, deps), (8, 3), tp, rank)
+
+    def test_joint_tp4_replicates_kv_head_ranges(self):
+        tp = [0, 1, 2, 3]
+        main = self.main
+        main.tp_size, main.total_num_kv_heads, main.num_kv_head_replicas = 4, 2, 2
+        main.weight = torch.zeros((8, 11), dtype=torch.int8)
+        main.weight_scale = torch.ones(11, dtype=torch.bfloat16)
+        geom = dict(hidden_size=8, num_attention_heads=4, num_key_value_heads=2, head_dim=2,
+                    indexer_n_heads=2, indexer_kv_heads=1, indexer_head_dim=1)
+        decl = dict(operator=self.key, reader='joint_qkv_indexer.1')
+        cache = NS(geometry=geom, binding_groups=[dict(joint=decl)], pins={('qkv', 0):NS(methods=[main])})
+        pair = dict(layer=0, path='block.self_attn.qkv_proj', widths=[8, 3])
+        ops = NS(get_npu_format=lambda w: q.Q4.storage_format)
+        dispatch = dict(partial_scope=True, filter=q.FILTER, readers=[dict(layer=0)],
+                        geometry=dict(q=4, kv=2, dim=2, index=3, layers=[0]))
+        rows = []
+        for rank in tp:
+            main.tp_rank = rank
+            plan = self.bind(rank=rank, tp=tp)
+            self.assertIs(plan.main, main)
+            plan.current()
+            with patch.object(q, 'review_sources', return_value=self.reviewed):
+                (_, owners, _), = q.joint_layers(self.runner, dict(tp=tp, rank=rank),
+                                                 cache, ops, {}, [pair])
+            self.assertEqual(owners['main']['kv'], [rank // 2, rank // 2 + 1])
+            self.assertEqual(owners['main']['q'], [rank, rank + 1])
+            rows.append(dict(rank=rank, tp=tp, ownership=[owners], dispatch=dispatch,
+                             witness=rank, ticket=rank, site='qkv', method=q.METHOD))
+        q.verify_partition(rows, tp, q.METHOD)
+        rows[-1]['ownership'][0]['main']['kv'] = [3, 4]
+        with self.assertRaisesRegex(ValueError, 'SHARD'):
+            q.verify_partition(rows, tp, q.METHOD)
+        with patch.object(main, 'total_num_kv_heads', 4), self.assertRaisesRegex(ValueError, 'QSA_JOINT_PARTITION'):
+            plan.current()
+
+    def test_joint_rejects_inconsistent_replicas_and_invalid_kv_heads(self):
+        self.main.tp_size = 4
+        for heads, replicas in ((None, 2), (True, 4), (0, 1), (-1, 1), (3, 1), (2, 1), (2, 4)):
+            self.main.total_num_kv_heads = heads
+            self.main.num_kv_head_replicas = replicas
+            with self.subTest(heads=heads, replicas=replicas), self.assertRaisesRegex(ValueError, 'QSA_JOINT_PARTITION'):
+                self.bind(tp=[8, 3, 2, 7])
 
     def test_one_projection_and_joint_pin_under_local_hooks(self):
         from fault_injection.b3.quant_squeeze_v2 import SqueezeV2

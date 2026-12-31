@@ -57,6 +57,13 @@ def fused_exclusions(cache, *, live=()):
     return result
 
 
+def _head_partition(q, kv, world, shard, reason):
+    # A replicated head belongs to a contiguous group of TP ranks.
+    require(world and q % world == 0 and type(kv) is int and kv > 0
+            and (kv % world == 0 or world % kv == 0), reason)
+    return q // world, max(1, kv // world), shard * kv // world
+
+
 def joint_layers(runner,identity,cache,ops,evidence,pairs):
     """Bind a merged producer only with the original downstream joint preparation."""
     if not pairs:
@@ -73,12 +80,10 @@ def joint_layers(runner,identity,cache,ops,evidence,pairs):
     cfg=cache.geometry
     n=len(tp)
     q,kv,d=cfg['num_attention_heads'],cfg['num_key_value_heads'],cfg['head_dim']
-    require(n and q%n==kv%n==0,'FUSED_QSA_SHARD')
-    h=q//n
-    k=kv//n
+    shard=tp.index(rank)
+    h,k,start=_head_partition(q,kv,n,shard,'FUSED_QSA_SHARD')
     index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim']
     cols=[2*h*d,k*d,k*d]
-    shard=tp.index(rank)
     for pair in pairs:
         i,path=pair['layer'],pair['path']
         widths=tuple(pair['widths'])
@@ -97,7 +102,7 @@ def joint_layers(runner,identity,cache,ops,evidence,pairs):
         verify_layout(main,(cfg['hidden_size'],sum(widths)),ops.get_npu_format)
         if main.weight.device.type!='cpu' and not callable(getattr(ops,'npu_format_cast',None)):
             continue
-        local=dict(layout='q_gate_k_v',q=[shard*h,(shard+1)*h],kv=[shard*k,(shard+1)*k],columns=cols)
+        local=dict(layout='q_gate_k_v',q=[shard*h,(shard+1)*h],kv=[start,start+k],columns=cols)
         owners=dict(layer=i,main=local,index=dict(layout='replicated',columns=index))
         route=dict(layer=i,hot=True,share_eligible=False,qkv=path,index=path,fused=True)
         result.append((plan,owners,route))
@@ -671,10 +676,9 @@ def verify_partition(rows,members,method,*,weight_layers=None):
         require(row['rank']==members[index] and row['tp']==list(members)
                 and sorted(o['layer'] for o in row['ownership'])==layers,'PARTITION_ORDER')
         q,kv=geometry['q'],geometry['kv']
-        require(q%len(members)==kv%len(members)==0,'PARTITION_BOUNDS')
-        n,k=q//len(members),kv//len(members)
+        n,k,start=_head_partition(q,kv,len(members),index,'PARTITION_BOUNDS')
         dim=geometry['dim']
-        expected=dict(layout='q_gate_k_v',q=[index*n,(index+1)*n],kv=[index*k,(index+1)*k],
+        expected=dict(layout='q_gate_k_v',q=[index*n,(index+1)*n],kv=[start,start+k],
                       columns=[2*n*dim,k*dim,k*dim])
         require(all(o['main']==expected and o['index']==dict(layout='replicated',
                     columns=geometry['index']) for o in row['ownership']),'SHARD')

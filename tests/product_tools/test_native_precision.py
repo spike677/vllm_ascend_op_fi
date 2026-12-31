@@ -395,6 +395,19 @@ class Native(unittest.TestCase):
 
 
 class Boundary(unittest.TestCase):
+    def test_qsa_tp4_two_kv_heads(self):
+        cfg = NS(num_attention_heads=16, num_key_value_heads=2, head_dim=256,
+                 indexer_n_heads=4, indexer_kv_heads=1, indexer_head_dim=128, hidden_size=2048)
+        proj = NS(tp_size=4, total_num_kv_heads=2, num_kv_head_replicas=2,
+                  output_partition_sizes=[2048, 256, 256, 640],
+                  weight=NS(shape=(2048, 3200)), weight_scale=NS(shape=(3200,)))
+        owner = NS(qkv_proj=proj, main_qkv_size=2560, index_qk_size=640,
+                   indexer=NS(index_qk_proj=None), fuse_indexer_projection=True)
+        self.assertEqual(qsa.geometry(owner, proj, cfg, 4), (2048, 256, 256, 640))
+        proj.num_kv_head_replicas = 1
+        with self.assertRaisesRegex(ValueError, 'QSA_FUSED_LAYOUT'):
+            qsa.geometry(owner, proj, cfg, 4)
+
     def test_qsa_fourth_partition(self):
         cfg = NS(num_attention_heads=16,num_key_value_heads=2,head_dim=256,indexer_n_heads=4,
                  indexer_kv_heads=1,indexer_head_dim=128,hidden_size=2048)

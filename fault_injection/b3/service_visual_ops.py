@@ -27,7 +27,8 @@ def _finite(values):
 
 def e4m3fn_inputs(x):
     """The finite E4M3FN representation, distinct from uniform 448-level scaling."""
-    low = x.detach().float().cpu().to(torch.float8_e4m3fn).float()
+    _finite((x,))
+    low = x.detach().float().clamp(-448.0, 448.0).cpu().to(torch.float8_e4m3fn).float()
     _finite((low,))
     return low.to(x)
 
@@ -106,10 +107,11 @@ def patch_operands(x, weight, bias, *, mode, strength, spans,
             private,pairs = previous_patches(x,spans)
         return PatchOperands(private,weight,bias,pairs)
     _require(sum(s.stop-s.start for s in spans) == len(x), 'DENSE_LINEAR' if linear else 'DENSE_CONV')
-    _finite(values)
     if mode == 'patch_input_e4m3fn':
         _require(strength == 3, 'FRACTION_BITS')
+        _finite(values[1:])
         return PatchOperands(e4m3fn_inputs(x),weight,bias)
+    _finite(values)
     if mode == 'patch_truncate_fp16':
         _require(1 <= strength <= 10, 'MANTISSA_BITS')
         actual = tuple(mantissa(t.to(torch.float16),10-strength) for t in values)
