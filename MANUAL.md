@@ -1,6 +1,6 @@
 # 黄区技术说明与 ToolRepository 操作手册
 
-DemonCATPFI    0.5.0.dev2026123104      2026 年 12 月 31 日
+DemonCATPFI    0.5.0.dev2026123105      2026 年 12 月 31 日
 
 用一个原生 vllm serve 实例完成一次可追溯的故障实验。先用正常请求确定基线，再启用一项操作，核对实际命中。停注后，只有在所有参与组都恢复的条件下才重新开放业务。
 
@@ -35,7 +35,7 @@ DemonCATPFI    0.5.0.dev2026123104      2026 年 12 月 31 日
 ![图 O1　通用现象线采样边界保护（左）与宿主机 ToolRepository 同级兄弟目录双入口控制通路（右）](docs/diagrams/fig8_effects_and_toolrepository_control.png)
 
 > **【图 O1 说明：宿主机与目标容器双入口部署关系】**
-> 正式出包运行态中，`dcat/`（含宿主 C/ELF `./dcat` 与 54 段、162 条动作的 `cfe.cnf`）与 `precision_fi/`（含 `dcatpfi-registry`、`pfi_aliases.json`、统一 wheel 及 5 份 `*.model.json`）位于同级兄弟目录。宿主机执行 `./dcat "inject fault pfi_*"` 时，全部动作通过固定相对路径 `../precision_fi/dcatpfi-registry enable|status|disable <canonical>` 经 `docker exec` 直通目标容器内的 `dcatpfi-registry`，与容器内直调 `dcat` / `dcatpfi-registry` 共用同一套控制器与退出码（`RC 0` 正常、`RC 3` 待复核全组、`RC 4` 跨线互斥或不适用、`RC 5` 需重启实例）。
+> 正式出包运行态中，`dcat/`（含宿主 C/ELF `./dcat` 与 54 段、162 条动作的 `cfe.cnf`）与 `precision_fi/`（含 `dcatpfi-registry`、`pfi_aliases.json`、统一 wheel 及 5 份 `*.model.json`）位于同级兄弟目录。宿主机执行 `./dcat "inject fault pfi_*"` 时，全部动作通过固定相对路径 `../precision_fi/dcatpfi-registry enable|status|disable <canonical>` 经 `docker exec` 直通目标容器内的 `dcatpfi-registry`，与容器内直调 `dcat` / `dcatpfi-registry` 共用同一套控制器与退出码（`RC 0` 正常、`RC 3` 待复核全组、`RC 4` 请求拒绝或未发送、`RC 5` 需核查状态或按 `RESTART_REQUIRED` 重启）。
 
 
 
@@ -48,8 +48,8 @@ PKG=$(pwd -P)
 export PKG
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-WHL=demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
-WSHA='80e7e146a0681462611144ef76a6f2629b1fcfbdc06438d3a9d4f00f3b3d96c0'
+WHL=demoncatpfi-0.5.0.dev2026123105-py3-none-any.whl
+WSHA='4fe21704d6ead756e60626dc82f4b175e363747f3e47a8d02db3ed5b30a2a5a8'
 printf '%s  %s\n' "$WSHA" "$WHL" | sha256sum -c - || exit 1
 python -m pip install --no-index --no-deps "./$WHL" || exit 1
 python - <<'PY'
@@ -57,7 +57,7 @@ from importlib.metadata import version
 from demoncat.runtime.vllm_ascend.worker_extension import (
     DemonCATWorkerExtension,
 )
-assert version("demoncatpfi") == "0.5.0.dev2026123104"
+assert version("demoncatpfi") == "0.5.0.dev2026123105"
 print(DemonCATWorkerExtension.__module__)
 PY
 command -v dcat
@@ -104,6 +104,14 @@ print(cfg, config)
 PY
 printf 'HOME=%s\nPKG=%s\n' "$HOME" "$PKG"
 ```
+
+### 清单与控制目录
+
+`model_sha256` 是可选的清单完整性校验值。示例显式写入 SHA-256，启动时必须与清单原始字节一致。省略该字段时，加载器直接对同一份字节计算并固定摘要。修改清单后重启实例，显式配置了摘要的还要同步更新。
+
+为服务使用专属控制目录。启动时，当前 UID 拥有的普通控制目录会从 `0755` 收紧至 `0700`，`control.sock` 权限为 `0600`。容器内以 root 运行时可读取宿主 UID 持有且未开放全局写入的配置文件。普通用户仍须检查文件属主和组写、全局写权限。
+
+原生启动参数中保留一次 `--middleware dcatpfi_tools.service_dedicated.Middleware`，业务中间件可一同加载。API 0 在发布启动标记前锁定本代 `lease`，其余前端绑定持锁的启动代。进程异常退出后，可以用同一 HOME 重新启动。只有旧租约空闲且旧套接字不存在或明确拒绝连接时，启动方才会清理失效入口。遇到占用或活监听时，先核对目标服务和用户，勿手工删除在用标记。
 
 ### 选择授权范围
 
@@ -175,6 +183,18 @@ dcatpfi-registry list --effects
 确认服务别名 native、端口 19869 与监听用户一致，主控套接字权限 0600。所有 API 前端共享一个主控。普通请求沿原生链路调度。操作切换等待全部 EngineCore 到步边界排空，默认 90 秒。
 
 > 同一实例如有两份配置，现象配置的目标别名、端口须与服务一致。控制连接失败先查主控与所有组，禁止绕过它另发启用。
+
+### V4.1 的有效行与物理行
+
+`_prepare_inputs` 或 `prepare_inputs` 提供本步真实请求跨度。记跨度长度之和为 `n`，外层张量行数为 `m`。每个 DP 副本独立核对 `0 < n ≤ m` 及 TP 组内的行归属。以本秩 3 个有效词元、8 个物理行为例，5 个填充行进入下列不同路径。
+
+| 标准行 | 算子和首读者 | 填充与核验 |
+|---|---|---|
+| 26 | `hc_pre` → `_forward_attention` → `hc_post` | 注意力返回 3 行或 8 行均取前 3 行。私有残差仅改指定通道的完整头，尾部 5 行和未选列保持原始位模式。 |
+| 38 | 本地 BF16 部分和 → TP SUM → `hc_post` | 对物理发送块使用同一 INT8 尺度。分别记录 `valid_changed` 和 `padding_changed`，只有前者大于零才计入命中。 |
+| 39 | `wo_b` → `vllm::unquantized_gemm` → TP SUM → `hc_post` | 有效行执行全 K 抵消。私有左操作数的 5 行填充为精确零，右操作数为有限值。保留原生 GEMM 和规约的真实结果。 |
+
+停注后核验所有挂钩已卸除。按本秩写前张量的字节检查恢复，另用同题请求观察输出。填充行不计入业务命中。
 
 ## 同题基线、启用、查询与恢复
 
@@ -387,7 +407,7 @@ dcatpfi-registry status norm.output_gain
 
 ## ToolRepository 的同级目录部署
 
-产品 0.5.0.dev2026123104 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
+产品 0.5.0.dev2026123105 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
 
 ```text
 material/cfe/common/aarch64/
@@ -428,6 +448,18 @@ PKG 是已验证的产品解压目录绝对路径。静态 sibling 输出两条�
 | 对未激活且名称不匹配的普通项执行 `query / status` 或 `clean / disable` | `RC=4`，`B3_NAMED_ACTIVE_RECIPE_MISMATCH`。保留当前活动项与代号。 |
 
 以上拒绝均带 `state_unchanged=true`。未知拼写返回 `RC=4` 和 `B3_UNKNOWN_PUBLIC_NAME`。在终端交互时回执路径显示为“详情”，由脚本捕获标准输出时显示为 `JSON_FILE=`。
+
+### 控制通道失败时如何处理
+
+传输错误的回执含 `control_transport_error=true`。在 `JSON_FILE` 中先看传输阶段，再决定能否重试。
+
+| 实际请求阶段 | 回执 | 现场操作 |
+|---|---|---|
+| `list`、`show`、`query / status` 读取失败，包括命名停注的状态预查 | `RC=4`，`state_unchanged=true` | 核对原服务的用户、HOME、配置路径及套接字。静态校验旧命令时，`SERVICE_LOCAL_SOCKET_REQUIRED` 表示缺少服务地址。 |
+| `inject / enable` 或 `clean / disable` 在 `sendall` 完成前失败 | `RC=4`，`state_unchanged=true` | 检查私有目录权限、套接字属主、请求长度及连接。修正后再执行。 |
+| 变更请求已发送，回包截断、格式无效或连接中断 | `RC=5`，`status_unknown=true` | 保留回执，先运行 `dcatpfi-registry status` 核对同一启动代、目标和活动状态，再决定后续操作。不要盲目重复变更。 |
+
+`state_unchanged=true` 只说明本次请求未改变状态。若服务明确返回 `RESTART_REQUIRED`，按权重恢复流程保持隔离并重启实例。
 
 ## 宿主动作如何进入服务容器
 
@@ -590,7 +622,7 @@ cfe.cnf 的每段使用一个精确的 pfi_* 名称，动作参数使用规范�
 R=$(mktemp -d) || exit 1
 SITE="$R/site"
 python -m pip install --no-index --no-deps --target "$SITE" \
-  ./demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
+  ./demoncatpfi-0.5.0.dev2026123105-py3-none-any.whl
 python -I -B tools/model_manifest --site "$SITE" draft "$MODEL_DIR" \
   --profile lab_dense --output "$R/lab.model.json" \
   --report "$R/draft.json"
@@ -629,7 +661,7 @@ APPROVED_SHA256 来自已复核清单。输出文件应尚不存在。先只读�
 
 ### 0.32 和 0.35 如何共用一份清单
 
-读取实际 vLLM 与 vllm_ascend 的源码签名和 patch 覆写链。识别当前 Runner、投影方法、采样器、硬件能力及通信拓扑。元数据摘要用于审计，已选清单文件本身用 model_sha256 核对。
+读取实际 vLLM 与 vllm_ascend 的源码签名和 patch 覆写链。识别当前 Runner、投影方法、采样器、硬件能力及通信拓扑。元数据摘要用于审计。加载器从清单原始字节计算并固定摘要。若配置提供 `model_sha256`，该值必须与计算结果一致。
 
 ### A5 覆盖到什么程度
 

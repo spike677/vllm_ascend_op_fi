@@ -1,6 +1,6 @@
 # DemonCAT 推理精度与现象故障注入：双线架构、Tensor 数据流与 41 条机理逐条说明
 
-**产品版本**：`0.5.0.dev2026123104`（v6.0 正式收官版）　|　**交付形态**：单一纯 Python wheel + 5 份正式模型清单 + 54 个宿主 `pfi_*` 故障段（162 条控制动作）
+**产品版本**：`0.5.0.dev2026123105`（v6.0 正式收官版）　|　**交付形态**：单一纯 Python wheel + 5 份正式模型清单 + 54 个宿主 `pfi_*` 故障段（162 条控制动作）
 
 本文面向推理引擎研发、算子精度定位与测试验收团队，系统阐述 DemonCATPFI 在 `vLLM` 与 `vllm_ascend` 原生服务栈上的**双线架构边界、核心子系统 Tensor 数据流、精确注入点与首读者消费链路、停注还原判据，以及 1–41 条标准故障机理的逐条数学变换与工程实现**。阅读本文不需要预先熟悉 DemonCAT 内部模块名：第 1 章从一次标准大模型推理请求的 Tensor 流动出发建立全局坐标；第 2～3 章交代软件栈介入边界、三层解耦契约与 18 个语义角色（`Role`）；第 4～5 章深入拆解动态量化、跨步状态池、Attention Tiling、MoE 跨卡通信、多模态视觉补丁、持久权重零快照流式恢复及五份正式模型清单；第 6 章与附录 A/B 给出全部 1–41 条标准机理与 54 个宿主 `pfi_*` 故障段的逐项手算公式、张量形状、首读者与还原证明。
 
@@ -25,7 +25,7 @@
 
 > **【端到端推理与双线介入流程说明】**
 > 沿着图 1 的箭头追踪一次请求的完整生命周期，Tensor 经历以下五步关键流转：
-> - **步骤 1（批次有效行划定）**：`ModelRunner.prepare_inputs()` 将多个并发请求的本步词元拼接进长度为 `T_alloc` 的一维扁平批次（在 `ACLGraph` 分桶、`DP` 跨卡对齐或 `dummy_run` 预热时，`T_alloc > T_valid`，尾部包含无效填充行）。DemonCAT 在此第一时间截获真实请求跨度 `local_spans`，确保后续所有精准算子仅改写属于真实用户请求的有效行 `[0..T_valid)`。
+> - **步骤 1（批次有效行划定）**：`ModelRunner.prepare_inputs()` 将多个并发请求的本步词元拼接进长度为 `T_alloc` 的一维扁平批次（在 `ACLGraph` 分桶、`DP` 跨卡对齐或 `dummy_run` 预热时，`T_alloc > T_valid`，尾部包含无效填充行）。DemonCAT 在此第一时间截获真实请求跨度 `local_spans`，以真实请求的有效行统计命中。需要保持物理形状的通信与投影使用独立缓冲区，分别处理有效行与填充行。
 > - **步骤 2（多模态特征提前合流）**：若请求携带图像，视觉编码塔在进入语言层之前运行一次，将像素块通过 `patch_embed` 投影为视觉特征序列并写入框架 `encoder_cache`，再与文本词嵌入按占位符拼接为统一的 `hidden_states [T_alloc, H] BF16`。因此多模态故障（`#16, #17, #20, #32`）必须挂在 `patch_embed` 函数调用点，且在启用与停注时同步清空 `encoder_cache` 与 `prefix_cache`，否则二次相同图片请求会直接命中缓存而绕过视觉塔计算。
 > - **步骤 3（`N` 层 Decoder 串行推进与状态池读写）**：`hidden_states` 与 `residual` 成对穿过第 `0 .. N-1` 层。每一层一方面产生“当步即用即弃”的临时激活张量，另一方面通过 `reshape_and_cache` 或 `causal_conv1d_update` 向右侧跨步状态池写入新历史槽位，并在后续 Decode 步反复回读。
 > - **步骤 4（采样有效行收敛 `[T_alloc, H] → [S, V]`）**：离开末层 Decoder 后，引擎按 `logits_indices` 从 `T_alloc` 行中仅挑出需要产词的 `S` 个采样位置（通常普通 Decode 每请求 `1` 行，线性投机每请求 `1 + K_spec` 行），经 `LM-Head` 词表分片矩阵乘与 TP 汇聚得到全词表分数 `logits [S, V]`。
@@ -161,7 +161,7 @@
 | 10 | **`attention_key_mass`** | `#28, #33, #35` | `query [T, N_q, D_h]`、可见历史 KV 与注意力输出 `[T, N_q·D_h]` BF16 | `#33` Decode `128 vs 192` 私有重分页送原生 FIA；`#35` Prefill `≤91` 行分段送原生核；`#28` 首组键分母重放 | `qsa.gate.o_proj` / `mla.inverse_rotary.project` / `sigmoid_gate.o_proj` | 物理 KV 池零修改，释放私有重分页缓冲 + `reset_prefix_cache` |
 | 11 | **`residual_destination`** | `#8, #26` | 注意力输出 `[T, AttnDim]`、残差 `[T, H]` 及 PCP 恢复索引 `restore_idx` | `#26` 向私有残差首通道前缀错写注意力值；`#8` 在 `PCP≥2` 下将有效末行恢复索引改指真实填充行 | `mlp_hyper_connection.combine_and_mix` / `npu_hc_post.residual` / `residual.add` | 释放私有残差与临时索引 + `reset_prefix_cache` |
 | 12 | **`tp_local_quant_sum`** | `#38` | 行并行输出投影本地部分和 `[T, H]` BF16（A5 兼容 `MXFP8 / INT8` 归约包） | 进入 `tp_group.all_reduce(SUM)` 前将本秩私有发送缓冲按峰值做对称 INT8 量化往返 | `tp_group.all_reduce` 及下游残差合并读者 | 释放私有缓冲，通信组句柄不变 + `reset_prefix_cache` |
-| 13 | **`matmul_inputs`** | `#39` | BF16 线性层（`lm_head / o_proj / wo_b`）输入 `x [T, K]` 与权重 `W [N_local, K]` | 全有效行时构造单项有限、前半 K 正后半 K 负（精确和为 0）的对冲 BF16 输入送真实 GEMM | `logits_processor._gather_logits` / `wo_b.all_reduce` / `F.linear` | 持久权重只读，释放对照输入 + `reset_prefix_cache` |
+| 13 | **`matmul_inputs`** | `#39` | BF16 线性层（`lm_head / o_proj / wo_b`）输入 `x [T, K]` 与权重 `W [N_local, K]` | 在有效行构造单项有限、前半 K 正后半 K 负（精确和为 0）的对冲 BF16 输入送真实 GEMM | `logits_processor._gather_logits` / `wo_b.all_reduce` / `F.linear` | 持久权重只读，释放对照输入 + `reset_prefix_cache` |
 | 14 | **`projection_output`** | `#23` | `lm_head` 本地词表分片输出 `[S, V_local]` 或共享专家 `down_proj [T, H]` | `fp16_overflow` 按每行峰值原符号构造有限因子经真 FP16 `baddbmm` 自然上溢为 `±Inf`（兼容 `softcap`） | `logits_processor._gather_logits` / `compute_logits` / `torch._foreach_add` | 释放私有输出副本 + `reset_prefix_cache` |
 | 15 | **`head_reduction`** | `#19` | `lm_head` 采样输入 `x [S, H]` 与本地分片权重 `W [V_local, H]` BF16 | 沿 `K=H` 等分 32 段生成固定 BF16 部分积，以逆序（`31→0`）串行 BF16 累加替换分片分数 | `logits_processor._gather_logits` | 词表权重不改写，卸钩释放部分和 |
 | 16 | **`vocabulary`** | `#12` | `lm_head.weight [V_local, H]` BF16（自动识别并记录 `tie_word_embeddings` 共享存储） | 本秩首分片选至多 512 高频行，绕特征均值将 INT8 步长放大 `256×` 折叠，`64 KiB` 零快照流式写 | `F.linear` / `lm_head.apply`（及共享词嵌入读者） | `reload_weights()` 流式核验全部共享副本 SHA256（失败则 `503`） |
@@ -672,9 +672,9 @@
 **故障原机理与张量作用点**：C++ 内核发生写指针步长或目的缓冲区偏移错误时，本应写入输出缓冲的数据会踩踏相邻工作张量（如同一层的待合并残差缓冲）的前缀内存。由于在生产进程中向未受控的非法显存地址做真实越界写会触发硬件 HBM 访问异常直接杀死引擎，该条明确界定为**输出效果代理**（`attention.destination_misdirect`）。
 
 > **【具体 Tensor 数据流与数学变换说明】**
-> **安全内存边界内的覆盖效果复现流程**：① 在 `residual_destination` Role 拦截注意力模块完成计算、即将进入首个残差合并（`mlp_hyper_connection.combine_and_mix` / `npu_hc_post.residual` / `residual.add`）的时刻；② 动态读取当步真实注意力输出 `[T_valid, D_attn]` 与待合并残差张量的运行态维度（无任何静态隐藏维大小硬编码上限），克隆出一份**完全合法分配的私有残差副本**；③ 将未经最终对齐的原始注意力输出前缀列直接覆盖写入该私有残差副本的第 1 通道可容纳前缀区间 `[0 : min(D_attn, D_res)]`，其余列保留原残差值，交由残差加法器消费。地址 100% 落在合法张量分配内，停注即刻零残留恢复。
+> **残差覆盖与首读**。V4.1 的 `hc_pre` 提供物理行数 `m`，`swa.num_actual_tokens` 和请求跨度确定 `n`，满足 `0 < n ≤ m`。`_forward_attention` 返回 `n` 或 `m` 行都只捕获有效前缀。按通道宽度选择放得下的完整注意力头，将其写入私有残差副本的有效行。`hc_post` 读到同一批次的物理投影和私有残差。逐位核验未选列、填充尾行和原残差。Qwen4 在 `combine_and_mix` 边界核验对应实参。
 
-- **源码接入位置**：`fault_injection/b3/service_destination_ops.py:37 Captured.operand、fault_injection/b3/service_destination_read.py:93 ResidualRead.reader、fault_injection/b3/service_destination.py:98 Q4Destination.attention`
+- **源码接入位置**：`fault_injection/b3/service_destination_ops.py:37 Captured.operand、fault_injection/b3/service_destination_read.py:96 ResidualRead.reader、fault_injection/b3/service_destination.py:98 Q4Destination.attention`
 - **五份正式清单目标模块 / 首读者**：`q4`: `self_attn / mlp_hyper_connection.combine_and_mix` | `q4_bf16`: `self_attn / mlp_hyper_connection.combine_and_mix` | `v41`: `self_attn / npu_hc_post.residual` | `muse15_bf16`: `post_attention_layernorm / residual.add` | `muse15_w8a8`: `post_attention_layernorm / residual.add`
 - **停注还原与验收判据**：只改合法副本，核对未选行及原始残差。撤销索引和目标包装。
 
@@ -843,23 +843,23 @@
 **故障原机理与张量作用点**：在张量并行（`TP > 1`）的 `RowParallelLinear`（如注意力输出投影 `o_proj / wo_b`）出口，各卡持有一份尚未相加的本地部分和 `[T, H] BF16`，需要执行 `tp_group.all_reduce(SUM)` 跨卡规约。若启用了低比特量化集合通信（如 `INT8` 或 A5 原生 `MXFP8` AllReduce）或在发送缓冲上存在有损压缩量化，每张卡的本地加数在跨卡求和前就会引入各秩独立的量化噪声。
 
 > **【具体 Tensor 数据流与数学变换说明】**
-> **具体 Tensor 变换流程**：① 在 `tp_local_quant_sum` Role 拦截进入 `tp_group.all_reduce(SUM)` 前的本地部分和 `x_local [T_valid, H] BF16`（要求 `tp_world_size ≥ 2`）；② 在不改变通信进程组、集合操作类型与张量形状/Dtype 的前提下，按本秩各有效行峰值 `s_local = amax(|x_local|) / 127` 对私有发送缓冲做对称 `INT8` 量化与反量化往返：`x_send = BF16(clip(round(x_local / s_local), -128, 127) · s_local)`（在 A5 适配分支上同步支持 `a5_int8_reduce` 与 `a5_mxfp8_reduce` 线包扰动）；③ 交由真实的 `tp_group.all_reduce` 完成跨卡求和并送入下游残差合并首读者。
+> **发送缓冲与计数**。BF16 路径在每个 TP 成员上对 `[T_alloc, H]` 物理发送块计算 `s = max(abs(x)) / 127`。有限填充也参与尺度计算。仅填充区的非有限元素在私有副本中置零。非零尺度下，发送值为 `BF16(clip(round(x/s), -128, 127) × s)`，全零块保持零值。大块分片共享同一尺度。核验真实 SUM 及首读后分别记录 `valid_changed` 和 `padding_changed`。只有有效行改变才算命中。A5 原生量化通信分支分别跟踪 `a5_int8_reduce` 与 `a5_mxfp8_reduce` 的实际分派。
 
-- **源码接入位置**：`fault_injection/b3/service_tp_operand.py:97 prepare、fault_injection/b3/service_tp_operand.py:173 decide、fault_injection/b3/service_tp_sum.py:174 TPSum.collective、fault_injection/b3/service_tp_sum.py:262 TPSum.read`
+- **源码接入位置**：`fault_injection/b3/service_tp_operand.py:128 prepare、fault_injection/b3/service_tp_operand.py:212 decide、fault_injection/b3/service_tp_sum.py:178 TPSum.collective、fault_injection/b3/service_tp_sum.py:266 TPSum.read`
 - **五份正式清单目标模块 / 首读者**：`q4`: `self_attn.o_proj / mlp_hyper_connection.combine_and_mix.prev_block_output` | `q4_bf16`: `self_attn.o_proj / mlp_hyper_connection.combine_and_mix.prev_block_output` | `v41`: `self_attn.wo_b / hc_post.x` | `muse15_bf16`: `self_attn.o_proj / tp_group.all_reduce` | `muse15_w8a8`: `self_attn.o_proj / tp_group.all_reduce`
 - **停注还原与验收判据**：释放临时加数，恢复通信方法。结构按参与组一致，浮点值在本秩核对。
 
 ### 6.39 第 39 条：累加器溢出
 
 - **规范操作与宿主段**：`matmul.accumulation_range`（宿主段 `pfi_matmul_accumulation_range`）
-- **绑定语义角色（`Role`）**：`matmul_inputs`　|　**操作保真度**：算子边界等价近似　|　**触发条件**：全部行有效且矩阵可读
+- **绑定语义角色（`Role`）**：`matmul_inputs`　|　**操作保真度**：算子边界等价近似　|　**触发条件**：有效行归属明确、K 为偶数且矩阵可读
 
 **故障原机理与张量作用点**：与第 23 条（输出数据类型 `FP16` 范围不足）不同，第 39 条考察的是**矩阵乘（GEMM）硬件内核内部中间累加器的动态范围**：当两个每个元素都完全在 `BF16` 有限合法范围内的输入矩阵相乘时，若前一半 `K` 维持续累加巨大的同号正积、后一半 `K` 维累加完全等大反向的负积，其**精确数学总和恒等于 `0`**，但若硬件内部累加器在累加到 `K/2` 中途超越了内部累加器上限，就会不可逆地锁死在 `Inf` 并在随后加负无穷时变成 **`NaN`**！
 
 > **【具体 Tensor 数据流与数学变换说明】**
-> **精确数学和为 `0` 的对冲向量构造与真 GEMM 取证流程**：① 在 `matmul_inputs` Role（`lm_head / o_proj / wo_b`）确认当步全部行为有效行且内积维 `K` 为偶数；② 构造全部元素均为有限 `BF16` 值的私有对冲输入向量：令前半维 `[0 : K/2)` 与目标权重对应列形成大幅同号正乘积，后半维 `[K/2 : K)` 形成严格对称的反向负乘积，使得在高精度参考算术下精确内积和完全有限（趋近 `0`）；③ 将这份完全有限的 `BF16` 操作数直接送入**真实的 NPU 线性层 GEMM 内核**执行，由真实硬件乘加器产出可观测的溢出结果并对比高精度有限参考。原模块持久权重零改动。
+> **全 K 抵消与消费核验**。设偶数内积维度为 `K`。有效行的有限私有 BF16 左向量为 `a`，右向量 `b` 的前后两半符号相反、幅度相等。精确算术下 `a·b = 0`，同号前缀的部分和可超出 FP32 范围。填充行使用全零左向量，`0·b = 0`。V4.1 保持 `wo_b` 的物理行数，在 `vllm::unquantized_gemm`、TP 规约与 `hc_post` 逐段核验真实读者和结果，持久权重保持原样。外部观测只能说明输出边界上的数值表现。
 
-- **源码接入位置**：`fault_injection/b3/service_matmul_ops.py:79 cancellation、fault_injection/b3/service_matmul_ops.py:101 cancellation_vectors、fault_injection/b3/service_matmul_call.py:61 OperandCall.prepare、fault_injection/b3/service_matmul_call.py:104 OperandCall.confirm、fault_injection/b3/service_matmul_head.py:24 RangeRead.deliver`
+- **源码接入位置**：`fault_injection/b3/service_matmul_ops.py:79 cancellation、fault_injection/b3/service_matmul_ops.py:101 cancellation_vectors、fault_injection/b3/service_matmul_call.py:61 OperandCall.prepare、fault_injection/b3/service_matmul_call.py:105 OperandCall.confirm、fault_injection/b3/service_matmul_head.py:24 RangeRead.deliver`
 - **五份正式清单目标模块 / 首读者**：`q4`: `language_model.lm_head / logits_processor._gather_logits` | `q4_bf16`: `language_model.lm_head / logits_processor._gather_logits` | `v41`: `self_attn.wo_b / wo_b.all_reduce` | `muse15_bf16`: `self_attn.o_proj / linear` | `muse15_w8a8`: `lm_head / logits_processor._gather_logits`
 - **停注还原与验收判据**：释放对照输入。把可观测的非有限结果与芯片内部寄存器行为分开记录。
 
@@ -964,7 +964,7 @@
 | 12 | `pfi_attention_destin_fdc252f5` | `attention.destination_misdirect` | `#26` | `residual_destination` | — | 入口 `fault_injection/b3/service_destination_ops.py:37 Captured.operand`；首读（q4/v41）：`self_attn / mlp_hyper_connection.combine_and_mix` / `self_attn / npu_hc_post.residual` |
 | 13 | `pfi_attn_blocksize_tiling` | `attention.paged_blocksize_tiling` | `#33` | `attention_key_mass` | — | 入口 `fault_injection/b3/bindings/tiling.py:32 decode`；首读（q4/v41）：`self_attn / qsa.gate.o_proj` / `self_attn / mla.inverse_rotary.project` |
 | 14 | `pfi_attn_query_shape_tiling` | `attention.query_shape_tiling` | `#35` | `attention_key_mass` | — | 入口 `fault_injection/b3/bindings/tiling.py:53 prefill`；首读（q4/v41）：`self_attn / qsa.gate.o_proj` / `self_attn / mla.inverse_rotary.project` |
-| 15 | `pfi_comm_allreduce_q_fbda6ca2` | `comm.allreduce_quant.entry` | `#38` | `tp_local_quant_sum` | — | 入口 `fault_injection/b3/service_tp_operand.py:97 prepare`；首读（q4/v41）：`self_attn.o_proj / mlp_hyper_connection.combine_and_mix.prev_block_output` / `self_attn.wo_b / hc_post.x`；A5 模拟 `12` 周期 |
+| 15 | `pfi_comm_allreduce_q_fbda6ca2` | `comm.allreduce_quant.entry` | `#38` | `tp_local_quant_sum` | — | 入口 `fault_injection/b3/service_tp_operand.py:128 prepare`；首读（q4/v41）：`self_attn.o_proj / mlp_hyper_connection.combine_and_mix.prev_block_output` / `self_attn.wo_b / hc_post.x`；A5 模拟 `12` 周期 |
 | 16 | `pfi_kv_key_quant_int4_8e7b7d` | `kv.key_quant.int4.token_post` | `#14` | `main_cache` | `pfi_kv_rope_quant_loss` | 入口 `fault_injection/b3/primitives.py:99 key_quant`；首读（q4/v41）：`self_attn / generic_block_sparse_attention` / `self_attn / npu_sparse_flash_mla`；A5 模拟 `12` 周期 |
 | 17 | `pfi_kv_misdirect_in_block` | `kv.misdirect.in_block` | `#40` | `main_cache` | `pfi_kv_update_misdirect` | 入口 `fault_injection/b3/service_kv_address.py:11 adjacent_write`；首读（q4/v41）：`self_attn / generic_block_sparse_attention` / `self_attn / npu_sparse_flash_mla`；A5 模拟 `12` 周期 |
 | 18 | `pfi_kv_tail_corrupt` | `kv.tail_corruption` | `#41` | `main_cache` | — | 入口 `fault_injection/b3/service_tail.py:33 TailLease.__init__`；首读（q4/v41）：`self_attn / generic_block_sparse_attention` / `self_attn / npu_sparse_flash_mla`；A5 模拟 `12` 周期 |

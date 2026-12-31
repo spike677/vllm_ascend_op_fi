@@ -1,6 +1,6 @@
 # 开发者上手、源码走读与多注入点手册
 
-DemonCATPFI    0.5.0.dev2026123104      2026 年 12 月 31 日
+DemonCATPFI    0.5.0.dev2026123105      2026 年 12 月 31 日
 
 从一次真实请求开始。先确认命令选择了哪条操作、哪一组 Worker 持有开关，再在目标行上依次观察生产者、首个读者和停注后的状态。每次实验只改变一个条件。
 
@@ -98,6 +98,13 @@ dcatpfi_tools/service_control.py:125 site_recipe
 
 把选定操作与已声明的角色、层和读者关联。对比请求筛选前后的目标集合，确认没有扩张到未授权分片。
 
+#### 启动租约与传输断点
+
+- `bindings/config.py` 中的 `_load` 使用原始清单字节计算 `Config.digest`，`model_sha256` 可选且提供时严格核对。原生模式只要求控制中间件出现一次。
+- `service_socket.control_slot` 串行化发布及监听。API 0 从发布前至退出持有本代排他租约。跟随前端只绑定有活动租约的目录。旧租约可独占且旧连接确认失活时，才移除经属主、类型和文件身份核对的失效入口。旧代证据保存在原目录。
+- 在 `service_socket.call` 的 `sendall` 前后及 `b3_cli.execute` 的命名停注预查处设置断点。读取失败、请求未发完均返回 `RC=4` 和 `state_unchanged=true`。变更已发出后丢失回执返回 `RC=5` 与 `status_unknown=true`。两者均记录 `control_transport_error=true`。
+- `tests/product_tools/installed_control_posix.py` 在独立 Linux 进程验证强杀后原地重启、活锁拒绝与私有目录。`test_control_edges.py` 核对 7 个兼容名和传输阶段。`test_padded_domains.py` 覆盖两组四秩的合成调度、首读和逐字节恢复。
+
 #### 启动签发与控制器断点
 
 1. 在 `bindings/config.py` 的 `publish()` 查看配置、当前启动的 `sampling` 记录与 `table`。`precision_commands()` 检查名称，`permit` 允许单项、子集或全部 46 个精准规范名。只有表内、已授权且各秩都有有效见证的目标写入 `targets`。可选专家操作需要在配置中显式声明。
@@ -164,7 +171,7 @@ dcat clean weight.requant_bias
 
 ## 让同一数学机理使用不同读者
 
-下列片段描述清单的局部字段。编辑工作副本并保留其余声明。更换目标时还要同步顶层 readers 中对应的消费键，重算 model_sha256 并重新审核。
+下列片段描述清单的局部字段。编辑工作副本并保留其余声明。更换目标时还要同步顶层 readers 中对应的消费键，重新审核并在显式配置 `model_sha256` 时重算摘要。
 
 ### 带权 Q 归一化与共享 Q/K
 
@@ -203,7 +210,7 @@ Muse 按调用顺序分辨 Q 与 K，read_normalized_query 指向 attn.forward�
 R=$(mktemp -d) || exit 1
 SITE="$R/site"
 python -m pip install --no-index --no-deps --target "$SITE" \
-  ./demoncatpfi-0.5.0.dev2026123104-py3-none-any.whl
+  ./demoncatpfi-0.5.0.dev2026123105-py3-none-any.whl
 python -I -B tools/model_manifest --site "$SITE" draft "$MODEL_DIR" \
   --profile lab_dense --output "$R/lab.model.json" \
   --report "$R/draft.json"
@@ -296,6 +303,18 @@ fault_injection/b3/service_visual_cache.py:157 release_local_encoder
 | MLA | 在联合行定位压缩内容与旋转分量。按实际分块和 576 维步长计算物理偏移。 | 换一个不含目标分量的切片，确认未选列保持原字节。 |
 | GDN | 同时检查 data_ptr、stride 和 storage_offset，沿持有者回查可见读者。 | 制造连续副本对照，区分失去别名与未发生写入。 |
 | MoE | 关联源 token、TopK 槽、专家和反排列系数，确认真实 combine。 | 选非自逆排列，使正向与逆向映射产生可判别的差异。 |
+
+### V4.1 的有效行与物理行
+
+`_prepare_inputs` 或 `prepare_inputs` 提供本步真实请求跨度。记跨度长度之和为 `n`，外层张量行数为 `m`。每个 DP 副本独立核对 `0 < n ≤ m` 及 TP 组内的行归属。以本秩 3 个有效词元、8 个物理行为例，5 个填充行进入下列不同路径。
+
+| 标准行 | 算子和首读者 | 填充与核验 |
+|---|---|---|
+| 26 | `hc_pre` → `_forward_attention` → `hc_post` | 注意力返回 3 行或 8 行均取前 3 行。私有残差仅改指定通道的完整头，尾部 5 行和未选列保持原始位模式。 |
+| 38 | 本地 BF16 部分和 → TP SUM → `hc_post` | 对物理发送块使用同一 INT8 尺度。分别记录 `valid_changed` 和 `padding_changed`，只有前者大于零才计入命中。 |
+| 39 | `wo_b` → `vllm::unquantized_gemm` → TP SUM → `hc_post` | 有效行执行全 K 抵消。私有左操作数的 5 行填充为精确零，右操作数为有限值。保留原生 GEMM 和规约的真实结果。 |
+
+停注后核验所有挂钩已卸除。按本秩写前张量的字节检查恢复，另用同题请求观察输出。填充行不计入业务命中。
 
 ### 多秩验证如何分工
 
@@ -623,7 +642,7 @@ fault_injection/b3/service_destination_ops.py:37 Captured.operand
 
 角色 residual_destination。条件为残差目的实参可读。在本次合法的残差私有实参中改变写入对应关系。按实际维度与有效行决定可操作范围。
 
-核对目标列、邻接未选列和合并读者。只复现覆盖效果，地址始终在合法分配内。
+核对目标列、邻接未选列和合并读者。`ResidualRead.reader` 应看到与 `hc_pre` 同一份物理残差和相同的请求跨度。只复现覆盖效果，地址始终在合法分配内。
 
 ### 27　attention.alias_write_loss
 
@@ -729,17 +748,17 @@ fault_injection/b3/primitives.py:147 fixed_floor
 
 ### 38　comm.allreduce_quant.entry
 
-fault_injection/b3/service_tp_operand.py:97 prepare
+fault_injection/b3/service_tp_operand.py:128 prepare
 
 角色 tp_local_quant_sum。条件为TP 组存在真实 SUM。对进入 TP 求和的本地部分量做量化和反量化。通信拓扑、集合类型与成员不变。
 
-比较局部加数及规约消费者。把本地误差与跨机器链路故障分开。
+比较局部加数及规约消费者。`prepare` 在分块时共享全局步长，填充区的非有限元素只在私有发送副本内置零。把本地误差与跨机器链路故障分开。
 
 ### 39　matmul.accumulation_range
 
 fault_injection/b3/service_matmul_ops.py:79 cancellation
 
-角色 matmul_inputs。条件为全部行有效且矩阵可读。对实际 BF16 矩阵乘构造有限且相互抵消的操作数，使中间累加可能出现非有限值。
+角色 matmul_inputs。要求有效行归属明确、矩阵可读且 K 为偶数。对实际 BF16 矩阵乘构造有限且相互抵消的操作数，使中间累加可能出现非有限值。
 
 对比更高精度参考和原生输出，记录全部输入有限。内部寄存器与微指令次序不由外部结果确定。
 
@@ -800,7 +819,7 @@ fault_injection/b3/service_tail.py:33 TailLease.__init__
 
 ### 0.32 和 0.35 如何共用一份清单
 
-读取实际 vLLM 与 vllm_ascend 的源码签名和 patch 覆写链。识别当前 Runner、投影方法、采样器、硬件能力及通信拓扑。元数据摘要用于审计，已选清单文件本身用 model_sha256 核对。
+读取实际 vLLM 与 vllm_ascend 的源码签名和 patch 覆写链。识别当前 Runner、投影方法、采样器、硬件能力及通信拓扑。元数据摘要用于审计。加载器从清单原始字节计算并固定摘要。若配置提供 `model_sha256`，该值必须与计算结果一致。
 
 ### A5 覆盖到什么程度
 

@@ -2,7 +2,7 @@
 
 ## ToolRepository 的同级目录部署
 
-产品 0.5.0.dev2026123104 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
+产品 0.5.0.dev2026123105 的宿主入口是 DemonCAT ELF。在 dcat/ 目录运行，按 pfi_* 短名选段。容器里的 dcat 和 dcatpfi-registry 由同一个 wheel 提供。
 
 ```text
 material/cfe/common/aarch64/
@@ -43,6 +43,18 @@ PKG 是已验证的产品解压目录绝对路径。静态 sibling 输出两条�
 | 对未激活且名称不匹配的普通项执行 `query / status` 或 `clean / disable` | `RC=4`，`B3_NAMED_ACTIVE_RECIPE_MISMATCH`。保留当前活动项与代号。 |
 
 以上拒绝均带 `state_unchanged=true`。未知拼写返回 `RC=4` 和 `B3_UNKNOWN_PUBLIC_NAME`。在终端交互时回执路径显示为“详情”，由脚本捕获标准输出时显示为 `JSON_FILE=`。
+
+### 控制通道失败时如何处理
+
+传输错误的回执含 `control_transport_error=true`。在 `JSON_FILE` 中先看传输阶段，再决定能否重试。
+
+| 实际请求阶段 | 回执 | 现场操作 |
+|---|---|---|
+| `list`、`show`、`query / status` 读取失败，包括命名停注的状态预查 | `RC=4`，`state_unchanged=true` | 核对原服务的用户、HOME、配置路径及套接字。静态校验旧命令时，`SERVICE_LOCAL_SOCKET_REQUIRED` 表示缺少服务地址。 |
+| `inject / enable` 或 `clean / disable` 在 `sendall` 完成前失败 | `RC=4`，`state_unchanged=true` | 检查私有目录权限、套接字属主、请求长度及连接。修正后再执行。 |
+| 变更请求已发送，回包截断、格式无效或连接中断 | `RC=5`，`status_unknown=true` | 保留回执，先运行 `dcatpfi-registry status` 核对同一启动代、目标和活动状态，再决定后续操作。不要盲目重复变更。 |
+
+`state_unchanged=true` 只说明本次请求未改变状态。若服务明确返回 `RESTART_REQUIRED`，按权重恢复流程保持隔离并重启实例。
 
 ## 宿主动作如何进入服务容器
 
