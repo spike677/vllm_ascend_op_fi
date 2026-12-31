@@ -3,9 +3,10 @@ import torch
 
 from .quant_squeeze_v2 import require
 from .service_matmul_ops import cancellation_vectors, directions
+from .service_matmul_private import live_runs
 
 
-def verify_pair(left, right, plan, *, grouped):
+def verify_pair(left, right, plan, *, grouped, live_rows=None):
     """Compare complete live operands without creating a second full-size weight."""
     require(type(grouped) is bool and left.ndim == right.ndim == (3 if grouped else 2)
             and left.dtype == right.dtype == torch.bfloat16 and left.device == right.device
@@ -13,7 +14,15 @@ def verify_pair(left, right, plan, *, grouped):
             and left.numel() and right.numel() and left.shape[-1] == plan.k,
             'RANGE_REFERENCE_GEOMETRY')
     a, b = cancellation_vectors(plan, device=left.device)
-    require(torch.equal(left, a.expand_as(left)), 'RANGE_LEFT_DRIFT')
+    runs = [slice(0, len(left))] if live_rows is None else live_runs(live_rows, len(left))
+    end = 0
+    for run in runs:
+        if end < run.start:
+            require(not left[end:run.start].view(torch.int16).count_nonzero(), 'RANGE_PADDING_DRIFT')
+        require(torch.equal(left[run], a.expand_as(left[run])), 'RANGE_LEFT_DRIFT')
+        end = run.stop
+    if end < len(left):
+        require(not left[end:].view(torch.int16).count_nonzero(), 'RANGE_PADDING_DRIFT')
     if grouped:
         require(right.shape[:2] == (left.shape[1],plan.k), 'RANGE_RIGHT_AXES')
         rows = right.transpose(1,2).unbind(0)

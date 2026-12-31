@@ -44,16 +44,23 @@ def _hash(tensor):
     return digest.hexdigest()
 
 
-def _stream(original):
+def _stream(original, valid_rows=None):
     # Both passes cover the full physical send including padding. In particular
     # never choose a different scale per tile or change the collective shape.
     flat=original.detach().view(-1)
     maximum=torch.tensor(0.,dtype=torch.float32)
     old=sha256()
-    for part in flat.split(_TILE):
-        host=part.cpu()
+    live = flat.numel() if valid_rows is None else valid_rows * original.shape[1]
+    def tiles():
+        for offset,part in enumerate(flat.split(_TILE)):
+            host = part.cpu()
+            values = host.float()
+            split = max(0, live - offset*_TILE)
+            if split < len(values):
+                values[split:].nan_to_num_(nan=0., posinf=0., neginf=0.)
+            yield host, values
+    for host,values in tiles():
         old.update(host.view(torch.uint8).numpy())
-        values=host.float()
         require(bool(torch.isfinite(values).all()),'ROW38_NONFINITE_INPUT')
         maximum=torch.maximum(maximum,values.abs().amax())
     step=maximum/127
@@ -62,9 +69,8 @@ def _stream(original):
     private=torch.empty_like(original)
     changed=0
     new=sha256()
-    for part,target in zip(flat.split(_TILE),private.view(-1).split(_TILE),strict=True):
-        host=part.cpu()
-        result=round_trip(host.float(),step,host.dtype) if nonzero else host
+    for (host,values),target in zip(tiles(),private.view(-1).split(_TILE),strict=True):
+        result=round_trip(values,step,host.dtype) if nonzero else values.to(host.dtype)
         require(bool(torch.isfinite(result).all()),'TP_QUANT_RANGE')
         bits=int((host.view(torch.int16)!=result.view(torch.int16)).sum())
         require(bits==int((host!=result).sum()),'TP_QUANT_BITS')
@@ -72,26 +78,51 @@ def _stream(original):
         new.update(result.view(torch.uint8).numpy())
         target.copy_(result)
     require(private.data_ptr()!=original.data_ptr() and _hash(private)==new.hexdigest(),'TP_PRIVATE_SEND')
-    return Prepared(private,old.hexdigest(),new.hexdigest(),struct.pack('>f',step.item()).hex(),changed)
+    evidence = None if valid_rows is None else _domain(original, private, valid_rows)
+    if evidence is not None:
+        require(evidence['valid_changed'] + evidence['padding_changed'] == changed, 'TP_DOMAIN_CHANGED')
+    return Prepared(private,old.hexdigest(),new.hexdigest(),struct.pack('>f',step.item()).hex(),changed,evidence)
 
 
 def _domain(host, projected, valid):
     """Bound the receipt, not the scale domain. The suffix is physically sent."""
     rows, width = host.shape
     require(type(valid) is int and 0 < valid <= rows, 'TP_VALID_PREFIX')
-    bits = host.view(torch.int16).flatten()
-    n = min(64, len(bits))
-    words = [int(bits[i*(len(bits)-1)//max(1,n-1)]) for i in range(n)]
-    def peak(part, start):
-        if not part.numel():
-            return None
-        pos = int(part.abs().view(torch.int16).flatten().argmax()) + start*width
-        return dict(index=pos, word=int(bits[pos]), send=int(projected.view(torch.int16).flatten()[pos]))
-    def changes(start, end):
-        return int((host[start:end].view(torch.int16) != projected[start:end].view(torch.int16)).sum())
-    return dict(valid=valid, padding=rows-valid, words=words,
-                valid_peak=peak(host[:valid],0), padding_peak=peak(host[valid:],valid),
-                valid_changed=changes(0,valid), padding_changed=changes(valid,rows))
+    length = host.numel()
+    n = min(64, length)
+    words = []
+    def region(start, end):
+        peak = None
+        changes = sanitized = 0
+        source = host[start:end].detach().view(-1)
+        sent = projected[start:end].detach().view(-1)
+        offset = start*width
+        for part, out in zip(source.split(_TILE), sent.split(_TILE), strict=True):
+            if not part.numel():
+                continue
+            raw, result = part.cpu(), out.cpu()
+            bits = raw.view(torch.int16)
+            while len(words) < n:
+                i = len(words)*(length-1)//max(1,n-1) - offset
+                if i >= len(bits):
+                    break
+                words.append(int(bits[i]))
+            pos = int(raw.abs().view(torch.int16).argmax())
+            if peak is None or (int(bits[pos]) & 0x7fff) > (peak['word'] & 0x7fff):
+                peak = dict(index=offset+pos,word=int(bits[pos]),send=int(result.view(torch.int16)[pos]))
+            changes += int((bits != result.view(torch.int16)).sum())
+            if start:
+                sanitized += int((~torch.isfinite(raw)).sum())
+            offset += len(bits)
+        return peak, changes, sanitized
+    active, changed, _ = region(0,valid)
+    tail, padded, sanitized = region(valid,rows)
+    evidence = dict(valid=valid, padding=rows-valid, words=words,
+                    valid_peak=active, padding_peak=tail,
+                    valid_changed=changed, padding_changed=padded)
+    if sanitized:
+        evidence['padding_sanitized'] = sanitized
+    return evidence
 
 
 def prepare(original, rows, width, *, capture=None, valid_rows=None):
@@ -100,17 +131,26 @@ def prepare(original, rows, width, *, capture=None, valid_rows=None):
     require(isinstance(original, torch.Tensor) and original.layout == torch.strided
             and original.dtype == torch.bfloat16 and tuple(original.shape) == (rows, width)
             and original.is_contiguous(), 'TP_SEND_LAYOUT')
-    if capture is None and valid_rows is None and original.numel()>_TILE:
-        return _stream(original)
+    if valid_rows is not None:
+        require(capture is None, 'TP_CAPTURE_PROTOCOL')
+        require(type(valid_rows) is int and 0 < valid_rows <= rows, 'TP_VALID_PREFIX')
+    if capture is None and original.numel()>_TILE:
+        return _stream(original, valid_rows)
     # Reproduce the original FP32 division and round-to-nearest-even on the
     # host. In particular do not substitute the device reciprocal path.
     host = original.detach().to('cpu', copy=True)
-    projected, info = quantize_dequantize(host)
+    scale_input = host
+    # Replace nonfinite padding only in the private send buffer.
+    if valid_rows is not None and valid_rows < rows and not torch.isfinite(host[valid_rows:]).all():
+        scale_input = host.clone()
+        scale_input[valid_rows:].nan_to_num_(nan=0., posinf=0., neginf=0.)
+    projected, info = quantize_dequantize(scale_input)
     step = info['step']
     require(math.isfinite(step) and bool(torch.isfinite(projected).all())
-            and (step > 0 or not bool(host.count_nonzero())), 'TP_QUANT_RANGE')
+            and (step > 0 or not bool(scale_input.count_nonzero())), 'TP_QUANT_RANGE')
     bits_changed = int((host.view(torch.int16) != projected.view(torch.int16)).sum())
-    require(bits_changed == info['changed_elements'], 'TP_QUANT_BITS')
+    sanitized = 0 if scale_input is host else int((~torch.isfinite(host[valid_rows:])).sum())
+    require(bits_changed == info['changed_elements'] + sanitized, 'TP_QUANT_BITS')
     private = projected.to(original.device, copy=True)
     digest = _hash(projected)
     require(private.is_contiguous() and private.data_ptr() != original.data_ptr()
@@ -118,7 +158,6 @@ def prepare(original, rows, width, *, capture=None, valid_rows=None):
     source_sha = _hash(host)
     evidence = None if capture is None else capture(host, original.data_ptr())
     if valid_rows is not None:
-        require(capture is None, 'TP_CAPTURE_PROTOCOL')
         evidence = _domain(host, projected, valid_rows)
         require(evidence['valid_changed'] + evidence['padding_changed'] == bits_changed, 'TP_DOMAIN_CHANGED')
     return Prepared(private, source_sha, digest, struct.pack('>f', step).hex(), bits_changed, evidence)

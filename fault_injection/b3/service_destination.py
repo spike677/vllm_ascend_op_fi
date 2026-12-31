@@ -126,7 +126,7 @@ class V41Destination(Destination,SqueezeV1):
                 n=swa.num_actual_tokens
                 info=self.path.frame(n)
                 count=len(info[0])
-                require(attn is self.module and count==swa.num_reqs and not self.impl.role.has_long_context
+                require(n==info[1] and attn is self.module and count==swa.num_reqs and not self.impl.role.has_long_context
                         and integers(swa.query_start_loc[:count+1])==[0]+[s.stop for s in info[0]],
                         'DESTINATION_SWA')
                 positions(info[0],integers(swa.positions[:n]),integers(swa.seq_lens[:count]))

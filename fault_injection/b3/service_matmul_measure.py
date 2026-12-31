@@ -31,7 +31,7 @@ def _one(x, weight, plan, *, available, actual, op, storage_format, live_rows):
     """Drop all operand and result references before the next allocation."""
     a,b=private_inputs(x,weight,plan,grouped=False,storage_format=storage_format,
                        live_rows=live_rows,available_bytes=available)
-    checked=verify_pair(a,b,plan,grouped=False)
+    checked=verify_pair(a,b,plan,grouped=False,live_rows=live_rows)
     with ProjectionTrace(a,b,storage_format=storage_format) as watch:
         y=op(a,b)
     proof=watch.review(y,linear_op=op if op is not torch.ops.aten.linear.default else None)

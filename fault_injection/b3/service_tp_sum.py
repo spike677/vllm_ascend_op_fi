@@ -21,9 +21,10 @@ from .service_tp_site import local_objects, transport
 
 def active_map(frame, rows):
     spans = local_spans(*frame, rows)
-    require(sum(s.stop-s.start for s in spans)==rows, 'TP_PADDED')
+    valid = sum(s.stop-s.start for s in spans)
+    require(0 < valid == spans[-1].stop <= rows, 'TP_VALID_PREFIX')
     payload = [(s.sequence,s.start,s.stop) for s in spans]
-    return sha256(json.dumps(payload,separators=(',',':')).encode()).hexdigest(), len(spans)
+    return sha256(json.dumps(payload,separators=(',',':')).encode()).hexdigest(), len(spans), valid
 
 
 class TPSum:
@@ -163,13 +164,16 @@ class TPSum:
         return out
 
     def row_mapping(self,rows):
-        # The original isolated protocol requires an unpadded operand. Keep
-        # its scope, but capture the same per-rank peaks as paired Qwen4.
-        options = dict(valid_rows=rows) if self.q4 and self.watch.probe is None else {}
-        return (*active_map(self.frame,rows), options)
+        request,count,valid = active_map(self.frame,rows)
+        options = dict(valid_rows=valid) if self.watch.probe is None else {}
+        return request,count,options
 
     def committed_reader(self,row):
-        return row['changed']
+        if self.watch.probe is not None:
+            return row['changed']
+        sample = row['source_sample']
+        self.padding += sample['padding']
+        return sample['valid_changed']
 
     def collective(self,base,input_,*args,**kwargs):
         if self.thread!=threading.get_ident() or not self.linear or not self.projecting:

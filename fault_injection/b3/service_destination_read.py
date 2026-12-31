@@ -64,17 +64,20 @@ class ResidualRead(TextOperand):
         return out
 
     def physical_rows(self,info):
-        return info[1]
+        rows=len(self.live.pending['original'])
+        require(0<info[1]<=rows,'DESTINATION_LIVE_LAYOUT')
+        return rows
 
     def save(self,out,info,producer):
         live=self.live
         p=live.pending
         require(p is not None and 'source' not in p and p['step']==live.steps and live.bound(),
                 'DESTINATION_STEP')
-        require(info[1]==len(out) and len(p['original'])==self.physical_rows(info) and
+        rows=self.physical_rows(info)
+        require(0<info[1]<=rows==len(p['original']) and len(out) in (info[1],rows) and
                 out.untyped_storage().data_ptr()!=p['original'].untyped_storage().data_ptr(),
                 'DESTINATION_LIVE_LAYOUT')
-        saved=capture(out,info[0],channels=live.channels,width=live.width,
+        saved=capture(out[:info[1]],info[0],channels=live.channels,width=live.width,
                       heads=live.heads,head_dim=live.dim)
         p.update(source=saved,info=info,producer=producer)
 
@@ -107,9 +110,10 @@ class ResidualRead(TextOperand):
                     and projection.untyped_storage().data_ptr()!=residual.untyped_storage().data_ptr(),
                     'DESTINATION_PROJECTED')
             info=self.frame(n)
-            require(info==p['info'],'DESTINATION_OWNER_CHANGED')
+            require(n==len(p['original'])==self.physical_rows(info) and n>=p['info'][1]
+                    and info==p['info'],'DESTINATION_OWNER_CHANGED')
             arg,metrics=p['source'].operand(residual,info[0],channel=live.spec.gain-1,sample=info[-1],
-                                            physical_rows=self.physical_rows(info))
+                                            physical_rows=n)
             tap=None if self.q4 else PostRead(live.post_op,projection,arg)
         except Exception as exc:
             self.failure(exc)

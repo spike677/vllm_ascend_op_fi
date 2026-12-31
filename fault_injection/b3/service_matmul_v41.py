@@ -1,4 +1,4 @@
-"""Full local K on an unpadded V4.1 wo_b followed by the original TP and HC."""
+"""Full local K on live rows of V4.1 wo_b followed by the original TP and HC."""
 from collections import Counter
 import threading
 
@@ -6,7 +6,7 @@ import torch
 
 from .quant import same
 from .quant_squeeze_v1 import SqueezeV1
-from .quant_squeeze_v1_rows import v1_projection_spans
+from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import require
 from .service_matmul_call import OperandCall, v41_linear_op
 from .service_matmul_reduce import ReduceRead, HCRead
@@ -27,10 +27,12 @@ def projection_metadata(attn, args):
 
 def valid_rows(frame, metadata, output, hidden_states, projected):
     n = int(metadata.swa.num_actual_tokens)
-    spans = v1_projection_spans(frame,n)
-    require(n>0 and n==len(output)==len(hidden_states)==len(projected)
+    physical = len(hidden_states)
+    spans = local_spans(*frame,physical)
+    require(0 < n <= physical == len(projected) and len(output) in (n,physical)
+            and sum(s.stop-s.start for s in spans) == n
             and projected.ndim==2 and projected.dtype==torch.bfloat16,
-            'RANGE_ROW_PADDING')
+            'RANGE_ROW_LAYOUT')
     return spans, n
 
 
@@ -130,11 +132,12 @@ class V41Range(SqueezeV1):
     def apply(self,base,layer,x,bias=None):
         if self.thread!=threading.get_ident() or self.pending is None or layer is not self.module:
             return base(layer,x,bias=bias)
-        watch,_,n,_ = self.pending
+        watch,spans,_,_ = self.pending
         try:
             require(not watch.failure and watch.call is None and bias is None and self.bound()
-                    and x.shape==(n,self.weight.shape[1]), 'RANGE_ROW_OPERANDS')
-            watch.call = OperandCall(x,self.weight,valid=tuple(range(n)),gain=self.spec.gain,op=self.linear)
+                    and x.shape==(len(watch.projected),self.weight.shape[1]), 'RANGE_ROW_OPERANDS')
+            valid = tuple(i for s in spans for i in range(s.start,s.stop))
+            watch.call = OperandCall(x,self.weight,valid=valid,gain=self.spec.gain,op=self.linear)
         except Exception as exc:
             watch.fail(exc)
             return base(layer,x,bias=bias)
@@ -163,6 +166,7 @@ class V41Range(SqueezeV1):
                 for kind in ('positive_inf','negative_inf','nan','nonfinite','zeros','finite_nonzero'):
                     self.totals[field+'_'+kind] += facts[field][kind]
             self.totals.update(operand_reads=1,received_rows=n,joined=1,in_place=int(facts['in_place']))
+            self.padding += len(watch.projected)-n
             self.batches[key] += 1
             self.completed += len(spans)
             if watch.sample:

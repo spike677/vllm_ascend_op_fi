@@ -30,7 +30,7 @@ from fault_injection.b3.service_expert_layers import PREFIX_SOURCE, decode_frame
 from fault_injection.b3.service_expert_pages import partition
 import test_combined_session as local_session
 from test_dedicated_wide import TwoEngines, in_process
-from test_projection_manifest import release
+from test_combined_session import release
 from test_service_replicas import MockCore
 
 

@@ -27,9 +27,13 @@ class Config:
         return self.socket.with_name('.' + self.socket.name + '.run')
 
     def directory(self):
-        epoch = self.current.read_text(encoding='ascii')
-        check(len(epoch) == 32 and all(c in '0123456789abcdef' for c in epoch), 'RUN')
-        return self.socket.parent / epoch
+        return epoch_directory(self.current)
+
+
+def epoch_directory(marker):
+    epoch = marker.read_text(encoding='ascii')
+    check(len(epoch) == 32 and all(c in '0123456789abcdef' for c in epoch), 'RUN')
+    return marker.parent / epoch
 
 
 @lru_cache(maxsize=4)
@@ -38,15 +42,18 @@ def _load(path):
     check(path.is_absolute() and path.resolve() == path and path.is_file(), 'CONFIG_PATH')
     node = path.stat()
     check(node.st_size <= 65536 and (os.name == 'nt' or
-          node.st_uid in (0, os.geteuid()) and not node.st_mode & 0o022), 'CONFIG_OWNER')
+          (not node.st_mode & 0o002 if os.geteuid() == 0 else
+           node.st_uid in (0, os.geteuid()) and not node.st_mode & 0o022)), 'CONFIG_OWNER')
     doc = json.loads(path.read_bytes(), object_pairs_hook=_unique)
-    check(type(doc) is dict and {'model', 'model_sha256'} <= doc.keys() <=
-          {'model', 'model_sha256', 'socket', 'permit'} and _digest(doc['model_sha256']), 'CONFIG')
+    check(type(doc) is dict and {'model'} <= doc.keys() <=
+          {'model', 'model_sha256', 'socket', 'permit'} and
+          ('model_sha256' not in doc or _digest(doc['model_sha256'])), 'CONFIG')
     manifest = (path.parent / doc['model']).resolve(strict=True)
     check(manifest.is_file() and manifest.stat().st_size <= 1048576, 'MODEL')
     with manifest.open('rb') as source:
         raw = source.read(1048577)
-    check(0 < len(raw) <= 1048576 and sha256(raw).hexdigest() == doc['model_sha256'], 'MODEL_DIGEST')
+    digest = sha256(raw).hexdigest()
+    check(0 < len(raw) <= 1048576 and digest == doc.get('model_sha256', digest), 'MODEL_DIGEST')
     profile = json.loads(raw, object_pairs_hook=_unique)['profile']
     check(_name(profile), 'PROFILE')
     socket = path.parent / doc.get('socket', 'precision/control.sock')
@@ -55,7 +62,7 @@ def _load(path):
     names = doc.get('permit', [])
     check(type(names) is list and all(type(n) is str and n for n in names)
           and len(set(names)) == len(names), 'PERMIT')
-    return Config(manifest, doc['model_sha256'], profile, socket, tuple(names))
+    return Config(manifest, digest, profile, socket, tuple(names))
 
 
 @lru_cache(maxsize=4)
@@ -72,22 +79,25 @@ def settings():
 
 
 def begin(config):
-    from dcatpfi_tools.service_socket import address
-    config.socket.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    address()
-    epoch = secrets.token_hex(16)
-    folder = config.socket.parent / epoch
-    folder.mkdir(mode=0o700)
-    (folder / 'lease').touch(mode=0o600)
-    # A concurrent frontend may never overwrite another controller's owner.
-    with config.current.open('x', encoding='ascii') as f:
-        f.write(epoch)
-    return epoch
+    from dcatpfi_tools.service_socket import address, control_slot, own_epoch
+    parent = config.socket.parent
+    parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with control_slot(config.socket, publishing=True):
+        address()
+        epoch = secrets.token_hex(16)
+        folder = parent / epoch
+        folder.mkdir(mode=0o700)
+        own_epoch(folder, config.current)
+        return epoch
 
 
 def finish(config, epoch):
-    if config.current.is_file() and config.directory().name == epoch:
-        config.current.unlink()
+    from dcatpfi_tools.service_socket import release_epoch
+    try:
+        if config.current.is_file() and config.directory().name == epoch:
+            config.current.unlink()
+    finally:
+        release_epoch(config.socket.parent / epoch)
 
 
 def sampling_family():

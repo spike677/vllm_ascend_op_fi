@@ -72,8 +72,9 @@ class OperandCall(TorchDispatchMode):
                     max(1,(available-2*(self.x.numel()+3*layout.k))//stride))
         pair=private_inputs(self.x,self.weight[:columns],plan,grouped=False,storage_format=self.fmt,
                             live_rows=self.valid,available_bytes=available-2*layout.tokens*columns)
-        self.facts=verify_pair(*pair,plan,grouped=False)
-        self.facts.update(dispatch=str(self.op),valid_rows=layout.tokens,columns=layout.columns,
+        self.facts=verify_pair(*pair,plan,grouped=False,live_rows=self.valid)
+        self.facts.update(dispatch=str(self.op),valid_rows=len(self.valid),physical_rows=layout.tokens,
+                          columns=layout.columns,
                           tile_columns=columns,tiles=(layout.columns+columns-1)//columns,
                           input_backing=layout.input_backing,weight_backing=layout.weight_backing,
                           accumulator_proven=False,output_replaced=False)

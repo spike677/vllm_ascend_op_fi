@@ -1,8 +1,7 @@
 """Full-K operand construction for a previously identified dense projection.
 
-The caller owns the live-row map and memory reservation. Both operating views
-are replaced in full, so an incomplete cover is not a safe pick. No weight,
-input or output is modified here. This does not attest an accumulator type.
+The caller owns the live-row map and memory reservation. Inactive rows
+use a zero left operand. No weight, input or output is modified here. This does not attest an accumulator type.
 """
 import torch
 
@@ -11,20 +10,39 @@ from .service_matmul_layout import operands
 from .service_matmul_ops import Cancellation, cancellation_vectors
 
 
+def live_runs(rows, tokens):
+    """Validate the prepared token order once and coalesce adjacent rows."""
+    require(isinstance(rows, tuple) and 0 < len(rows) <= tokens, 'RANGE_PARTIAL_ROWS')
+    runs = []
+    start = end = 0
+    for row in rows:
+        require(type(row) is int and end <= row < tokens, 'RANGE_PARTIAL_ROWS')
+        if row != end:
+            if start < end:
+                runs.append(slice(start, end))
+            start = row
+        end = row + 1
+    runs.append(slice(start, end))
+    return runs
+
+
 def private_inputs(x, weight, plan, *, grouped, storage_format, live_rows,
                    available_bytes):
     layout = operands(x, weight, grouped=grouped, storage_format=storage_format)
     require(isinstance(plan, Cancellation) and plan.k == layout.k, 'RANGE_PLAN_INPUT')
-    require(isinstance(live_rows, tuple) and all(type(i) is int for i in live_rows)
-            and len(live_rows) == layout.tokens
-            and all(i == row for i, row in enumerate(live_rows)), 'RANGE_PARTIAL_ROWS')
+    runs = live_runs(live_rows, layout.tokens)
     # One compact pair plus BF16 input, sign and scaled direction vectors.
     # The adapter must reserve projection output and operator workspace separately.
     needed = 2 * (x.numel() + weight.numel() + 3 * layout.k)
     require(type(available_bytes) is int and available_bytes >= needed, 'RANGE_PRIVATE_BUDGET')
     a, b = cancellation_vectors(plan, device=x.device)
     # materialize: even a one-row expansion must not retain a broadcast stride
-    left = a.expand_as(x).clone(memory_format=torch.contiguous_format)
+    if len(live_rows) == layout.tokens:
+        left = a.expand_as(x).clone(memory_format=torch.contiguous_format)
+    else:
+        left = torch.zeros_like(x, memory_format=torch.contiguous_format)
+        for run in runs:
+            left[run].copy_(a.expand_as(left[run]))
     base = b.view(1, layout.k, 1) if grouped else b
     right = base.expand_as(weight).clone(memory_format=torch.contiguous_format)
     private = operands(left, right, grouped=grouped, storage_format=storage_format)

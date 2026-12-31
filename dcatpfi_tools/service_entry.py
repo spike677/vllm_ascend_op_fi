@@ -29,15 +29,25 @@ def run(registry=False):
         from . import b3_cli, b3_registry
         from .b3_public_names import precision_commands, resident_entry, RESIDENT_CODES, RESIDENT_SCALES
         from fault_injection.b3.bindings.config import settings, sampling_family
-        cfg = settings()
-        names = precision_commands(cfg)
         visible = None
-        if cfg:
-            from .service_dedicated_worker import scope
-            from .b3_public_names import service_public_names
-            active = scope()
-            visible = {k for k, v in service_public_names(model=sampling_family()).items()
-                       if v['internal_name'] in active}
+        try:
+            cfg = settings()
+            names = precision_commands(cfg)
+            if cfg:
+                from .service_dedicated_worker import scope
+                from .b3_public_names import service_public_names
+                active = scope()
+                visible = {k for k, v in service_public_names(model=sampling_family()).items()
+                           if v['internal_name'] in active}
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            if 'export-cfe' in sys.argv[1:2]:
+                print(str(exc), file=sys.stderr)
+                return 4
+            # No request can have left this process. Keep the normal receipt
+            # path and never redirect a broken native configuration to HTTP.
+            failure = b3_cli.transport_failure(exc)
+            return (b3_registry if registry else b3_cli).main(
+                names=precision_commands(None), transport=lambda action,payload: failure)
         resident=None
         task=None
         if _archive.get() is not None:
@@ -57,7 +67,7 @@ def run(registry=False):
         return 4
     from .service_socket import call
     # Only the explicit, isolated historical launcher uses its local HTTP transport.
-    native = bool(settings()) or os.environ.get('DCAT_SERVICE_ENABLED') == '1' or bool(os.environ.get('DCAT_SERVICE_SOCKET'))
+    native = bool(cfg) or os.environ.get('DCAT_SERVICE_ENABLED') == '1' or bool(os.environ.get('DCAT_SERVICE_SOCKET'))
     if os.environ.get('DCAT_B3_URL') and (native or _archive.get() is None):
         print('SERVICE_CONFLICTING_CONTROL', file=sys.stderr)
         return 4

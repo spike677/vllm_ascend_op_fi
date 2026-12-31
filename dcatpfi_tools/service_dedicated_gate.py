@@ -59,8 +59,11 @@ ANOMALY='anomaly_middleware.AnomalyMiddleware'
 
 
 def declared_middlewares(args,pair):
-    """Only the Qwen4 paired dedicated layout has a reviewed companion."""
+    """Native serving may compose the single control entry with business middleware."""
     given=tuple(args.middleware)
+    if settings():
+        require(given.count(ENTRY)==1, 'PRIVATE_LOCAL_PAIR')
+        return given
     require(given==(ENTRY,) or pair==('q4',2) and given==(ANOMALY,ENTRY),
             'PRIVATE_LOCAL_PAIR')
     return given
@@ -74,7 +77,7 @@ def bind_ingress(app,entry,pair):
     behavior and the identity of the deployed artifact still need validation.
     """
     given=declared_middlewares(app.state.args,pair)
-    if given==(ENTRY,):
+    if settings() or given==(ENTRY,):
         return None
     import sys
     from starlette.middleware.errors import ServerErrorMiddleware
@@ -190,14 +193,17 @@ class Middleware:
         self.isolated = False
 
     async def _bind_follower(self):
-        # API 0 may still be starting, including the short open("x") / write gap.
-        # Pin the first published boot even if this API receives no traffic yet.
+        # A previous boot may have died before API 0 starts. Pin only a leased epoch.
+        from .service_socket import epoch_active
         while True:
             try:
-                self.epoch_dir = self.config.directory()
-                return
+                folder = self.config.directory()
+                if epoch_active(folder) and self.config.directory() == folder:
+                    self.epoch_dir = folder
+                    return
             except (FileNotFoundError, ValueError):
-                await asyncio.sleep(.02)
+                pass
+            await asyncio.sleep(.02)
 
     async def _admitted(self):
         if self.isolated:

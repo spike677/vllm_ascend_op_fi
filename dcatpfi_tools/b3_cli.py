@@ -421,6 +421,13 @@ def _render(values,result):
             '已开启，本次命中和消费已证实' if result.get('verification',{}).get('status')=='HIT_AND_CONSUMER_PROVEN' else '已开启，可发送推理请求']
 
 
+def transport_failure(error, *, unknown=False):
+    result = dict(exit_code=5 if unknown else 4, code=str(error) or type(error).__name__,
+                  control_transport_error=True)
+    result['status_unknown' if unknown else 'state_unchanged'] = True
+    return result
+
+
 def main(argv=None, *, transport=None, names=None, visible=None):
     values=parse(sys.argv[1:] if argv is None else argv,names=names if visible is None else visible)
     if visible is not None and values.verb == 'list':
@@ -450,7 +457,19 @@ def main(argv=None, *, transport=None, names=None, visible=None):
             elif config and values.verb in ('list','show'):
                 from .position_view import view
                 result=view(config,values.name,values.row)
-            else:result=execute(routed,transport or (lambda action,payload:call(base,action,payload)))
+            else:
+                # A named clean first reads status. Classify the actual RPC, not
+                # the outer verb. The legacy HTTP transport has no send marker.
+                from .service_socket import ReplyLost
+                def request(action,payload):
+                    try:
+                        return transport(action,payload) if transport else call(base,action,payload)
+                    except Exception as error:
+                        unknown = action in ('enable','clean') and (
+                            transport is None or isinstance(error,ReplyLost) or str(error) in (
+                                'SERVICE_INCOMPLETE_REPLY_CHECK_STATUS','SERVICE_UNKNOWN_REPLY_CHECK_STATUS'))
+                        return transport_failure(error,unknown=unknown)
+                result=execute(routed,request)
         except (KeyError,ValueError,OSError,IndexError,AttributeError,TypeError) as error:
             if discovery is not None:
                 result=dict(exit_code=4,code='DISCOVERY_INVALID',state_unchanged=True,
@@ -459,8 +478,10 @@ def main(argv=None, *, transport=None, names=None, visible=None):
                                          str(error)[:180]])
             elif config and values.verb in ('list','show'):
                 result=dict(exit_code=4,code=str(error))
-            else:result=dict(exit_code=5,code=str(error),control_transport_error=True)
-        except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
+            else:
+                result=transport_failure(error,unknown=values.verb in ('inject','clean'))
+        except Exception as error:
+            result=transport_failure(error,unknown=values.verb in ('inject','clean'))
         result['public_name']=values.name
         result['source_metadata']=catalogue.get(values.name)
         if values.verb=='list':
@@ -476,7 +497,7 @@ def main(argv=None, *, transport=None, names=None, visible=None):
         result['ledger_error']=str(exc)
         if values.verb in ('list','show') and not result['exit_code']:
             result['ledger_view']=['台账未就绪，请重新识别和验证',str(exc)]
-    root=Path(os.environ.get('DCAT_B3_OPERATIONS',str(Path.home()/'.local/state/dcatpfi-b3/operations')))
+    root=Path(os.environ.get('DCAT_B3_OPERATIONS') or Path.home()/'.local/state/dcatpfi-b3/operations')
     root.mkdir(parents=True,exist_ok=True)
     path=root/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')+'-'+values.verb+'-'+uuid.uuid4().hex+'.json')
     path.write_text(json.dumps(dict(command=vars(values),**result),ensure_ascii=False,indent=2)+'\n',encoding='utf8')

@@ -217,9 +217,11 @@ class SumScope(unittest.TestCase):
                     self.assertIs(dist.all_to_all_single,transfer)
                     self.assertIs(obj.npu_quantize,quantize)
 
-    def test_padding(self):
-        x=dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['A'],token_row_ranges={'A':[1,3]})
-        with self.assertRaisesRegex(ValueError,'TP_PADDED'):
+    def test_valid_prefix_excludes_padding(self):
+        x=dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['A'],token_row_ranges={'A':[0,2]})
+        self.assertEqual(prod.active_map((x,{'A':2}),3)[1:],(1,2))
+        x['token_row_ranges']['A']=[1,3]
+        with self.assertRaisesRegex(ValueError,'TP_VALID_PREFIX'):
             prod.active_map((x,{'A':2}),3)
 
 

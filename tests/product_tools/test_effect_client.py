@@ -318,8 +318,13 @@ class Control(unittest.TestCase):
                     self.config.unlink()
                 with patch.dict(os.environ,DCAT_SERVICE_ENABLED='1'):
                     for registry,argv in [(False,a) for a in variants]+[(True,('list',))]:
-                        with redirect_stdout(io.StringIO()),patch.object(sys,'argv',['test',*argv]):
-                            self.assertEqual(service_entry.run(registry),5)
+                        with redirect_stdout(io.StringIO()) as output,patch.object(sys,'argv',['test',*argv]):
+                            self.assertEqual(service_entry.run(registry),4)
+                        receipt = Path(output.getvalue().split('JSON_FILE=')[-1].strip())
+                        failure = json.loads(receipt.read_bytes())
+                        self.assertEqual(failure['code'],'precision fixture')
+                        self.assertTrue(failure['control_transport_error'] and failure['state_unchanged'])
+                        self.assertNotIn('status_unknown',failure)
                         transport.assert_called_once()
                         self.assertEqual(transport.call_args.args[0],'list')
                         transport.reset_mock()

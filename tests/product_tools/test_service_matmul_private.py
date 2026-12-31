@@ -37,7 +37,7 @@ class FullContraction(TestCase):
 
     def test_reject_nonlive_and_no_budget_before_allocation(self):
         with patch('fault_injection.b3.service_matmul_private.cancellation_vectors') as build:
-            for rows in [(0,), (1,0), (0,0), (0,True), (), (1,)]:
+            for rows in [(-1,), (1,0), (0,0), (0,True), (), (2,)]:
                 with self.assertRaisesRegex(ValueError,'PARTIAL_ROWS'):
                     private_inputs(self.x,self.w,self.plan,**dict(self.opts,live_rows=rows))
             with self.assertRaisesRegex(ValueError,'PRIVATE_BUDGET'):

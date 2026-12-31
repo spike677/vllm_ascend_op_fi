@@ -234,7 +234,7 @@ class Projections:
             return out
         op=self.matmul_op
         require(op is not None and self.spec.mode=='full_k_cancellation','MATMUL_READER')
-        valid=tuple(range(len(x))) if sum(s.stop-s.start for s in spans)==len(x) else ()
+        valid=tuple(i for s in spans for i in range(s.start,s.stop))
         mode=OperandCall(x,layer.weight,valid=valid,gain=self.spec.gain,op=op)
         with mode:
             result=base(layer,x,*args,**kwargs)
