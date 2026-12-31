@@ -46,14 +46,20 @@ def bound_recipes(controller):
     # Dedicated packed codes are never selectable on a general controller.
     if settings():
         from .service_dedicated_worker import scope
-        from fault_injection.b3.service_catalogue import PCP_NAME
-        from fault_injection.b3.bindings.topology import restore_rule
-        from fault_injection.b3.service_model_manifest import service
-        names=scope()
-        if PCP_NAME not in names and restore_rule(service().release.native_document):
-            return (*names,PCP_NAME)
-        return names
+        return scope()
     return controller.resident_names if getattr(controller,'resident',False) else RECIPES
+
+
+def unbound_reason(name):
+    '''Only native catalogue entries have a model or topology explanation.'''
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    if not settings() or not isinstance(name, str) or name not in CONTRACTS:
+        return None
+    from fault_injection.b3.bindings.declarations import applicability
+    from fault_injection.b3.bindings.topology import pcp_size
+    from fault_injection.b3.service_model_manifest import service
+    _, reason = applicability(service().release.native_document, name, pcp_size=pcp_size())
+    return reason or 'DEDICATED_TASK_ONLY'
 
 
 def source_notices(controller, row):
@@ -98,6 +104,9 @@ def catalogue_environment(controller, name, selected):
                   if records.get(str(rank), {}).get('site') and records[str(rank)].get('witness')]
     if active:
         capability, authorization = 'bound', 'checked_at_enable'
+    elif selected.get('inapplicable'):
+        capability, authorization = 'out_of_scope', 'not_checked'
+        env['state'] = 'unavailable'
     elif selected.get('site'):
         capability, authorization = 'available', 'checked' if selected.get('permit') else 'not_checked'
     else:
@@ -115,6 +124,9 @@ def catalogue_environment(controller, name, selected):
 
 def site_recipe(controller, name, identity, selected):
     """Report the resolved reader plan. A generic name alone is not a dispatch."""
+    if selected.get('inapplicable'):
+        # A missing role has no concrete reader to resolve on this model.
+        return dict(describe(name), consumer=None)
     site=selected.get('site')
     if getattr(controller,'resident',False):
         from .service_ep_resident import METHOD, W4_CODE, packed_recipe
@@ -392,13 +404,18 @@ class Controller:
 
     async def inspect(self, action, payload):
         name = payload.get('name')
+        reason = None
         if action == 'inspect' and name not in bound_recipes(self):
-            return reject('SERVICE_RECIPE_NOT_BOUND')
+            reason = unbound_reason(name)
+            if not reason:
+                return reject('SERVICE_RECIPE_NOT_BOUND')
         result = []
         if action == 'status':
             rows = await self.rpc('status')
             check(checked(rows, self.members), 'SERVICE_STATUS_FAILED')
             sites = {}
+        elif reason:
+            sites = {name: dict(reason=reason, inapplicable=True)}
         else:
             names = list(bound_recipes(self)) if action == 'list' else [name]
             lookup = getattr(self, 'catalogue_sites', None)
@@ -432,7 +449,11 @@ class Controller:
         else:
             environment = (catalogue_environment(self,self.current['name'],self.current) if self.current
                            else dict(state='unknown', qualification_granted=False))
-        return dict(exit_code=0, ranks=result, identity=self.identity, sites=sites, active_key=self.current,
+        details = dict(supported=False, reason=reason, state_unchanged=True) if reason else {}
+        if action == 'status' and settings() and SAMPLING_NAME in bound_recipes(self):
+            from .b3_public_names import sampling_choice
+            details['applicable_sampler'] = sampling_choice([recipe(SAMPLING_NAME, x) for x in self.identity])
+        return dict(exit_code=0, ranks=result, identity=self.identity, sites=sites, active_key=self.current, **details,
                     environment=environment,
                     service=self.service, inflight=self.gate.inflight,
                     qualification_granted=False)
@@ -467,11 +488,15 @@ class Controller:
                 if payload.get('name')==SAMPLING_NAME:
                     allowed.add('sampling')
                 if (set(payload) - allowed or type(payload.get('name')) is not str
-                        or payload['name'] not in bound_recipes(self) or
-                        type(payload.get('owner')) is not str or not payload['owner'].startswith('dcat-')
+                        or type(payload.get('owner')) is not str or not payload['owner'].startswith('dcat-')
                         or len(payload['owner']) != 37):
                     return reject('SERVICE_RECIPE_OR_OWNER')
                 name, owner = payload['name'], payload['owner']
+                if name not in bound_recipes(self):
+                    reason = unbound_reason(name)
+                    if reason:
+                        return reject('SERVICE_ITEM_INAPPLICABLE', reason=reason)
+                    return reject('SERVICE_RECIPE_OR_OWNER')
                 if name==SAMPLING_NAME:
                     # Bind the requested cause under the same lock as activation.
                     # A prior inspect or an environment variable cannot prove it.

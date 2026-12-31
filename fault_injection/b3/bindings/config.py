@@ -110,12 +110,13 @@ def sampling_family():
 
 
 def publish(config, discovery, records, names):
-    from dcatpfi_tools.b3_public_names import service_public_names
+    from dcatpfi_tools.b3_public_names import precision_commands, service_public_names
     from ..service_catalogue import SAMPLING_NAME
     from .adapters import sampling_key
-    from .topology import pcp_size,restore_rule
-    from ..service_model_manifest import service
-    from ..service_catalogue import PCP_NAME
+    from .topology import pcp_size
+    # Validate spelling before publishing boot metadata. Only the measured
+    # sampler and this boot's witnessed sites below can produce grants.
+    check(set(config.permit) <= precision_commands(config), 'PERMIT_NAME')
     cp=pcp_size()
     if cp>1:
         with (config.directory()/'pcp_size').open('x',encoding='ascii') as stream:
@@ -130,19 +131,6 @@ def publish(config, discovery, records, names):
                 stream.write(branch)
     table = {k: v['internal_name'] for k, v in
              service_public_names(model=sampling_family()).items() if v['internal_name'] in names}
-    # A single allowlist may be shared across the two disjoint deployment
-    # modes. A grant still requires this boot's complete per-rank witnesses.
-    inactive=set()
-    if config.permit:
-        doc=service().release.native_document
-        if cp>1:
-            from .declarations import catalogue
-            state=catalogue(doc)
-            inactive={k for k,v in service_public_names(model=sampling_family()).items()
-                      if state.get(v['internal_name'],{}).get('status')=='candidate'}
-        elif restore_rule(doc) is not None:
-            inactive={'pcp.restore_padding'}
-    check(set(config.permit) <= set(table)|inactive, 'PERMIT_NAME')
     targets = {}
     from ..service_catalogue import ALIAS_NAME
     deferred = False

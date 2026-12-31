@@ -27,15 +27,17 @@ def run(registry=False):
         # The legacy overlay also owns b3_cli, b3_registry and b3_public_names.
         # Resolve those modules only after checking installation ownership.
         from . import b3_cli, b3_registry
-        from .b3_public_names import service_export_names, SAMPLING_COMPAT, resident_entry, RESIDENT_CODES, RESIDENT_SCALES
-        names = service_export_names() | {SAMPLING_COMPAT}
+        from .b3_public_names import precision_commands, resident_entry, RESIDENT_CODES, RESIDENT_SCALES
         from fault_injection.b3.bindings.config import settings, sampling_family
-        if settings():
+        cfg = settings()
+        names = precision_commands(cfg)
+        visible = None
+        if cfg:
             from .service_dedicated_worker import scope
             from .b3_public_names import service_public_names
             active = scope()
-            names = {k for k, v in service_public_names(model=sampling_family()).items()
-                     if v['internal_name'] in active}
+            visible = {k for k, v in service_public_names(model=sampling_family()).items()
+                       if v['internal_name'] in active}
         resident=None
         task=None
         if _archive.get() is not None:
@@ -47,6 +49,7 @@ def run(registry=False):
                     or os.environ.get('DCAT_B3_URL')):
                 raise ValueError('SERVICE_RESIDENT_DECLARATION_REQUIRED')
             public,_=resident_entry(task)
+            visible = None
             names={public}
             resident=task
     except (ValueError, RuntimeError) as exc:
@@ -61,7 +64,7 @@ def run(registry=False):
     transport = None if not native and os.environ.get('DCAT_B3_URL') else call
     if registry and resident:
         return b3_registry.main(names=names,transport=transport,resident_task=resident)
-    return (b3_registry if registry else b3_cli).main(names=names, transport=transport)
+    return (b3_registry if registry else b3_cli).main(names=names, visible=visible, transport=transport)
 
 
 def dcat():

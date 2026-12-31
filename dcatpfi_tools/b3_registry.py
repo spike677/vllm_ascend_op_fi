@@ -50,8 +50,8 @@ def _refresh_catalogue(transport):
             raise ValueError(result.get('code', 'SERVICE_RESOLUTION_FAILED'))
 
 
-def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
-    help_text=sampling_help(names,sys.argv[1:] if argv is None else argv)
+def main(argv=None, *, names=NAMES, transport=None, resident_task=None, visible=None):
+    help_text=sampling_help(names if visible is None else visible,sys.argv[1:] if argv is None else argv)
     p=argparse.ArgumentParser(prog='dcatpfi-registry',epilog=help_text)
     commands=p.add_subparsers(dest='action',required=True)
     for action in ('list','show','enable','status','disable'):
@@ -68,6 +68,8 @@ def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
     formats.add_argument('--format',choices=('sibling',),help='导出双线全部宿主别名到新目录，生成 cfe.cnf 和 pfi_aliases.json')
     formats.add_argument('--paired-field',action='store_true',help='生成当前专用任务的字面 CFE 与命令清单，输出必须为新目录')
     a=p.parse_args(argv)
+    if visible is not None and a.action in ('list', 'export-cfe'):
+        names = visible
     if a.action=='export-cfe':
         try:
             _refresh_catalogue(transport)
@@ -93,8 +95,11 @@ def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
         with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(data)
         print(json.dumps(dict(path=str(target.resolve()),recipes=len(names),qualification_granted=False)))
         return 0
-    name=selector(a.mechanism) if getattr(a,'mechanism',None) else None
-    if name is not None and name not in names:
+    name = getattr(a, 'mechanism', None)
+    if name and visible is None:
+        name = selector(name)
+    # Native requests share the CLI's checked JSON receipt path, even for a typo.
+    if visible is None and name is not None and name not in names:
         print('未知 B.3 机制，请先执行 list');return 4
     verb={'list':'list','show':'show','enable':'inject','status':'query','disable':'clean'}[a.action]
     filters=['--allow-restart'] if getattr(a, 'allow_restart', False) else []

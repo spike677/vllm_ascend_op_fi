@@ -467,6 +467,14 @@ def service_export_names():
     return names
 
 
+def precision_commands(config):
+    """Recognized request syntax. This set never selects a reader or grants a trial."""
+    names = service_export_names() | {SAMPLING_COMPAT}
+    if config is not None:
+        names.update(expert_variant().keys() & set(config.permit))
+    return names
+
+
 def sampling_choice(recipes):
     """Identify a single, jointly reported sampler. Never infer it from the alias."""
     from fault_injection.b3.service_catalogue import SAMPLING_BINDINGS,SAMPLING_NAME,variant

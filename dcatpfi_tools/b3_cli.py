@@ -114,6 +114,8 @@ def execute(values,request):
     action={'list':'list','show':'inspect','inject':'enable','query':'status','clean':'clean'}[values.verb]
     sampling=getattr(values,'sampling',None)
     def match_sampler(result):
+        if values.verb == 'show' and result.get('supported') is False:
+            return result
         if sampling and not result['exit_code']:
             from .b3_public_names import sampling_choice
             recipes=[r['value'].get('recipe') or {} for r in result['ranks']]
@@ -134,7 +136,14 @@ def execute(values,request):
         status=request('status',{})
         if status['exit_code']!=0:return status
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
-        if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
+        if recipes != {values.name}:
+            # No active sampling recipe. Use the same locked status snapshot,
+            # never a second RPC that could see a different generation.
+            actual = status.get('applicable_sampler')
+            if sampling and actual and actual != sampling and not getattr(values, 'compat', False):
+                return dict(exit_code=4, code='SERVICE_SAMPLER_MISMATCH',
+                            applicable_command=actual, state_unchanged=True)
+            return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
         # Never forward a different generation or recipe as the clean target.
         # Legacy rank-only responses without a service key keep their protocol.
         if (values.verb=='query' or 'service' in status or 'identity' in status
@@ -304,6 +313,8 @@ def _render(values,result):
         if error=='SERVICE_SAMPLER_UNRESOLVED':
             error='无法确认全组采样器及原语版本，请核对各成员的实际采样路径'
         reason = str(result.get('reason',''))
+        if error == 'SERVICE_ITEM_INAPPLICABLE' and reason:
+            error = '当前实例不适用（'+reason+'）'
         if 'SERVICE_READ_ONLY' in reason:
             error = '只读发现，当前实例未授权试验'
         elif 'SERVICE_TRIAL_' in reason:
@@ -410,8 +421,10 @@ def _render(values,result):
             '已开启，本次命中和消费已证实' if result.get('verification',{}).get('status')=='HIT_AND_CONSUMER_PROVEN' else '已开启，可发送推理请求']
 
 
-def main(argv=None, *, transport=None, names=None):
-    values=parse(sys.argv[1:] if argv is None else argv,names=names)
+def main(argv=None, *, transport=None, names=None, visible=None):
+    values=parse(sys.argv[1:] if argv is None else argv,names=names if visible is None else visible)
+    if visible is not None and values.verb == 'list':
+        names = visible
     discovery=getattr(values,'discovery',None)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
     try:
