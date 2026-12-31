@@ -1,0 +1,43 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    "-S",
+    "-c",
+    "import ast,hashlib,json,os,sys\nfrom pathlib import Path\nroots=[Path('/vllm-workspace'),Path('/usr/local'),Path('/opt'),Path('/workspace')]\ncandidates=[]\nfor r in roots:\n    if r.exists():\n        candidates.extend(p for pattern in ('*/vllm_ascend/models/qwen4_exp/model.py','vllm_ascend/models/qwen4_exp/model.py','python*/lib/python*/site-packages/vllm_ascend/models/qwen4_exp/model.py','*/vllm/vllm/models/qwen4_exp/model.py') for p in r.glob(pattern))\nif True:\n    for r in roots:\n        if r.is_dir():candidates+=list(r.glob('**/qwen4_exp/model.py'))\ncandidates=sorted(set(q for path in candidates for q in path.parent.rglob('*.py')))\nfacts=[]\nfor path in sorted(set(x.resolve()for x in candidates)):\n    data=path.read_bytes()\n    node=ast.parse(data)\n    for c in ast.walk(node):\n        if not isinstance(c,ast.ClassDef) or 'DecoderLayer' not in c.name:continue\n        attrs=sorted(set(n.attr for n in ast.walk(c)if isinstance(n,ast.Attribute)and isinstance(n.value,ast.Name)and n.value.id=='self'))\n        names=sorted(set(i.id for i in ast.walk(c)if isinstance(i,ast.Name)and ('Residual' in i.id or 'Norm' in i.id)))\n        facts.append(dict(path=str(path),sha256=hashlib.sha256(data).hexdigest(),decoder=c.name,lines=[c.lineno,c.end_lineno],members=attrs,normalization=names,has_input_layernorm='input_layernorm' in attrs))\nprint(json.dumps(dict(launch=dict(argv=sys.orig_argv,env=dict(os.environ)),facts=facts,paths=[str(x) for x in candidates])))\n"
+  ],
+  "env": {
+    "PATH": "/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/Ascend/cann/tools/show_kernel_debug_data:/usr/local/Ascend/cann/tools/msobjdump:/usr/local/Ascend/cann/bin:/usr/local/Ascend/cann/tools/ccec_compiler/bin:/usr/local/Ascend/cann/tools/profiler/bin:/usr/local/Ascend/cann/tools/ascend_system_advisor/asys:/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOSTNAME": "2408db0bdc16",
+    "CANN_VERSION": "9.3.0",
+    "LD_LIBRARY_PATH": "/usr/local/Ascend/cann/lib64:/usr/local/Ascend/cann/lib64/plugin/opskernel:/usr/local/Ascend/cann/lib64/plugin/nnengine:/usr/local/Ascend/cann/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.12.13/lib:",
+    "ASCEND_TOOLKIT_HOME": "/usr/local/Ascend/cann",
+    "ASCEND_TOOLKIT_LATEST_HOME": "/usr/local/Ascend/ascend-toolkit/latest",
+    "PYTHONPATH": "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann/python/site-packages:/usr/local/Ascend/cann/opp/built-in/op_impl/ai_core/tbe:",
+    "ASCEND_AICPU_PATH": "/usr/local/Ascend/cann",
+    "ASCEND_OPP_PATH": "/usr/local/Ascend/cann/opp",
+    "TOOLCHAIN_HOME": "/usr/local/Ascend/cann/toolkit",
+    "ASCEND_HOME_PATH": "/usr/local/Ascend/cann",
+    "CMAKE_PREFIX_PATH": "/usr/local/Ascend/cann/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann/lib64/cmake",
+    "ATB_HOME_PATH": "/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1",
+    "ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE": "0",
+    "ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE": "0",
+    "ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE": "0",
+    "ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT": "1",
+    "ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT": "5",
+    "ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE": "1",
+    "ATB_COMPARE_TILING_EVERY_KERNEL": "0",
+    "ATB_SHARE_MEMORY_NAME_SUFFIX": "",
+    "ATB_MATMUL_SHUFFLE_K_ENABLE": "1",
+    "LCCL_DETERMINISTIC": "0",
+    "LCCL_PARALLEL": "0",
+    "ATB_CXX_ABI": "1",
+    "DEBIAN_FRONTEND": "noninteractive",
+    "SOC_VERSION": "ascend910b1",
+    "TASK_QUEUE_ENABLE": "1",
+    "OMP_NUM_THREADS": "1",
+    "HOME": "/root",
+    "LC_CTYPE": "C.UTF-8"
+  }
+}
