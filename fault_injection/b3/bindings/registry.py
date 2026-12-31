@@ -47,9 +47,9 @@ REGISTRY = (
     BranchAdapter('attention_key_mass', 'decoder', 'sigmoid_gate.o_proj',
                   'self_attn', 'decoder', 'standard_attention_denominator a5_device_mass'),
     BranchAdapter('expert_capacity', 'decoder', 'npu_moe_token_unpermute',
-                  'routed_experts', 'decoder', 'all_gather all_to_all_v mc2 a5_dispatch'),
+                  'routed_experts', 'decoder', 'all_gather all_to_all_v mc2'),
     BranchAdapter('expert_routing', 'decoder', 'npu_moe_token_unpermute',
-                  'routed_experts', 'decoder', 'all_gather all_to_all_v mc2 a5_dispatch fused_mc2'),
+                  'routed_experts', 'decoder', 'all_gather all_to_all_v mc2 fused_mc2'),
     BranchAdapter('head_reduction', 'model', 'logits_processor._gather_logits',
                   'lm_head', '', 'independent_head'),
     BranchAdapter('image_patches', 'model', 'ln_pre',
@@ -119,9 +119,9 @@ REGISTRY = (
     BranchAdapter('shared_gate', 'decoder', 'npu_swiglu',
                   'shared_expert', 'decoder', 'shared_expert_swiglu a5_clipped_swiglu'),
     BranchAdapter('tp_local_quant_sum', 'decoder', 'hc_post.x',
-                  'wo_b', 'decoder', 'hc_tp_sum'),
+                  'wo_b', 'decoder', 'hc_tp_sum a5_mxfp8_reduce a5_int8_reduce'),
     BranchAdapter('tp_local_quant_sum', 'decoder', 'mlp_hyper_connection.combine_and_mix.prev_block_output',
-                  'o_proj', 'attention', 'hyper_tp_sum'),
+                  'o_proj', 'attention', 'hyper_tp_sum a5_mxfp8_reduce a5_int8_reduce'),
     BranchAdapter('tp_local_quant_sum', 'decoder', 'tp_group.all_reduce',
                   'o_proj', 'decoder', 'tp_sum a5_mxfp8_reduce a5_int8_reduce'),
     BranchAdapter('vocabulary', 'model', 'lm_head.apply',
@@ -131,12 +131,21 @@ REGISTRY = (
 )
 
 
+def declared(key, rule):
+    names=set(rule.get('adapters',()))
+    # W17 emitted a placeholder alongside the real dispatcher names. Read
+    # those manifests without ever granting an additional execution route.
+    if key in ('expert_routing','expert_capacity') and len(names)>1:
+        names.discard('a5_dispatch')
+    return names
+
+
 def registered(key, rule):
     matches = [edge for edge in REGISTRY if edge.role == key
                and edge.scope == rule['scope'] and edge.reader == rule['reader']
                and edge.leaf == rule['path'].split('.')[-1]
                and edge.family == rule.get('family', '')
-               and set(rule.get('adapters', ())) <= set(edge.names)]
+               and declared(key,rule) <= set(edge.names)]
     check(len(matches) == 1, 'ROLE_READER:' + key)
     return matches[0].names
 
@@ -173,7 +182,7 @@ def validate_rules(doc):
         choices = rule['adapters']
         check(set(rule) == fields and _module(rule['path']) and type(choices) is list
               and choices and len(set(choices)) == len(choices)
-              and set(choices) <= set(registered(role.key, rule)), 'ROLE_ADAPTER:' + role.key)
+              and declared(role.key,rule) <= set(registered(role.key, rule)), 'ROLE_ADAPTER:' + role.key)
         readers[role.consumer] = rule['reader']
     check(set(doc['readers']) <= {r.consumer for r in ROLES}
           and readers.items() <= doc['readers'].items(), 'ROLE_READERS')

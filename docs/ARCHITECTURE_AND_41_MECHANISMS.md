@@ -250,7 +250,7 @@ W9 已核验 W4A8 W13 快照。这一变体独立于 weight.scale_corruption，�
 
 源码按 [fault_injection/b3](../fault_injection/b3/) 定位。W6 统计为四模型同包历史核验，31 个在线主行、36 个槽位、117 个适用格，260 代。W10 以新包和实际实例重新发现。
 
-[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W17 新增路径。
+[8 月编号与过渡编号对照](PRECISION_41_TAXONOMY.md#过渡编号对照)。下列 W6 等旧窗口仅证明当时的操作，不能用于 W18 新增路径。
 
 <a id="row-2"></a>
 
@@ -360,6 +360,10 @@ W6 双入口共 8 代，两秩消费 120 次。恢复文本与基线相同 8 代
 W6 双入口共 8 代，两秩消费 100 次。恢复文本与基线相同 8 代。按 cycles.csv 中该行所有公开名合并，含复测。
 
 <a id="row-7"></a>
+
+`TokenDispatcherWithAll2AllV` 传给最终加权逆排列的索引从原扁平槽指向目标槽。按 `order[dest] = divmod(slot, k)` 求逆后再核对专家顺序，保留同专家内部的真实顺序。先验证完整置换，再裁掉非活动行。若 `consumed.all_to_all_v.non_self_inverse.witness` 中 `slot` 与 `next_destination` 不同，就能排除恒等和自逆样本。每个通信分支单独统计，`changed` 对应已完成首读的变化调用。`MOE_RETURN_MAPPING_UNPROVEN` 与 `MC2_COMBINE_MAPPING_UNPROVEN` 后缀区分置换、排序、专家映射和权重校验。
+
+通用清单在 DP 多引擎下使用 `GatheredDeclaredMoE`。整个 EP 域覆盖 DP × TP，按组的实际秩序连接源片段。静态检查只要求能看到汇聚调用，运行时按源片段复核，剔除空步和补齐行。
 
 ## #7  参数配置错误
 
@@ -1101,7 +1105,7 @@ W6 双入口共 6 代，两秩消费 264 次。恢复文本与基线相同 6 代
 
 ### 注入方法与保持量
 
-仅对业务 TP SUM 的 BF16 局部量取 s = max(abs(x)) / 127，最近偶数舍入为 INT8，再反量化为 BF16，交给原生 all_reduce。
+普通 TP SUM 对本秩 BF16 部分和按峰值除以 127 量化，按最近偶数舍入，再以 BF16 交给原生规约。A5 启用量化通信时，Q4、V4.1 与 Muse 共用 `a5_comm.Wire`，只在首次发送前替换私有消息。MXFP8 保留块指数，INT8 向零收粗原生码，求尺度的 MAX 保持不动。核对 `before_send` 和原生结果的首读，量化引擎退回普通规约时单列。
 
 ### 四模型绑定与首读
 
@@ -1218,7 +1222,11 @@ W6 双入口共 10 代，两秩消费 152 次。恢复文本与基线相同 8 �
 
 > 批次 5b　/　归约与分区错误　/　算子边界等价近似
 
-R30 的对照变量是 Decode 页宽。选择无滑窗、无 sink 的标准全局 FIA 层，从真实读者取得页表、有效长度和当前槽。在 [bindings/tiling.py](../fault_injection/b3/bindings/tiling.py) 依序收集已发布的 K、V，只在私有区构造 128 和 192 两种连续页表，末页填充不进入有效长度。两次调用都使用同一个 `npu_fused_infer_attention_score`、BNSD 布局、相同比例和末行 Query。两支各复算一次，排除复算不稳。为隔离服务 TND 和 BNSD 的布局差异，仅当 128 对照与原生产出逐位相同，且 192 结果确有数值差异时，传递替代结果。引擎 128 页池和页表始终保持原址。命令 `attention.paged_blocksize_tiling`，宿主 `pfi_attn_blocksize_tiling`。
+标准全局 FIA 的 Split-KV 分界受每秩 Q 头数、布局、内核版本和负载影响。128/192 页宽的 BNSD 路径中，16Q/1KV 常在有效历史 > 2048 时出现差值，8Q/1KV（Muse 32Q、TP4）可能要 > 4096。建议输入至少 4608 token，并保留解码空间。以上数值用于选择测试长度，产品不按头数或长度硬判命中。
+
+逐层核对 `details[path]` 的 `q_heads`、`kv_heads`、`query`、`history`、`original`、`alternate` 和 `requests`。合批时 `max_history` 给出最长历史，`paired_requests` 统计真正完成两支复算的请求。若 `anchored > 0` 且 `differences = 0`，已进入 FIA 但两支同值。若二者没有共同变化元素，记 `NO_TILING_DELTA` 并返回原值。未捕获 FIA 读者单列 `FIA_READER_ABSENT`。每层分别保留最近一次命中与跳过，以及累计次数。
+
+R30 的对照变量是 Decode 页宽。逐一绑定全部无滑窗、无 sink 的标准全局 FIA 层，从真实读者取得页表、有效长度和当前槽。在 [bindings/tiling.py](../fault_injection/b3/bindings/tiling.py) 依序收集已发布的 K、V，只在私有区构造 128 和 192 两种连续页表，末页填充不进入有效长度。两次调用都使用同一个 `npu_fused_infer_attention_score`、BNSD 布局、相同比例和末行 Query。两支各复算一次，排除复算不稳。为隔离服务 TND 和 BNSD 的布局差异，仅当 128 对照与原生产出逐位相同，且 192 结果确有数值差异时，传递替代结果。引擎 128 页池和页表始终保持原址。命令 `attention.paged_blocksize_tiling`，宿主 `pfi_attn_blocksize_tiling`。
 
 <a id="row-34"></a>
 

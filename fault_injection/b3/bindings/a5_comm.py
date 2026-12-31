@@ -58,7 +58,7 @@ class Wire:
         self.engine,self.kind=route
         self.owner,self.group=owner,group
         self.pending=None
-        self.sent=None
+        self.sent=self.packet=None
         module=inspect.getmodule(type(self.engine))
         check(module.dist is torch.distributed,'A5_DIST')
         if self.kind=='a5_mxfp8_reduce':
@@ -67,6 +67,7 @@ class Wire:
         else:
             owner._bind(module.torch_npu,'npu_quantize',self.quantize)
             owner._bind(module.dist,'all_reduce',self.sum)
+        self.reduce_entry=module.dist.all_reduce
 
     def capture(self,base,x,*a,**kw):
         result=base(x,*a,**kw)
@@ -87,7 +88,10 @@ class Wire:
             out=wire(self.kind,x,self.pending.size(-1),len(self.group.ranks))
             return self.kind,tuple(x.shape),str(x.dtype)
         consensus(self.group,make,'A5_TP_PAYLOAD')
-        self.sent=not torch.equal(out,x)
+        self.changed=int((out!=x).sum())
+        self.sent=bool(self.changed)
+        self.valid_changed=int((out[:self.valid]!=x[:self.valid]).sum()) if self.valid<len(out) else self.changed
+        self.message=dict(branch=self.kind,stage='before_send',shape=list(x.shape),dtype=str(x.dtype))
         return out
 
     def exchange(self,base,receive,send,*a,**kw):
@@ -106,14 +110,18 @@ class Wire:
             return result
         return base(x,*a,**kw)
 
-    def forward(self,base,x):
+    def transmit(self,base,x,valid):
         self.pending=x
+        self.valid=valid
         self.packet=self.sent=None
         try:
-            out=base(x)
-            check(self.sent is not None,'A5_TP_UNCONSUMED')
-            self.owner.reader.update(sum=out,changed=self.sent)
-            self.owner.details[self.owner.reader['path']]=dict(branch=self.kind,stage='before_send')
-            return out
+            return base(x)
         finally:
             self.pending=self.packet=None
+
+    def forward(self,base,x):
+        out=self.transmit(base,x,len(x))
+        check(self.sent is not None,'A5_TP_UNCONSUMED')
+        self.owner.reader.update(sum=out,changed=self.sent)
+        self.owner.details[self.owner.reader['path']]=dict(branch=self.kind,stage='before_send')
+        return out

@@ -141,6 +141,15 @@ def _fused_return(path, d, hidden, ids, borrowed, mask):
     return dict(events=providers,source=digest,kernel_contribution_proven=False)
 
 
+def dispatch_order(keys,reverse=False):
+    slots=torch.arange(len(keys)-1,-1,-1) if reverse else torch.arange(len(keys))
+    order=slots[keys[slots].argsort(stable=True)]
+    mapping=order.argsort().int()
+    assert not torch.equal(mapping.long(),order)
+    assert not torch.equal(keys[mapping.long()],keys[order])
+    return order,mapping
+
+
 def replay_weighted_return(path, tp, counts, *, reverse=False):
     """Exercise archive methods, with CPU substitutes only below the Python call boundary."""
     import __future__
@@ -217,14 +226,18 @@ def replay_weighted_return(path, tp, counts, *, reverse=False):
         assert torch.all(source==.125) and torch.equal(source[:,1:],borrowed[:,1:])
         assert metrics['changed']==len(logical)-1 and borrowed[:,0].nonzero().tolist()==[
             [len(logical)-1 if reverse else 0]]
-        # Two nonidentical self-inverse permutations. The simulated exchange
-        # preserves payload order. No collective or native kernel is exercised.
+        # Sort the source and received peer segments by expert. The inverse
+        # reader needs the destination of each original slot at both stages.
         n=source.numel()
         output=torch.arange(1,n+1,dtype=source.dtype).view(n,1)
-        local=torch.arange(n,dtype=torch.int32).flip(0)
-        permuted=output[local.long()]
-        remote=torch.arange(n).view(-1,2).flip(1).flatten()
-        hidden=permuted[remote] if branch=='AllToAllV' else permuted
+        keys=torch.tensor([[mapping[j] for j in row] for row in logical]).flatten()
+        order,local=dispatch_order(keys,reverse)
+        permuted=output[order]
+        # Simulate independent per-peer expert namespaces in the received rows.
+        per_peer=max(3,n//3)
+        remote_keys=keys[order].remainder(per_peer)
+        received,remote=dispatch_order(remote_keys)
+        hidden=permuted[received] if branch=='AllToAllV' else permuted
         shape=(len(logical),1)
         meta=NS(expanded_row_idx=local,topk_weights=borrowed,restore_shape=shape,
                 reversed_local_input_permutation_mapping=local,reversed_global_input_permutation_mapping=remote,
@@ -251,7 +264,7 @@ def replay_weighted_return(path, tp, counts, *, reverse=False):
             assert events==(['global_inverse','exchange','wait'] if branch=='AllToAllV' else [])+['weighted_return']
             assert torch.equal(result,(output.view(shape[0],k)*borrowed).sum(1,keepdim=True))
             assert not torch.equal(result,(output.view(shape[0],k)*source).sum(1,keepdim=True))
-        summary[branch]=dict(events=events.copy(),metrics=metrics)
+        summary[branch]=dict(events=events.copy(),metrics=metrics,non_self_inverse=True)
     d=domain(tp,counts,'FusedMC2')
     rows,owners,order=reports(d,logical,mapping,shared=0,reverse=reverse)
     selected=routed(d,rows,mapping,topk=k,shared=0)
@@ -264,6 +277,18 @@ def replay_weighted_return(path, tp, counts, *, reverse=False):
 
 
 class Routes(unittest.TestCase):
+    def test_non_self_inverse_peer_and_source_order(self):
+        for experts,k in ((256,8),(384,6)):
+            for reverse in (False,True):
+                keys=experts-1-torch.tensor([[0,*range(1+r*(k-1),1+(r+1)*(k-1))]
+                                             for r in range(11)]).flatten()
+                order,local=dispatch_order(keys,reverse)
+                received,remote=dispatch_order(keys[order].remainder(len(keys)//3))
+                original=torch.arange(len(keys))
+                exchanged=original[order][received]
+                self.assertTrue(torch.equal(exchanged[remote.long()][local.long()],original))
+                self.assertFalse(torch.equal(exchanged[remote.long()][order],original))
+
     def test_global_expert_and_order(self):
         for branch in ('AllGather','AllToAllV','MC2','FusedMC2'):
             for rev,target in [(False,9),(True,3)]:

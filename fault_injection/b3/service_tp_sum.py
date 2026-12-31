@@ -1,4 +1,4 @@
-"""Dedicated ordinary TP SUM at a reviewed output projection.
+"""Dedicated TP SUM at a reviewed output projection.
 
 The group decides on every business step. No replay on a missing ballot,
 an uncertain transport return, or a missing consumer. A successful torch
@@ -16,7 +16,7 @@ from .quant_squeeze_v1 import SqueezeV1
 from .quant_squeeze_v2 import SqueezeV2, require, _hash
 from .service_tp_operand import decide
 from .service_tp_receipt import SumReceipt, verify
-from .service_tp_site import local_objects
+from .service_tp_site import local_objects, transport
 
 
 def active_map(frame, rows):
@@ -40,6 +40,8 @@ class TPSum:
         _, self.layer, self.projector, linear, self.reader = self.objects
         self.tp = get_tp_group()
         self.comm = self.tp.device_communicator
+        self.route = transport(self.tp)
+        self.wire = None
         self.ident = (tuple(self.tp.ranks), self.tp.rank_in_group, self.tp.unique_name)
         self.cpu, self.device = self.tp.cpu_group, self.tp.device_group
         self.dist = dist.all_reduce
@@ -67,18 +69,30 @@ class TPSum:
                 and get_tp_group() is self.tp and self.tp.device_communicator is self.comm
                 and self.ident==(tuple(self.tp.ranks),self.tp.rank_in_group,self.tp.unique_name)
                 and self.cpu is self.tp.cpu_group and self.device is self.tp.device_group
-                and self.device is self.comm.device_group and self.dist is dist.all_reduce
-                and getattr(self.comm,'quantized_ar',None) is None
+                and self.device is self.comm.device_group
+                and (self.wire.reduce_entry if self.wire else self.dist) is dist.all_reduce
+                and getattr(self.comm,'quantized_ar',None) is (self.route[0] if self.route else None)
                 and self.module.custom_op is None and self.module.bias is None
                 and self.original==self.operands(self.module))
 
     def bound(self):
-        return self.same_binding() and self.watch.bound() and bool(self.operation)
+        ready = self.wire is not None if self.route else self.watch.bound()
+        return self.same_binding() and ready and bool(self.operation)
+
+    def active(self):
+        return self.thread==threading.get_ident() and self.projecting and self.linear
+
+    def start_transport(self,owner):
+        if self.route:
+            from .bindings.a5_comm import Wire
+            self.wire=Wire(owner,self.tp,self.route)
+        else:
+            self.watch.start()
 
     def attach(self):
         require(not self.pins and not self.steps and self.operation and self.same_binding(), 'TP_ATTACH')
         try:
-            self.watch.start()
+            self.start_transport(self)
             self._bind(self.runner,'execute_model',self.execute)
             self._bind(self.runner,'prepare_inputs' if self.q4 else '_prepare_inputs',self.prepare)
             self._bind(self.projector,'forward' if self.q4 else '_forward_o_proj',self.projection)
@@ -93,6 +107,7 @@ class TPSum:
         require(not self.projecting and not self.linear and self.watch.active is None, 'TP_LIVE')
         super().detach()
         self.watch.stop()
+        self.wire=None
 
     def execute(self,base,scheduler_output,*args,**kwargs):
         def run(*a,**kw):
@@ -172,6 +187,9 @@ class TPSum:
         except Exception as exc:
             self.reject(exc)
         self.seen = True
+        if self.wire:
+            return self.quantized(base,input_,args,kwargs,eligible,request,count,width,
+                                  options.get('valid_rows',rows))
         # A lost or conflicting generation is indeterminate. Never replace its
         # missing peer with an unchanged local call or reissue the original SUM.
         capture = self.watch.probe.source if self.watch.probe is not None and len(self.receipts)<32 else None
@@ -193,6 +211,50 @@ class TPSum:
                               send=send,received=received,source_unchanged=True)
             if item.source_sample is not None:
                 self.pending['source_sample']=item.source_sample
+        except Exception as exc:
+            self.reject(exc)
+        return out
+
+    def quantized(self,base,x,args,kwargs,eligible,request,count,width,valid):
+        """Vote on the native route, then consume exactly one transport return."""
+        import torch
+        from .bindings.guards import consensus
+        from .service_tp_operand import prepare
+        wire=self.wire
+        fallback=None
+        source=None
+        def decide_route():
+            nonlocal fallback,source
+            require(eligible and x.ndim==2 and x.size(1)==width and 0<valid<=len(x)
+                    and x.dtype==torch.bfloat16 and torch.isfinite(x).all(),'TP_SEND_LAYOUT')
+            source=_hash(x)
+            if wire.engine._skip_reason(x) is not None:
+                fallback=prepare(x,len(x),width,valid_rows=valid)
+            return (self.operation,self.steps,request,count,tuple(x.shape),valid,
+                    'local_absmax' if fallback else wire.kind)
+        try:
+            consensus(self.tp,decide_route,'TP_SUM_LAYOUT')
+        except Exception as exc:
+            self.refusals+=1
+            self.reject(exc)
+            return base(x,*args,**kwargs)
+        out=base(fallback.tensor) if fallback else wire.transmit(base,x,valid)
+        try:
+            if fallback:
+                send=dict(branch='local_absmax',stage='ordinary_fallback',sha256=fallback.send_sha256)
+                changed,sample,bits=fallback.changed,fallback.source_sample,fallback.step_fp32
+            else:
+                require(wire.sent is not None,'A5_TP_UNCONSUMED')
+                send,changed,bits=wire.message,wire.changed,None
+                sample=dict(valid=valid,padding=len(x)-valid,valid_changed=wire.valid_changed,
+                            padding_changed=changed-wire.valid_changed)
+            require(_hash(x)==source and out.shape==x.shape and out.dtype==x.dtype,'TP_SUM_RETURN')
+            received=dict(ptr=out.data_ptr(),sha256=_hash(out),shape=list(out.shape))
+            self.sums+=1
+            self.intact+=1
+            self.pending=dict(step=self.steps,request=request,members=count,source=source,
+                              rows=len(x),scale_bits=bits,changed=changed,source_sample=sample,
+                              send=send,received=received,source_unchanged=True)
         except Exception as exc:
             self.reject(exc)
         return out

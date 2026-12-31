@@ -4,15 +4,17 @@ DemonCATPFI 在 vLLM-Ascend 的隔离推理实例上复现输出异常，或验�
 
 [部署手册](MANUAL.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [架构与 41 条机理](docs/ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主 CFE](docs/TOOLREPOSITORY_INTEGRATION.md) · [Ascend950](docs/A5_ADAPTATION.md)
 
-> **W17　35 条推理算子行在线覆盖**　[下载 dev3004](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3004/release/unified-dev3004) · [现场复验](MANUAL.md#w17) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。
+> **W18　35 条推理算子行在线覆盖**　[下载 dev3101](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3101/release/unified-dev3101) · [现场复验](MANUAL.md#w18) · [41 行母表和保真度](docs/PRECISION_41_TAXONOMY.md)。普通清单并集覆盖 34 个主行、43 个精准操作。PCP2 另加第 8 行，合计 35/35 行、44 个精准操作。加上 8 个通用现象，宿主共 52 个别名、156 个动作。
 
 > **版本沿革**　86/87 的 A2/A3 联调基准为 W10 `0.5.0.dev2026122903`。W11 `0.5.0.dev2026122904` 增加 A5 算子适配，物理 Ascend950 执行次数为 0。只在授权的隔离环境使用合成流量。
 
+W18 修正了非融合 MoE 返回槽的置换方向。分页切分按全局层独立记录，推荐在 Muse TP4 上用至少 4608 token 做长对照。Q4 和 V4.1 的量化通信沿用 Muse 的 A5 发送路径。实卡与镜像模拟分别列证。
+
 ## 下载与查阅
 
-[W17 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3004/release/unified-dev3004) · [版本与摘要](MANUAL.md#versions)
+[W18 交付目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/yellow-unified-dev3101/release/unified-dev3101) · [版本与摘要](MANUAL.md#versions)
 
-[宿主配置](cfe/cfe.cnf)和 [52 项别名表](cfe/pfi_aliases.json)均由已安装的 wheel 导出。W17 保持所有 CLI 名及别名兼容。五份标准清单按运行中的 PCP 拓扑选择第 8 行。请按交付包核对配置、别名和清单摘要。
+[宿主配置](cfe/cfe.cnf)和 [52 项别名表](cfe/pfi_aliases.json)均由已安装的 wheel 导出。W18 保持所有 CLI 名及别名兼容。五份标准清单按运行中的 PCP 拓扑选择第 8 行。请按交付包核对配置、别名和清单摘要。
 
 下列 12 月演示材料按生成时版本归档。当前行号、原名与操作映射以 [8 月母表](docs/PRECISION_41_TAXONOMY.md) 和同包别名表为准。
 
@@ -43,13 +45,13 @@ flowchart TD
 
 ## 快速上手
 
-准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W17 和量化 Qwen4 TP2 为例。
+准备匹配版本的解压包，先按[安装说明](MANUAL.md#install)比对外部 ZIP 摘要。在已有 vLLM 与 vLLM Ascend 的容器中使用 Bash。下列命令以 W18 和量化 Qwen4 TP2 为例。
 
 ```bash
 umask 077
 sha256sum -c SHA256SUMS || exit 1
 python -I -B reconcile.py || exit 1
-python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123004-py3-none-any.whl
+python -m pip install --no-index --no-deps ./demoncatpfi-0.5.0.dev2026123101-py3-none-any.whl
 export MODEL_DIR=/models/Qwen4-35B-A3B
 export EXT=demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension
 ```

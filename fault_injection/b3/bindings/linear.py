@@ -328,7 +328,7 @@ def candidate(runner,identity,name):
         if name in TILING_NAMES:
             from .a5_paged import selected
             items=tuple((p,m) for p,m in items if m.attn.impl.sliding_window is None and
-                        not selected(m.attn.impl))[:1]
+                        not selected(m.attn.impl))
             require(items,'TILING_STANDARD_FIA_REQUIRED')
         require(items,'NO_LAYER')
         decoder_checks(runner,items,rule,g,heads,role=key)

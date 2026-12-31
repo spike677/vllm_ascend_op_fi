@@ -53,7 +53,7 @@ def _pins(r, module, identity, path, *, slots=None):
     tp = get_tp_group()
     comm = tp.device_communicator
     site, layer, projection, linear, reader = local_objects(r,True,path)
-    ordinary_projection(layer,module,comm,True,len(tp.ranks),tp.rank_in_group)
+    ordinary_projection(layer,module,comm,True,len(tp.ranks),tp.rank_in_group,tp)
     require(module is linear and list(tp.ranks) == identity['tp']
             and tp.ranks[tp.rank_in_group] == identity['rank'] and r.batch_sharder is None
             and comm.device_group is tp.device_group and tp.use_custom_op_call, 'SUM_GROUP_DRIFT')
@@ -115,7 +115,7 @@ class ReplicaSum(Q4Sum):
         if not super().same_binding():
             return False
         t = self.tp
-        ordinary_projection(self.layer,self.module,self.comm,True,t.world_size,t.rank_in_group)
+        ordinary_projection(self.layer,self.module,self.comm,True,t.world_size,t.rank_in_group,t)
         return (t.use_custom_op_call and list(t.ranks) == self.inventory.identity['tp']
                 and t.all_reduce == self.inventory.group_call
                 and self.runner.batch_sharder is None)
@@ -159,15 +159,19 @@ class SumLayers(PrefixSchedule,SqueezeV2):
     def bound(self):
         return self.inventory.owns(self.name,self.module) and all(p.bound() for p in self.points)
 
+    def active(self):
+        return self.current is not None and self.current.active()
+
     def attach(self):
         require(not self.pins and not self.steps and self.operation and
                 all(p.same_binding() for p in self.points),'SUM_ATTACH')
         try:
-            self.watch.start()
+            self.points[0].start_transport(self)
             self._bind(self.runner,'execute_model',self.execute)
             self._bind(self.runner,'prepare_inputs',self.prepare)
             self._bind(self.comm,'all_reduce',self._collective)
             for i,p in enumerate(self.points):
+                p.wire=self.points[0].wire
                 p.operation=fingerprint([self.operation,i,p.site_path,p.ident[0]])
                 self._bind(p.projector,'forward',partial(self._projection,i))
                 self._bind(p.module,'forward',p.line)
@@ -180,6 +184,8 @@ class SumLayers(PrefixSchedule,SqueezeV2):
         require(self.watch.active is None and not any(p.projecting or p.linear for p in self.points),'TP_LIVE')
         super().detach()
         self.watch.stop()
+        for point in self.points:
+            point.wire=None
 
     def prepare(self,base,*args,**kwargs):
         # Preserve the runner call exactly once. A bad local schedule must

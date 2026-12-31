@@ -4,11 +4,13 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W17 对接与复测
+## W18 对接与复测
 
-W17 沿用全部 52 个短名和三个动作，共 156 条入口。精准项按 `rows[0]`、`title` 和 `fidelity` 核对 8 月母表。批内共享归 #15，视图别名归 #27。按随包导出的 canonical 传参。
+复验第 7 行时，按分支核对实际加权读者和非自逆置换样本。复验第 33 行时，Muse TP4 请准备至少 4608 token 的长请求并保留逐层详情。第 38 行区分普通求和与 A5 首次量化发送。
 
-使用 `0.5.0.dev2026123004` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 52 个 `pfi_*` 段、156 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
+W18 沿用全部 52 个短名和三个动作，共 156 条入口。精准项按 `rows[0]`、`title` 和 `fidelity` 核对 8 月母表。批内共享归 #15，视图别名归 #27。按随包导出的 canonical 传参。
+
+使用 `0.5.0.dev2026123101` 同包的 `cfe/cfe.cnf` 与 `cfe/pfi_aliases.json`。宿主使用 52 个 `pfi_*` 段、156 条动作及兄弟目录 `../precision_fi/dcatpfi-registry`。升级时保持实例停注，先替换控制端与服务端，再按新清单原始字节重算 `model_sha256`。历史 W10 与 W11 回执单独归档。
 
 场景 1 支持原生多 API。可省略 `--api-server-count` 采用框架默认值，或指定 `--api-server-count N`（N 为框架支持的正整数）。在单机内部负载均衡的 DP2 部署中，默认启动两个 API 进程。只有 API 0 创建本次启动目录、签发许可并监听权限为 0600 的 `control.sock`。所有 API 均绑定本轮启动目录。启动初期允许等待 API 0 发布归属文件。绑定后若发现隔离标记、归属文件丢失或换代，所有前端立即拒绝后续 HTTP 请求，包括健康检查，返回 503。不得靠删除标记或重建同名文件放行。宿主只调用一次控制命令，不按 API 或 DP 复制调用。
 

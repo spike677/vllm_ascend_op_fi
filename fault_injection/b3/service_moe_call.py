@@ -22,6 +22,22 @@ class DispatchProof:
         self.first={}
         self.reduction={}
         self.fused_readers={}
+        self.permutation={}
+
+    def permutation_proof(self,plan,changed):
+        # A single chain a -> b -> c with a != c disproves self-inversion.
+        # Keep only slot indices and counts, never the dispatch tensor.
+        order,k=plan.local_order,plan.width
+        for dest,(i,j) in enumerate(order):
+            src=i*k+j
+            r,s=order[src]
+            first=r*k+s
+            if first!=dest:
+                p=self.permutation
+                p.setdefault('witness',dict(slot=first,destination=src,next_destination=dest,slots=len(order)))
+                p['calls']=p.get('calls',0)+1
+                p['changed']=p.get('changed',0)+int(changed)
+                break
 
     def record(self,step,capacity):
         plan=step['plan']
@@ -53,6 +69,8 @@ class DispatchProof:
                     self.owned+=1
                     self.zero+=int(not m['changed'])
         self.trace.update(repr((plan.valid,routed,plan.mapping)).encode())
+        if step.get('branch')=='all_to_all_v':
+            self.permutation_proof(plan,m['changed']>0)
         self.changed+=int(m['changed']>0)
         self.calls+=1
 
@@ -60,6 +78,7 @@ class DispatchProof:
         return dict(order_sha256=self.trace.hexdigest(),local=self.local,calls=self.calls,
                     changed=self.changed,eligible=dict(self.eligible),owned=self.owned,
                     already_zero=self.zero,first=dict(self.first),
+                    **({'non_self_inverse':dict(self.permutation)} if self.permutation else {}),
                     **({'fused_readers':dict(self.fused_readers)} if self.fused_readers else {}),
                     **({'reduction':dict(self.reduction)} if self.reduction else {}))
 

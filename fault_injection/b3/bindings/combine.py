@@ -164,37 +164,44 @@ def source_plan(branch, logical, request, metadata, spans, experts, selected):
     mc2 = branch == 'mc2'
     error = 'MC2_COMBINE_MAPPING_UNPROVEN' if mc2 else 'MOE_RETURN_MAPPING_UNPROVEN'
     require(branch in ('mc2','all_to_all_v') and
-            all(isinstance(getattr(request, k, None), torch.Tensor) for k in ('topk_ids', 'topk_weights'))
-            and isinstance(getattr(metadata, 'topk_weights', None), torch.Tensor), error)
+            all(isinstance(t, torch.Tensor) for t in (logical, selected,
+                getattr(request,'topk_ids',None), getattr(request,'topk_weights',None),
+                getattr(metadata,'topk_weights',None))), error+':REQUEST')
     physical, weights = request.topk_ids, request.topk_weights
     require(logical.ndim == 2 and logical.shape == physical.shape == weights.shape == selected.shape
             and logical.dtype in (torch.int32, torch.int64) and physical.dtype in (torch.int32, torch.int64)
-            and 0 < logical.shape[1] <= experts and torch.equal(logical, physical)
-            and same(metadata.topk_weights, weights), error)
+            and 0 < logical.shape[1] <= experts, error+':LAYOUT')
+    require(torch.equal(logical, physical), error+':LOGICAL_PHYSICAL')
     validate_spans(spans, len(logical))
     valid = tuple(i for span in spans for i in range(span.start, span.stop))
-    require(match_weights(weights, selected, valid), error)
+    require(same(metadata.topk_weights, weights) and match_weights(weights, selected, valid),
+            error+':WEIGHTS')
     ids = tuple(tuple(row) for row in logical.tolist())
     require(valid and all(0 <= min(row) and max(row) < experts and len(set(row)) == len(row)
-                          for row in ids), error)
+                          for row in ids), error+':EXPERT_IDS')
     n, k = logical.shape
     if mc2:
         mask = getattr(metadata, 'mc2_mask', None)
         require(isinstance(getattr(metadata, 'topk_ids', None), torch.Tensor)
-                and getattr(getattr(request, 'routing', None), 'expert_map', None) is not None
-                and same(metadata.topk_ids, physical) and
-                getattr(metadata, 'expert_map', None) is request.routing.expert_map
-                and request.routing.expert_map is not None and
-                (mask is None or isinstance(mask, torch.Tensor) and mask.shape == (n,) and mask.dtype == torch.bool and
-                 all(mask[i].item() for i in valid)), error)
+                and same(metadata.topk_ids, physical), error+':COMBINE_IDS')
+        require(getattr(getattr(request, 'routing', None), 'expert_map', None) is not None
+                and getattr(metadata, 'expert_map', None) is request.routing.expert_map,
+                error+':EXPERT_MAP')
+        require(mask is None or isinstance(mask, torch.Tensor) and mask.shape == (n,)
+                and mask.dtype == torch.bool and all(mask[i].item() for i in valid), error+':MASK')
         order = tuple((i, j) for i in range(n) for j in range(k))
     else:
-        mapping = metadata.reversed_local_input_permutation_mapping
-        require(mapping.shape == (n*k,) and mapping.dtype in (torch.int32, torch.int64)
-                and sorted(mapping.tolist()) == list(range(n*k)), error)
-        order = tuple(divmod(slot, k) for slot in mapping.tolist())
+        mapping = getattr(metadata, 'reversed_local_input_permutation_mapping', None)
+        require(isinstance(mapping, torch.Tensor) and mapping.shape == (n*k,)
+                and mapping.dtype in (torch.int32, torch.int64), error+':PERMUTATION')
+        # The unpermute reader gathers by destination for each original flat slot.
+        slots = [None]*(n*k)
+        for slot, dest in enumerate(mapping.tolist()):
+            require(0 <= dest < len(slots) and slots[dest] is None, error+':PERMUTATION')
+            slots[dest] = divmod(slot, k)
+        order = tuple(slots)
         keys = [ids[i][j] for i, j in order]
-        require(keys == sorted(keys), error)
+        require(keys == sorted(keys), error+':SORT_ORDER')
     return Dispatch(ids, valid, order, 0, experts, tuple(range(experts)), k)
 
 

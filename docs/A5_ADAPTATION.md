@@ -2,7 +2,13 @@
 
 [首页](../README.md) · [部署](../MANUAL.md) · [开发](DEVELOPER_GUIDE.md) · [机理](ARCHITECTURE_AND_41_MECHANISMS.md) · [宿主](TOOLREPOSITORY_INTEGRATION.md) · [A5](A5_ADAPTATION.md)
 
-## W16 映射检查与设备范围
+## W18 通信与分派
+
+普通 TP SUM 对本秩 BF16 部分和按峰值除以 127 量化，按最近偶数舍入，再以 BF16 交给原生规约。A5 启用量化通信时，Q4、V4.1 与 Muse 共用 `a5_comm.Wire`，只在首次发送前替换私有消息。MXFP8 保留块指数，INT8 向零收粗原生码，求尺度的 MAX 保持不动。核对 `before_send` 和原生结果的首读，量化引擎退回普通规约时单列。
+
+0.35 增加 Q4 和 V4.1 两种通信引擎各两个入口，另保留 Muse 路径。三套镜像都按多专家排序构造非自逆置换。MoE 只声明真实可绑定的 AllGather、AlltoAllV、MC2 和路由侧 FusedMC2。历史占位名不授予新分支能力。A5 物理执行仍待签认。
+
+## W16 历史映射检查与设备范围
 
 标准 FIA 页宽与查询分段限已核验的 BF16 分页路径。A5 的量化分页和 FP8/MX 投影不计这两项和 #34 的物理命中。
 
@@ -20,20 +26,20 @@ W13 延续 W12 的验证方法，单独核验 `FusedMC2CommImpl` 向 `cann_mega_
 
 > 0.5.0.dev2026122904 已适配 Ascend950 的部分算子。物理 A5 执行次数为 0。黄区 A2/A3 继续以 W10 联调。
 
-### 真实镜像，模拟算子
+### W18 真实镜像，模拟算子
 
 | 社区 ARM64 | 自有/继承 | 投影 | MLA/QFA | MoE | 量化 SUM | 周期 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.30.0.post2-a5 | 45 / 7 | 60 | 8 / 8 | 12 | 0 | 88 |
 | 0.32.0rc1-a5 | 45 / 7 | 60 | 8 / 8 | 12 | 0 | 88 |
-| 0.35.0rc1-a5 | 46 / 10 | 80 | 8 / 8 | 12 | 4 | 112 |
-| 三镜像汇总 | 分版核对 | 200 | 24 / 24 | 36 | 4 | 288 |
+| 0.35.0rc1-a5 | 46 / 10 | 80 | 8 / 8 | 12 | 12 | 120 |
+| 三镜像汇总 | 分版核对 | 200 | 24 / 24 | 36 | 12 | 296 |
 
 SoC 260 → A5(3) → FP8_OPTIMIZED。核对方法归属、描述符、参数和调用边。0.35 有继承变动与额外索引元数据，不能只按方法名放行。镜像 ID 前缀依次为 d123d58e4d98、04c836f810f4 和 505649915d5c。
 
-两个入口各 144 个周期。service_entry.run 经过启用、首读、查询和清理。200 个低精格式投影周期走 Worker 绑定和镜像真实 apply，另 88 个周期核缓存、路由、通信。CPU 张量与模拟算子替代设备，控制与通信使用进程内回调。未运行 A5 EngineCore、HCCL 或图模式，无法推导数值性能。
+两个入口各 148 个周期。service_entry.run 经过启用、首读、查询和清理。200 个低精格式投影周期走 Worker 绑定和镜像真实 apply，另 96 个周期核缓存、路由、通信。CPU 张量与模拟算子替代设备，控制与通信使用进程内回调。未运行 A5 EngineCore、HCCL 或图模式，无法推导数值性能。
 
-### 与其他证据分账
+### W11 历史证据单列
 
 离库 CPU 824 + 31 = 855 项通过，37 个缺模块反例均拦截。另有 q4、0.32、0.35 各 A2/A3 共六套无卡预检。124 A2 三窗共 14 代，0.32 和 0.35 的 V4.1 四层各 6 代，另有 Qwen4 双 DP 跨线 2 代。
 
@@ -74,7 +80,7 @@ FP8/MX 系列模拟不包含 W8 提前反量化或 BF16 输入转 FP16。每个�
 | --- | --- | --- |
 | a5_cache.py | MixedQuantPackedCacheOps 的 PackedRead.publish、prepare、consume 对应发布、目标确认和 qsmla 首读。每槽 544 B 为 512 个 E4M3 和 16 个 BF16 尺度。 | 压缩流 320 B 含 256 B FP4 与 32 个 BF16 尺度。索引含 64 B FP4 和 4 个指数。后两者仅核布局与探针，首读限独立窗口。 |
 | a5_paged.py | QFA PA_NZ 的 Pages.row、values、gather、edits 配合 publish 和 read。检查五维 K/V、六维 E8M0、页距与底存储。 | K 逐令牌，V 每 32 令牌共享尺度。#40 尺度不等时拒绝。未开放滑窗或跨层共享缓存。 |
-| a5_comm.py | 0.35 的 Wire.exchange 在 all_to_all_single 前按原指数重编码 Mxfp8AllReduce。Wire.sum 对 QuantizedAllReduce 的原生 INT8 码降精度。 | 保留同步尺度的 MAX。融合矩乘 ReduceScatter 不代表完整 SUM，#38 必须零命中。专用 V4.1 量化规约尚未验证。 |
+| a5_comm.py | 0.35 的 Wire.exchange 在 all_to_all_single 前按原指数重编码 Mxfp8AllReduce。Wire.sum 对 QuantizedAllReduce 的原生 INT8 码降精度。 | 保留同步尺度的 MAX。融合矩乘 ReduceScatter 不代表完整 SUM，#38 必须零命中。V4.1 与 Q4 各核对两种发送路径的 Python 首读，物理规约仍待现场验证。 |
 
 14、#40、#41 在真实读者核验后恢复本秩原字节。#28 仅在可见因果键可证时改私有输出，属效果代理。#7 容量和 #13 路由只在有明确映射的 AllGather、AllToAllV、MC2 收录。采样过滤分派探针不计 #24 注入。
 

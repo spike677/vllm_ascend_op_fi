@@ -36,7 +36,7 @@ PATCH = Role('image_patches','image_patches.1',
              '图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效',
              '排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存','read_patch_projection')
 TP_SUM = Role('tp_local_quant_sum','tp_local_quant_sum.1',
-              '行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前',
+              '行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前，或 A5 原生量化包首次发送前',
               '保留原输入，释放私有缓冲并核实读者、绑定和派生缓存','read_reduced_projection')
 KEY_MASS = Role('attention_key_mass','attention_key_mass.1',
                 '每个有效请求在本步首个可分组的因果行，注意力发布后、门控或逆旋转前',
@@ -335,7 +335,7 @@ TP_NAME = 'b3.row38.communication_quant.entry'
 if TP_NAME not in LIBRARY or TP_NAME in CONTRACTS:
     raise ValueError('SERVICE_TP_NAME')
 CONTRACTS[TP_NAME] = Contract('local_int8_sum',8,'3.0.0',
-    '本秩按绝对峰值除以 127 做 INT{gain} 最近偶数舍入，反量化为 BF16 后执行原 TP 求和',
+    '普通 TP 以本秩峰值做 INT{gain} 往返后按 BF16 求和。A5 对 MXFP8 载荷重编码或将 INT8 码向零收粗',
     '只替换私有发送实参。保持源张量、组、顺序、归约类型及通信数据类型',
     '核实各秩步长、实收字节、同步求和及首读者。Native 符号与流完成另验',TP_SUM)
 MASS_NAME = 'b3.row28.attention_denominator_proxy'

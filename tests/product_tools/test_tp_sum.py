@@ -73,6 +73,42 @@ class Runner:
     def execute_model(self,*a): pass
 
 
+class QuantizedComm(Comm):
+    def all_reduce(self,input_):
+        return self.quantized_ar.all_reduce(input_)
+
+
+class QuantizedAllReduce:
+    def __init__(self,group):
+        self.group,self.world_size=group,2
+    def _skip_reason(self,x):
+        return None
+    def all_reduce(self,x):
+        scale=x.float().abs().max().reshape(1)
+        dist.all_reduce(scale,group=self.group,op=dist.ReduceOp.MAX)
+        codes=torch_npu.npu_quantize(x)
+        dist.all_reduce(codes,group=self.group)
+        return torch_npu.npu_anti_quant(codes)
+
+
+class Mxfp8AllReduce(QuantizedAllReduce):
+    def _pack(self,x):
+        return self.quantize_op(x)
+    def _partial(self,x):
+        from fault_injection.b3.bindings import a5_float
+        return a5_float.decode(x[:,:64]).bfloat16()
+    def _all_reduce_full(self,x):
+        msg=self._pack(x)
+        recv=torch.empty_like(msg)
+        dist.all_to_all_single(recv,msg,group=self.group)
+        values=self._partial(recv)
+        out=torch.empty_like(values)
+        dist.all_gather_into_tensor(out,values,group=self.group)
+        return out
+    def all_reduce(self,x):
+        return self._all_reduce_full(x)
+
+
 class SumScope(unittest.TestCase):
     def test_legacy_permissions_are_distinct(self):
         with patch.dict(os.environ,{'DCAT_DEDICATED_DP':'isolated-q4-2x1','DCAT_DEDICATED_TASK':'tp-sum'}):
@@ -98,6 +134,88 @@ class SumScope(unittest.TestCase):
         sites[1]['ownership']['input_columns']=[0,4]
         with self.assertRaises(ValueError):
             validate_group(sites,[5,2],SPEC)
+
+    def test_q4_v41_native_wire_and_consumers(self):
+        import importlib
+        from fault_injection.b3.bindings import a5_float
+        a5_comm=importlib.import_module('fault_injection.b3.bindings.a5_comm')
+        from fault_injection.b3.service_tp_site import ordinary_projection
+        for cls,kind in ((QuantizedAllReduce,'a5_int8_reduce'),(Mxfp8AllReduce,'a5_mxfp8_reduce')):
+            for adapter in (prod.Q4Sum,prod.V41Sum):
+                with self.subTest(cls=cls,adapter=adapter), ExitStack() as ctx:
+                    runner,reader,project,dev=Runner(),Reader(),Project(),object()
+                    comm=QuantizedComm(dev)
+                    engine=comm.quantized_ar=cls(dev)
+                    group=NS(ranks=[3,6],cpu_group=object(),device_group=dev,rank_in_group=0,
+                             unique_name='tp:a5',device_communicator=comm)
+                    sent=[]
+                    native=[]
+                    def pack(x):
+                        packet=torch.cat([a5_float.raw(a5_float.encode(x)),
+                                          torch.full((4,2),127,dtype=torch.uint8)],dim=1)
+                        native.append(packet.clone())
+                        return packet
+                    def quantize(x):
+                        codes=x.round().to(torch.int8)
+                        native.append(codes.clone())
+                        return codes
+                    def reduce(tensor,op=dist.ReduceOp.SUM,group=None,async_op=False):
+                        if op==dist.ReduceOp.MAX:
+                            self.assertEqual(tensor.dtype,torch.float32)
+                            return
+                        sent.append(tensor.clone())
+                        tensor.mul_(2)
+                    def transfer(dst,src,group):
+                        sent.append(src.clone())
+                        dst.copy_(src)
+                    engine.quantize_op=pack
+                    obj=NS(npu_quantize=quantize,npu_anti_quant=lambda x:x.bfloat16())
+                    ctx.enter_context(patch.object(sys.modules[__name__],'torch_npu',obj,create=True))
+                    ctx.enter_context(patch.object(a5_comm,'active',return_value=True))
+                    ctx.enter_context(patch.object(a5_comm,'require_edges'))
+                    ctx.enter_context(patch.object(dist,'all_reduce',reduce))
+                    ctx.enter_context(patch.object(dist,'all_to_all_single',transfer))
+                    ctx.enter_context(patch.object(dist,'all_gather_into_tensor',lambda y,x,group:y.copy_(x)))
+                    ctx.enter_context(patch.object(dist,'all_gather_object',
+                        lambda y,x,group:y.__setitem__(slice(None),[x,x])))
+                    ctx.enter_context(patch.dict(sys.modules,{'vllm.distributed.parallel_state':NS(get_tp_group=lambda:group)}))
+                    linear=project.linear=Linear(comm)
+                    linear.output_size,linear.tp_size,linear.tp_rank=64,2,0
+                    reader.use_hc_sequence_parallel=reader.use_sequence_parallel=False
+                    ctx.enter_context(patch.object(prod,'local_objects',return_value=('site',reader,project,linear,reader)))
+                    q4=adapter is prod.Q4Sum
+                    self.assertEqual(ordinary_projection(reader,linear,comm,q4,2,0,group),(engine,kind))
+                    point=adapter(runner,linear,None,SPEC,site='site')
+                    point.operation='step'
+                    x=torch.linspace(-11,6,256).view(4,64).bfloat16()
+                    before=x.clone()
+                    def forward(s):
+                        point.steps+=1
+                        point.frame=(dict(status='OBSERVED',token_row_status='OBSERVED',
+                            request_ids=['x'],token_row_ranges={'x':[0,4]}),{'x':4})
+                        if q4:
+                            return reader.combine_and_mix(project.forward(x))
+                        return reader.hc_post(project._forward_o_proj(x))
+                    point.attach()
+                    try:
+                        self.assertTrue(point.bound())
+                        point.execute(forward,None)
+                        self.assertIsNone(point.first_failure)
+                        self.assertEqual((point.completed,point.sums,point.intact),(1,1,1))
+                        self.assertEqual(len(sent),1)
+                        self.assertTrue(torch.equal(x,before))
+                        self.assertTrue(torch.equal(sent[0],a5_comm.wire(kind,native[0],64,2)))
+                        receipt,=point.receipts
+                        self.assertEqual(receipt['send']['branch'],kind)
+                        self.assertEqual(receipt['send']['stage'],'before_send')
+                        self.assertGreater(receipt['changed'],0)
+                        self.assertEqual(receipt['reader'],receipt['published'])
+                    finally:
+                        point.detach()
+                    self.assertFalse(point.pins)
+                    self.assertIs(dist.all_reduce,reduce)
+                    self.assertIs(dist.all_to_all_single,transfer)
+                    self.assertIs(obj.npu_quantize,quantize)
 
     def test_padding(self):
         x=dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['A'],token_row_ranges={'A':[1,3]})

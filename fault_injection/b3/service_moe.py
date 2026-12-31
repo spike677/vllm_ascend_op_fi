@@ -162,9 +162,9 @@ def replica_inventory(runner, identity):
     replica = identity['replica']
     require((q4 or profile is V41) and identity['profile'] == replica['profile'] == model
             and identity['rank'] == replica['rank'] and identity['tp'] == replica['tp']
-            and identity['ep'] == replica['ep'] and len(replica['dp']) == 2
+            and identity['ep'] == replica['ep'] and len(replica['dp']) >= 2
             and replica_shape(model, len(identity['tp']))
-            and len(identity['ep']) == 2*len(identity['tp'])
+            and len(identity['ep']) == len(replica['dp'])*len(identity['tp'])
             and all(len(set(replica[g])) == len(replica[g]) and identity['rank'] in replica[g]
                     for g in ('tp', 'dp', 'ep'))
             and set(replica['tp']) < set(replica['ep'])
@@ -395,11 +395,11 @@ def moe_candidate(runner,identity,role):
             and all(token.top_k in (0, k+shared) for _,token in branches.values()) and
             ('all_gather' not in branches or dispatcher.top_k==k+shared), 'MOE_GEOMETRY')
     ep=identity['ep'] or [identity['rank']]
-    if 'replica' in identity and len(identity['replica']['dp']) > 1 and not linear:
+    if 'replica' in identity and len(identity['replica']['dp']) > 1:
         from .bindings.gathered import verify_layout
         if 'all_gather' in branches:
             verify_layout(identity,role,comm)
-        adapter=GatheredQ4MoE if q4 else GatheredMoE
+        adapter=GatheredDeclaredMoE if linear else GatheredQ4MoE if q4 else GatheredMoE
     else:
         require(identity['rank'] in ep and len(set(ep))==len(ep) and
                 (len(ep)==1 or set(ep)==set(identity['tp'])),'MOE_GROUP')
@@ -509,6 +509,10 @@ class JoinedSchedule:
 
     def report(self):
         return dict(super().report(),gathered=self.path.summary())
+
+
+class GatheredDeclaredMoE(JoinedSchedule, DeclaredMoE):
+    pass
 
 
 class GatheredMoE(JoinedSchedule, V41MoE):

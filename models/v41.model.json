@@ -145,8 +145,7 @@
         "adapters": [
           "all_gather",
           "all_to_all_v",
-          "mc2",
-          "a5_dispatch"
+          "mc2"
         ],
         "family": "decoder",
         "path": "mlp.experts.routed_experts",
@@ -158,7 +157,6 @@
           "all_gather",
           "all_to_all_v",
           "mc2",
-          "a5_dispatch",
           "fused_mc2"
         ],
         "family": "decoder",
@@ -278,7 +276,9 @@
       },
       "tp_local_quant_sum": {
         "adapters": [
-          "hc_tp_sum"
+          "hc_tp_sum",
+          "a5_mxfp8_reduce",
+          "a5_int8_reduce"
         ],
         "family": "decoder",
         "path": "self_attn.wo_b",

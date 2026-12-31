@@ -290,11 +290,11 @@ class PairedFIA(unittest.TestCase):
             meta = NS(num_actual_tokens=1,attn_state=NS(name='DecodeOnly'),causal=True,
                       actual_seq_lengths_q=[1])
             owner = NS(active=lambda:True,frame=(None,{'a':1}),spec=cat.CONTRACTS[cat.PAGE_TILING],
-                       spans=lambda n:[Span('a',0,n)],stats=SqueezeCounters(),reader=None)
+                       spans=lambda n:[Span('a',0,n)],stats=SqueezeCounters(),reader=None,details={},source=None)
             calls = []
             def native(*args):
                 calls.append(1)
-                owner.source.append((None,None,128,None,[n]))
+                tiling.params(owner,'path',lambda:(None,None,128,None,[n]))
                 return sentinel
             sentinel = torch.zeros(1,2,4).bfloat16()
             args = (sentinel,None,None,None,meta,sentinel)
@@ -303,15 +303,80 @@ class PairedFIA(unittest.TestCase):
             self.assertEqual(calls,[1])
             self.assertIsNone(owner.source)
 
+    def test_two_global_fia_frames_and_zero_delta(self):
+        import sys
+        from unittest.mock import patch
+        from fault_injection.b3.quant_squeeze_v2 import SqueezeV2
+        from fault_injection.b3.bindings.execution import LinearBinding
+
+        class Layer:
+            def __init__(self):
+                self.attn=NS(impl=NS(forward_impl=self.run,_get_fia_params=self.params,
+                    head_size=4,num_heads=8,num_kv_heads=1,scale=.5))
+                self.output_gate_proj=NS(forward=lambda x:(x,None))
+                self.o_proj=NS(forward=lambda x:x)
+            def run(self,q,k,v,cache,meta,out):
+                self.attn.impl._get_fia_params(meta)
+                return q
+            def params(self,meta):
+                return None,None,128,object(),meta.history
+
+        live=object.__new__(LinearBinding)
+        live.module=NS(branch='standard_attention_denominator')
+        live.items=tuple(('layers.'+str(n),Layer()) for n in (3,7))
+        live.spec=cat.CONTRACTS[cat.PAGE_TILING]
+        live.pins,live.details,live.stats=[],{},SqueezeCounters()
+        live.frame=live.source=live.reader=live.pending=live.thread=None
+        live.rejected=0
+        live.first_failure=None
+        live.steps=1
+        live.active=lambda:True
+        live.spans=lambda rows:[Span('a',0,1),Span('b',1,2)]
+        live.record=lambda *a,**kw:live.stats.record('CHANGED')
+        meta=NS(num_actual_tokens=2,attn_state=NS(name='DecodeOnly'),causal=True,
+                actual_seq_lengths_q=[1,2])
+        q=torch.ones(2,8,4).bfloat16()
+        def pages(a,m,observed,n,length,**kw):
+            return (torch.ones(n,1,4).bfloat16(),)*2
+        def fia(x,k,v,**kw):
+            return (x+int(kw['block_size']==192 and kw['actual_seq_lengths_kv'][0]>4096),None)
+        tiling.install(live)
+        self.assertEqual(len(live.pins),8)
+        try:
+            with patch.dict(sys.modules,{'torch_npu':NS(npu_fused_infer_attention_score=fia)}), \
+                 patch.object(tiling,'history',pages):
+                for n in (3500,4608,3500):
+                    meta.history=[n,n+1]
+                    for path,m in live.items:
+                        y=m.attn.impl.forward_impl(q,None,None,None,meta,q)
+                        gate=m.output_gate_proj.forward(q.flatten(1))[0]
+                        m.o_proj.forward(y.flatten(1)*gate.sigmoid())
+                        row=live.details[path]
+                        self.assertEqual((row['requests'],row['anchored'],row['q_heads'],row['kv_heads']),
+                                         (2,64,8,1))
+                        self.assertEqual((row['original'],row['alternate'],row['history']),(128,192,n+1))
+                        self.assertIsNone(live.reader)
+                        if n==3500:
+                            self.assertIs(y,q)
+                            self.assertEqual((row['code'],row['differences']),('NO_TILING_DELTA',0))
+                        else:
+                            self.assertEqual((row['reader'],row['changed']),('o_proj',64))
+                for row in live.details.values():
+                    self.assertEqual((row['hits'],row['skips'],row['last_hit']['history']),(1,2,4609))
+                self.assertEqual(live.stats.skipped['NO_TILING_DELTA'],4)
+        finally:
+            SqueezeV2.detach(live)
+        self.assertFalse(live.pins)
+
     def test_first_consumer(self):
         q = torch.ones(1,4).bfloat16()
         calls = []
         owner = NS(active=lambda:True,reader=dict(path='layer',private=q,facts=dict(changed=1)),
                    module=NS(branch='standard_attention_denominator'),details={},
                    record=lambda *a,**k:calls.append(k))
-        tiling.sigmoid(owner,lambda:(q,None))
+        tiling.sigmoid(owner,'layer',lambda:(q,None))
         x = q.sigmoid()*q
-        self.assertIs(tiling.consume(owner,lambda t:t,x),x)
+        self.assertIs(tiling.consume(owner,'layer',lambda t:t,x),x)
         self.assertEqual(calls,[dict(published=1,consumed=1,gated=1,direct=0)])
         self.assertIsNone(owner.reader)
         self.assertEqual(owner.details['layer']['reader'],'o_proj')

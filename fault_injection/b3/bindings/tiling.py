@@ -116,14 +116,30 @@ def partition_swa(native, q, kw, output, proof, tile, metadata=None):
 
 
 def aggregate(output,parts,stats):
-    facts=next((row.copy() for row in stats if row['changed']),None)
-    if facts is None:
-        return output,dict(changed=0)
-    if len(stats)>1:
-        for key in ('anchored','differences','changed'):
-            facts[key]=sum(row.get(key,0) for row in stats)
-        facts.update(requests=len(stats),changed_requests=sum(bool(r['changed']) for r in stats))
-    return torch.cat(parts),facts
+    # Retain a measured example even if neither tiling changed a single bit.
+    example=max(stats,key=lambda r:(bool(r['changed']),r.get('repeat_exact',False),r.get('history',0)))
+    facts=example.copy()
+    for key in ('anchored','differences','changed'):
+        facts[key]=sum(row.get(key,0) for row in stats)
+    facts.update(requests=len(stats),changed_requests=sum(bool(r['changed']) for r in stats),
+                 paired_requests=sum(bool(r.get('repeat_exact')) for r in stats),
+                 max_history=max(r.get('history',0) for r in stats))
+    return (torch.cat(parts) if facts['changed'] else output),facts
+
+
+def observe_layer(owner,path,facts,code):
+    # Two bounded examples per layer. A later equal decode must not erase a hit.
+    previous=owner.details.get(path,{})
+    hit=code=='CHANGED'
+    row=dict(facts,code=code,hits=previous.get('hits',0)+int(hit),
+             skips=previous.get('skips',0)+int(not hit))
+    row['last_hit' if hit else 'last_skip']=dict(facts,code=code)
+    other='last_skip' if hit else 'last_hit'
+    if other in previous:
+        row[other]=previous[other]
+    owner.details[path]=row
+    if not hit:
+        owner.stats.record(code,path=path,**facts)
 
 
 def history(a,meta,params,n,t,*,request=0,start=0):
@@ -140,10 +156,10 @@ def history(a,meta,params,n,t,*,request=0,start=0):
     return gather(k,ids,0,n),gather(v,ids,0,n)
 
 
-def params(owner,base,*args,**kwargs):
+def params(owner,path,base,*args,**kwargs):
     value = base(*args,**kwargs)
-    if owner.active() and owner.source is not None:
-        owner.source.append(value)
+    if owner.active() and owner.source is not None and owner.source[0]==path:
+        owner.source[1].append(value)
     return value
 
 
@@ -158,13 +174,14 @@ def forward(owner,path,a,base,query,key,value,kv_cache,attn_metadata,output):
     if (paged and meta.attn_state.name!='DecodeOnly') or (not paged and t<=1):
         return native()
     calls = []
-    owner.source = calls
+    previous = owner.source
+    owner.source = (path,calls)
     try:
         result = native()
     finally:
-        owner.source = None
+        owner.source = previous
     if not calls:
-        owner.stats.record('FIA_READER_ABSENT')
+        observe_layer(owner,path,dict(changed=0),'FIA_READER_ABSENT')
         return result
     spans = tuple(owner.spans(len(query)))
     observed, = calls
@@ -187,7 +204,8 @@ def forward(owner,path,a,base,query,key,value,kv_cache,attn_metadata,output):
         src=result[s.start:s.stop]
         if ((paged and (length!=1 or n<=gain or size==gain)) or (not paged and length<=1)):
             parts.append(src)
-            stats.append(dict(changed=0))
+            stats.append(dict(changed=0,query=length,history=n,original=size if paged else length,
+                              alternate=gain if paged else 0,repeat_exact=False,cache_writes=0))
             continue
         k,v = history(a,meta,observed,n,length,request=i,start=s.start)
         q = query[s.start:s.stop].contiguous()
@@ -205,8 +223,9 @@ def forward(owner,path,a,base,query,key,value,kv_cache,attn_metadata,output):
         parts.append(private.reshape_as(src))
         stats.append(facts)
     private,facts=aggregate(result[:t],parts,stats)
+    facts.update(q_heads=a.num_heads,kv_heads=a.num_kv_heads)
     if not facts['changed']:
-        owner.stats.record('NO_TILING_DELTA',**facts)
+        observe_layer(owner,path,facts,'NO_TILING_DELTA')
         return result
     proposed = result.clone()
     proposed[:t].copy_(private.reshape_as(proposed[:t]))
@@ -214,16 +233,16 @@ def forward(owner,path,a,base,query,key,value,kv_cache,attn_metadata,output):
     return proposed
 
 
-def sigmoid(owner,base,*args,**kwargs):
+def sigmoid(owner,path,base,*args,**kwargs):
     value = base(*args,**kwargs)
-    if owner.active() and owner.reader is not None:
+    if owner.active() and owner.reader is not None and owner.reader['path']==path:
         f = owner.reader
         f['gate'] = value[0][:len(f['private'])].clone()
     return value
 
 
-def consume(owner,base,x,*args,**kwargs):
-    f = owner.reader if owner.active() else None
+def consume(owner,path,base,x,*args,**kwargs):
+    f = owner.reader if owner.active() and owner.reader and owner.reader['path']==path else None
     if f is not None:
         owner.reader = None
         private = f['private']
@@ -235,16 +254,16 @@ def consume(owner,base,x,*args,**kwargs):
                     'TILING_GATE_READER')
     value = base(x,*args,**kwargs)
     if f is not None:
-        owner.details[f['path']] = dict(f['facts'],reader='o_proj')
+        observe_layer(owner,path,dict(f['facts'],reader='o_proj'),'CHANGED')
         owner.record(f['path'],published=1,consumed=1,gated=int('gate' in f),direct=int('gate' not in f))
     return value
 
 
 def install(owner):
-    (path,m), = owner.items
-    a = m.attn.impl
-    owner._bind(a,'forward_impl',partial(forward,owner,path,a))
-    owner._bind(a,'_get_fia_params',partial(params,owner))
-    if owner.module.branch=='standard_attention_denominator':
-        owner._bind(m.output_gate_proj,'forward',partial(sigmoid,owner))
-    owner._bind(m.o_proj,'forward',partial(consume,owner))
+    for path,m in owner.items:
+        a = m.attn.impl
+        owner._bind(a,'forward_impl',partial(forward,owner,path,a))
+        owner._bind(a,'_get_fia_params',partial(params,owner,path))
+        if owner.module.branch=='standard_attention_denominator':
+            owner._bind(m.output_gate_proj,'forward',partial(sigmoid,owner,path))
+        owner._bind(m.o_proj,'forward',partial(consume,owner,path))

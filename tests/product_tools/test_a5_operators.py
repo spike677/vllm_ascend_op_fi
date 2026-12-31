@@ -11,7 +11,7 @@ from fault_injection.b3.bindings import a5_comm, a5_cache, a5_device, guards, co
 from fault_injection.b3.bindings.interfaces import device_method
 from fault_injection.b3.service_projection import Projection
 from fault_injection.b3.quant_squeeze import Span
-from fault_injection.b3.service_catalogue import CONTRACTS, ROLES
+from fault_injection.b3.service_catalogue import CONTRACTS, ROLES, OVERFLOW_NAME
 from fault_injection.b3.bindings.registry import FLOAT_FORMATS, REGISTRY
 
 
@@ -169,6 +169,26 @@ class A5(unittest.TestCase):
         kw['ori_sparse_indices'][0,0,2]+=2
         with self.assertRaisesRegex(ValueError,'NOT_CAUSAL'):
             a5_cache.visible(swa,4,proof,kw)
+
+    def test_multi_expert_inverse_and_active_rows(self):
+        from fault_injection.b3.service_dispatch_ops import checked_dispatch, active_overflow
+        ids=torch.tensor([[3,0],[0,2],[1,0],[0,1],[2,0],[0,3]],dtype=torch.int32)
+        order=ids.flatten().argsort(stable=True)
+        mapping=order.argsort().int()
+        self.assertFalse(torch.equal(mapping.long(),order))
+        w=torch.ones_like(ids,dtype=torch.float32)
+        spans=[Span('a',0,2),Span('b',3,6)]
+        plan=checked_dispatch(ids,ids,mapping,ids.flatten().bincount(minlength=4),spans,
+                              experts=4,local_start=0)
+        request=NS(topk_ids=ids,topk_weights=w)
+        md=NS(topk_weights=w,reversed_local_input_permutation_mapping=mapping)
+        source=combine.source_plan('all_to_all_v',ids,request,md,spans,4,w)
+        self.assertEqual(source,plan)
+        self.assertEqual(plan.local_order,tuple(divmod(i,2) for i in order.tolist()))
+        out,m=active_overflow(plan,w,CONTRACTS[OVERFLOW_NAME])
+        self.assertEqual((m['expert'],m['assigned'],m['capacity']),(0,5,3))
+        self.assertEqual((out!=w).nonzero().tolist(),[[4,1],[5,0]])
+        self.assertTrue(w.all())
 
     def test_quantized_messages(self):
         x=fp.raw(fp.encode(self.x[:4]))

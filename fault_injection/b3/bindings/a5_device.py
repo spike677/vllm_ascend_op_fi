@@ -68,7 +68,8 @@ METHODS = {
 
 def active():
     hp = sys.modules.get('vllm_ascend.device.hardware_profile')
-    return bool(hp and hp.get_current_hardware_profile().device_adaptor_family.name == 'FP8_OPTIMIZED')
+    profile=getattr(hp,'get_current_hardware_profile',None)
+    return bool(profile and profile().device_adaptor_family.name == 'FP8_OPTIMIZED')
 
 
 def review(module, names=None):

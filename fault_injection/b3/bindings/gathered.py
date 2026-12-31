@@ -38,7 +38,7 @@ def verify_layout(identity, role, comm):
             and list(cfg.dp_group.ranks) == dp and cfg.dp_group.rank_in_group == rep['engine']
             and 'self._prepare_with_dp_group' in calls(method(pf,'prepare',('router_logits',)))
             and sum(calls_prepare.count(k) for k in
-                    ('self.moe_config.dp_group.all_gather','group.all_gather')) == 2
+                    ('self.moe_config.dp_group.all_gather','group.all_gather')) >= 1
             and 'get_dp_group().reduce_scatter' in calls(method(
                 pf,'_finalize_with_dp_group',('hidden_states',))), 'MOE_DP_COLLECTIVES')
 

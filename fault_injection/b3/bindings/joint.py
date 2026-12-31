@@ -23,8 +23,8 @@ def axes(doc):
              'head_reduction': ('model', 'language_model.lm_head'),
              'image_patches': ('model', 'vision.patch_embed.proj')}
     choices = {'projection': ['index_query','expert_codes'], 'sampler': ['exponential_noise', 'categorical', 'kernel_override'],
-               'expert_routing': ['all_gather', 'all_to_all_v', 'mc2', 'a5_dispatch', 'fused_mc2'],
-               'expert_capacity': ['all_gather', 'all_to_all_v', 'mc2', 'a5_dispatch']}
+               'expert_routing': ['all_gather', 'all_to_all_v', 'mc2', 'fused_mc2'],
+               'expert_capacity': ['all_gather', 'all_to_all_v', 'mc2']}
     from .registry import registered
     rules = {}
     for role in ROLES:

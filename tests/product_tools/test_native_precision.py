@@ -533,23 +533,117 @@ class Boundary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'PERSISTENT_DRIFT'):
             lease.verify()
 
+    def test_declared_dp_expert_group(self):
+        from contextlib import ExitStack
+        from fault_injection.b3 import service_moe as moe
+        from fault_injection.b3.bindings import router
+
+        class Prepare:
+            def prepare(self,router_logits):
+                return self._prepare_with_dp_group(router_logits)
+            def _prepare_with_dp_group(self,router_logits):
+                group=self.moe_config.dp_group
+                return group.all_gather(router_logits)
+            def _finalize_with_dp_group(self,hidden_states):
+                return get_dp_group().reduce_scatter(hidden_states)
+
+        class Comm:
+            def prepare(self,hidden_states,router_logits,replace_allreduce):
+                return self.prepare_finalize.prepare(router_logits)
+
+        tp,dp,world=[4,5],[0,2,4],list(range(6))
+        rep=dict(engine=2,rank=4,tp=tp,dp=dp,ep=world,world=world,profile='q4')
+        identity=dict(tp=tp,rank=4,ep=world,replica=rep,profile='q4')
+        impl=Comm()
+        impl.prepare_finalize=Prepare()
+        cfg=impl.prepare_finalize.moe_config=NS(dp_group=NS(ranks=dp,rank_in_group=2),
+             dp_size=3,pcp_size=1,num_experts=12,num_experts_per_tok=2,hidden_size=32,ep_size=6)
+        impl.token_dispatcher=NS(top_k=2)
+        expert=NS(router=object(),moe_config=cfg,quant_method=None)
+        target=NS(experts=NS(is_internal_router=True,routed_experts=expert),gate=NS(weight=None))
+        runner=NS(model=NS(named_modules=lambda **kw:[('block.mlp',target)]),
+                  vllm_config=NS(model_config=NS(hf_text_config=cfg)))
+        with ExitStack() as stack:
+            for key,val in dict(runner_api='v2',shape=(12,0,32),sources=None,expert_methods=[object()],
+                                branch_methods={'all_gather':(impl,impl.token_dispatcher)},inspect_path=impl,
+                                owning_range=(8,10),location_identity='proof',
+                                _selected_decoder=('block.mlp',NS(mlp=target))).items():
+                stack.enter_context(patch.object(moe,key,return_value=val))
+            stack.enter_context(patch.object(router,'linear_site',return_value=('block.mlp',target)))
+            declared=NS(release=NS(profile='custom',family='dense'),
+                        readers={r.consumer:r.key for r in (c.ROUTING,c.OVERFLOW)})
+            stack.enter_context(patch.object(model,'service',return_value=declared))
+            with patch.object(moe,'identify',return_value=adapters.LINEAR):
+                for role in (c.ROUTING,c.OVERFLOW):
+                    record,_,cls=moe.moe_candidate(runner,identity,role)
+                    self.assertIs(cls,moe.GatheredDeclaredMoE)
+                    self.assertTrue(issubclass(cls,moe.DeclaredMoE) and cls.joins_dummy)
+                    self.assertEqual(record['dispatch']['ep_size'],6)
+            with patch.object(moe,'identify',return_value=moe.Q4):
+                view=moe.replica_inventory(runner,identity)
+                self.assertEqual(view['expert_layout']['dp_size'],3)
+                self.assertFalse(view['consumption_proven'])
+                rep['dp']=[2,4]
+                with self.assertRaisesRegex(ValueError,'MOE_REPLICA_SCOPE'):
+                    moe.replica_inventory(runner,identity)
+
     def route(self,branch):
-        ids=torch.tensor([[0],[0],[0],[1]],dtype=torch.int32)
+        ids=torch.tensor([[1],[0],[0],[0]],dtype=torch.int32)
+        order=ids.flatten().argsort(stable=True)
+        mapping=order.argsort().int()
+        self.assertFalse(torch.equal(order,mapping.long()))
+        # The old reader used destinations as origins and broke expert order.
+        self.assertFalse(torch.equal(ids[mapping.long()],ids[order]))
         w=torch.ones(4,1)
         req=NS(topk_ids=ids,topk_weights=w,routing=NS(expert_map=torch.arange(4)))
         md=NS(topk_ids=ids,topk_weights=w,expert_map=req.routing.expert_map,
-              reversed_local_input_permutation_mapping=torch.arange(4),hidden_shape_before_permute=(4,2))
+              reversed_local_input_permutation_mapping=mapping,hidden_shape_before_permute=(4,2))
         plan=combine.source_plan(branch,ids,req,md,[Span('r',0,4)],4,w.clone())
-        return dict(plan=plan,md=md,expert_result=torch.ones(4,2)),req
+        if branch=='all_to_all_v':
+            self.assertEqual(plan.local_order,tuple((i,0) for i in order.tolist()))
+        return dict(plan=plan,md=md,expert_result=torch.ones(4,2),branch=branch),req
+
+    def test_permutation_diagnostics(self):
+        step,req=self.route('all_to_all_v')
+        md=step['md']
+        ids=req.topk_ids
+        good=md.reversed_local_input_permutation_mapping
+        def check(reason):
+            with self.assertRaisesRegex(ValueError,'MOE_RETURN_MAPPING_UNPROVEN:'+reason):
+                combine.source_plan('all_to_all_v',ids,req,md,[Span('r',0,4)],4,torch.ones(4,1))
+        for bad,reason in ((good.argsort(),'SORT_ORDER'),(good[:3],'PERMUTATION'),
+                           (torch.tensor([3,1,2,1]),'PERMUTATION'),(good+1,'PERMUTATION')):
+            md.reversed_local_input_permutation_mapping=bad
+            check(reason)
+        md.reversed_local_input_permutation_mapping=good
+        req.topk_ids=ids.roll(1,0)
+        check('LOGICAL_PHYSICAL')
+        req.topk_ids=ids
+        md.topk_weights=req.topk_weights.clone()
+        check('WEIGHTS')
+        md.mc2_mask=torch.tensor([True,False,True,True])
+        md.topk_weights=req.topk_weights
+        with self.assertRaisesRegex(ValueError,'MC2_COMBINE_MAPPING_UNPROVEN:MASK'):
+            combine.source_plan('mc2',ids,req,md,[Span('r',0,4)],4,torch.ones(4,1))
 
     def test_alltoall_inverse(self):
         step,req=self.route('all_to_all_v')
         spec=c.CONTRACTS[c.OVERFLOW_NAME]
         first=dict(permuted_tokens=step['expert_result'])
         self.assertIs(combine.private_combine('all_to_all_v',step,first,spec),first)
-        args=dict(first,probs=req.topk_weights,sorted_indices=torch.arange(4),restore_shape=(4,2))
+        args=dict(first,probs=req.topk_weights,sorted_indices=step["md"].reversed_local_input_permutation_mapping,restore_shape=(4,2))
         private=combine.private_combine('all_to_all_v',step,args,spec)
-        self.assertEqual(private['probs'].flatten().tolist(),[1,0,0,1])
+        self.assertEqual(private['probs'].flatten().tolist(),[1,1,0,0])
+        self.assertEqual(step['metrics']['first_omitted'],(2,0))
+        from fault_injection.b3.service_moe_call import DispatchProof
+        proof=DispatchProof()
+        proof.record(step,True)
+        p=proof.snapshot()['non_self_inverse']
+        self.assertEqual(p['changed'],1)
+        w=p['witness']
+        a,b,c2=w['slot'],w['destination'],w['next_destination']
+        self.assertNotEqual(a,c2)
+        self.assertEqual(args['sorted_indices'][[a,b]].tolist(),[b,c2])
         self.assertTrue(args['probs'].all())
         with self.assertRaisesRegex(ValueError,'DUPLICATE'):
             combine.private_combine('all_to_all_v',step,args,spec)

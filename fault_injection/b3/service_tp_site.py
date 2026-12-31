@@ -89,15 +89,25 @@ def ordered_projection(identity, model):
     return width
 
 
-def ordinary_projection(layer, module, comm, q4, width, ordinal):
-    """Only ordinary row-parallel all-reduce has the reviewed operand and reader."""
+def transport(group):
+    """Resolve a quantized transport only when installed on this TP group."""
+    from .bindings.a5_comm import route
+    selected = route(group)
+    require(selected is not None or getattr(group.device_communicator,'quantized_ar',None) is None,
+            'TP_QUANTIZED_DISPATCH_UNPROVEN')
+    return selected
+
+
+def ordinary_projection(layer, module, comm, q4, width, ordinal, group):
+    """A row-parallel producer and reader shared by plain and A5 transports."""
     sp = getattr(layer, 'use_hc_sequence_parallel' if q4 else 'use_sequence_parallel', None)
     require(sp is False, 'TP_SEQUENCE_PARALLEL_OR_UNKNOWN')
-    require(getattr(comm, 'quantized_ar', None) is None, 'TP_QUANTIZED_DISPATCH_UNPROVEN')
+    require(comm is group.device_communicator, 'TP_ORDERED_GROUP')
     require(type(module.tp_size) is type(module.tp_rank) is int and module.tp_size == width
             and module.tp_rank == ordinal and module.input_is_parallel
             and module.reduce_results and module.bias is None and module.custom_op is None,
             'TP_NOT_ORDINARY')
+    return transport(group)
 
 
 def expected_sources(model, projection=None):
@@ -216,7 +226,7 @@ def _point(runner, identity, spec, target, evidence):
             and comm.device_group is group.device_group and group.use_custom_op_call,
             'TP_ORDERED_GROUP')
     site,layer,projector,module,reader = local_objects(runner,q4,target)
-    ordinary_projection(layer,module,comm,q4,size,i)
+    selected=ordinary_projection(layer,module,comm,q4,size,i,group)
     methods = dict(projection=projector.forward if q4 else projector._forward_o_proj,
                    reader=reader.combine_and_mix if q4 else reader.hc_post,
                    group=group.all_reduce, linear=module.forward,
@@ -237,6 +247,8 @@ def _point(runner, identity, spec, target, evidence):
     plan = dict(model=model, group=members, group_name=group.unique_name,
                 interface='tp.sum.1',methods=interface(model), step='local_absmax', dtype='bf16',
                 op='SUM', bits=spec.gain, unsharded_tokens=True, consumer=spec.role.reader(model))
+    if selected:
+        plan.update(step='before_send',branch=selected[1])
     proof = location_identity(identity,site,adapter.__name__,ownership,
                               dict(operands=state,role=spec.role.version,dispatch=plan))
     return (dict(site=site,method=adapter.__name__,role=spec.role.key,dispatch=plan,
@@ -253,7 +265,9 @@ def validate_group(sites,members,spec, *, discovery_model=None):
     model=plan['model']
     require(model in SOURCES and plan['group']==list(members) and plan['group_name']
             and plan['op']=='SUM' and plan['dtype']=='bf16' and plan['bits']==spec.gain==8
-            and plan['step']=='local_absmax' and plan['unsharded_tokens'] is True
+            and ((plan['step']=='local_absmax' and 'branch' not in plan) or
+                 (plan['step']=='before_send' and plan.get('branch') in ('a5_mxfp8_reduce','a5_int8_reduce')
+                  and plan.get('interface')=='tp.sum.1')) and plan['unsharded_tokens'] is True
             and plan['consumer']==spec.role.reader(model), 'TP_DECISION')
     if 'interface' in plan:
         require(plan['interface']=='tp.sum.1' and plan['methods']==interface(model),'TP_GROUP_INTERFACE')
